@@ -1,6 +1,6 @@
 //! Access to the tables of instructions, keywords and registers.
 
-use crate::generated::iflags::IF_FIELD_COUNT;
+use crate::generated::iflags::{IF_ANY, IF_CPU_FIELD, IF_FIELD_COUNT};
 use crate::generated::keywords::KEYWORDS;
 use crate::generated::opcodes::{I_DB, I_INCBIN, I_RESB};
 use crate::generated::registers::REGISTERS;
@@ -74,6 +74,20 @@ impl Iflags {
         self.0
             .get((flag / 32) as usize)
             .is_some_and(|field| field & (1 << (flag % 32)) != 0)
+    }
+
+    pub(crate) fn set(&mut self, flag: u32, on: bool) {
+        let bit = 1 << (flag % 32);
+        if let Some(field) = self.0.get_mut((flag / 32) as usize) {
+            *field = if on { *field | bit } else { *field & !bit };
+        }
+    }
+
+    /// Whether the level of the processor is at least this one.
+    pub(crate) fn cpu_level_ok(&self, level: u32) -> bool {
+        const LEVELS: u32 = (2 << (IF_ANY % 32)) - 1;
+        let field = self.0.get(IF_CPU_FIELD).copied().unwrap_or(0);
+        field & LEVELS >= 1 << (level % 32)
     }
 
     fn numbered(number: u16) -> Iflags {

@@ -1,0 +1,411 @@
+//! One run of the assembler, from the command line to the output file.
+
+use crate::bytes::bfmt;
+use crate::cmdline::CmdLine;
+use crate::directiv::{cpu_level, is_blank};
+use crate::error::{ERR_PASS2, ERR_UNDEAD, ERR_USAGE, ErrFile, ErrState, Halt};
+use crate::generated::iflags::{IF_386, IF_DEFAULT, IF_X86_64};
+use crate::generated::warnings::{WARN_OTHER, WARN_PHASE};
+use crate::host::Host;
+use crate::labels::Labels;
+use crate::limits::{LIMIT_LINES, LIMIT_MAX, LIMIT_PASSES, LIMIT_STALLED, Limits, default_limits};
+use crate::listing::Listing;
+use crate::output::{NULL_DEBUG, backend, dfmt_find};
+use crate::path::set_extension;
+use crate::preproc::Preproc;
+use crate::srcfile::SrcFile;
+use crate::x86::tables::Iflags;
+use std::io;
+
+const STACK_SIZE: usize = 64 << 20;
+
+/// Exit code after an error in the assembler itself.
+const EXIT_PANIC: u8 = 4;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub(crate) enum Pass {
+    Init,
+    /// Only the preprocessor runs.
+    Preproc,
+    First,
+    /// Repeats until the offsets stop changing.
+    Opt,
+    /// The offsets should not change any more.
+    Stab,
+    /// Writes the output.
+    Final,
+}
+
+/// Settings that directives change and every pass starts anew.
+pub(crate) struct Globals {
+    pub(crate) bits: u8,
+    pub(crate) bnd: bool,
+    pub(crate) rel: bool,
+    /// Whether `FS` and `GS` stay absolute under `DEFAULT REL`.
+    pub(crate) reldef_fs_gs: bool,
+    pub(crate) dollarhex: bool,
+}
+
+impl Globals {
+    fn new(bits: u8) -> Globals {
+        Globals {
+            bits,
+            bnd: false,
+            rel: false,
+            reldef_fs_gs: true,
+            dollarhex: true,
+        }
+    }
+}
+
+pub(crate) struct Core<'h> {
+    pub(crate) host: &'h mut (dyn Host + Send),
+    pub(crate) cmd: CmdLine,
+    pub(crate) err: ErrState,
+    pub(crate) src: SrcFile,
+    pub(crate) list: Listing,
+    pub(crate) labels: Labels,
+    pub(crate) pp: Preproc,
+    pub(crate) limits: Limits,
+    pub(crate) cmdline_limits: Limits,
+    pub(crate) pass: Pass,
+    /// The number of the pass.
+    passn: i64,
+    pub(crate) globl: Globals,
+    pub(crate) cpu: Iflags,
+    pub(crate) cmd_cpu: Iflags,
+    /// Labels that moved in this pass.
+    pub(crate) global_offset_changed: u64,
+    /// The contents of the output file while it is open.
+    pub(crate) out: Option<Vec<u8>>,
+    pub(crate) depend_list: Option<Vec<Vec<u8>>>,
+}
+
+/// Runs the assembler like the program `nasm` and returns its exit code. The first argument is
+/// the name of the program.
+pub fn run(args: &[Vec<u8>], host: &mut (dyn Host + Send)) -> u8 {
+    std::thread::scope(|scope| {
+        std::thread::Builder::new()
+            .stack_size(STACK_SIZE)
+            .spawn_scoped(scope, || session(args, host))
+            .map_or(EXIT_PANIC, |thread| thread.join().unwrap_or(EXIT_PANIC))
+    })
+}
+
+fn session(args: &[Vec<u8>], host: &mut (dyn Host + Send)) -> u8 {
+    let cpu = cpu_level(IF_DEFAULT);
+    let progname = args.first().filter(|name| !name.is_empty());
+    let mut cx = Core {
+        host,
+        cmd: CmdLine::new(progname.map_or(b"nasm", |name| name)),
+        err: ErrState::default(),
+        src: SrcFile::default(),
+        list: Listing::default(),
+        labels: Labels::default(),
+        pp: Preproc::default(),
+        limits: default_limits(),
+        cmdline_limits: [0; LIMIT_MAX],
+        pass: Pass::Init,
+        passn: 0,
+        globl: Globals::new(0),
+        cpu,
+        cmd_cpu: cpu,
+        global_offset_changed: 0,
+        out: None,
+        depend_list: None,
+    };
+    let code = match cx.main(args.get(1..).unwrap_or_default()) {
+        Ok(()) => u8::from(cx.terminate_after_phase()),
+        Err(halt) => halt.code,
+    };
+    if cx.err.file == ErrFile::File
+        && let Some(name) = &cx.cmd.errname
+    {
+        // There is no place left to report a failure.
+        let _ = cx.host.write(name, &cx.err.file_text);
+    }
+    code
+}
+
+impl Core<'_> {
+    fn main(&mut self, args: &[Vec<u8>]) -> Result<(), Halt> {
+        self.parse_cmdline(args, 1)?;
+        if self.terminate_after_phase() {
+            return Ok(());
+        }
+        let ofmt = self.cmd.ofmt;
+        let dfmt = match &self.cmd.debug_format {
+            _ if !self.cmd.using_debug_info => &NULL_DEBUG,
+            None => ofmt.debug_formats.first().unwrap_or(&NULL_DEBUG),
+            Some(name) => match dfmt_find(ofmt, name) {
+                Some(format) => format,
+                None => {
+                    let msg = bfmt!(
+                        "unrecognized debug format `",
+                        name,
+                        "' for output format `",
+                        ofmt.shortname,
+                        "'"
+                    );
+                    return Err(self.fatalf(ERR_USAGE, msg));
+                }
+            },
+        };
+
+        self.parse_cmdline(args, 2)?;
+        if self.terminate_after_phase() {
+            return Ok(());
+        }
+        self.err.init();
+        self.cmdline_limits = self.limits;
+
+        let mode = self.cmd.mode;
+        let windows = self.host.windows_paths();
+        let inname = self.cmd.inname.clone().unwrap_or_default();
+        if self.cmd.depend_file.is_none() && (mode.normal || mode.preprocess) {
+            self.cmd.depend_file = Some(match &self.cmd.outname {
+                Some(name) => bfmt!(name, ".d"),
+                None => set_extension(&inname, ".d", windows),
+            });
+        }
+        if self.cmd.outname.is_none() && !mode.preprocess {
+            let mut name = set_extension(&inname, ofmt.extension, windows);
+            let same = name == inname;
+            if same {
+                name = b"nasm.out".to_vec();
+            }
+            self.cmd.outname = Some(name.clone());
+            if same {
+                let msg = bfmt!(
+                    "default output file same as input, using `",
+                    name,
+                    "' for output\n"
+                );
+                self.warn(WARN_OTHER, msg)?;
+            }
+        }
+        if mode.depend {
+            self.depend_list = Some(Vec::new());
+        }
+        if self.cmd.depend_target.is_none() {
+            let name = self.cmd.outname.as_deref();
+            self.cmd.depend_target = name.map(|name| self.cmd.quote_for_make(name));
+        }
+        self.globl = Globals::new(self.cmd.bits);
+
+        if mode.preprocess {
+            return Err(self.not_ported("preprocessing only"));
+        }
+        if !mode.normal {
+            return Err(self.not_ported("dependencies without assembly"));
+        }
+        let Some(mut backend) = backend(ofmt) else {
+            return Err(self.not_ported("this output format"));
+        };
+        if !dfmt.is_null() {
+            return Err(self.not_ported("debug information"));
+        }
+
+        let outname = self.cmd.outname.clone().unwrap_or_default();
+        if let Err(error) = self.host.write(&outname, b"") {
+            let msg = bfmt!("unable to open output file `", outname, "'");
+            return Err(self.fatal_errno(msg, &error));
+        }
+        self.out = Some(Vec::new());
+        self.assemble_file(&inname)?;
+        if !self.terminate_after_phase() {
+            backend.cleanup(self)?;
+            if let Err(error) = self.write_output() {
+                let msg = bfmt!("write error on output file `", outname, "'");
+                self.nonfatal_errno(msg, &error)?;
+            }
+        }
+        self.close_output(self.terminate_after_phase());
+
+        if let Some(list) = self.depend_list.take()
+            && !self.terminate_after_phase()
+        {
+            self.emit_dependencies(&list)?;
+        }
+        Ok(())
+    }
+
+    fn write_output(&mut self) -> io::Result<()> {
+        match (&self.cmd.outname, &self.out) {
+            (Some(name), Some(contents)) => self.host.write(name, contents),
+            _ => Ok(()),
+        }
+    }
+
+    /// After an error the output file goes away, unless an option keeps it.
+    pub(crate) fn close_output(&mut self, error: bool) {
+        if self.out.is_some() && error {
+            // The error that led here is already reported.
+            let _ = match &self.cmd.outname {
+                Some(name) if !self.cmd.keep_all => self.host.remove(name),
+                _ => self.write_output(),
+            };
+        }
+        self.out = None;
+    }
+
+    pub(crate) fn print_final_report(&mut self, failure: bool) -> Result<(), Halt> {
+        if self.err.verbose_info < 1 || self.pass < Pass::First {
+            return Ok(());
+        }
+        let last = match self.pass {
+            Pass::Stab => 1,
+            Pass::Final => 2,
+            _ => 0i64,
+        };
+        let count = self.passn.wrapping_sub(1).wrapping_sub(last);
+        let state = if failure { "failed" } else { "completed" };
+        let msg = bfmt!("assembly ", state, " after 1+", count, "+", last, " passes");
+        self.info(1, msg)
+    }
+
+    fn remove_listing(&mut self) {
+        if let Some(name) = &self.cmd.listname
+            && !self.cmd.keep_all
+        {
+            // It may not exist yet.
+            let _ = self.host.remove(name);
+        }
+    }
+
+    fn assemble_file(&mut self, inname: &[u8]) -> Result<(), Halt> {
+        self.limits = self.cmdline_limits;
+        match self.cmd.bits {
+            32 if !self.cmd_cpu.cpu_level_ok(IF_386) => {
+                let msg = "command line: 32-bit segment size requires a higher cpu";
+                return Err(self.fatal(msg));
+            }
+            64 if !self.cmd_cpu.cpu_level_ok(IF_X86_64) => {
+                let msg = "command line: 64-bit segment size requires a higher cpu";
+                return Err(self.fatal(msg));
+            }
+            _ => {}
+        }
+        self.remove_listing();
+
+        let mut prev_offset_changed = i64::MAX as u64;
+        let mut stall_count = 0i64;
+        while !self.terminate_after_phase() && self.pass != Pass::Final {
+            self.passn = self.passn.wrapping_add(1);
+            self.pass = match self.pass {
+                Pass::Init | Pass::Preproc => Pass::First,
+                Pass::First => Pass::Opt,
+                Pass::Opt if self.global_offset_changed != 0 => Pass::Opt,
+                Pass::Opt => Pass::Stab,
+                Pass::Stab | Pass::Final => Pass::Final,
+            };
+            let last = self.pass == Pass::Final;
+            self.err.pass_start(last);
+            self.global_offset_changed = 0;
+            self.err.never = if last { 0 } else { ERR_PASS2 };
+            self.globl = Globals::new(self.cmd.bits);
+            self.cpu = self.cmd_cpu;
+            if let Some(name) = self.cmd.listname.clone() {
+                if last || self.list.every_pass() {
+                    self.list_init(&name)?;
+                } else if self.list.active() {
+                    self.list_cleanup();
+                    self.remove_listing();
+                }
+            }
+
+            self.pp_reset(inname)?;
+            let mut lines = 0i64;
+            while let Some(line) = self.pp_getline()? {
+                lines = lines.wrapping_add(1);
+                let limit = self.limit(LIMIT_LINES);
+                if lines > limit {
+                    let msg = bfmt!("overall line count exceeds the maximum ", limit, "\n");
+                    return Err(self.fatal(msg));
+                }
+                if !is_blank(&line) {
+                    return Err(self.not_ported("directives and instructions"));
+                }
+            }
+            self.pp_cleanup_pass();
+
+            if self.global_offset_changed != 0 {
+                match self.pass {
+                    Pass::Opt => {
+                        if self.global_offset_changed < prev_offset_changed {
+                            prev_offset_changed = self.global_offset_changed;
+                            stall_count = 0;
+                        } else {
+                            stall_count = stall_count.wrapping_add(1);
+                        }
+                        if stall_count > self.limit(LIMIT_STALLED)
+                            || self.passn >= self.limit(LIMIT_PASSES)
+                        {
+                            let msg = bfmt!(
+                                "unable to find valid values for all labels after ",
+                                self.passn,
+                                " passes; stalled for ",
+                                stall_count,
+                                ", giving up."
+                            );
+                            self.nonfatalf(ERR_UNDEAD, msg)?;
+                            let msg = "Possible causes: recursive EQUs, macro abuse.";
+                            self.nonfatalf(ERR_UNDEAD, msg)?;
+                        }
+                    }
+                    Pass::Stab => {
+                        let msg = "phase error during stabilization pass, hoping for the best";
+                        self.warn(WARN_PHASE | ERR_UNDEAD, msg)?;
+                    }
+                    Pass::Final => {
+                        self.nonfatalf(ERR_UNDEAD, "phase error during code generation pass")?;
+                    }
+                    _ => {}
+                }
+            }
+            self.err.pass_end();
+        }
+        self.print_final_report(self.terminate_after_phase())?;
+        self.list_cleanup();
+        Ok(())
+    }
+
+    /// Writes the rules for `make`.
+    fn emit_dependencies(&mut self, list: &[Vec<u8>]) -> Result<(), Halt> {
+        let (wrap, nulltarget) = if self.cmd.wmake {
+            (" &\n ", "\t%null\n")
+        } else {
+            (" \\\n ", "")
+        };
+        let target = self.cmd.depend_target.as_deref();
+        let mut text = bfmt!(target.unwrap_or(b"(null)"), " :");
+        let mut linepos = text.len();
+        for name in list {
+            let name = self.cmd.quote_for_make(name);
+            if linepos.saturating_add(name.len()) > 62 && linepos > 1 {
+                text.extend(wrap.bytes());
+                linepos = 1;
+            }
+            text.push(b' ');
+            text.extend_from_slice(&name);
+            linepos = linepos.saturating_add(name.len()).saturating_add(1);
+        }
+        text.extend(b"\n\n");
+        if self.cmd.depend_emit_phony {
+            for name in list {
+                let name = self.cmd.quote_for_make(name);
+                text.extend(bfmt!(name, " :\n", nulltarget, "\n"));
+            }
+        }
+        match self.cmd.depend_file.clone() {
+            Some(file) if file != b"-" => {
+                if self.host.write(&file, &text).is_err() {
+                    let msg = bfmt!("unable to write dependency file `", file, "'");
+                    self.nonfatal(msg)?;
+                }
+            }
+            _ => self.host.stdout(&text),
+        }
+        Ok(())
+    }
+}

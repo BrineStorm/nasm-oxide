@@ -13,9 +13,10 @@ select tests are described in `crates/nasm-oxide/tests/travis/mod.rs`.
 The workflow `Original` builds NASM 3.02, runs the same tests with it and assembles the 39 files
 of rav1e for `elf64`, `win64` and `macho64`.
 
-0 of 301 tests pass.
+4 of 301 tests pass. The program exits with code 99 where it needs a part that is not ported yet.
 
 ## Done
 
 - Workspace, test driver, CI
 - Tables of instructions, registers, keywords, directives and warnings, written by `maint/gen_tables.py`
+- Command line, response files, `NASMENV`, help, error messages, listing file, dependency file, pass loop

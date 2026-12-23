@@ -2,15 +2,10 @@
 
 #![forbid(unsafe_code)]
 
+use nasm_oxide::{StdHost, os_bytes};
 use std::process::ExitCode;
 
-/// Exit code of everything that is not ported. The original never uses it.
-const NOT_PORTED: u8 = 99;
-
 fn main() -> ExitCode {
-    eprintln!(
-        "nasm: the port of NASM {} cannot assemble yet",
-        nasm_oxide::NASM_VERSION
-    );
-    ExitCode::from(NOT_PORTED)
+    let args: Vec<Vec<u8>> = std::env::args_os().map(os_bytes).collect();
+    ExitCode::from(nasm_oxide::run(&args, &mut StdHost))
 }
