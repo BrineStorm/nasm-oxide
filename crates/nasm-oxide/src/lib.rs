@@ -17,6 +17,7 @@ mod bytes;
 mod cmdline;
 mod ctype;
 mod directiv;
+mod encode;
 mod error;
 mod eval;
 mod exprlib;

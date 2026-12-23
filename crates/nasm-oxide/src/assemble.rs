@@ -2,20 +2,21 @@
 
 use crate::bytes::bfmt;
 use crate::error::{ERR_PASS2, Halt};
-use crate::eval::OPFLAG_SIMPLE;
 use crate::exprlib::{NO_SEG, SEG_ABS};
+use crate::generated::iflags::{IF_NEVER, IF_NOP, IF_OBSOLETE};
 use crate::generated::opcodes::{I_EQU, I_INCBIN};
 use crate::generated::warnings::{
-    WARN_NUMBER_OVERFLOW, WARN_RELOC_ABS_BYTE, WARN_RELOC_ABS_DWORD, WARN_RELOC_ABS_QWORD,
-    WARN_RELOC_ABS_WORD, WARN_RELOC_REL_BYTE, WARN_RELOC_REL_DWORD, WARN_RELOC_REL_QWORD,
-    WARN_RELOC_REL_WORD, WARN_ZEXT_RELOC,
+    WARN_NUMBER_OVERFLOW, WARN_OBSOLETE_NOP, WARN_OBSOLETE_REMOVED, WARN_OBSOLETE_VALID,
+    WARN_RELOC_ABS_BYTE, WARN_RELOC_ABS_DWORD, WARN_RELOC_ABS_QWORD, WARN_RELOC_ABS_WORD,
+    WARN_RELOC_REL_BYTE, WARN_RELOC_REL_DWORD, WARN_RELOC_REL_QWORD, WARN_RELOC_REL_WORD,
+    WARN_ZEXT_RELOC,
 };
 use crate::insn::{ExtNum, ExtOp, ExtValue, Insn, element_bytes};
 use crate::listing::ListType;
 use crate::output::Backend;
 use crate::session::{Core, Location, Pass};
 use crate::x86::opflags::{COLON, IMMEDIATE};
-use crate::x86::tables::I_NONE;
+use crate::x86::tables::{I_NONE, Template};
 
 const ZERO_BUF_SIZE: usize = 65536;
 static ZERO_BUFFER: [u8; ZERO_BUF_SIZE] = [0; ZERO_BUF_SIZE];
@@ -212,6 +213,19 @@ impl OutData {
     }
 }
 
+/// Reserves the space for all of `TIMES` at once.
+fn merge_resb(insn: &mut Insn, size: i64) -> i64 {
+    let elem = i64::from(element_bytes(insn.opcode));
+    let mut op = insn.operand(0);
+    if elem == 0 || size != elem.wrapping_mul(op.offset) {
+        return size;
+    }
+    let times = i64::from(std::mem::replace(&mut insn.times, 1));
+    op.offset = op.offset.wrapping_mul(times);
+    insn.set_operand(0, op);
+    size.wrapping_mul(times)
+}
+
 impl Core<'_> {
     pub(crate) fn warn_overflow(
         &mut self,
@@ -226,7 +240,7 @@ impl Core<'_> {
         self.warn(WARN_NUMBER_OVERFLOW | ERR_PASS2, msg)
     }
 
-    fn warn_overflow_out(&mut self, value: i64, data: &OutData) -> Result<(), Halt> {
+    pub(crate) fn warn_overflow_out(&mut self, value: i64, data: &OutData) -> Result<(), Halt> {
         let size = data.size;
         let (prefix, wrong) = if data.flags & OUT_NOWARN != 0 {
             return Ok(());
@@ -507,17 +521,65 @@ impl Core<'_> {
         Ok(())
     }
 
-    /// `RESB` and the like without prefixes. Returns the size, with `TIMES` in it.
-    fn reserved_size(&mut self, insn: &mut Insn) -> Result<i64, Halt> {
-        let op = insn.operand(0);
-        let plain = insn.prefixes.iter().all(|&prefix| prefix == 0);
-        let known = op.segment == NO_SEG && op.wrt == NO_SEG && op.opflags == OPFLAG_SIMPLE;
-        if !insn.opcode.is_resb() || !plain || insn.operands != 1 || !known {
-            return Err(self.not_ported("instructions"));
+    /// Warns about an instruction that the target processor does not have.
+    fn warn_obsolete(&mut self, temp: &Template) -> Result<(), Halt> {
+        let never = temp.flags.has(IF_NEVER);
+        let (class, validity) = if !never && temp.flags.cpu_level() == self.cpu.cpu_level() {
+            (WARN_OBSOLETE_VALID, "but valid on")
+        } else if temp.flags.has(IF_NOP) {
+            (WARN_OBSOLETE_NOP, "and is a noop on")
+        } else if never {
+            (WARN_OBSOLETE_REMOVED, "and invalid on")
+        } else {
+            (WARN_OBSOLETE_REMOVED, "and removed from")
+        };
+        let what = if never {
+            "never implemented"
+        } else {
+            "obsolete"
+        };
+        let msg = format!("instruction {what} {validity} the target CPU");
+        self.warn(class, msg)
+    }
+
+    /// Writes an instruction of the processor or a `RESB`. Returns false when it has no bytes.
+    fn out_insn(
+        &mut self,
+        be: &mut dyn Backend,
+        data: &mut OutData,
+        insn: &mut Insn,
+    ) -> Result<bool, Halt> {
+        self.insn_early_setup(insn)?;
+        let found = self.find_match(insn)?;
+        let Some(temp) = insn.itemp.take() else {
+            self.no_match_error(found, insn)?;
+            insn.times = 1;
+            return Ok(true);
+        };
+        data.bits = insn.bits;
+        if self.list.option(b'X') {
+            let (name, line) = (insn.opcode.name(), temp.xda_line);
+            let number = insn.itempindex;
+            let from = format!(":{number} from insns.xda:{line}");
+            let text = bfmt!(" ;;; used template ", name, from);
+            self.list.line(ListType::Info, -1, &text);
         }
-        let times = i64::from(std::mem::replace(&mut insn.times, 1));
-        let elem = i64::from(element_bytes(insn.opcode));
-        Ok(op.offset.wrapping_mul(elem).wrapping_mul(times))
+        if temp.flags.has(IF_OBSOLETE) {
+            self.warn_obsolete(&temp)?;
+        }
+        data.inslen = self.calcsize(insn, &temp)?;
+        if data.inslen <= 0 {
+            return Ok(false);
+        }
+        data.inslen = merge_resb(insn, data.inslen);
+        data.insoffs = 0;
+        self.gencode(be, data, insn, &temp)?;
+        if data.insoffs != data.inslen {
+            let (is, was) = (data.insoffs as u32, data.inslen as u32);
+            let msg = "instruction length changed during code generation";
+            self.nonfatal(format!("{msg} ({is} -> {was})"))?;
+        }
+        Ok(true)
     }
 
     /// Writes an instruction in the last pass and returns its size.
@@ -530,13 +592,8 @@ impl Core<'_> {
             self.out_eops(be, &mut data, &insn.eops)?;
         } else if insn.opcode == I_INCBIN {
             self.out_incbin(be, &mut data, insn)?;
-        } else if insn.opcode != I_EQU {
-            let size = self.reserved_size(insn)?;
-            if size <= 0 {
-                return Ok(0);
-            }
-            data.inslen = size;
-            self.out_reserve(be, &mut data, size.cast_unsigned())?;
+        } else if insn.opcode != I_EQU && !self.out_insn(be, &mut data, insn)? {
+            return Ok(0);
         }
         Ok(data.loc.offset.wrapping_sub(start))
     }
@@ -606,7 +663,14 @@ impl Core<'_> {
             let times = std::mem::replace(&mut insn.times, 1);
             Ok(len.wrapping_mul(i64::from(times)))
         } else {
-            self.reserved_size(insn)
+            self.insn_early_setup(insn)?;
+            let found = self.find_match(insn)?;
+            let Some(temp) = insn.itemp.take() else {
+                self.no_match_error(found, insn)?;
+                return Ok(-1);
+            };
+            let size = self.calcsize(insn, &temp)?;
+            Ok(merge_resb(insn, size))
         }
     }
 

@@ -475,13 +475,16 @@ impl Core<'_> {
         if severity & (ERR_HERE | ERR_PP_LISTMACRO) == 0 {
             match severity & ERR_MASK {
                 ERR_WARNING => {
+                    // A warning without a class has this name.
                     let name = WARNING_NAMES.get(warn_idx(severity));
+                    let name = name.map_or("", |name| name.0);
+                    let name = if name.is_empty() { "(null)" } else { name };
                     let error = if true_type >= ERR_NONFATAL {
                         "error="
                     } else {
                         ""
                     };
-                    suffix = bfmt!(" [-w+", error, name.map_or("", |name| name.0), "]");
+                    suffix = bfmt!(" [-w+", error, name, "]");
                 }
                 ERR_DEBUG => suffix = bfmt!(" [--debug=", self.err.debug_nasm, "]"),
                 ERR_INFO => suffix = bfmt!(" [--info=", self.err.verbose_info, "]"),

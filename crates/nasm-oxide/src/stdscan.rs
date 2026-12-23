@@ -330,8 +330,10 @@ impl Core<'_> {
             word = self.scan.pos;
             end = word;
         }
-        let rest = self.scan.text(self.scan.pos);
-        let Some(close) = rest.iter().position(|byte| *byte == b'}') else {
+        // The search stops at the brace, a long line may have thousands of them.
+        let rest = from(&self.scan.buffer, self.scan.pos);
+        let close = rest.iter().position(|byte| matches!(byte, b'}' | 0));
+        let Some(close) = close.filter(|close| at(rest, *close) == b'}') else {
             tv.t_type = TOKEN_INVALID;
             return self.nonfatal("unterminated braces at end of line");
         };

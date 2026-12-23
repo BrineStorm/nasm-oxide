@@ -122,8 +122,7 @@ impl Core<'_> {
 
     /// The segment size in the directive `BITS`.
     pub(crate) fn get_bits(&mut self, value: &[u8]) -> Result<u8, Halt> {
-        let (number, _) = crate::bytes::strtoul(value);
-        match number as i32 {
+        match crate::bytes::atoi(value) {
             16 => return Ok(16),
             32 if self.cpu.cpu_level_ok(IF_386) => return Ok(32),
             64 if self.cpu.cpu_level_ok(IF_X86_64) => return Ok(64),

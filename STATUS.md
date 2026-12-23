@@ -11,13 +11,13 @@ NASM and prints the score. `tests/PASSING.txt` lists the tests that pass. The va
 select tests are described in `crates/nasm-oxide/tests/travis/mod.rs`.
 
 The test `messages` compares the messages of the port with those of the original, which are kept in
-`crates/nasm-oxide/tests/messages`. The test `cases` does the same for 720 small sources in
+`crates/nasm-oxide/tests/messages`. The test `cases` does the same for 1400 small sources in
 `crates/nasm-oxide/tests/cases`, with their listing and output.
 
 The workflow `Original` builds NASM 3.02, runs the same tests with it, checks the expected messages
 and assembles the 39 files of rav1e for `elf64`, `win64` and `macho64`.
 
-12 of 301 tests pass. The program exits with code 99 where it needs a part that is not ported yet.
+97 of 301 tests pass. The program exits with code 99 where it needs a part that is not ported yet.
 
 ## Done
 
@@ -26,6 +26,7 @@ and assembles the 39 files of rav1e for `elf64`, `win64` and `macho64`.
 - Command line, response files, `NASMENV`, help, error messages, listing file, dependency file, pass loop
 - Numbers, strings, expressions, labels, segments, directives and pragmas
 - Data, `RESx`, `TIMES`, `EQU`, `INCBIN` and floating-point numbers
+- All instructions with their prefixes, sizes, addresses and jump optimization
 - Output formats `bin`, `ith` and `srec` with the map file
 
 ## Temporary

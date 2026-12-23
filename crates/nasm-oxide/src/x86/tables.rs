@@ -83,11 +83,15 @@ impl Iflags {
         }
     }
 
+    /// The level of the processor, as a number that only compares.
+    pub(crate) fn cpu_level(&self) -> u32 {
+        const LEVELS: u32 = (2 << (IF_ANY % 32)) - 1;
+        self.0.get(IF_CPU_FIELD).copied().unwrap_or(0) & LEVELS
+    }
+
     /// Whether the level of the processor is at least this one.
     pub(crate) fn cpu_level_ok(&self, level: u32) -> bool {
-        const LEVELS: u32 = (2 << (IF_ANY % 32)) - 1;
-        let field = self.0.get(IF_CPU_FIELD).copied().unwrap_or(0);
-        field & LEVELS >= 1 << (level % 32)
+        self.cpu_level() >= 1 << (level % 32)
     }
 
     fn numbered(number: u16) -> Iflags {

@@ -321,7 +321,10 @@ impl Core<'_> {
             }
         };
         let rest = from(text, label.len());
-        let equals = rest.iter().position(|byte| *byte == b'=');
+        // The parameter of an unknown option starts after its first letters.
+        let skipped = if found.is_some() { 0 } else { "bits".len() };
+        let equals = from(rest, skipped).iter().position(|byte| *byte == b'=');
+        let equals = equals.map(|offset| offset.wrapping_add(skipped));
         let mut param = equals.map(|offset| from(rest, offset.wrapping_add(1)));
         // The name without the parameter, which messages show and `--limit-` needs.
         let tail = upto(rest, equals.unwrap_or(rest.len()));
@@ -633,11 +636,10 @@ impl Core<'_> {
             return Err(self.fatal("will not overwrite input file"));
         }
         if let Some(name) = self.cmd.errname.clone() {
-            if let Err(error) = self.host.write(&name, b"") {
-                let msg = bfmt!("cannot open file `", name, "' for error messages");
-                return Err(self.fatal_errno(msg, &error));
+            // Without the file the messages stay on the standard error stream.
+            if self.host.write(&name, b"").is_ok() {
+                self.err.file = ErrFile::File;
             }
-            self.err.file = ErrFile::File;
         }
         Ok(())
     }

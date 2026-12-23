@@ -20,6 +20,8 @@ pub(crate) enum ListType {
     Include,
     Incbin,
     Times,
+    /// Facts about the instruction above.
+    Info,
 }
 
 #[derive(Default)]
@@ -182,7 +184,7 @@ impl Listing {
             self.lineno = lineno;
         }
         self.line = Some(match line.get(..LIST_MAX_LEN - 4) {
-            Some(start) if line.len() > start.len() => bfmt!(start, "..."),
+            Some(start) => bfmt!(start, "..."),
             _ => line.to_vec(),
         });
         self.level_e = self.level;
@@ -339,6 +341,8 @@ mod tests {
         list.line(ListType::Read, 1, &[b'x'; 2000]);
         assert_eq!(list.line.as_ref().map(Vec::len), Some(1023));
         list.line(ListType::Read, 1, &[b'x'; 1020]);
-        assert_eq!(list.line.as_ref().map(Vec::len), Some(1020));
+        assert_eq!(list.line.as_ref().map(Vec::len), Some(1023));
+        list.line(ListType::Read, 1, &[b'x'; 1019]);
+        assert_eq!(list.line.as_ref().map(Vec::len), Some(1019));
     }
 }

@@ -99,6 +99,8 @@ impl Core<'_> {
     pub(crate) fn pp_reset(&mut self, file: &[u8]) -> Result<(), Halt> {
         let text = match self.host.read(file) {
             Ok(text) => text,
+            // Linux opens a directory like a file and finds nothing in it.
+            Err(error) if error.kind() == std::io::ErrorKind::IsADirectory => Arc::from([]),
             Err(error) => {
                 let error = strerror(&error);
                 let msg = bfmt!("unable to open input file `", file, "' ", error);

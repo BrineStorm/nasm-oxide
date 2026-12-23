@@ -100,6 +100,28 @@ pub(crate) fn starts_with_nocase(text: &[u8], word: &str) -> bool {
         .is_some_and(|start| start.eq_ignore_ascii_case(word.as_bytes()))
 }
 
+/// The decimal number at the start as `atoi` of Linux reads it. A number beyond 64 bits becomes
+/// the nearest one before the upper half is cut off.
+pub(crate) fn atoi(text: &[u8]) -> i32 {
+    let start = text.iter().take_while(|byte| is_space(**byte)).count();
+    let negative = at(text, start) == b'-';
+    let signed = negative || at(text, start) == b'+';
+    let mut value = 0i64;
+    for digit in from(text, start.wrapping_add(usize::from(signed))) {
+        if !digit.is_ascii_digit() {
+            break;
+        }
+        let digit = i64::from(digit.wrapping_sub(b'0'));
+        value = value.saturating_mul(10);
+        value = value.saturating_add(if negative {
+            digit.wrapping_neg()
+        } else {
+            digit
+        });
+    }
+    value as i32
+}
+
 /// The decimal number at the start and the count of bytes read, as `strtoul` does it.
 pub(crate) fn strtoul(text: &[u8]) -> (u64, usize) {
     let mut offset = text.iter().take_while(|byte| is_space(**byte)).count();
@@ -144,5 +166,9 @@ mod tests {
         assert_eq!(strtoul(b" -1"), (u64::MAX, 3));
         assert_eq!(strtoul(b"99999999999999999999"), (u64::MAX, 20));
         assert_eq!(strtoul(b"x"), (0, 0));
+        assert_eq!(atoi(b" -16x"), -16);
+        assert_eq!(atoi(b"4294967312"), 16);
+        assert_eq!(atoi(b"9223372036854775824"), -1);
+        assert_eq!(atoi(b"-9223372036854775824"), 0);
     }
 }

@@ -21,6 +21,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: The list of passing tests only grows
+        run: |
+          git log -p --format= -- tests/PASSING.txt > history.txt
+          grep '^+[^+]' history.txt > /dev/null
+          ! grep '^-[^-]' history.txt
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
@@ -52,3 +59,5 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       # The tests marked as heavy need a lot of memory and run only here.
       - run: cargo test --workspace -- --include-ignored
+      - run: cargo build --workspace --release
+        if: matrix.os == 'ubuntu-latest'

@@ -98,10 +98,15 @@ pub(crate) fn strerror(error: &io::Error) -> String {
         ErrorKind::NotADirectory => "Not a directory",
         ErrorKind::ReadOnlyFilesystem => "Read-only file system",
         ErrorKind::StorageFull => "No space left on device",
+        ErrorKind::InvalidFilename if !cfg!(windows) => "File name too long",
         ErrorKind::InvalidInput | ErrorKind::InvalidFilename => "Invalid argument",
         ErrorKind::OutOfMemory => "Cannot allocate memory",
         ErrorKind::BrokenPipe => "Broken pipe",
-        _ => return error.to_string(),
+        _ => {
+            let text = error.to_string();
+            let end = text.find(" (os error ").unwrap_or(text.len());
+            return text.get(..end).unwrap_or_default().to_owned();
+        }
     };
     text.to_owned()
 }
