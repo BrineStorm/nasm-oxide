@@ -3,8 +3,8 @@
 #
 #   sh maint/assemble-rav1e.sh PROGRAM DIRECTORY
 #
-# The objects go into DIRECTORY/elf64, DIRECTORY/win64 and DIRECTORY/macho64. Run it with
-# the original and with the port, then compare the directories.
+# The objects and the preprocessed sources go into DIRECTORY/elf64, DIRECTORY/win64 and
+# DIRECTORY/macho64. Run it with the original and with the port, then compare the directories.
 set -eu
 program=$(realpath "$1")
 mkdir -p "$2"
@@ -23,7 +23,9 @@ for format in elf64 win64 macho64; do
         echo '%define PREFIX 1' >> "$out/$format/config.asm"
     fi
     for file in $files; do
-        "$program" --reproducible -f $format "-I$out/$format/" -Isrc/ "$file" \
-            -o "$out/$format/$(basename "$file" .asm).o"
+        name=$out/$format/$(basename "$file" .asm)
+        set -- --reproducible -f $format "-I$out/$format/" -Isrc/ "$file"
+        "$program" "$@" -o "$name.o"
+        "$program" "$@" -E -o "$name.i"
     done
 done

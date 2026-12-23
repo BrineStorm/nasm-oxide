@@ -42,4 +42,5 @@ jobs:
       - run: sh maint/fetch-upstream.sh
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - run: cargo test --workspace
+      # The tests marked as heavy need a lot of memory and run only here.
+      - run: cargo test --workspace -- --include-ignored
