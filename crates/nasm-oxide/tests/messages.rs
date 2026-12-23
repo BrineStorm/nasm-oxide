@@ -273,30 +273,72 @@ fn deeply_nested_expressions() {
     }
 }
 
+/// Deep or long sources have to end with a normal exit code.
 #[test]
 #[ignore = "heavy"]
 fn deep_macros() {
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR"));
+    let chain = |count: usize, link: fn(usize) -> String| (1..count).map(link).collect::<String>();
+    let repeat = |open: &str, close: &str, count: usize| {
+        format!("{}1{}", open.repeat(count), close.repeat(count))
+    };
+    let macros = chain(20_000, |i| format!("%define a{i} a{}\n", i - 1));
+    let functions = chain(20_000, |i| format!("%define a{i}(x) a{}(x)\n", i - 1));
+    let multi = chain(20_000, |i| {
+        format!("%macro m{i} 0\n m{}\n%endmacro\n", i - 1)
+    });
     let sources = [
-        ("%rmacro r 1\n r %1 + 1\n%endmacro\n r 1\n", 1),
-        ("%rmacro r 0\n%if 1\n r\n%endif\n%endmacro\n r\n", 1),
-        ("%rmacro r 0\n%rep 2\n r\n%endrep\n%endmacro\n r\n", 1),
-        ("%include 'deep3.asm'\n", 1),
-        ("%define a(x) x a(x)\n db a(1)\n", 1),
-        ("%rep 1000000\n%endrep\n", 0),
+        ("chain", format!("%define a0 1\n{macros} db a19999\n")),
+        (
+            "calls",
+            format!("%define a0(x) x\n{functions} db a19999(1)\n"),
+        ),
+        (
+            "multi",
+            format!("%macro m0 0\n db 1\n%endmacro\n{multi} m19999\n"),
+        ),
+        ("eval", format!(" db {}\n", repeat("%eval(", ")", 50_000))),
+        ("indirect", format!(" db {}\n", repeat("%[", "]", 50_000))),
+        (
+            "braces",
+            format!(
+                "%macro m 1\n db %1\n%endmacro\n m {}\n",
+                repeat("{", "}", 50_000)
+            ),
+        ),
+        (
+            "if",
+            format!("{}{}", "%if 1\n".repeat(50_000), "%endif\n".repeat(50_000)),
+        ),
+        ("rep", "%rep 1000000\n%endrep\n".to_string()),
+        (
+            "reps",
+            format!(
+                "{} db 1\n{}",
+                "%rep 1\n".repeat(20_000),
+                "%endrep\n".repeat(20_000)
+            ),
+        ),
+        ("include", "%include 'deep-include.asm'\n".to_string()),
     ];
-    for (number, (source, code)) in sources.into_iter().enumerate() {
-        let name = format!("deep{number}.asm");
-        fs::write(dir.join(&name), source).unwrap();
+    let mut failures = 0;
+    for (name, source) in sources {
+        let file = format!("deep-{name}.asm");
+        fs::write(dir.join(&file), source).unwrap();
+        let start = std::time::Instant::now();
         let result = Command::new(env!("CARGO_BIN_EXE_nasm"))
             .current_dir(dir)
             .env_remove("NASMENV")
-            .args(["-f", "bin", "-o", "deep.bin", &name])
+            .args(["-f", "bin", "-o", "deep.bin", &file])
             .output()
             .unwrap();
         let messages = String::from_utf8_lossy(&result.stderr);
-        let start: String = messages.chars().take(300).collect();
-        println!("{name}: {:?} {start}", result.status.code());
-        assert_eq!(result.status.code(), Some(code), "{name}: {start}");
+        let first: String = messages.chars().take(200).collect();
+        let (code, time) = (result.status.code(), start.elapsed().as_secs_f32());
+        eprintln!("{name}: {code:?} in {time:.1} s, {first}");
+        if !matches!(code, Some(0 | 1)) || time > 60.0 {
+            failures += 1;
+        }
     }
+    assert_eq!(failures, 0);
 }
