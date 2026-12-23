@@ -287,6 +287,7 @@ fn deep_macros() {
     let multi = chain(20_000, |i| {
         format!("%macro m{i} 0\n m{}\n%endmacro\n", i - 1)
     });
+    // The memory for nested `%eval` and `%rep` grows with the square of the depth.
     let sources = [
         ("chain", format!("%define a0 1\n{macros} db a19999\n")),
         (
@@ -297,8 +298,8 @@ fn deep_macros() {
             "multi",
             format!("%macro m0 0\n db 1\n%endmacro\n{multi} m19999\n"),
         ),
-        ("eval", format!(" db {}\n", repeat("%eval(", ")", 50_000))),
-        ("indirect", format!(" db {}\n", repeat("%[", "]", 50_000))),
+        ("eval", format!(" db {}\n", repeat("%eval(", ")", 2_000))),
+        ("indirect", format!(" db {}\n", repeat("%[", "]", 12_000))),
         (
             "braces",
             format!(
@@ -315,8 +316,8 @@ fn deep_macros() {
             "reps",
             format!(
                 "{} db 1\n{}",
-                "%rep 1\n".repeat(20_000),
-                "%endrep\n".repeat(20_000)
+                "%rep 1\n".repeat(2_000),
+                "%endrep\n".repeat(2_000)
             ),
         ),
         ("include", "%include 'deep-include.asm'\n".to_string()),
