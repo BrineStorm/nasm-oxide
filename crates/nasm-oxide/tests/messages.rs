@@ -1,7 +1,8 @@
 //! Compares the messages for the sources in `tests/messages` with those of the original.
 //!
-//! The first line of a source may have options after `; options:`. The environment controls
-//! the run.
+//! The first line of a source may have options after `; options:`. The sources in `tests/cases`
+//! consist of small sources, each after a line with `;;;;` and its options. Their listing and
+//! output are compared too. The environment controls the run.
 //!
 //! - `MESSAGES_NASM=path` checks another program, such as the original.
 //! - `MESSAGES_UPDATE=1` writes the expected messages. Only the original may do it.
@@ -71,6 +72,122 @@ fn messages() {
             eprintln!("  missing: {line}");
         }
     }
+    assert_eq!(failures, 0);
+}
+
+/// Assembles one source and shows all that came out of it.
+fn run_case(program: &str, dir: &Path, options: &str, source: &str) -> String {
+    for name in ["case.bin", "case.lst"] {
+        let _ = fs::remove_file(dir.join(name));
+    }
+    fs::write(dir.join("case.asm"), source).unwrap();
+    let result = Command::new(program)
+        .current_dir(dir)
+        .env_remove("NASMENV")
+        .args(["-a", "-o", "case.bin", "-l", "case.lst"])
+        .args(options.split_whitespace())
+        .arg("case.asm")
+        .output()
+        .unwrap();
+    let mut text = format!(";;;; {options}\n");
+    text.push_str(&String::from_utf8_lossy(&result.stderr));
+    text.push_str(&String::from_utf8_lossy(&result.stdout));
+    text.push_str(&format!(
+        "exit code {}\n",
+        result.status.code().unwrap_or(-1)
+    ));
+    if let Ok(listing) = fs::read(dir.join("case.lst")) {
+        text.push_str(&String::from_utf8_lossy(&listing));
+    }
+    if let Ok(output) = fs::read(dir.join("case.bin")) {
+        text.push_str(&format!("{} bytes\n", output.len()));
+        for line in output.chunks(32).take(64) {
+            let line: Vec<_> = line.iter().map(|byte| format!("{byte:02x}")).collect();
+            text.push_str(&format!("{}\n", line.concat()));
+        }
+    }
+    text.replace("\r\n", "\n")
+}
+
+#[test]
+fn cases() {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/cases");
+    let other = std::env::var("MESSAGES_NASM").ok();
+    let update = std::env::var_os("MESSAGES_UPDATE").is_some();
+    assert!(!update || other.is_some(), "the original has to write them");
+    let program = other.as_deref().unwrap_or(env!("CARGO_BIN_EXE_nasm"));
+
+    let run = |source: &Path| {
+        let name = source.file_stem().unwrap();
+        let work = Path::new(env!("CARGO_TARGET_TMPDIR"))
+            .join("cases")
+            .join(name);
+        fs::create_dir_all(&work).unwrap();
+        let text = fs::read_to_string(source).unwrap().replace("\r\n", "\n");
+        let text = format!("\n{text}");
+        let cases: Vec<_> = text.split("\n;;;;").skip(1).collect();
+        let results: Vec<String> = std::thread::scope(|scope| {
+            let parts = cases.chunks(cases.len().div_ceil(4)).enumerate();
+            let threads: Vec<_> = parts
+                .map(|(number, part)| {
+                    let dir = work.join(number.to_string());
+                    fs::create_dir_all(&dir).unwrap();
+                    let run = move |case: &&str| {
+                        let (options, text) = case.split_once('\n').unwrap_or((case, ""));
+                        run_case(program, &dir, options.trim(), &format!("{text}\n"))
+                    };
+                    scope.spawn(move || part.iter().map(run).collect::<Vec<_>>())
+                })
+                .collect();
+            threads
+                .into_iter()
+                .flat_map(|thread| thread.join().unwrap())
+                .collect()
+        });
+        let expected = source.with_extension("txt");
+        if update {
+            fs::write(expected, results.concat()).unwrap();
+            return 0;
+        }
+        fs::write(work.join("actual.txt"), results.concat()).unwrap();
+        let expected = fs::read_to_string(expected).unwrap_or_default();
+        let expected = format!("\n{}", expected.replace("\r\n", "\n"));
+        let expected: Vec<_> = expected.split("\n;;;;").skip(1).collect();
+        assert_eq!(
+            expected.len(),
+            results.len(),
+            "cases of {}",
+            source.display()
+        );
+        let mut failures = 0;
+        for (number, (new, old)) in results.iter().zip(expected).enumerate() {
+            let new = new.trim_start_matches(";;;;").trim_end();
+            if new != old.trim_end() {
+                failures += 1;
+                if failures <= 5 {
+                    eprintln!(
+                        "{} case {number}\nnew:{new}\nexpected:{old}",
+                        source.display()
+                    );
+                }
+            }
+        }
+        failures
+    };
+    let failures: usize = std::thread::scope(|scope| {
+        let sources = fs::read_dir(&dir)
+            .unwrap()
+            .map(|entry| entry.unwrap().path());
+        let sources = sources.filter(|path| path.extension().is_some_and(|e| e == "asm"));
+        let threads: Vec<_> = sources
+            .map(|path| scope.spawn(move || run(&path)))
+            .collect();
+        assert!(!threads.is_empty());
+        threads
+            .into_iter()
+            .map(|thread| thread.join().unwrap())
+            .sum()
+    });
     assert_eq!(failures, 0);
 }
 

@@ -66,7 +66,8 @@ pub(crate) const EC_SEGABS: u32 = 2;
 pub(crate) const EC_SELFREL: u32 = 4;
 pub(crate) const EC_SEG: u32 = 8;
 pub(crate) const EC_WRT: u32 = 16;
-pub(crate) const EC_RELOC: u32 = EC_CONST | EC_SEGABS | EC_SELFREL | EC_SEG | EC_WRT;
+pub(crate) const EC_SIMPLE: u32 = EC_CONST | EC_SEGABS;
+pub(crate) const EC_RELOC: u32 = EC_SIMPLE | EC_SELFREL | EC_SEG | EC_WRT;
 pub(crate) const EC_UNKNOWN: u32 = 32;
 /// One register, taken once.
 pub(crate) const EC_REGISTER: u32 = 64;

@@ -82,14 +82,21 @@ jobs:
           key: original-24.04-${{ hashFiles('maint/fetch-upstream.sh', 'maint/build-original.sh') }}
           fail-on-cache-miss: true
       - uses: dtolnay/rust-toolchain@stable
+      - name: The programs with a time limit
+        run: |
+          mkdir target/limited
+          printf '#!/bin/sh\nexec timeout 10 "%s/target/original/nasm" "$@"\n' "$PWD" > target/limited/nasm
+          chmod +x target/limited/nasm
       - name: The messages of the original
-        run: cargo test --test messages messages
+        run: cargo test --test messages -- messages cases
         env:
-          MESSAGES_NASM: ${{ github.workspace }}/target/original/nasm
+          MESSAGES_NASM: ${{ github.workspace }}/target/limited/nasm
           MESSAGES_UPDATE: "1"
       - uses: actions/upload-artifact@v4
         with:
           name: messages
-          path: crates/nasm-oxide/tests/messages
+          path: |
+            crates/nasm-oxide/tests/messages
+            crates/nasm-oxide/tests/cases
       - name: The expected messages are up to date
-        run: git add -A crates/nasm-oxide/tests/messages && git diff --cached --exit-code --stat
+        run: git add -A crates/nasm-oxide/tests/messages crates/nasm-oxide/tests/cases && git diff --cached --exit-code --stat

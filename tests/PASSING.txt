@@ -1,4 +1,12 @@
 _version
+bcd.1
+br3392739.1
+br560575.1
+floatb.1
 mout.1
 null.1
 nullfile.1
+radix.1
+testnos3.1
+timesneg.1
+uscore.1

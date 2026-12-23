@@ -1,0 +1,614 @@
+;;;; -f bin
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00007C00
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+            7C00              7C00              7C0C  0000000C  progbits  .text
+            7C0C              7C0C              7C10  00000004  progbits  .data
+            7C10              7C10              7C15  00000005  nobits    .bss
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   C
+start:                 7C00
+align:     not defined
+follows:   not defined
+vstart:                7C00
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   4
+start:                 7C0C
+align:                    4
+follows:   not defined
+vstart:                7C0C
+valign:    not defined
+vfollows:  not defined
+
+---- Section .bss -------------------------------------------------------------
+
+class:     nobits
+length:                   5
+start:                 7C10
+align:     not defined
+follows:   not defined
+vstart:                7C10
+valign:                   4
+vfollows:  not defined
+
+-- Symbols --------------------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+Real              Virtual           Name
+            7C00              7C00  x
+
+---- Section .data ------------------------------------------------------------
+
+Real              Virtual           Name
+            7C0C              7C0C  y
+
+---- Section .bss -------------------------------------------------------------
+
+Real              Virtual           Name
+            7C10              7C10  z
+
+exit code 0
+     1                                  [org 0x7c00]
+     2                                  [map all]
+     3 00000000 [0000][0000]            x: dw x, y
+     4                                  [section .data]
+     5 00000000 [0000][0000]            y: dw x, y
+     6                                  [section .bss]
+     7 00000000 ??????????              z: resb 5
+     8                                  [section .text]
+     9 00000004 [0000][0000][0000]-     dw z, section..data.start, section..bss.vstart, section..text.start
+     9 0000000A [0000]             
+16 bytes
+007c0c7c107c0c7c107c007c007c0c7c
+;;;; -f ith
+exit code 0
+     1                                  [org 0x1fff0]
+     2 00000000 05<rep 32h>             x: times 50 db 5
+     3 00000032 [00000000]              dd x
+188 bytes
+3a30323030303030343030303146390a3a313046464630303030353035303530
+3530353035303530353035303530353035303530353035303542310a3a303230
+30303030343030303246380a3a32303030303030303035303530353035303530
+3530353035303530353035303530353035303530353035303530353035303530
+35303530353035303530353035303530353035303534300a3a30363030323030
+3030353035463046463031303045300a3a303030303030303146460a
+;;;; -f srec
+exit code 0
+     1                                  [org 0x1fff0]
+     2 00000000 05<rep 32h>             x: times 50 db 5
+     3 00000032 [00000000]              dd x
+171 bytes
+533030333030303046430a533231343031464646303035303530353035303530
+35303530353035303530353035303530353035303541420a5332323430323030
+3030303530353035303530353035303530353035303530353035303530353035
+3035303530353035303530353035303530353035303530353035303530353035
+303533390a5332304130323030323030353035463046463031303044390a5338
+303430303030303046420a
+;;;; -f srec
+exit code 0
+     1 00000000 010203                  db 1, 2, 3
+39 bytes
+533030333030303046430a533130363030303030313032303346330a53393033
+3030303046430a
+;;;; -f srec
+exit code 0
+     1                                  [org 0xfffffff0]
+     2 00000000 010203                  db 1, 2, 3
+47 bytes
+533030333030303046430a53333038464646464646463030313032303330340a
+53373035303030303030303046410a
+;;;; -f ith
+exit code 0
+     1                                  
+12 bytes
+3a303030303030303146460a
+;;;; -f srec
+exit code 0
+     1                                  
+22 bytes
+533030333030303046430a533930333030303046430a
+;;;; -f bin
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 8  00000008  progbits  .text
+              10                10                11  00000001  progbits  a
+              18                18                19  00000001  progbits  b
+             100                1C                1E  00000002  progbits  c
+             120                20                22  00000002  progbits  d
+             124               124               127  00000003  nobits    e
+             124               124               127  00000003  nobits    f
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   8
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section a ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                   10
+align:     not defined
+follows:   not defined
+vstart:                  10
+valign:    not defined
+vfollows:  not defined
+
+---- Section b ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                   18
+align:                    8
+follows:   a
+vstart:                  18
+valign:    not defined
+vfollows:  not defined
+
+---- Section c ----------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                   1C
+align:                    4
+follows:   not defined
+vstart:                 100
+valign:    not defined
+vfollows:  not defined
+
+---- Section d ----------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                   20
+align:                    4
+follows:   not defined
+vstart:                 120
+valign:                  20
+vfollows:  c
+
+---- Section e ----------------------------------------------------------------
+
+class:     nobits
+length:                   3
+start:                  124
+align:     not defined
+follows:   not defined
+vstart:                 124
+valign:                   4
+vfollows:  not defined
+
+---- Section f ----------------------------------------------------------------
+
+class:     nobits
+length:                   3
+start:                  124
+align:     not defined
+follows:   not defined
+vstart:                 124
+valign:                   4
+vfollows:  d
+
+-- Symbols --------------------------------------------------------------------
+
+---- Section c ----------------------------------------------------------------
+
+Real              Virtual           Name
+              1C               100  x
+
+---- Section d ----------------------------------------------------------------
+
+Real              Virtual           Name
+              20               120  y
+
+---- Section e ----------------------------------------------------------------
+
+Real              Virtual           Name
+             124               124  z
+
+---- Section f ----------------------------------------------------------------
+
+Real              Virtual           Name
+             124               124  w
+
+exit code 0
+     1                                  [map all]
+     2                                  [section a start=16]
+     3 00000000 01                      db 1
+     4                                  [section b follows=a align=8]
+     5 00000000 02                      db 2
+     6                                  [section c vstart=0x100]
+     7 00000000 [0000]                  x: dw x
+     8                                  [section d vfollows=c valign=32]
+     9 00000000 [0000]                  y: dw y
+    10                                  [section e nobits]
+    11 00000000 ??????                  z: resb 3
+    12                                  [section f nobits vfollows=d]
+    13 00000000 ??????                  w: resb 3
+    14                                  [section .text]
+    15 00000000 [0000][0000][0000]-     dw x, y, z, w
+    15 00000006 [0000]             
+34 bytes
+0001200124012401000000000000000001000000000000000200000000010000
+2001
+;;;; -f bin
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 1  00000001  progbits  .text
+              10                10                11  00000001  progbits  a
+              20                20                21  00000001  progbits  b
+
+-- Symbols --------------------------------------------------------------------
+
+---- No Section ---------------------------------------------------------------
+
+Value     Name
+00000005  q
+
+
+exit code 0
+     1                                  [map symbols brief]
+     2                                  [section .text]
+     3                                  q equ 5
+     4 00000000 01                      db 1
+     5                                  [section a align=16]
+     6 00000000 02                      db 2
+     7                                  [section b align=(8*2)]
+     8 00000000 03                      db 3
+33 bytes
+0100000000000000000000000000000002000000000000000000000000000000
+03
+;;;; -f bin
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 1  00000001  progbits  .text
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+exit code 0
+     1                                  [map sections stderr]
+     2 00000000 01                      db 1
+1 bytes
+01
+;;;; -f bin
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 1  00000001  progbits  .text
+
+exit code 0
+     1                                  [map stdout stderr]
+     2 00000000 01                      db 1
+1 bytes
+01
+;;;; -f bin
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 1  00000001  progbits  .text
+
+exit code 0
+     1                                  [map]
+     2                                  [map nosuch.map]
+     3 00000000 01                      db 1
+1 bytes
+01
+;;;; -f bin
+case.asm: fatal: section a follows an invalid or unknown section (nosuch)
+exit code 1
+     1                                  [section a follows=nosuch]
+     2 00000000 01                      db 1
+;;;; -f bin
+case.asm: fatal: section a is self following
+exit code 1
+     1                                  [section a follows=a]
+     2 00000000 01                      db 1
+;;;; -f bin
+case.asm: fatal: sections b and a can't both follow section .text
+exit code 1
+     1                                  [section a follows=.text]
+     2 00000000 01                      db 1
+     3                                  [section b follows=.text]
+     4 00000000 02                      db 2
+;;;; -f bin
+exit code 0
+     1                                  [section a follows=c]
+     2 00000000 01                      db 1
+     3                                  [section b]
+     4 00000000 02                      db 2
+     5                                  [section c]
+     6 00000000 03                      db 3
+9 bytes
+030000000100000002
+;;;; -f bin
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 0  00000000  progbits  .text
+               0                 0                 1  00000001  progbits  a
+               4                 4                 5  00000001  progbits  d
+               8                 8                 9  00000001  progbits  e
+               C                 C                 D  00000001  progbits  f
+              10                10                11  00000001  progbits  b
+              14                14                15  00000001  progbits  c
+
+exit code 0
+     1                                  [map brief]
+     2                                  [section a]
+     3 00000000 01                      db 1
+     4                                  [section b]
+     5 00000000 02                      db 2
+     6                                  [section c]
+     7 00000000 03                      db 3
+     8                                  [section d follows=a]
+     9 00000000 04                      db 4
+    10                                  [section e follows=.text]
+    11 00000000 05                      db 5
+    12                                  [section f follows=e]
+    13 00000000 06                      db 6
+21 bytes
+010000000400000005000000060000000200000003
+;;;; -f bin
+case.asm: fatal: sections a and b overlap!
+exit code 1
+     1                                  [section a start=10]
+     2 00000000 01                      db 1
+     3                                  [section b start=10]
+     4 00000000 02                      db 2
+;;;; -f bin
+case.asm: fatal: sections a and b overlap!
+exit code 1
+     1                                  [section a start=10]
+     2 00000000 01<rep 5h>              times 5 db 1
+     3                                  [section b start=12]
+     4 00000000 02                      db 2
+;;;; -f bin
+case.asm: fatal: section a beings before program origin
+exit code 1
+     1                                  [org 100]
+     2                                  [section a start=10]
+     3 00000000 02                      db 2
+;;;; -f bin
+case.asm: fatal: section a beings before program origin
+exit code 1
+     1                                  [org 100]
+     2 00000000 01                      db 1
+     3                                  [section a start=10]
+     4 00000000 02                      db 2
+;;;; -f bin
+case.asm:2: error: section start address redefined
+case.asm:3: error: argument to `align' is not a power of two
+case.asm:4: error: `align' value conflicts with section start address
+case.asm:5: error: cannot combine `start' and `follows' section attributes
+case.asm:6: error: attempt to change section type from progbits to nobits
+case.asm:7: error: `start' address conflicts with section alignment
+case.asm:8: error: `valign' value conflicts with `vstart' address
+case.asm:9: error: cannot combine `vstart' and `vfollows' section attributes
+case.asm:10: error: cannot combine `vstart' and `vfollows' section attributes
+case.asm:10: warning: ignoring unknown section attribute: "a" [-w+other]
+case.asm:11: error: attempt to change section type from nobits to progbits
+case.asm:12: error: section attribute value must be a critical expression
+case.asm:13: warning: No value given to attribute in `section' directive [-w+other]
+case.asm:14: error: expecting `)'
+case.asm:15: warning: ignoring unknown section attribute: "nosuch" [-w+other]
+case.asm:15: warning: ignoring unknown section attribute: "what=5" [-w+other]
+case.asm:16: error: expecting section name for `follows' attribute
+case.asm:17: error: expecting section name for `vfollows' attribute
+case.asm:17: warning: ignoring unknown section attribute: "x" [-w+other]
+case.asm:18: error: section virtual start address (vstart) redefined
+case.asm:19: error: argument to `valign' is not a power of two
+case.asm:20: error: section attribute value must be a critical expression
+case.asm:23: warning: ignoring unknown section attribute: "nobitsx" [-w+other]
+exit code 1
+;;;; -f bin
+case.asm: error: cannot compute vstart for section a
+case.asm: error: cannot compute vstart for section b
+case.asm: fatal: circular vfollows path detected
+exit code 1
+     1                                  [section a vfollows=b]
+     2 00000000 01                      db 1
+     3                                  [section b vfollows=a]
+     4 00000000 01                      db 1
+;;;; -f bin
+case.asm: fatal: section a vfollows unknown section (nosuch)
+exit code 1
+     1                                  [section a vfollows=nosuch]
+     2 00000000 01                      db 1
+;;;; -f bin
+case.asm: fatal: cannot mix real and virtual attributes in nobits section (a)
+exit code 1
+     1                                  [section a nobits start=5 vstart=6]
+     2 00000000 ??                      resb 1
+;;;; -f bin
+case.asm:2: warning: attempt to initialize memory in a nobits section: ignored [-w+other]
+case.asm:5: warning: attempt to initialize memory in a nobits section: ignored [-w+other]
+exit code 0
+     1                                  [section a nobits]
+     2 00000000 01                      db 1
+     2          ******************       warning: attempt to initialize memory in a nobits section: ignored [-w+other]
+     3 00000001 ??                      resb 1
+     4                                  [section .bss]
+     5 00000000 0100                    dw 1
+     5          ******************       warning: attempt to initialize memory in a nobits section: ignored [-w+other]
+     6 00000002 ????????????            times 3 resb 2
+0 bytes
+;;;; -f bin
+exit code 0
+     1                                  [section a nobits start=0x100]
+     2 00000000 ??                      x: resb 1
+     3                                  [section b nobits align=16]
+     4 00000000 ??                      y: resb 1
+     5                                  [section .text]
+     6 00000000 [0000][0000]            dw x, y
+4 bytes
+00011001
+;;;; -f bin
+case.asm:1: error: symbol `x' not defined before use
+case.asm:1: error: No or invalid offset specified in ORG directive.
+case.asm:2: error: ORG value must be a critical expression
+case.asm:4: error: program origin redefined
+case.asm:5: error: expression syntax error
+case.asm:5: error: No or invalid offset specified in ORG directive.
+exit code 1
+;;;; -f bin
+exit code 0
+     1                                  [section a]
+     2 00000000 01                      db 1
+     3                                  [sectalign 16]
+     4 00000001 02                      db 2
+     5                                  [section .text]
+     6 00000000 03                      db 3
+18 bytes
+030000000000000000000000000000000102
+;;;; -f bin
+case.asm:1: error: binary output format does not support common variables
+exit code 1
+;;;; -f bin
+case.asm:1: error: binary output format does not support common variables
+exit code 1
+;;;; -f bin
+case.asm:2: error: binary format does not support any special symbol types
+exit code 1
+;;;; -f bin
+case.asm:1: error: unrecognised special symbol `..start'
+exit code 1
+;;;; -f bin
+case.asm:4: error: expression is not simple or relocatable
+case.asm:6: error: expression syntax error
+case.asm:7: error: expression syntax error
+case.asm:8: error: expression syntax error
+exit code 1
+;;;; -f bin -Lp
+case.asm:2: warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+exit code 0
+     1                                  [section a]
+     2 00000000 ??????????              x: resb 5
+     2          ******************       warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+     3 00000005 01                      db 1
+6 bytes
+000000000001
+;;;; -f bin
+exit code 0
+     1                                  [segment a]
+     2                                  [segment]
+     3                                  [section]
+     4                                  [section ]
+     5 00000000 01                      db 1
+1 bytes
+01
+;;;; -f ith
+exit code 0
+     1                                  [section a start=0x100]
+     2 00000000 01                      db 1
+     3                                  [section b start=0x20010]
+     4 00000000 02<rep 28h>             times 40 db 2
+     5                                  
+146 bytes
+3a3031303130303030303146440a3a30323030303030343030303246380a3a31
+3030303130303030323032303230323032303230323032303230323032303230
+3230323032303243300a3a313830303230303030323032303230323032303230
+3230323032303230323032303230323032303230323032303230323032303230
+32303239380a3a303030303030303146460a

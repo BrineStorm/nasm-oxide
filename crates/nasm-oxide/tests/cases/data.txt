@@ -1,0 +1,378 @@
+;;;; -f bin
+case.asm:1: warning: byte exceeds bounds [-w+number-overflow]
+case.asm:2: warning: word exceeds bounds [-w+number-overflow]
+case.asm:2: warning: word exceeds bounds [-w+number-overflow]
+case.asm:3: warning: dword exceeds bounds [-w+number-overflow]
+exit code 0
+     1 00000000 0102FFFF00807F6161-     db 1, 2, -1, 255, 256, -128, -129, 'a', 'ab', "abc", `a\n\x41\u263a`
+     1          ******************       warning: byte exceeds bounds [-w+number-overflow]
+     1 00000009 62616263610A41E298-
+     1 00000012 BA                 
+     2 00000013 010061006162630000-     dw 1, 'a', 'abc', 65536, -32768, -65536, 1.5
+     2          ******************       warning: word exceeds bounds [-w+number-overflow]
+     2 0000001C 0000800000003E     
+     2          ******************       warning: word exceeds bounds [-w+number-overflow]
+     3 00000023 010000006162636465-     dd 1, 'abcde', 1.5, -1.5, 1e10, 0x1p3, 4294967296
+     3 0000002C 0000000000C03F0000-
+     3 00000035 C0BFF9021550000000-
+     3 0000003E 4100000000         
+     3          ******************       warning: dword exceeds bounds [-w+number-overflow]
+     4 00000043 010000000000000061-     dq 1, 'abcdefghi', 1.5, 9223372036854775807, -1
+     4 0000004C 626364656667686900-
+     4 00000055 000000000000000000-
+     4 0000005E 000000F83FFFFFFFFF-
+     4 00000067 FFFFFF7FFFFFFFFFFF-
+     4 00000070 FFFFFF             
+     5 00000073 00000000000000C0FF-     dt 1.5, 'a', 0p12345, 0p1_2
+     5 0000007C 3F6100000000000000-
+     5 00000085 000045230100000000-
+     5 0000008E 000000120000000000-
+     5 00000097 00000000           
+     6 0000009B 000000000000000000-     do 1.5, 'abc'
+     6 000000A4 0000000080FF3F6162-
+     6 000000AD 630000000000000000-
+     6 000000B6 0000000000         
+     7 000000BB 610000000000000000-     dy 'a'
+     7 000000C4 000000000000000000-
+     7 000000CD 000000000000000000-
+     7 000000D6 0000000000         
+     8 000000DB 610000000000000000-     dz 'a'
+     8 000000E4 000000000000000000-
+     8 000000ED 000000000000000000-
+     8 000000F6 000000000000000000-
+     8 000000FF 000000000000000000-
+     8 00000108 000000000000000000-
+     8 00000111 000000000000000000-
+     8 0000011A 00                 
+283 bytes
+0102ffff00807f616162616263610a41e298ba01006100616263000000008000
+00003e0100000061626364650000000000c03f0000c0bff90215500000004100
+0000000100000000000000616263646566676869000000000000000000000000
+00f83fffffffffffffff7fffffffffffffffff00000000000000c0ff3f610000
+0000000000000045230100000000000000120000000000000000000000000000
+000000000000000080ff3f616263000000000000000000000000006100000000
+0000000000000000000000000000000000000000000000000000006100000000
+0000000000000000000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000000000
+;;;; -f bin -w+all
+case.asm:5: error: no 512-bit floating-point format supported
+exit code 1
+;;;; -f bin
+case.asm:2: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:2: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:5: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:6: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:7: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 010261010261010261      db 3 dup (1, 2, 'a')
+     2 00000009 ??????05??????05        db 2 dup (3 dup (?), 5)
+     2          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     3 00000011 6162630061626300        dw 2 dup 'abc'
+     4                                  db 0 dup (1)
+     5 00000019 ??                      db ?
+     5          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     6 0000001A ????????                dw ?, ?
+     6          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     7 0000001E <res 20h>               dq 4 dup (?)
+     7          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     8 0000003E 0000C03F78797A0005-     dd 2 dup (1.5, 'xyz', byte 5, word 6)
+     8 00000047 06000000C03F78797A-
+     8 00000050 00050600           
+84 bytes
+0102610102610102610000000500000005616263006162630000000000000000
+0000000000000000000000000000000000000000000000000000000000000000
+c03f78797a000506000000c03f78797a00050600
+;;;; -f bin
+case.asm:4: error: expecting `)'
+case.asm:5: error: expression syntax error
+exit code 1
+;;;; -f bin
+case.asm:1: error: negative argument supplied to DUP
+exit code 1
+;;;; -f bin
+case.asm:1: error: non-constant argument supplied to DUP
+exit code 1
+;;;; -f bin
+case.asm:2: warning: no operand for data declaration [-w+db-empty]
+case.asm:3: error: expression syntax error
+case.asm:4: error: comma expected after operand, got `2'
+case.asm:6: error: comma expected after operand, got `def'
+case.asm:8: error: expression syntax error
+exit code 1
+;;;; -f bin
+exit code 0
+     1 00000000 01                      x: db 1
+     2 00000001 [0000][0100]0700        y dw x, y, z - x
+     3                                  z:
+     4 00000007 0700000007000000-       .a: dd z.a - x, $ - $$, $$
+     4 0000000F [00000000]         
+     5 00000013 [0700000000000000]-     .b dq .a, z.b, w
+     5 0000001B [1300000000000000]-
+     5 00000023 0500000000000000   
+     6                                  w equ 5
+     7                                  v equ w + 2
+     8 0000002B 0705                    db v, w
+     9                                  u equ x
+    10 0000002D [0000]                  dw u
+47 bytes
+0100000100070007000000070000000000000007000000000000001300000000
+000000050000000000000007050000
+;;;; -f bin
+case.asm:1: error: EQU not preceded by label
+case.asm:4: error: bad syntax for EQU
+case.asm:5: error: bad syntax for EQU
+case.asm:6: error: bad syntax for EQU
+case.asm:7: error: bad syntax for EQU
+exit code 1
+;;;; -f bin
+case.asm:2: error: label `a' inconsistently redefined
+case.asm:1: info: label `a' originally defined here
+case.asm:3: error: label `a' inconsistently redefined
+case.asm:2: info: label `a' originally defined here
+exit code 1
+;;;; -f bin
+case.asm:6: error: non-constant argument supplied to TIMES
+exit code 1
+;;;; -f bin
+case.asm:2: error: expression syntax error
+case.asm:3: error: expression syntax error
+case.asm:5: error: instruction expected, found `:'
+exit code 1
+;;;; -f bin
+case.asm:2: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:3: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:5: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:6: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:7: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:8: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:9: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:12: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:13: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:14: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 01                      db 1
+     2 00000001 ??????????              resb 5
+     2          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     3 00000006 ????????                resw 2
+     3          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     4 0000000A ????????                resd 1
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     5 0000000E ????????????????        resq 1
+     5          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     6 00000016 <res Ah>                rest 1
+     6          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     7 00000020 <res 10h>               reso 1
+     7          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     8 00000030 <res 20h>               resy 1
+     8          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     9 00000050 <res 40h>               resz 1
+     9          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+    10                                  resb 0
+    11 00000090 02                      db 2
+    12 00000091 <res 14h>               resb 20
+    12          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+    13 000000A5 ????????????            times 3 resb 2
+    13          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+    14 000000AB ????                    x: resw x - x + 1
+    14          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+173 bytes
+0100000000000000000000000000000000000000000000000000000000000000
+0000000000000000000000000000000000000000000000000000000000000000
+0000000000000000000000000000000000000000000000000000000000000000
+0000000000000000000000000000000000000000000000000000000000000000
+0000000000000000000000000000000002000000000000000000000000000000
+00000000000000000000000000
+;;;; -f bin
+exit code 0
+     1 00000000 <bin 96h>               incbin "case.asm"
+     2 00000096 <bin 91h>               incbin "case.asm", 5
+     3 00000127 <bin 3h>                incbin "case.asm", 5, 3
+     4                                  incbin "case.asm", 500
+     5                                  incbin "case.asm", 5, 0
+     6 0000012A <bin 4h><rep 2h>-       times 2 incbin "case.asm", 1, 4
+     6 0000012A <bin 4h>           
+     7 00000132 [3201]                  a: dw a
+308 bytes
+696e6362696e2022636173652e61736d220a696e6362696e2022636173652e61
+736d222c20350a696e6362696e2022636173652e61736d222c20352c20330a69
+6e6362696e2022636173652e61736d222c203530300a696e6362696e20226361
+73652e61736d222c20352c20300a74696d6573203220696e6362696e20226361
+73652e61736d222c20312c20340a613a20647720610a6e2022636173652e6173
+6d220a696e6362696e2022636173652e61736d222c20350a696e6362696e2022
+636173652e61736d222c20352c20330a696e6362696e2022636173652e61736d
+222c203530300a696e6362696e2022636173652e61736d222c20352c20300a74
+696d6573203220696e6362696e2022636173652e61736d222c20312c20340a61
+3a20647720610a6e20226e6362696e6362693201
+;;;; -f bin
+case.asm:1: error: `incbin': unable to get length of file `nosuch'
+case.asm:2: error: `incbin': unable to get length of file `nosuch'
+case.asm:2: error: `incbin': unable to get length of file `nosuch'
+case.asm:2: error: `incbin': unable to get length of file `nosuch'
+case.asm:3: error: `incbin' expects a file name
+case.asm:4: error: `incbin' expects a file name
+case.asm:5: error: symbol `x' not defined before use
+case.asm:6: error: `incbin': more than three parameters
+case.asm:7: error: expression is not simple or relocatable
+exit code 1
+;;;; -f bin
+case.asm:1: error: `incbin': unable to get length of file `nosuch'
+exit code 1
+;;;; -f bin
+case.asm:1: error: binary output format does not support segment base references
+case.asm:2: error: binary output format does not support segment base references
+case.asm:4: error: WRT not supported by binary output format
+case.asm:5: error: invalid right-hand operand to WRT
+case.asm:6: error: invalid right-hand operand to WRT
+exit code 1
+     1 00000000 [ss]                    db seg x
+     1          ******************       error: binary output format does not support segment base references
+     2 00000001 [ssss]                  dw seg x
+     2          ******************       error: binary output format does not support segment base references
+     3                                  x:
+     4 00000003 [0300]                  dw x wrt 5
+     4          ******************       error: WRT not supported by binary output format
+     5                                  dw 5 wrt x
+     5          ******************       error: invalid right-hand operand to WRT
+     6                                  dw x wrt x
+     6          ******************       error: invalid right-hand operand to WRT
+;;;; -f bin
+case.asm:7: error: expression syntax error
+exit code 1
+;;;; -f bin
+case.asm:6: error: expression syntax error
+case.asm:7: error: expression syntax error
+exit code 1
+;;;; -f bin
+case.asm:4: error: attempt to assemble code in [ABSOLUTE] space
+exit code 1
+     1                                  [absolute 100]
+     2 00000064 ??????????              a: resb 5
+     3 00000069 ????                    b: resw 1
+     4 0000006B 05                      c: db 5
+     4          ******************       error: attempt to assemble code in [ABSOLUTE] space
+     5                                  [section .text]
+     6 00000000 640069006B00            dw a, b, c
+;;;; -f bin
+case.asm:1: error: symbol `x' not defined before use
+exit code 1
+;;;; -f bin -w+all
+case.asm:2: warning: label `b' alone on a line without a colon might be in error [-w+label-orphan]
+case.asm:4: warning: byte exceeds bounds [-w+number-overflow]
+case.asm:5: warning: word exceeds bounds [-w+number-overflow]
+case.asm:6: warning: dword exceeds bounds [-w+number-overflow]
+case.asm:7: warning: byte exceeds bounds [-w+number-overflow]
+case.asm:8: warning: word exceeds bounds [-w+number-overflow]
+case.asm:10: warning: label `lone' alone on a line without a colon might be in error [-w+label-orphan]
+exit code 0
+     1                                  a:
+     2                                  b
+     2          ******************       warning: label `b' alone on a line without a colon might be in error [-w+label-orphan]
+     3 00000000 0100                    c dw 1
+     4 00000002 00                      db 256
+     4          ******************       warning: byte exceeds bounds [-w+number-overflow]
+     5 00000003 0000                    dw 65536
+     5          ******************       warning: word exceeds bounds [-w+number-overflow]
+     6 00000005 00000000                dd 4294967296
+     6          ******************       warning: dword exceeds bounds [-w+number-overflow]
+     7 00000009 00                      db -256
+     7          ******************       warning: byte exceeds bounds [-w+number-overflow]
+     8 0000000A FFFF                    dw -65537
+     8          ******************       warning: word exceeds bounds [-w+number-overflow]
+     9                                  nop:
+    10                                  lone
+    10          ******************       warning: label `lone' alone on a line without a colon might be in error [-w+label-orphan]
+12 bytes
+01000000000000000000ffff
+;;;; -f bin
+case.asm:6: error: label, instruction or prefix expected at start of line, found `1a'
+case.asm:9: error: label, instruction or prefix expected at start of line, found `~'
+exit code 1
+;;;; -f bin
+case.asm:1: error: comma expected after operand, got `('
+case.asm:4: error: __?utf32le?__ must be followed by a string constant, got `5'
+case.asm:5: error: invalid input string to __?utf16?__
+exit code 1
+;;;; -f bin
+case.asm:16: error: unknown 'float' directive: nosuch
+exit code 1
+;;;; -f bin
+case.asm:2: error: packed BCD requires an 80-bit format
+exit code 1
+;;;; -f bin -Lp
+exit code 0
+     1 00000000 07                      a: db b - a
+     2 00000001 0100<rep 3h>            times 3 dw 1
+     3 00000007 01                      b: db 1
+8 bytes
+0701000100010001
+;;;; -f bin -L+
+exit code 0
+     1                                  times 20 db 1, 2, 3
+     1 00000000 010203<rep 20>           ;;; times 20 db 1, 2, 3
+     2                                  a: db 'this is a long string that has to go over more than one line of the listing'
+     2 0000003C 746869732069732061-      ;;; a: db 'this is a long string that has to go over more than one line of the listing'
+     2 00000045 206C6F6E6720737472-
+     2 0000004E 696E67207468617420-
+     2 00000057 68617320746F20676F-
+     2 00000060 206F766572206D6F72-
+     2 00000069 65207468616E206F6E-
+     2 00000072 65206C696E65206F66-
+     2 0000007B 20746865206C697374-
+     2 00000084 696E67             
+     3                                  incbin "case.asm"
+     3 00000087 <bin 150>                ;;; incbin "case.asm"
+     4                                  [list -]
+     4                                   ;;; [list -]
+     5                                  db 1
+     5 0000011D 01                       ;;; db 1
+     6                                  [list +]
+     6                                   ;;; [list +]
+     7                                  db 2
+     7 0000011E 02                       ;;; db 2
+287 bytes
+0102030102030102030102030102030102030102030102030102030102030102
+0301020301020301020301020301020301020301020301020301020374686973
+2069732061206c6f6e6720737472696e6720746861742068617320746f20676f
+206f766572206d6f7265207468616e206f6e65206c696e65206f662074686520
+6c697374696e6774696d657320323020646220312c20322c20330a613a206462
+2027746869732069732061206c6f6e6720737472696e67207468617420686173
+20746f20676f206f766572206d6f7265207468616e206f6e65206c696e65206f
+6620746865206c697374696e67270a696e6362696e2022636173652e61736d22
+0a5b6c697374202d5d0a646220310a5b6c697374202b5d0a646220320a0102
+;;;; -f bin -Lb -Ld -Le -Lf -Lm -Ls -Lw
+case.asm:1: warning: byte exceeds bounds [-w+number-overflow]
+exit code 0
+     1                                  db 1, 256
+     1 00000000 0100                     ;;; db 1, 256
+     1          ******************       warning: byte exceeds bounds [-w+number-overflow]
+     2                                  times 3 dw 1
+     2 00000002 0100<rep 3>              ;;; times 3 dw 1
+8 bytes
+0100010001000100
+;;;; -f bin -Ox
+exit code 0
+     1 00000000 0302                    a: db (b - a) / 100, 2
+     2 00000002 00<rep 12Ah>            times (300 - ($ - a)) db 0
+     3                                  b:
+300 bytes
+0302000000000000000000000000000000000000000000000000000000000000
+0000000000000000000000000000000000000000000000000000000000000000
+0000000000000000000000000000000000000000000000000000000000000000
+0000000000000000000000000000000000000000000000000000000000000000
+0000000000000000000000000000000000000000000000000000000000000000
+0000000000000000000000000000000000000000000000000000000000000000
+0000000000000000000000000000000000000000000000000000000000000000
+0000000000000000000000000000000000000000000000000000000000000000
+0000000000000000000000000000000000000000000000000000000000000000
+000000000000000000000000
+;;;; -f bin
+case.asm:1: error: non-constant argument supplied to TIMES
+exit code 1
+;;;; -f bin
+case.asm:1: error: non-constant argument supplied to TIMES
+exit code 1
+;;;; -f bin
+case.asm: error: unable to find valid values for all labels after 1004 passes; stalled for 1001, giving up.
+exit code 1

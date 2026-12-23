@@ -307,7 +307,11 @@ impl Core<'_> {
                 _ => return Ok(false),
             },
             Directive::D_DEFAULT => return self.set_defaults(value),
-            Directive::D_FLOAT => return Err(self.not_ported("the directive `float'")),
+            Directive::D_FLOAT => {
+                if !self.float.option(value) {
+                    self.nonfatal(bfmt!("unknown 'float' directive: ", value))?;
+                }
+            }
             Directive::D_DOLLARHEX => {
                 if let Some(flag) = self.get_boolean_option(be, value)? {
                     self.globl.dollarhex = flag;

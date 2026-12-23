@@ -1,6 +1,6 @@
 //! The preprocessor. So far it only reads lines and removes comments.
 
-use crate::bytes::bfmt;
+use crate::bytes::{bfmt, from, is_space, upto};
 use crate::directiv::is_blank;
 use crate::error::{ERR_NOFILE, Halt};
 use crate::host::strerror;
@@ -72,6 +72,28 @@ impl Include {
     }
 }
 
+/// Puts directives without brackets into brackets. Macros could do this too, and this
+/// function goes away with the port of the preprocessor.
+fn directive_shim(line: Vec<u8>) -> Vec<u8> {
+    let text = line.trim_ascii();
+    let end = text.iter().position(|&c| is_space(c)).unwrap_or(text.len());
+    let word = upto(text, end).to_ascii_lowercase();
+    let tail = from(text, end).trim_ascii();
+    let (name, value): (&[u8], &[u8]) = match word.as_slice() {
+        b"use16" => (b"bits", b"16"),
+        b"use32" => (b"bits", b"32"),
+        b"use64" => (b"bits", b"64"),
+        b"bits" | b"org" | b"section" | b"segment" | b"default" | b"cpu" | b"global"
+        | b"extern" | b"common" | b"static" | b"required" | b"absolute" | b"float"
+            if !tail.is_empty() && !tail.starts_with(b":") =>
+        {
+            (&word, tail)
+        }
+        _ => return line,
+    };
+    bfmt!("[", name, " ", value, "]")
+}
+
 impl Core<'_> {
     /// Opens the source for a pass.
     pub(crate) fn pp_reset(&mut self, file: &[u8]) -> Result<(), Halt> {
@@ -117,16 +139,16 @@ impl Core<'_> {
             return Ok(None);
         };
         self.list.line(ListType::Read, lineno, &line);
-        if self.cmd.trivial {
-            return Ok(Some(line));
-        }
-        if is_blank(&line) {
-            return Ok(Some(Vec::new()));
-        }
-        if line.contains(&b'%') || line.windows(3).any(|part| part == b"__?") {
+        let line = if self.cmd.trivial {
+            line
+        } else if is_blank(&line) {
+            Vec::new()
+        } else if line.contains(&b'%') || line.windows(3).any(|part| part == b"__?") {
             return Err(self.not_ported("the preprocessor"));
-        }
-        if self.list.option(b'e') {
+        } else {
+            directive_shim(line)
+        };
+        if self.list.option(b'e') && !line.is_empty() {
             let text = bfmt!(" ;;; ", line);
             self.list.line(ListType::Macro, -1, &text);
         }

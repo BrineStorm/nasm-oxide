@@ -1,5 +1,6 @@
 //! The listing file.
 
+use crate::assemble::{OutData, OutKind};
 use crate::bytes::bfmt;
 use crate::error::{ERR_CRITICAL, ERR_FATAL, ERR_MASK, ERR_NOTE, ERR_WARNING, Halt};
 use crate::session::Core;
@@ -214,6 +215,56 @@ impl Listing {
             ListType::Incbin => self.suppress &= !1,
             ListType::Times => self.suppress &= !2,
             _ => self.level = self.level.wrapping_sub(1),
+        }
+    }
+
+    fn address(&mut self, offset: i64, brackets: [char; 2], address: i64, size: u64) {
+        let [open, close] = brackets;
+        let mut text = String::from(open);
+        for byte in address
+            .to_le_bytes()
+            .iter()
+            .zip(0..size)
+            .map(|(byte, _)| byte)
+        {
+            text.push_str(&format!("{byte:02X}"));
+        }
+        text.push(close);
+        self.put(offset, text.as_bytes());
+    }
+
+    /// Shows data on the way to the output. Without bytes only their count is shown.
+    pub(crate) fn output(&mut self, data: &OutData, bytes: Option<&[u8]>) {
+        if self.file.is_none() || self.suppress != 0 || self.user_nolist {
+            return;
+        }
+        let size = data.size;
+        let offset = data.loc.offset;
+        let short = usize::try_from(size).unwrap_or(usize::MAX);
+        match data.kind {
+            OutKind::Zero if size > 16 => self.size(offset, "zero", size),
+            OutKind::Raw if size == 0 => {
+                if self.data.is_empty() {
+                    self.offset = offset as i32;
+                }
+            }
+            OutKind::Raw | OutKind::Zero => {
+                let Some(bytes) = bytes else {
+                    return self.size(offset, "len", size);
+                };
+                let mut offset = offset;
+                for byte in bytes {
+                    self.put(offset, format!("{byte:02X}").as_bytes());
+                    offset = offset.wrapping_add(1);
+                }
+            }
+            OutKind::Address => self.address(offset, ['[', ']'], data.toffset, size),
+            OutKind::Relative => self.address(offset, ['(', ')'], data.toffset, size),
+            OutKind::Segment => {
+                self.put(offset, &bfmt!("[", b"ss".repeat(short.min(8)), "]"));
+            }
+            OutKind::Reserve if size > 8 => self.size(offset, "res", size),
+            OutKind::Reserve => self.put(offset, &b"??".repeat(short)),
         }
     }
 

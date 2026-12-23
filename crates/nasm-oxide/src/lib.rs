@@ -12,6 +12,7 @@
     )
 )]
 
+mod assemble;
 mod bytes;
 mod cmdline;
 mod ctype;
@@ -19,14 +20,17 @@ mod directiv;
 mod error;
 mod eval;
 mod exprlib;
+mod floats;
 mod generated;
 mod help;
 mod host;
+mod insn;
 mod labels;
 mod limits;
 mod listing;
 mod numstr;
 mod output;
+mod parser;
 mod path;
 mod pragma;
 mod preproc;

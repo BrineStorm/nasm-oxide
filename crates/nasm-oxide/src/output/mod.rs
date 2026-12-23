@@ -1,10 +1,13 @@
 //! Formats of the output.
 
-use crate::bytes::bfmt;
+use crate::assemble::Legacy;
 use crate::error::Halt;
 use crate::generated::directives::Directive;
 use crate::labels::LabelType;
 use crate::session::Core;
+use bin::{Bin, BinKind};
+
+mod bin;
 
 /// A format of debug information.
 #[derive(Debug, PartialEq, Eq)]
@@ -76,6 +79,9 @@ pub(crate) trait Backend {
     }
 
     fn symdef(&mut self, cx: &mut Core, symbol: &Symbol) -> Result<(), Halt>;
+
+    /// Adds data to a segment.
+    fn output(&mut self, cx: &mut Core, data: &Legacy) -> Result<(), Halt>;
 
     /// Returns the segment with this name, or [`NO_SEG`](crate::exprlib::NO_SEG). Without a
     /// name this is the segment where a pass starts.
@@ -355,60 +361,26 @@ pub(crate) fn dfmt_list() -> String {
     text
 }
 
-/// Raw bytes. Empty files are all that it writes so far.
-#[derive(Default)]
-struct Bin {
-    /// The segment of the start of `.text` in the file.
-    start_index: i32,
-    /// The segment of the start of `.text` in memory.
-    vstart_index: i32,
-}
+impl Core<'_> {
+    /// Makes room in a buffer that the source can make as large as it wants.
+    fn reserve(&mut self, buffer: &mut Vec<u8>, size: u64) -> Result<usize, Halt> {
+        let size = usize::try_from(size).ok();
+        match size.filter(|&size| buffer.try_reserve(size).is_ok()) {
+            Some(size) => Ok(buffer.len().wrapping_add(size)),
+            None => Err(self.fatal("out of memory!")),
+        }
+    }
 
-impl Backend for Bin {
-    fn init(&mut self, cx: &mut Core) -> Result<(), Halt> {
-        self.start_index = cx.seg_alloc();
-        self.vstart_index = cx.seg_alloc();
+    pub(crate) fn append(&mut self, buffer: &mut Vec<u8>, bytes: &[u8]) -> Result<(), Halt> {
+        self.reserve(buffer, bytes.len() as u64)?;
+        buffer.extend_from_slice(bytes);
         Ok(())
     }
 
-    fn symdef(&mut self, cx: &mut Core, symbol: &Symbol) -> Result<(), Halt> {
-        let name = &symbol.name;
-        if symbol.special.is_some() {
-            cx.nonfatal("binary format does not support any special symbol types")
-        } else if name.starts_with(b"..") && name.get(2) != Some(&b'@') {
-            cx.nonfatal(bfmt!("unrecognised special symbol `", name, "'"))
-        } else if symbol.kind == SymbolKind::Common {
-            cx.nonfatal("binary output format does not support common variables")
-        } else {
-            // The map file needs the labels when it is ported.
-            Ok(())
-        }
-    }
-
-    fn section(&mut self, cx: &mut Core, name: Option<&[u8]>, bits: &mut u8) -> Result<i32, Halt> {
-        if name.is_some() {
-            return Err(cx.not_ported("sections in this output format"));
-        }
-        *bits = 16;
-        Ok(self.vstart_index)
-    }
-
-    fn directive(
-        &mut self,
-        cx: &mut Core,
-        directive: Directive,
-        value: Option<&[u8]>,
-    ) -> Result<DirResult, Halt> {
-        match (directive, value) {
-            (Directive::D_ORG | Directive::D_MAP, None) => Ok(DirResult::Ok),
-            (Directive::D_ORG | Directive::D_MAP, _) => {
-                Err(cx.not_ported("directives of this output format"))
-            }
-            _ => Ok(DirResult::Unknown),
-        }
-    }
-
-    fn cleanup(&mut self, _cx: &mut Core) -> Result<(), Halt> {
+    /// Adds zeros.
+    pub(crate) fn grow(&mut self, buffer: &mut Vec<u8>, size: u64) -> Result<(), Halt> {
+        let end = self.reserve(buffer, size)?;
+        buffer.resize(end, 0);
         Ok(())
     }
 }
@@ -416,7 +388,9 @@ impl Backend for Bin {
 /// The writer of a format, if it is ported.
 pub(crate) fn backend(ofmt: &Ofmt) -> Option<Box<dyn Backend>> {
     match ofmt.shortname {
-        "bin" => Some(Box::<Bin>::default()),
+        "bin" => Some(Box::new(Bin::new(BinKind::Bin))),
+        "ith" => Some(Box::new(Bin::new(BinKind::Ith))),
+        "srec" => Some(Box::new(Bin::new(BinKind::Srec))),
         _ => None,
     }
 }

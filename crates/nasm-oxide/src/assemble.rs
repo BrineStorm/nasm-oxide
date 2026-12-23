@@ -1,0 +1,682 @@
+//! From parsed lines to bytes in the output.
+
+use crate::bytes::bfmt;
+use crate::error::{ERR_PASS2, Halt};
+use crate::eval::OPFLAG_SIMPLE;
+use crate::exprlib::{NO_SEG, SEG_ABS};
+use crate::generated::opcodes::{I_EQU, I_INCBIN};
+use crate::generated::warnings::{
+    WARN_NUMBER_OVERFLOW, WARN_RELOC_ABS_BYTE, WARN_RELOC_ABS_DWORD, WARN_RELOC_ABS_QWORD,
+    WARN_RELOC_ABS_WORD, WARN_RELOC_REL_BYTE, WARN_RELOC_REL_DWORD, WARN_RELOC_REL_QWORD,
+    WARN_RELOC_REL_WORD, WARN_ZEXT_RELOC,
+};
+use crate::insn::{ExtNum, ExtOp, ExtValue, Insn, element_bytes};
+use crate::listing::ListType;
+use crate::output::Backend;
+use crate::session::{Core, Location, Pass};
+use crate::x86::opflags::{COLON, IMMEDIATE};
+use crate::x86::tables::I_NONE;
+
+const ZERO_BUF_SIZE: usize = 65536;
+static ZERO_BUFFER: [u8; ZERO_BUF_SIZE] = [0; ZERO_BUF_SIZE];
+
+/// Any value that fits as signed or unsigned.
+pub(crate) const OUT_WRAP: u32 = 0;
+pub(crate) const OUT_SIGNED: u32 = 1;
+pub(crate) const OUT_UNSIGNED: u32 = 2;
+const OUT_SIGNMASK: u32 = 3;
+pub(crate) const OUT_NOWARN: u32 = 4;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum OutKind {
+    Raw,
+    Zero,
+    Reserve,
+    Address,
+    /// An address minus the place of the end of the instruction.
+    Relative,
+    Segment,
+}
+
+/// Data on the way to the output.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct OutData {
+    pub(crate) loc: Location,
+    pub(crate) kind: OutKind,
+    pub(crate) flags: u32,
+    /// The length of the instruction, and how much of it is out already.
+    pub(crate) inslen: i64,
+    pub(crate) insoffs: i64,
+    pub(crate) bits: u8,
+    pub(crate) size: u64,
+    pub(crate) toffset: i64,
+    pub(crate) tsegment: i32,
+    pub(crate) twrt: i32,
+    /// The place that relative addresses count from.
+    pub(crate) relbase: i64,
+    /// The name of the value in warnings.
+    pub(crate) what: Option<&'static str>,
+}
+
+/// What a format does with data.
+#[derive(Clone, Copy, Debug)]
+pub(crate) enum LegacyKind<'a> {
+    Raw(&'a [u8]),
+    Reserve,
+    Address {
+        signed: bool,
+    },
+    /// The distance from the address to the end of the instruction.
+    Relative {
+        distance: i64,
+    },
+}
+
+/// Data in the form that formats take.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Legacy<'a> {
+    /// The segment to write to.
+    pub(crate) segto: i32,
+    pub(crate) kind: LegacyKind<'a>,
+    pub(crate) size: u64,
+    pub(crate) address: i64,
+    pub(crate) segment: i32,
+    pub(crate) wrt: i32,
+}
+
+fn overflow_signed(value: i64, bytes: u64) -> bool {
+    let shift = 64u32.saturating_sub((bytes as u32).wrapping_shl(3));
+    bytes < 8 && value.wrapping_shl(shift).wrapping_shr(shift) != value
+}
+
+fn overflow_unsigned(value: i64, bytes: u64) -> bool {
+    bytes < 8
+        && value
+            .cast_unsigned()
+            .wrapping_shr((bytes as u32).wrapping_shl(3))
+            != 0
+}
+
+/// Whether a value fits neither as signed nor as unsigned.
+pub(crate) fn overflow_general(value: i64, bytes: u64) -> bool {
+    overflow_unsigned(value, bytes) && overflow_unsigned(value.wrapping_neg(), bytes)
+}
+
+fn size_name(size: u64) -> &'static str {
+    match size {
+        1 => "byte",
+        2 => "word",
+        4 => "dword",
+        8 => "qword",
+        10 => "tword",
+        16 => "oword",
+        32 => "yword",
+        64 => "zword",
+        _ => "???",
+    }
+}
+
+/// How many zeros follow `len` bytes in elements of this size.
+fn pad_bytes(len: usize, elem: i32) -> usize {
+    let elem = usize::try_from(elem).unwrap_or(1);
+    match len.checked_rem(elem) {
+        None | Some(0) => 0,
+        Some(partial) => elem.wrapping_sub(partial),
+    }
+}
+
+/// The offset and the length that the parameters of `INCBIN` select in a file.
+fn incbin_part(insn: &Insn, size: usize) -> (i64, i64) {
+    let number = |index: usize| match insn.eops.get(index) {
+        Some(ExtOp {
+            value: ExtValue::Number(ExtNum { offset, .. }),
+            ..
+        }) => Some(*offset),
+        _ => None,
+    };
+    let size = i64::try_from(size).unwrap_or(i64::MAX);
+    let Some(base) = number(1) else {
+        return (0, size);
+    };
+    if base >= size {
+        return (base, 0);
+    }
+    let rest = size.wrapping_sub(base);
+    (base, number(2).map_or(rest, |limit| rest.min(limit)))
+}
+
+fn incbin_name(insn: &Insn) -> Vec<u8> {
+    match insn.eops.first() {
+        Some(ExtOp {
+            value: ExtValue::Text(name),
+            ..
+        }) => name.clone(),
+        _ => Vec::new(),
+    }
+}
+
+impl OutData {
+    pub(crate) fn new(insn: &Insn) -> OutData {
+        OutData {
+            loc: insn.loc,
+            kind: OutKind::Raw,
+            flags: 0,
+            inslen: 0,
+            insoffs: 0,
+            bits: insn.bits,
+            size: 0,
+            toffset: 0,
+            tsegment: 0,
+            twrt: 0,
+            relbase: 0,
+            what: None,
+        }
+    }
+
+    fn advance(&mut self, size: u64) {
+        self.loc.offset = self.loc.offset.wrapping_add(size.cast_signed());
+        self.insoffs = self.insoffs.wrapping_add(size.cast_signed());
+    }
+
+    fn legacy<'a>(&self, bytes: &'a [u8]) -> Legacy<'a> {
+        let (mut segment, mut wrt) = (self.tsegment, self.twrt);
+        let signed = self.flags & OUT_SIGNED != 0;
+        let kind = match self.kind {
+            OutKind::Address => LegacyKind::Address { signed },
+            OutKind::Segment => {
+                if segment != NO_SEG && segment < SEG_ABS {
+                    segment |= 1;
+                }
+                LegacyKind::Address { signed }
+            }
+            OutKind::Relative => LegacyKind::Relative {
+                distance: self.relbase.wrapping_sub(self.loc.offset),
+            },
+            OutKind::Raw | OutKind::Zero | OutKind::Reserve => {
+                (segment, wrt) = (NO_SEG, NO_SEG);
+                if self.kind == OutKind::Reserve {
+                    LegacyKind::Reserve
+                } else {
+                    LegacyKind::Raw(bytes)
+                }
+            }
+        };
+        Legacy {
+            segto: self.loc.segment,
+            kind,
+            size: self.size,
+            address: self.toffset,
+            segment,
+            wrt,
+        }
+    }
+}
+
+impl Core<'_> {
+    pub(crate) fn warn_overflow(
+        &mut self,
+        size: u64,
+        prefix: &str,
+        suffix: &str,
+    ) -> Result<(), Halt> {
+        let before = if prefix.is_empty() { "" } else { " " };
+        let after = if suffix.is_empty() { "" } else { " " };
+        let name = size_name(size);
+        let msg = bfmt!(prefix, before, name, after, suffix, " exceeds bounds");
+        self.warn(WARN_NUMBER_OVERFLOW | ERR_PASS2, msg)
+    }
+
+    fn warn_overflow_out(&mut self, value: i64, data: &OutData) -> Result<(), Halt> {
+        let size = data.size;
+        let (prefix, wrong) = if data.flags & OUT_NOWARN != 0 {
+            return Ok(());
+        } else if data.flags & OUT_SIGNED != 0 {
+            ("signed", overflow_signed(value, size))
+        } else if data.flags & OUT_UNSIGNED != 0 {
+            ("unsigned", overflow_unsigned(value, size))
+        } else {
+            ("", overflow_general(value, size))
+        };
+        if wrong {
+            self.warn_overflow(size, prefix, data.what.unwrap_or(""))?;
+        }
+        Ok(())
+    }
+
+    /// Sends data to the listing and to the output. Raw data comes in `bytes`.
+    pub(crate) fn out(
+        &mut self,
+        be: &mut dyn Backend,
+        data: &mut OutData,
+        bytes: &[u8],
+    ) -> Result<(), Halt> {
+        if data.size == 0 {
+            return Ok(());
+        }
+        let real_size = data.size;
+        let mut bytes = bytes;
+        let value;
+        // The most bytes that an address may have.
+        let mut amax = u64::MAX;
+        match data.kind {
+            OutKind::Address | OutKind::Relative => {
+                let relative = data.kind == OutKind::Relative;
+                let (address, fixed) = if relative {
+                    (data.toffset.wrapping_sub(data.relbase), data.loc.segment)
+                } else {
+                    (data.toffset, NO_SEG)
+                };
+                if data.tsegment == fixed && data.twrt == NO_SEG {
+                    if data.size >= u64::from(data.bits >> 3) {
+                        // Addresses wrap around in modes with few bits.
+                        data.flags &= !OUT_SIGNMASK;
+                    }
+                    self.warn_overflow_out(address, data)?;
+                    value = address.to_le_bytes();
+                    let size = usize::try_from(data.size).unwrap_or(usize::MAX);
+                    bytes = value.get(..size).unwrap_or(&value);
+                    data.kind = OutKind::Raw;
+                } else {
+                    amax = u64::from(self.cmd.ofmt.maxbits >> 3);
+                    let class = match (data.size, relative) {
+                        (1, false) => WARN_RELOC_ABS_BYTE,
+                        (2, false) => WARN_RELOC_ABS_WORD,
+                        (4, false) => WARN_RELOC_ABS_DWORD,
+                        (_, false) => WARN_RELOC_ABS_QWORD,
+                        (1, true) => WARN_RELOC_REL_BYTE,
+                        (2, true) => WARN_RELOC_REL_WORD,
+                        (4, true) => WARN_RELOC_REL_DWORD,
+                        (_, true) => WARN_RELOC_REL_QWORD,
+                    };
+                    let kind = if relative { "relative" } else { "absolute" };
+                    let bits = data.size.wrapping_shl(3);
+                    let msg = bfmt!(bits, "-bit ", kind, " section-crossing relocation");
+                    self.warn(class, msg)?;
+                }
+            }
+            OutKind::Segment => amax = 2,
+            OutKind::Raw | OutKind::Zero | OutKind::Reserve => {}
+        }
+
+        let mut zeropad = 0;
+        if data.size > amax {
+            let bits = data.size.wrapping_shl(3);
+            if data.kind == OutKind::Relative || data.flags & OUT_SIGNED != 0 {
+                let format = self.cmd.ofmt.shortname;
+                self.nonfatal(bfmt!(
+                    bits,
+                    "-bit signed relocation unsupported by output format ",
+                    format
+                ))?;
+            } else {
+                let kind = if data.kind == OutKind::Segment {
+                    "segment"
+                } else {
+                    "unsigned"
+                };
+                let kept = amax.wrapping_shl(3);
+                self.warn(
+                    WARN_ZEXT_RELOC,
+                    bfmt!(
+                        bits,
+                        "-bit ",
+                        kind,
+                        " relocation zero-extended from ",
+                        kept,
+                        " bits"
+                    ),
+                )?;
+            }
+            zeropad = data.size.wrapping_sub(amax);
+            data.size = amax;
+        }
+        if data.kind == OutKind::Zero {
+            bytes = usize::try_from(data.size)
+                .ok()
+                .and_then(|size| ZERO_BUFFER.get(..size))
+                .unwrap_or(&ZERO_BUFFER);
+        }
+        self.list.output(data, Some(bytes));
+
+        if data.loc.segment != NO_SEG {
+            const CHUNK: u64 = ZERO_BUF_SIZE as u64;
+            let mut size = data.size;
+            while data.kind == OutKind::Zero && size > CHUNK {
+                data.size = CHUNK;
+                be.output(self, &data.legacy(&ZERO_BUFFER))?;
+                size = size.wrapping_sub(CHUNK);
+                data.advance(CHUNK);
+            }
+            data.size = size;
+            if data.kind == OutKind::Zero {
+                bytes = bytes.get(..size as usize).unwrap_or(bytes);
+            }
+            be.output(self, &data.legacy(bytes))?;
+        } else if data.kind != OutKind::Reserve {
+            self.nonfatal("attempt to assemble code in [ABSOLUTE] space")?;
+        }
+        data.advance(data.size);
+
+        if let Some(zeros) = ZERO_BUFFER.get(..zeropad as usize)
+            && zeropad != 0
+        {
+            data.kind = OutKind::Zero;
+            data.size = zeropad;
+            self.list.output(data, Some(zeros));
+            be.output(self, &data.legacy(zeros))?;
+            data.advance(zeropad);
+        }
+        data.size = real_size;
+        data.what = None;
+        Ok(())
+    }
+
+    pub(crate) fn out_raw(
+        &mut self,
+        be: &mut dyn Backend,
+        data: &mut OutData,
+        bytes: &[u8],
+    ) -> Result<(), Halt> {
+        data.kind = OutKind::Raw;
+        data.size = bytes.len() as u64;
+        self.out(be, data, bytes)
+    }
+
+    pub(crate) fn out_reserve(
+        &mut self,
+        be: &mut dyn Backend,
+        data: &mut OutData,
+        size: u64,
+    ) -> Result<(), Halt> {
+        data.kind = OutKind::Reserve;
+        data.size = size;
+        self.out(be, data, &[])
+    }
+
+    fn out_eops(
+        &mut self,
+        be: &mut dyn Backend,
+        data: &mut OutData,
+        eops: &[ExtOp],
+    ) -> Result<(), Halt> {
+        for eop in eops {
+            let elem = u64::try_from(eop.elem).unwrap_or(0);
+            match &eop.value {
+                ExtValue::Nothing => {}
+                // Repeating nothing would only take time.
+                ExtValue::Group(group) if group.is_empty() => {}
+                ExtValue::Group(group) => {
+                    for _ in 0..eop.dup {
+                        self.out_eops(be, data, group)?;
+                    }
+                }
+                ExtValue::Number(_) if elem > 8 => {
+                    let bits = eop.elem.wrapping_shl(3);
+                    self.nonfatal(bfmt!("integer supplied as ", bits, "-bit data"))?;
+                }
+                ExtValue::Number(number) => {
+                    for _ in 0..eop.dup {
+                        data.insoffs = 0;
+                        data.inslen = i64::from(eop.elem);
+                        data.size = elem;
+                        data.tsegment = number.segment;
+                        data.toffset = number.offset;
+                        data.twrt = number.wrt;
+                        data.relbase = 0;
+                        data.flags = OUT_WRAP;
+                        data.kind = if number.segment != NO_SEG && number.segment & 1 != 0 {
+                            data.flags = OUT_UNSIGNED;
+                            OutKind::Segment
+                        } else if number.relative {
+                            OutKind::Relative
+                        } else {
+                            OutKind::Address
+                        };
+                        self.out(be, data, &[])?;
+                    }
+                }
+                ExtValue::Text(text) | ExtValue::Made(text) | ExtValue::Float(text) => {
+                    let pad = pad_bytes(text.len(), eop.elem);
+                    let zeros = ZERO_BUFFER.get(..pad).unwrap_or_default();
+                    if text.is_empty() {
+                        continue;
+                    }
+                    for _ in 0..eop.dup {
+                        data.insoffs = 0;
+                        data.inslen = text.len().wrapping_add(pad) as i64;
+                        self.out_raw(be, data, text)?;
+                        self.out_raw(be, data, zeros)?;
+                    }
+                }
+                ExtValue::Reserve => {
+                    let size = eop.dup.wrapping_mul(elem);
+                    data.insoffs = 0;
+                    data.inslen = size.cast_signed();
+                    self.out_reserve(be, data, size)?;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn out_incbin(
+        &mut self,
+        be: &mut dyn Backend,
+        data: &mut OutData,
+        insn: &mut Insn,
+    ) -> Result<(), Halt> {
+        let times = std::mem::replace(&mut insn.times, 1);
+        if times == 0 {
+            return Ok(());
+        }
+        let name = incbin_name(insn);
+        let Ok(contents) = self.host.read(&name) else {
+            return self.nonfatal(bfmt!("`incbin': unable to open file `", name, "'"));
+        };
+        let (base, len) = incbin_part(insn, contents.len());
+        self.list.set_offset(data.loc.offset.cast_unsigned());
+        if len == 0 {
+            return Ok(());
+        }
+        let Ok(size) = usize::try_from(len) else {
+            // No buffer can have this size.
+            return Err(self.fatal("out of memory!"));
+        };
+        let part = usize::try_from(base).ok();
+        let part = part.and_then(|base| contents.get(base..)?.get(..size));
+        for number in 0..times {
+            data.insoffs = 0;
+            data.inslen = 0;
+            self.list.uplevel(ListType::Incbin, len);
+            if let Some(part) = part {
+                self.out_raw(be, data, part)?;
+            } else {
+                self.nonfatal(bfmt!("`incbin': unable to seek on file `", name, "'"))?;
+            }
+            self.list.downlevel(ListType::Incbin);
+            if part.is_none() {
+                break;
+            }
+            if number == 0 && times > 1 {
+                self.list.uplevel(ListType::Times, i64::from(times));
+            }
+        }
+        if part.is_some() && times > 1 {
+            self.list.downlevel(ListType::Times);
+        }
+        Ok(())
+    }
+
+    /// `RESB` and the like without prefixes. Returns the size, with `TIMES` in it.
+    fn reserved_size(&mut self, insn: &mut Insn) -> Result<i64, Halt> {
+        let op = insn.operand(0);
+        let plain = insn.prefixes.iter().all(|&prefix| prefix == 0);
+        let known = op.segment == NO_SEG && op.wrt == NO_SEG && op.opflags == OPFLAG_SIMPLE;
+        if !insn.opcode.is_resb() || !plain || insn.operands != 1 || !known {
+            return Err(self.not_ported("instructions"));
+        }
+        let times = i64::from(std::mem::replace(&mut insn.times, 1));
+        let elem = i64::from(element_bytes(insn.opcode));
+        Ok(op.offset.wrapping_mul(elem).wrapping_mul(times))
+    }
+
+    /// Writes an instruction in the last pass and returns its size.
+    fn assemble(&mut self, be: &mut dyn Backend, insn: &mut Insn) -> Result<i64, Halt> {
+        let start = insn.loc.offset;
+        let mut data = OutData::new(insn);
+        if insn.opcode == I_NONE {
+            return Ok(0);
+        } else if insn.opcode.is_db() {
+            self.out_eops(be, &mut data, &insn.eops)?;
+        } else if insn.opcode == I_INCBIN {
+            self.out_incbin(be, &mut data, insn)?;
+        } else if insn.opcode != I_EQU {
+            let size = self.reserved_size(insn)?;
+            if size <= 0 {
+                return Ok(0);
+            }
+            data.inslen = size;
+            self.out_reserve(be, &mut data, size.cast_unsigned())?;
+        }
+        Ok(data.loc.offset.wrapping_sub(start))
+    }
+
+    fn define_equ(&mut self, be: &mut dyn Backend, insn: &Insn) -> Result<(), Halt> {
+        let Some(label) = &insn.label else {
+            return self.nonfatal("EQU not preceded by label");
+        };
+        let (first, second) = (insn.operand(0), insn.operand(1));
+        let absolute = |op: &crate::insn::Operand| {
+            op.kind & IMMEDIATE != 0 && op.segment == NO_SEG && op.wrt == NO_SEG
+        };
+        if insn.operands == 1 && first.kind & IMMEDIATE != 0 && first.wrt == NO_SEG {
+            self.define_label(be, label, first.segment, first.offset, false)
+        } else if insn.operands == 2
+            && first.kind & COLON != 0
+            && absolute(&first)
+            && absolute(&second)
+        {
+            let segment = first.offset as i32 | SEG_ABS;
+            self.define_label(be, label, segment, second.offset, false)
+        } else {
+            self.nonfatal("bad syntax for EQU")
+        }
+    }
+
+    fn eops_size(&mut self, eops: &[ExtOp]) -> Result<i64, Halt> {
+        let mut size = 0i64;
+        for eop in eops {
+            let one = match &eop.value {
+                ExtValue::Nothing => 0,
+                ExtValue::Group(group) => self.eops_size(group)?,
+                ExtValue::Text(text) | ExtValue::Made(text) | ExtValue::Float(text) => {
+                    text.len().wrapping_add(pad_bytes(text.len(), eop.elem)) as i64
+                }
+                ExtValue::Number(number) => {
+                    let elem = u64::try_from(eop.elem).unwrap_or(0);
+                    if overflow_general(number.offset, elem) {
+                        self.warn_overflow(elem, "", "")?;
+                    }
+                    i64::from(eop.elem)
+                }
+                ExtValue::Reserve => i64::from(eop.elem),
+            };
+            size = size.wrapping_add(eop.dup.cast_signed().wrapping_mul(one));
+        }
+        Ok(size)
+    }
+
+    /// The size of an instruction before the last pass, negative for a wrong instruction.
+    fn insn_size(&mut self, be: &mut dyn Backend, insn: &mut Insn) -> Result<i64, Halt> {
+        if insn.opcode == I_NONE {
+            Ok(0)
+        } else if insn.opcode == I_EQU {
+            self.define_equ(be, insn)?;
+            Ok(0)
+        } else if insn.opcode.is_db() {
+            self.eops_size(&insn.eops)
+        } else if insn.opcode == I_INCBIN {
+            let name = incbin_name(insn);
+            let Ok(contents) = self.host.read(&name) else {
+                let msg = bfmt!("`incbin': unable to get length of file `", name, "'");
+                self.nonfatal(msg)?;
+                return Ok(0);
+            };
+            let (_, len) = incbin_part(insn, contents.len());
+            let times = std::mem::replace(&mut insn.times, 1);
+            Ok(len.wrapping_mul(i64::from(times)))
+        } else {
+            self.reserved_size(insn)
+        }
+    }
+
+    fn list_nonfinal_pass(&mut self, start: i64) {
+        if !self.list.option(b'p') {
+            return;
+        }
+        let mut data = OutData::new(&Insn::new(self.location, 0, 0));
+        data.size = self.location.offset.wrapping_sub(start).cast_unsigned();
+        data.loc.offset = start;
+        self.list.output(&data, None);
+    }
+
+    fn process_times(&mut self, be: &mut dyn Backend, insn: &Insn) -> Result<(), Halt> {
+        let start = self.location.offset;
+        let last = self.pass == Pass::Final;
+        let mut times = insn.times;
+        let mut first = true;
+        while times > 0 {
+            let mut copy = insn.clone();
+            copy.loc = self.location;
+            copy.times = times;
+            let size = if last {
+                self.assemble(be, &mut copy)?
+            } else {
+                self.insn_size(be, &mut copy)?
+            };
+            if size < 0 {
+                break;
+            }
+            self.increment_offset(size);
+            times = copy.times.wrapping_sub(1);
+            if last && first && times > 0 {
+                self.list.uplevel(ListType::Times, i64::from(copy.times));
+                first = false;
+            }
+        }
+        if !first {
+            self.list.downlevel(ListType::Times);
+        }
+        if !last {
+            self.list_nonfinal_pass(start);
+        }
+        Ok(())
+    }
+
+    pub(crate) fn process_insn(
+        &mut self,
+        be: &mut dyn Backend,
+        mut insn: Insn,
+    ) -> Result<(), Halt> {
+        match insn.times {
+            1 => {
+                insn.loc = self.location;
+                let start = insn.loc.offset;
+                if self.pass == Pass::Final {
+                    let size = self.assemble(be, &mut insn)?;
+                    self.increment_offset(size);
+                } else {
+                    let size = self.insn_size(be, &mut insn)?;
+                    if size >= 0 {
+                        self.increment_offset(size);
+                        self.list_nonfinal_pass(start);
+                    }
+                }
+                Ok(())
+            }
+            0 => Ok(()),
+            times if times > 0 => self.process_times(be, &insn),
+            times => self.nonfatalf(ERR_PASS2, bfmt!("TIMES value ", times, " is negative")),
+        }
+    }
+}

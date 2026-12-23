@@ -1,0 +1,3987 @@
+;;;; -f bin -Ox
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 ??<rep 3h>              times 3 db ?
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+4 bytes
+01000000
+;;;; -f bin
+case.asm:2: error: no 256-bit floating-point format supported
+exit code 1
+;;;; -f bin -w+all
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4                                  dq tword ''
+1 bytes
+01
+;;;; -f bin -w+all
+case.asm:4: error: `~' operator may only be applied to scalar values
+exit code 1
+;;;; -f bin -O0
+case.asm:1: error: integer supplied as 256-bit data
+case.asm:2: error: label `a' changed during code generation (offset 0x20 -> 0x0) [-w+error=label-redef-late]
+case.asm:3: error: label `b' changed during code generation (offset 0x20 -> 0x0) [-w+error=label-redef-late]
+exit code 1
+     1                                  dy 0x1
+     1          ******************       error: integer supplied as 256-bit data
+     2                                  a:
+     2          ******************       error: label `a' changed during code generation (offset 0x20 -> 0x0) [-w+error=label-redef-late]
+     3 00000000 01                      b db 1
+     3          ******************       error: label `b' changed during code generation (offset 0x20 -> 0x0) [-w+error=label-redef-late]
+     4                                  cc equ 7
+;;;; -f bin -Ox
+case.asm:1: error: expecting `)'
+case.asm:3: error: expression syntax error
+exit code 1
+;;;; -f bin -Ox
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -f bin -Ox
+case.asm:4: error: integer supplied as 128-bit data
+case.asm:4: error: integer supplied as 128-bit data
+case.asm:5: error: integer supplied as 256-bit data
+exit code 1
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4                                  do 0o321216401152635373255, 11112
+     4          ******************       error: integer supplied as 128-bit data
+     4          ******************       error: integer supplied as 128-bit data
+     5 00000001 637979786178307831-     dy `cyyxax0x1[x`, 52
+     5 0000000A 5B7800000000000000-
+     5 00000013 000000000000000000-
+     5 0000001C 0000000000         
+     5          ******************       error: integer supplied as 256-bit data
+     6                                  [bits 16]
+     7                                  [bits 64]
+;;;; -f bin -Ox
+exit code 0
+     1                                  [bits 64]
+     2                                  a:
+     3 00000000 01                      b db 1
+     4                                  cc equ 7
+1 bytes
+01
+;;;; -f bin -w+all
+case.asm:4: error: integer supplied as 128-bit data
+case.asm:4: error: integer supplied as 128-bit data
+case.asm:4: error: integer supplied as 128-bit data
+case.asm:4: error: integer supplied as 128-bit data
+case.asm:4: error: integer supplied as 128-bit data
+case.asm:4: error: integer supplied as 128-bit data
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 1
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 220EB87BF08BA85897-     do 3 dup (0x4d, 14323714196066669746, -0.8518027e-3), ?
+     4          ******************       error: integer supplied as 128-bit data
+     4          ******************       error: integer supplied as 128-bit data
+     4 0000000A C4E90597BEF4BF220E-
+     4          ******************       error: integer supplied as 128-bit data
+     4          ******************       error: integer supplied as 128-bit data
+     4 00000013 B87BF08BA85897C4E9-
+     4 0000001C 0597BEF4BF220EB87B-
+     4          ******************       error: integer supplied as 128-bit data
+     4          ******************       error: integer supplied as 128-bit data
+     4 00000025 F08BA85897C4E90597-
+     4 0000002E BEF4BF<res 10h>    
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+;;;; -f bin
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 <res 10h>65858815-      do ?, tword 0xe.3ceaf4915888564e8p59, 5.73336e3666
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     4 00000015 49AFCEE33D407ABDCA-
+     4 0000001E 59ECCB26CF4AFA78FA-
+     4 00000027 1EA2936F           
+43 bytes
+01000000000000000000000000000000006585881549afcee33d407abdca59ec
+cb26cf4afa78fa1ea2936f
+;;;; -f bin
+case.asm:4: error: expression syntax error
+exit code 1
+;;;; -f bin -Ox
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4                                  resd 0
+1 bytes
+01
+;;;; -f bin
+case.asm:2: error: expression syntax error
+exit code 1
+;;;; -f bin -w+all
+exit code 0
+     1                                  [bits 64]
+     2                                  a:
+     3 00000000 01                      b db 1
+     4                                  cc equ 7
+1 bytes
+01
+;;;; -f bin -w+all
+case.asm:4: error: expression syntax error
+exit code 1
+;;;; -f bin
+case.asm:4: error: expression syntax error
+exit code 1
+;;;; -f bin -w+all
+case.asm:2: error: integer supplied as 80-bit data
+case.asm:2: error: integer supplied as 80-bit data
+case.asm:3: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:5: error: label `a' changed during code generation (offset 0x30 -> 0x1c) [-w+error=label-redef-late]
+case.asm:6: error: label `b' changed during code generation (offset 0x30 -> 0x1c) [-w+error=label-redef-late]
+exit code 1
+     1                                  [bits 64]
+     2                                  dt $ - $$, (0b1001111110010011)
+     2          ******************       error: integer supplied as 80-bit data
+     2          ******************       error: integer supplied as 80-bit data
+     3 00000000 <res 14h>               rest 2
+     3          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     4 00000014 2E00000000000000        dq 0b101110
+     5                                  a:
+     5          ******************       error: label `a' changed during code generation (offset 0x30 -> 0x1c) [-w+error=label-redef-late]
+     6 0000001C 01                      b db 1
+     6          ******************       error: label `b' changed during code generation (offset 0x30 -> 0x1c) [-w+error=label-redef-late]
+     7                                  cc equ 7
+;;;; -f bin -O0
+exit code 0
+     1 00000000 07                      db 7d
+     2                                  a:
+     3 00000001 01                      b db 1
+     4                                  cc equ 7
+2 bytes
+0701
+;;;; -f bin -Ox
+exit code 0
+     1                                  dw %()
+     2 00000000 5D0000000000000000-     dt "]", byte `;b; b(`
+     2 00000009 003B623B206228     
+     3                                  [float near]
+     4                                  a:
+     5 00000010 01                      b db 1
+     6                                  cc equ 7
+17 bytes
+5d0000000000000000003b623b20622801
+;;;; -f bin -Ox
+exit code 0
+     1                                  [float default]
+     2                                  a:
+     3 00000000 01                      b db 1
+     4                                  cc equ 7
+1 bytes
+01
+;;;; -f bin -O0
+case.asm:1: error: no 256-bit floating-point format supported
+exit code 1
+;;;; -f bin -Ox
+exit code 0
+     1                                  [bits 32]
+     2                                  a:
+     3 00000000 01                      b db 1
+     4                                  cc equ 7
+1 bytes
+01
+;;;; -f bin -Ox
+case.asm:2: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 (0700000000000000)-     dq cc - $, 3 dup (27246d)
+     1 00000008 6E6A0000000000006E-
+     1 00000011 6A0000000000006E6A-
+     1 0000001A 000000000000       
+     2 00000020 <res 20h>               dy ?
+     2          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     3                                  [float nodaz]
+     4 00000040 ????????????????        resd 2
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     5                                  a:
+     6 00000048 01                      b db 1
+     7                                  cc equ 7
+73 bytes
+07000000000000006e6a0000000000006e6a0000000000006e6a000000000000
+0000000000000000000000000000000000000000000000000000000000000000
+000000000000000001
+;;;; -f bin -Ox
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4                                  [float near]
+1 bytes
+01
+;;;; -f bin -w+all
+case.asm:1: error: no 256-bit floating-point format supported
+exit code 1
+;;;; -f bin -O0
+case.asm:1: error: integer supplied as 80-bit data
+case.asm:2: error: label `a' changed during code generation (offset 0xa -> 0x0) [-w+error=label-redef-late]
+case.asm:3: error: label `b' changed during code generation (offset 0xa -> 0x0) [-w+error=label-redef-late]
+exit code 1
+     1                                  dt 0x7d652135
+     1          ******************       error: integer supplied as 80-bit data
+     2                                  a:
+     2          ******************       error: label `a' changed during code generation (offset 0xa -> 0x0) [-w+error=label-redef-late]
+     3 00000000 01                      b db 1
+     3          ******************       error: label `b' changed during code generation (offset 0xa -> 0x0) [-w+error=label-redef-late]
+     4                                  cc equ 7
+;;;; -f bin -w+all
+case.asm:1: error: comma expected after operand, got `)'
+exit code 1
+;;;; -f bin -w+all
+exit code 0
+     1 00000000 91C0B77E5D625D00        dd 0xb.7c0909c797b1538e5a15b79p123, ']b]'
+     2                                  a:
+     3 00000008 01                      b db 1
+     4                                  cc equ 7
+9 bytes
+91c0b77e5d625d0001
+;;;; -f bin
+case.asm:2: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1                                  [float zero]
+     2 00000000 <res 10h>               resq 2
+     2          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     3                                  [bits 32]
+     4                                  a:
+     5 00000010 01                      b db 1
+     6                                  cc equ 7
+17 bytes
+0000000000000000000000000000000001
+;;;; -f bin
+exit code 0
+     1                                  [bits 64]
+     2                                  a:
+     3 00000000 01                      b db 1
+     4                                  cc equ 7
+1 bytes
+01
+;;;; -f bin -Ox
+case.asm:3: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1                                  [bits 16]
+     2 00000000 EA3600000000000007-     dq 0b11011011101010, cc, cc
+     2 00000009 000000000000000700-
+     2 00000012 000000000000       
+     3 00000018 <res 9h>                resb 9
+     3          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     4                                  a:
+     5 00000021 01                      b db 1
+     6                                  cc equ 7
+34 bytes
+ea36000000000000070000000000000007000000000000000000000000000000
+0001
+;;;; -f bin -w+all
+exit code 0
+     1 00000000 5B63357A5D792C0000-     dq "[c5z]y,", 0b0
+     1 00000009 00000000000000     
+     2                                  a:
+     3 00000010 01                      b db 1
+     4                                  cc equ 7
+17 bytes
+5b63357a5d792c00000000000000000001
+;;;; -f bin -O0
+case.asm:2: error: expecting `)'
+exit code 1
+;;;; -f bin -Ox
+exit code 0
+     1                                  [float daz]
+     2                                  a:
+     3 00000000 01                      b db 1
+     4                                  cc equ 7
+1 bytes
+01
+;;;; -f bin -w+all
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4                                  [float near]
+1 bytes
+01
+;;;; -f bin -w+all
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 <res Ah>                resb 10
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  a:
+     3 0000000A 01                      b db 1
+     4                                  cc equ 7
+11 bytes
+0000000000000000000001
+;;;; -f bin -Ox
+exit code 0
+     1 00000000 018F7A18F239618C08-     dt -561.519161724
+     1 00000009 C0                 
+     2                                  rest 0
+     3                                  a:
+     4 0000000A 01                      b db 1
+     5                                  cc equ 7
+11 bytes
+018f7a18f239618c08c001
+;;;; -f bin -w+all
+case.asm:4: warning: dword exceeds bounds [-w+number-overflow]
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 283F62283F615B7A5D-     dd 1 dup (%(`(?b(`, '?a[z]]'), 4683610378d)
+     4 0000000A 5D00000A392A17     
+     4          ******************       warning: dword exceeds bounds [-w+number-overflow]
+17 bytes
+01283f62283f615b7a5d5d00000a392a17
+;;;; -f bin
+exit code 0
+     1 00000000 5B0000001DAB6A85FD-     dd (`[`), 0b10000101011010101010101100011101, (((-3)))
+     1 00000009 FFFFFF             
+     2                                  a:
+     3 0000000C 01                      b db 1
+     4                                  cc equ 7
+13 bytes
+5b0000001dab6a85fdffffff01
+;;;; -f bin -w+all
+exit code 0
+     1 00000000 7A31797A625D35795D-     dq "z1yzb]5y]", 01d6948dedh, word '[050ya'
+     1 00000009 00000000000000ED8D-
+     1 00000012 94D6010000005B3035-
+     1 0000001B 307961             
+     2                                  a:
+     3 0000001E 01                      b db 1
+     4                                  cc equ 7
+31 bytes
+7a31797a625d35795d00000000000000ed8d94d6010000005b303530796101
+;;;; -f bin -O0
+case.asm:5: error: integer supplied as 512-bit data
+case.asm:6: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:7: error: integer supplied as 256-bit data
+exit code 1
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4                                  [float up]
+     5                                  dz ($$)
+     5          ******************       error: integer supplied as 512-bit data
+     6 00000001 ????                    resw 1
+     6          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     7 00000003 356362355D78616320-     dy -7, "5cb5]xac zx"
+     7          ******************       error: integer supplied as 256-bit data
+     7 0000000C 7A7800000000000000-
+     7 00000015 000000000000000000-
+     7 0000001E 0000000000         
+;;;; -f bin -w+all
+exit code 0
+     1 00000000 3B79293B30783B3531-     dq ';y);0x;51'
+     1 00000009 00000000000000     
+     2                                  a:
+     3 00000010 01                      b db 1
+     4                                  cc equ 7
+17 bytes
+3b79293b30783b35310000000000000001
+;;;; -f bin -w+all
+case.asm:4: warning: byte exceeds bounds [-w+number-overflow]
+case.asm:6: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 6F                      db 36463
+     4          ******************       warning: byte exceeds bounds [-w+number-overflow]
+     5 00000002 3935203B395D5B785B-     db "95 ;9][", 'x[)c0', -9
+     5 0000000B 296330F7           
+     6 0000000F ??????????????          resb 7
+     6          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+22 bytes
+016f3935203b395d5b785b296330f700000000000000
+;;;; -f bin -O0
+case.asm:4: warning: dword exceeds bounds [-w+number-overflow]
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 CAD3DE5A????????        dd 04dc1d3275aded3cah, ?
+     4          ******************       warning: dword exceeds bounds [-w+number-overflow]
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+9 bytes
+01cad3de5a00000000
+;;;; -f bin -Ox
+case.asm:2: error: integer supplied as 512-bit data
+case.asm:3: error: label `a' changed during code generation (offset 0x40 -> 0x0) [-w+error=label-redef-late]
+case.asm:4: error: label `b' changed during code generation (offset 0x40 -> 0x0) [-w+error=label-redef-late]
+exit code 1
+     1                                  [float near]
+     2                                  dz 0b100110001110010
+     2          ******************       error: integer supplied as 512-bit data
+     3                                  a:
+     3          ******************       error: label `a' changed during code generation (offset 0x40 -> 0x0) [-w+error=label-redef-late]
+     4 00000000 01                      b db 1
+     4          ******************       error: label `b' changed during code generation (offset 0x40 -> 0x0) [-w+error=label-redef-late]
+     5                                  cc equ 7
+;;;; -f bin
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 <res 11h>               resb 17
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  a:
+     3 00000011 01                      b db 1
+     4                                  cc equ 7
+18 bytes
+000000000000000000000000000000000001
+;;;; -f bin -O0
+case.asm:5: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:6: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:7: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4                                  [float nodaz]
+     5 00000001 ??                      resb 1
+     5          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     6 00000002 <res 11h>               resb 17
+     6          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     7 00000013 <res Ch>                resb 12
+     7          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+31 bytes
+01000000000000000000000000000000000000000000000000000000000000
+;;;; -f bin -w+all
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 ??????                  resb 3
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+4 bytes
+01000000
+;;;; -f bin -w+all
+case.asm:4: error: expression syntax error
+case.asm:5: error: comma expected after operand, got `)'
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 15000000????????        dd 21d, ?, 0 dup (',', 35.910229459, ((0f448h)))
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  a:
+     3 00000008 01                      b db 1
+     4                                  cc equ 7
+9 bytes
+150000000000000001
+;;;; -f bin
+case.asm:3: error: expression syntax error
+exit code 1
+;;;; -f bin -Ox
+case.asm:1: warning: dword exceeds bounds [-w+number-overflow]
+case.asm:1: error: binary output format does not support segment base references
+exit code 1
+     1 00000000 A593B833[ss]            db word %(), dword 5162701733, seg a
+     1          ******************       warning: dword exceeds bounds [-w+number-overflow]
+     1          ******************       error: binary output format does not support segment base references
+     2                                  a:
+     3 00000005 01                      b db 1
+     4                                  cc equ 7
+;;;; -f bin -w+all
+case.asm:4: error: integer supplied as 128-bit data
+case.asm:4: error: integer supplied as 128-bit data
+case.asm:6: warning: 64-bit segment relocation zero-extended from 16 bits [-w+zext-reloc]
+case.asm:6: error: binary output format does not support segment base references
+exit code 1
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 36F61166E2EAB3E97D-     do 3.37189e1896, cc, -6991915573
+     4 0000000A 37E622FD179B58     
+     4          ******************       error: integer supplied as 128-bit data
+     4          ******************       error: integer supplied as 128-bit data
+     5                                  rest 0
+     6 00000011 0000000060F39A3F11-     dq 0b1.1010111100110110000p-6, 1 dup (0b10001, seg a)
+     6 0000001A 00000000000000-    
+     6          ******************       warning: 64-bit segment relocation zero-extended from 16 bits [-w+zext-reloc]
+     6 00000021 [ssss]000000000000 
+     6          ******************       error: binary output format does not support segment base references
+     7                                  [bits 64]
+;;;; -f bin -Ox
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 80B26CAD6452123E00-     dq 0x9.293256b6593ff3df85ad81d7p-33, 0x3.d0279p-100, `x(\101`
+     4 0000000A 0000803C81CE397828-
+     4 00000013 410000000000       
+25 bytes
+0180b26cad6452123e000000803c81ce397828410000000000
+;;;; -f bin
+exit code 0
+     1                                  [float up]
+     2 00000000 2C3528306178            db ",5(0ax"
+     3 00000006 3F2C2C7920303F293B-     dy %('?,,y 0?); ?')
+     3 0000000F 203F00000000000000-
+     3 00000018 000000000000000000-
+     3 00000021 0000000000         
+     4                                  a:
+     5 00000026 01                      b db 1
+     6                                  cc equ 7
+39 bytes
+2c35283061783f2c2c7920303f293b203f000000000000000000000000000000
+00000000000001
+;;;; -f bin -w+all
+exit code 0
+     1                                  [bits 32]
+     2                                  a:
+     3 00000000 01                      b db 1
+     4                                  cc equ 7
+1 bytes
+01
+;;;; -f bin
+case.asm:3: error: no 256-bit floating-point format supported
+case.asm:4: error: comma expected after operand, got `)'
+exit code 1
+;;;; -f bin -Ox
+case.asm:1: error: no 256-bit floating-point format supported
+exit code 1
+;;;; -f bin
+case.asm:4: error: comma expected after operand, got `)'
+exit code 1
+;;;; -f bin
+exit code 0
+     1                                  [bits 32]
+     2                                  a:
+     3 00000000 01                      b db 1
+     4                                  cc equ 7
+1 bytes
+01
+;;;; -f bin -O0
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:5: error: integer supplied as 128-bit data
+case.asm:6: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:6: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:6: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:7: warning: dword exceeds bounds [-w+number-overflow]
+exit code 1
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 ????????31202900        dd ?, '1 )'
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     5                                  dt oword 0x0
+     5          ******************       error: integer supplied as 128-bit data
+     6 00000009 F8FFFFFFFFFFFFFFEE-     dq -8, 3 dup ((0o11356), %(-0.672027339277683157483e22, byte a + 5), ?), 0o1270220243600347406613
+     6 00000012 120000000000004323-
+     6 0000001B 5373E8C476C4[05]-  
+     6 00000022 ????????????????EE-
+     6          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     6 0000002B 120000000000004323-
+     6 00000034 5373E8C476C4[05]-  
+     6 0000003B ????????????????EE-
+     6          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     6 00000044 120000000000004323-
+     6 0000004D 5373E8C476C4[05]-  
+     6 00000054 ????????????????8B-
+     6          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     6 0000005D 0D9E033C0A12AE     
+     7 00000064 2063317A                dd (' c1zxa?a'), 0 dup (483.19087986)
+     7          ******************       warning: dword exceeds bounds [-w+number-overflow]
+;;;; -f bin -w+all
+exit code 0
+     1 00000000 7863283931303B6262-     dd 'xc(910;bbab'
+     1 00000009 616200             
+     2                                  a:
+     3 0000000C 01                      b db 1
+     4                                  cc equ 7
+13 bytes
+7863283931303b626261620001
+;;;; -f bin
+case.asm:4: error: expression syntax error
+exit code 1
+;;;; -f bin -Ox
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 5D2C30286129000000-     dy "],0(a)"
+     4 0000000A 000000000000000000-
+     4 00000013 000000000000000000-
+     4 0000001C 0000000000         
+33 bytes
+015d2c3028612900000000000000000000000000000000000000000000000000
+00
+;;;; -f bin -w+all
+exit code 0
+     1                                  [bits 16]
+     2                                  a:
+     3 00000000 01                      b db 1
+     4                                  cc equ 7
+1 bytes
+01
+;;;; -f bin -w+all
+exit code 0
+     1                                  [bits 64]
+     2                                  a:
+     3 00000000 01                      b db 1
+     4                                  cc equ 7
+1 bytes
+01
+;;;; -f bin -O0
+case.asm:4: error: expression syntax error
+exit code 1
+;;;; -f bin -w+all
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4                                  [float daz]
+1 bytes
+01
+;;;; -f bin -Ox
+exit code 0
+     1 00000000 782C62315B205B307D-     dq 'x,b1[ [0', 0b100010011000101000110111111000011000000101011111000001111101
+     1 00000009 F015187EA39808     
+     2 00000010 0000000032392A4C        dq 0xd.1c99p192
+     3 00000018 3C79EEC335A669C0        dq -205.194063154
+     4                                  a:
+     5 00000020 01                      b db 1
+     6                                  cc equ 7
+33 bytes
+782c62315b205b307df015187ea398080000000032392a4c3c79eec335a669c0
+01
+;;;; -f bin
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 ??                      resb 1
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  a:
+     3 00000001 01                      b db 1
+     4                                  cc equ 7
+2 bytes
+0001
+;;;; -f bin -O0
+case.asm:3: warning: overflow in floating-point constant [-w+float-overflow]
+exit code 0
+     1                                  rest 0
+     2 00000000 2C63355D7930795B2C-     dw `,c5]y0y[,\n`, 0x1.1c8d97bc1bdc0fc44e14bc2fb7bc3p-149
+     2 00000009 0A0000             
+     3 0000000C 1FF2265F010000007A-     times 2 db 2 dup (qword (0b101011111001001101111001000011111), 122d, -910.804327421)
+     3          ******************       warning: overflow in floating-point constant [-w+float-overflow]
+     3 00000015 F81FF2265F01000000-
+     3 0000001E 7AF8<rep 2h>       
+     4 00000034 E700B561<rep 3h>        times 3 dw 0e7h, 730.484663091
+     5                                  a:
+     6 00000040 01                      b db 1
+     7                                  cc equ 7
+65 bytes
+2c63355d7930795b2c0a00001ff2265f010000007af81ff2265f010000007af8
+1ff2265f010000007af81ff2265f010000007af8e700b561e700b561e700b561
+01
+;;;; -f bin -w+all
+exit code 0
+     1 00000000 2C78613B2829000000-     dd ',xa;()', 0b1.110111111011100000p-10
+     1 00000009 DCEF3A             
+     2                                  a:
+     3 0000000C 01                      b db 1
+     4                                  cc equ 7
+13 bytes
+2c78613b2829000000dcef3a01
+;;;; -f bin -O0
+case.asm:1: error: expecting `)'
+exit code 1
+;;;; -f bin -Ox
+exit code 0
+     1 00000000 3B7978000000000000-     times 2 dy ';yx'
+     1 00000009 000000000000000000-
+     1 00000012 000000000000000000-
+     1 0000001B 0000000000<rep 2h> 
+     2                                  a:
+     3 00000040 01                      b db 1
+     4                                  cc equ 7
+65 bytes
+3b79780000000000000000000000000000000000000000000000000000000000
+3b79780000000000000000000000000000000000000000000000000000000000
+01
+;;;; -f bin -w+all
+case.asm:2: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1                                  [float down]
+     2 00000000 ????????????????        resw 4
+     2          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     3                                  a:
+     4 00000008 01                      b db 1
+     5                                  cc equ 7
+9 bytes
+000000000000000001
+;;;; -f bin -Ox
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:4: warning: dword exceeds bounds [-w+number-overflow]
+case.asm:4: warning: dword exceeds bounds [-w+number-overflow]
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 00000000????????28-     times 1 dd 1 dup (1.9514884124464471548633673444802395e-53, ?, ("(1ca?")), 0b100110000000011011010001011011011101010101010111010010010, ?
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     4          ******************       warning: dword exceeds bounds [-w+number-overflow]
+     4 0000000A 31636192AEAADB-    
+     4          ******************       warning: dword exceeds bounds [-w+number-overflow]
+     4 00000011 ????????           
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+21 bytes
+0100000000000000002831636192aeaadb00000000
+;;;; -f bin -Ox
+case.asm:1: error: integer supplied as 256-bit data
+case.asm:1: error: integer supplied as 256-bit data
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:3: error: label `a' changed during code generation (offset 0x48 -> 0x8) [-w+error=label-redef-late]
+case.asm:4: error: label `b' changed during code generation (offset 0x48 -> 0x8) [-w+error=label-redef-late]
+exit code 1
+     1 00000000 ????????????????        dy (0o67), 2d, oword qword ?
+     1          ******************       error: integer supplied as 256-bit data
+     1          ******************       error: integer supplied as 256-bit data
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  [float zero]
+     3                                  a:
+     3          ******************       error: label `a' changed during code generation (offset 0x48 -> 0x8) [-w+error=label-redef-late]
+     4 00000008 01                      b db 1
+     4          ******************       error: label `b' changed during code generation (offset 0x48 -> 0x8) [-w+error=label-redef-late]
+     5                                  cc equ 7
+;;;; -f bin -Ox
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4                                  resd 0
+1 bytes
+01
+;;;; -f bin -O0
+case.asm:1: error: integer supplied as 80-bit data
+case.asm:1: error: integer supplied as 80-bit data
+case.asm:1: error: integer supplied as 80-bit data
+case.asm:3: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:5: error: label `a' changed during code generation (offset 0x67 -> 0x49) [-w+error=label-redef-late]
+case.asm:6: error: label `b' changed during code generation (offset 0x67 -> 0x49) [-w+error=label-redef-late]
+exit code 1
+     1 00000000 3E000000615D7A0062-     dd 0x3e, 3 dup (`a]\z`, tword 5749022289d, dword "b)5x[,?a")
+     1          ******************       error: integer supplied as 80-bit data
+     1 00000009 2935785B2C3F61615D-
+     1 00000012 7A00622935785B2C3F-
+     1          ******************       error: integer supplied as 80-bit data
+     1 0000001B 61615D7A0062293578-
+     1          ******************       error: integer supplied as 80-bit data
+     1 00000024 5B2C3F61           
+     2                                  resd 0
+     3 00000028 <res 20h>               dy ?
+     3          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     4 00000048 06                      db 6d
+     5                                  a:
+     5          ******************       error: label `a' changed during code generation (offset 0x67 -> 0x49) [-w+error=label-redef-late]
+     6 00000049 01                      b db 1
+     6          ******************       error: label `b' changed during code generation (offset 0x67 -> 0x49) [-w+error=label-redef-late]
+     7                                  cc equ 7
+;;;; -f bin -Ox
+exit code 0
+     1 00000000 E9BE69E895E482C0        dq 0 dup (68197, 0x5.1ee4p104, ?), -604.573197199
+     2                                  a:
+     3 00000008 01                      b db 1
+     4                                  cc equ 7
+9 bytes
+e9be69e895e482c001
+;;;; -f bin -O0
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 283B2C633928302C5D-     dd '(;,c9(0,]', ?
+     1 00000009 000000????????     
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  a:
+     3 00000010 01                      b db 1
+     4                                  cc equ 7
+17 bytes
+283b2c633928302c5d0000000000000001
+;;;; -f bin -O0
+case.asm:4: error: integer supplied as 80-bit data
+exit code 1
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 070998932C749EAA07-     dt $ - $$, 341.237920353, 9.50223e+3247
+     4          ******************       error: integer supplied as 80-bit data
+     4 0000000A 4023797E2D84F23EBB-
+     4 00000013 246A               
+;;;; -f bin -Ox
+case.asm:2: error: integer supplied as 128-bit data
+case.asm:3: error: label `a' changed during code generation (offset 0x20 -> 0x10) [-w+error=label-redef-late]
+case.asm:4: error: label `b' changed during code generation (offset 0x20 -> 0x10) [-w+error=label-redef-late]
+exit code 1
+     1                                  [float near]
+     2 00000000 000000000000000080-     do 0x6.140593c11ap82, 0xe145
+     2 00000009 46F06401855340     
+     2          ******************       error: integer supplied as 128-bit data
+     3                                  a:
+     3          ******************       error: label `a' changed during code generation (offset 0x20 -> 0x10) [-w+error=label-redef-late]
+     4 00000010 01                      b db 1
+     4          ******************       error: label `b' changed during code generation (offset 0x20 -> 0x10) [-w+error=label-redef-late]
+     5                                  cc equ 7
+;;;; -f bin -Ox
+case.asm:1: warning: overflow in floating-point constant [-w+float-overflow]
+case.asm:1: warning: overflow in floating-point constant [-w+float-overflow]
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 00FC????[00]205D30-     dw %(-1.6e38, ?, byte $$), word " ]00", %(0xc.c986d7a4c8e2b86b8p131, ``)
+     1          ******************       warning: overflow in floating-point constant [-w+float-overflow]
+     1          ******************       warning: overflow in floating-point constant [-w+float-overflow]
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     1 00000008 30007C             
+     2                                  a:
+     3 0000000B 01                      b db 1
+     4                                  cc equ 7
+12 bytes
+00fc000000205d3030007c01
+;;;; -f bin -O0
+case.asm:2: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 5D2C6329292C297A3F-     times 4 dt '],c)),)z?'
+     1 00000009 00<rep 4h>         
+     2 00000028 ??                      resb 1
+     2          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     3                                  [bits 64]
+     4                                  a:
+     5 00000029 01                      b db 1
+     6                                  cc equ 7
+42 bytes
+5d2c6329292c297a3f005d2c6329292c297a3f005d2c6329292c297a3f005d2c
+6329292c297a3f000001
+;;;; -f bin -Ox
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:1: error: integer supplied as 80-bit data
+case.asm:2: error: label `a' changed during code generation (offset 0x3a -> 0x30) [-w+error=label-redef-late]
+case.asm:3: error: label `b' changed during code generation (offset 0x3a -> 0x30) [-w+error=label-redef-late]
+exit code 1
+     1 00000000 ????????????????-       dt qword ?, ?, %('[b[0ac5', 2465546514d, tword `5cy[)[c(5y `)
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     1 00000008 <res Ah>5B625B3061-
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     1 00000017 63350000003563795B-
+     1          ******************       error: integer supplied as 80-bit data
+     1 00000020 295B63283579200000-
+     1 00000029 00000000000000     
+     2                                  a:
+     2          ******************       error: label `a' changed during code generation (offset 0x3a -> 0x30) [-w+error=label-redef-late]
+     3 00000030 01                      b db 1
+     3          ******************       error: label `b' changed during code generation (offset 0x3a -> 0x30) [-w+error=label-redef-late]
+     4                                  cc equ 7
+;;;; -f bin -O0
+case.asm:1: error: integer supplied as 80-bit data
+case.asm:3: error: label `a' changed during code generation (offset 0x1f -> 0x15) [-w+error=label-redef-late]
+case.asm:4: error: label `b' changed during code generation (offset 0x1f -> 0x15) [-w+error=label-redef-late]
+exit code 1
+     1 00000000 D6929FD514FB34BE63-     dt 4.54035e492, 0 dup (oword 0 dup ('', 1.39905e-806, byte 3662549113776394517), 0b1001101111101010000101011110000011001101000000110010000001000), a + 5
+     1 00000009 46                 
+     1          ******************       error: integer supplied as 80-bit data
+     2 0000000A 093B31632C5D2C3F28-     db 09h, 0 dup (0o63757523100, (31233), b - a), `;1c,],?(]\z`
+     2 00000013 5D7A               
+     3                                  a:
+     3          ******************       error: label `a' changed during code generation (offset 0x1f -> 0x15) [-w+error=label-redef-late]
+     4 00000015 01                      b db 1
+     4          ******************       error: label `b' changed during code generation (offset 0x1f -> 0x15) [-w+error=label-redef-late]
+     5                                  cc equ 7
+;;;; -f bin
+case.asm:4: error: integer supplied as 128-bit data
+case.asm:4: error: integer supplied as 128-bit data
+exit code 1
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4                                  times 1 do -6706737590, 0b3d6h
+     4          ******************       error: integer supplied as 128-bit data
+     4          ******************       error: integer supplied as 128-bit data
+;;;; -f bin
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -f bin -w+all
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4                                  [float near]
+1 bytes
+01
+;;;; -f bin
+case.asm:4: error: expression syntax error
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: warning: overflow in floating-point constant [-w+float-overflow]
+case.asm:1: warning: character constant too long [-w+other]
+case.asm:1: warning: byte exceeds bounds [-w+number-overflow]
+case.asm:1: warning: byte exceeds bounds [-w+number-overflow]
+exit code 0
+     1 00000000 A4785B61202862622C-     db 0bd02c4da61784ea4h, 1 dup (8.93930e+2086, '[a (bb, b)', (`c?],;5c[?0)`))
+     1          ******************       warning: overflow in floating-point constant [-w+float-overflow]
+     1          ******************       warning: character constant too long [-w+other]
+     1          ******************       warning: byte exceeds bounds [-w+number-overflow]
+     1 00000009 20622963           
+     1          ******************       warning: byte exceeds bounds [-w+number-overflow]
+     2                                  a:
+     3 0000000D 01                      b db 1
+     4                                  cc equ 7
+14 bytes
+a4785b61202862622c2062296301
+;;;; -f bin -O0
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -f bin -w+all
+case.asm:4: error: expression syntax error
+exit code 1
+;;;; -f bin -Ox
+case.asm:2: error: expression syntax error
+case.asm:3: error: comma expected after operand, got `)'
+exit code 1
+;;;; -f bin -Ox
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 ????????????????        resw 4
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  a:
+     3 00000008 01                      b db 1
+     4                                  cc equ 7
+9 bytes
+000000000000000001
+;;;; -f bin -Ox
+case.asm:1: warning: byte exceeds bounds [-w+number-overflow]
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 E1??303F39785D6362-     db 4312978401, ?, `0?9x]cb)`
+     1          ******************       warning: byte exceeds bounds [-w+number-overflow]
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     1 00000009 29                 
+     2                                  a:
+     3 0000000A 01                      b db 1
+     4                                  cc equ 7
+11 bytes
+e100303f39785d63622901
+;;;; -f bin -O0
+case.asm:1: error: no 512-bit floating-point format supported
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -f bin -w+all
+exit code 0
+     1 00000000 7A1B00000000000000-     dt %(`z\e`)
+     1 00000009 00                 
+     2                                  a:
+     3 0000000A 01                      b db 1
+     4                                  cc equ 7
+11 bytes
+7a1b000000000000000001
+;;;; -f bin -w+all
+case.asm:5: error: expression syntax error
+exit code 1
+;;;; -f bin -O0
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 [00000000]00000000-     dd $$, 9.9946e-2697, ?
+     4 00000009 ????????           
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+13 bytes
+01000000000000000000000000
+;;;; -f bin -w+all
+exit code 0
+     1                                  [float nodaz]
+     2                                  a:
+     3 00000000 01                      b db 1
+     4                                  cc equ 7
+1 bytes
+01
+;;;; -f bin -O0
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 29612931290000003C-     dq ')a)1)', 0b1011100111100
+     4 0000000A 17000000000000     
+17 bytes
+0129612931290000003c17000000000000
+;;;; -f bin -Ox
+case.asm:2: error: comma expected after operand, got `)'
+exit code 1
+;;;; -f bin -w+all
+exit code 0
+     1                                  [bits 64]
+     2                                  a:
+     3 00000000 01                      b db 1
+     4                                  cc equ 7
+1 bytes
+01
+;;;; -f bin -O0
+case.asm:1: error: integer supplied as 256-bit data
+case.asm:1: error: integer supplied as 256-bit data
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:3: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:4: error: label `a' changed during code generation (offset 0x4e -> 0xe) [-w+error=label-redef-late]
+case.asm:5: error: label `b' changed during code generation (offset 0x4e -> 0xe) [-w+error=label-redef-late]
+exit code 1
+     1 00000000 ????????                dy 0b111, a - b, dword ?
+     1          ******************       error: integer supplied as 256-bit data
+     1          ******************       error: integer supplied as 256-bit data
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2 00000004 CF60                    dw 615.52185013
+     3 00000006 ????????????????        resw 4
+     3          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     4                                  a:
+     4          ******************       error: label `a' changed during code generation (offset 0x4e -> 0xe) [-w+error=label-redef-late]
+     5 0000000E 01                      b db 1
+     5          ******************       error: label `b' changed during code generation (offset 0x4e -> 0xe) [-w+error=label-redef-late]
+     6                                  cc equ 7
+;;;; -f bin -w+all
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 ????????????            resb 6
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+7 bytes
+01000000000000
+;;;; -f bin
+case.asm:3: error: expression syntax error
+exit code 1
+;;;; -f bin -Ox
+case.asm:1: error: integer supplied as 256-bit data
+case.asm:2: error: label `a' changed during code generation (offset 0x20 -> 0x0) [-w+error=label-redef-late]
+case.asm:3: error: label `b' changed during code generation (offset 0x20 -> 0x0) [-w+error=label-redef-late]
+exit code 1
+     1                                  times 1 dy 0o37223
+     1          ******************       error: integer supplied as 256-bit data
+     2                                  a:
+     2          ******************       error: label `a' changed during code generation (offset 0x20 -> 0x0) [-w+error=label-redef-late]
+     3 00000000 01                      b db 1
+     3          ******************       error: label `b' changed during code generation (offset 0x20 -> 0x0) [-w+error=label-redef-late]
+     4                                  cc equ 7
+;;;; -f bin -w+all
+case.asm:1: error: expecting `)'
+exit code 1
+;;;; -f bin -O0
+exit code 0
+     1                                  [float down]
+     2                                  a:
+     3 00000000 01                      b db 1
+     4                                  cc equ 7
+1 bytes
+01
+;;;; -f bin -O0
+case.asm:3: warning: overflow in floating-point constant [-w+float-overflow]
+exit code 0
+     1 00000000 <rep 2h>                times 2 dt ""
+     2                                  [float nodaz]
+     3 00000000 000000000000000078-     dq a - b, byte (0x1.570674db5dd0460ebc620f253p22), 0o14
+     3          ******************       warning: overflow in floating-point constant [-w+float-overflow]
+     3 00000009 0C00000000000000   
+     4                                  a:
+     5 00000011 01                      b db 1
+     6                                  cc equ 7
+18 bytes
+0000000000000000780c0000000000000001
+;;;; -f bin
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 5D29622C7A00000000-     times 3 dy `])b,z`
+     4 0000000A 000000000000000000-
+     4 00000013 000000000000000000-
+     4 0000001C 0000000000<rep 3h> 
+97 bytes
+015d29622c7a0000000000000000000000000000000000000000000000000000
+005d29622c7a0000000000000000000000000000000000000000000000000000
+005d29622c7a0000000000000000000000000000000000000000000000000000
+00
+;;;; -f bin -w+all
+case.asm:4: error: no 256-bit floating-point format supported
+exit code 1
+;;;; -f bin
+case.asm:4: error: expression syntax error
+exit code 1
+;;;; -f bin -Ox
+case.asm:1: error: comma expected after operand, got `)'
+exit code 1
+;;;; -f bin -O0
+case.asm:4: error: integer supplied as 512-bit data
+case.asm:4: error: integer supplied as 512-bit data
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 1
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 <res 40h>               dz (0ae2045c4h), -105, ?
+     4          ******************       error: integer supplied as 512-bit data
+     4          ******************       error: integer supplied as 512-bit data
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+;;;; -f bin -Ox
+case.asm:2: warning: overflow in floating-point constant [-w+float-overflow]
+case.asm:3: warning: dword exceeds bounds [-w+number-overflow]
+exit code 0
+     1                                  [float near]
+     2 00000000 F98FF98FF98F62283F-     dw 3 dup (-4.867274482440086189716030e-4), "b(??;", 0b1.1000010010010100110p29
+     2          ******************       warning: overflow in floating-point constant [-w+float-overflow]
+     2 00000009 3F3B00007C         
+     3 0000000E AC84F28DFB0260EF01-     dq dword -6208453460, ((0b111101111011000000000001011111011)), 0b11100001
+     3          ******************       warning: dword exceeds bounds [-w+number-overflow]
+     3 00000017 000000E10000000000-
+     3 00000020 0000               
+     4                                  a:
+     5 00000022 01                      b db 1
+     6                                  cc equ 7
+35 bytes
+f98ff98ff98f62283f3f3b00007cac84f28dfb0260ef01000000e10000000000
+000001
+;;;; -f bin -Ox
+case.asm:1: error: integer supplied as 128-bit data
+case.asm:1: error: integer supplied as 128-bit data
+case.asm:2: error: label `a' changed during code generation (offset 0x20 -> 0x0) [-w+error=label-redef-late]
+case.asm:3: error: label `b' changed during code generation (offset 0x20 -> 0x0) [-w+error=label-redef-late]
+exit code 1
+     1                                  do (b), 3d
+     1          ******************       error: integer supplied as 128-bit data
+     1          ******************       error: integer supplied as 128-bit data
+     2                                  a:
+     2          ******************       error: label `a' changed during code generation (offset 0x20 -> 0x0) [-w+error=label-redef-late]
+     3 00000000 01                      b db 1
+     3          ******************       error: label `b' changed during code generation (offset 0x20 -> 0x0) [-w+error=label-redef-late]
+     4                                  cc equ 7
+;;;; -f bin -Ox
+case.asm:2: error: no 256-bit floating-point format supported
+exit code 1
+;;;; -f bin -O0
+case.asm:1: error: integer supplied as 256-bit data
+case.asm:2: error: label `a' changed during code generation (offset 0x20 -> 0x0) [-w+error=label-redef-late]
+case.asm:3: error: label `b' changed during code generation (offset 0x20 -> 0x0) [-w+error=label-redef-late]
+exit code 1
+     1                                  dy 13985741967601675192d
+     1          ******************       error: integer supplied as 256-bit data
+     2                                  a:
+     2          ******************       error: label `a' changed during code generation (offset 0x20 -> 0x0) [-w+error=label-redef-late]
+     3 00000000 01                      b db 1
+     3          ******************       error: label `b' changed during code generation (offset 0x20 -> 0x0) [-w+error=label-redef-late]
+     4                                  cc equ 7
+;;;; -f bin -w+all
+case.asm:5: error: expecting `)'
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: error: integer supplied as 80-bit data
+case.asm:2: error: label `a' changed during code generation (offset 0xa -> 0x0) [-w+error=label-redef-late]
+case.asm:3: error: label `b' changed during code generation (offset 0xa -> 0x0) [-w+error=label-redef-late]
+exit code 1
+     1                                  dt 179
+     1          ******************       error: integer supplied as 80-bit data
+     2                                  a:
+     2          ******************       error: label `a' changed during code generation (offset 0xa -> 0x0) [-w+error=label-redef-late]
+     3 00000000 01                      b db 1
+     3          ******************       error: label `b' changed during code generation (offset 0xa -> 0x0) [-w+error=label-redef-late]
+     4                                  cc equ 7
+;;;; -f bin -Ox
+exit code 0
+     1 00000000 08000000783F5B635B-     dd 0o10, byte 'x?[c[y[yc)'
+     1 00000009 795B796329         
+     2                                  a:
+     3 0000000E 01                      b db 1
+     4                                  cc equ 7
+15 bytes
+08000000783f5b635b795b79632901
+;;;; -f bin -O0
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4                                  [bits 16]
+1 bytes
+01
+;;;; -f bin
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 <res Ch>                resd 3
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  [bits 64]
+     3                                  a:
+     4 0000000C 01                      b db 1
+     5                                  cc equ 7
+13 bytes
+00000000000000000000000001
+;;;; -f bin -Ox
+case.asm:1: error: integer supplied as 80-bit data
+case.asm:2: error: label `a' changed during code generation (offset 0xa -> 0x0) [-w+error=label-redef-late]
+case.asm:3: error: label `b' changed during code generation (offset 0xa -> 0x0) [-w+error=label-redef-late]
+exit code 1
+     1                                  dq tword -131
+     1          ******************       error: integer supplied as 80-bit data
+     2                                  a:
+     2          ******************       error: label `a' changed during code generation (offset 0xa -> 0x0) [-w+error=label-redef-late]
+     3 00000000 01                      b db 1
+     3          ******************       error: label `b' changed during code generation (offset 0xa -> 0x0) [-w+error=label-redef-late]
+     4                                  cc equ 7
+;;;; -f bin -w+all
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 ??????                  resb 3
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  a:
+     3 00000003 01                      b db 1
+     4                                  cc equ 7
+4 bytes
+00000001
+;;;; -f bin -O0
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 2144A384F28A0F1C        dq %(2021987531924653089)
+9 bytes
+012144a384f28a0f1c
+;;;; -f bin -w+all
+case.asm:2: warning: byte exceeds bounds [-w+number-overflow]
+exit code 0
+     1                                  [float down]
+     2 00000000 36                      db 12854
+     2          ******************       warning: byte exceeds bounds [-w+number-overflow]
+     3                                  a:
+     4 00000001 01                      b db 1
+     5                                  cc equ 7
+2 bytes
+3601
+;;;; -f bin -O0
+exit code 0
+     1 00000000 3F62632C78357A00        dd `?bc,x5\z`
+     2                                  a:
+     3 00000008 01                      b db 1
+     4                                  cc equ 7
+9 bytes
+3f62632c78357a0001
+;;;; -f bin -w+all
+case.asm:2: error: comma expected after operand, got `)'
+exit code 1
+;;;; -f bin
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4                                  [bits 32]
+1 bytes
+01
+;;;; -f bin -Ox
+case.asm:1: error: no 512-bit floating-point format supported
+exit code 1
+;;;; -f bin -w+all
+exit code 0
+     1 00000000 02000000<rep 3h>        times 3 dd 0o2
+     2                                  a:
+     3 0000000C 01                      b db 1
+     4                                  cc equ 7
+13 bytes
+02000000020000000200000001
+;;;; -f bin -O0
+case.asm:3: error: expecting `)'
+exit code 1
+;;;; -f bin -Ox
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 9DA8FFFF                times 1 dd -22371
+5 bytes
+019da8ffff
+;;;; -f bin -Ox
+case.asm:2: error: no 512-bit floating-point format supported
+exit code 1
+;;;; -f bin -O0
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -f bin -Ox
+case.asm:5: error: expression syntax error
+exit code 1
+;;;; -f bin -w+all
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4                                  [float near]
+1 bytes
+01
+;;;; -f bin
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:2: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 <res 10h>               resb 16
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2 00000010 ????????                resw 2
+     2          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     3                                  [float daz]
+     4                                  a:
+     5 00000014 01                      b db 1
+     6                                  cc equ 7
+21 bytes
+000000000000000000000000000000000000000001
+;;;; -f bin -w+all
+case.asm:4: error: expression syntax error
+exit code 1
+;;;; -f bin -w+all
+exit code 0
+     1 00000000 3B0A00000000000000-     dt `;\n`, "5?,b[9"
+     1 00000009 00353F2C625B390000-
+     1 00000012 0000               
+     2                                  a:
+     3 00000014 01                      b db 1
+     4                                  cc equ 7
+21 bytes
+3b0a0000000000000000353f2c625b390000000001
+;;;; -f bin -Ox
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 <res 28h>               rest 4
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+41 bytes
+0100000000000000000000000000000000000000000000000000000000000000
+000000000000000000
+;;;; -f bin -O0
+case.asm:3: error: expression syntax error
+exit code 1
+;;;; -f bin -w+all
+exit code 0
+     1                                  [bits 16]
+     2                                  a:
+     3 00000000 01                      b db 1
+     4                                  cc equ 7
+1 bytes
+01
+;;;; -f bin -Ox
+exit code 0
+     1 00000000 B5BC05A50C2F575F28-     dq -11576732585777840971, "( by[", 4955857750
+     1 00000009 2062795B0000005663-
+     1 00000012 642701000000       
+     2                                  a:
+     3 00000018 01                      b db 1
+     4                                  cc equ 7
+25 bytes
+b5bc05a50c2f575f282062795b000000566364270100000001
+;;;; -f bin -Ox
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 ????????                dd ?
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  a:
+     3 00000004 01                      b db 1
+     4                                  cc equ 7
+5 bytes
+0000000001
+;;;; -f bin -O0
+case.asm:1: error: integer supplied as 80-bit data
+case.asm:1: error: integer supplied as 80-bit data
+case.asm:3: error: label `a' changed during code generation (offset 0x1e -> 0xa) [-w+error=label-redef-late]
+case.asm:4: error: label `b' changed during code generation (offset 0x1e -> 0xa) [-w+error=label-redef-late]
+exit code 1
+     1 00000000 FB1464EDDF685F86F8-     dt 3, 9.49664e74, (0x7)
+     1          ******************       error: integer supplied as 80-bit data
+     1 00000009 40                 
+     1          ******************       error: integer supplied as 80-bit data
+     2                                  [float near]
+     3                                  a:
+     3          ******************       error: label `a' changed during code generation (offset 0x1e -> 0xa) [-w+error=label-redef-late]
+     4 0000000A 01                      b db 1
+     4          ******************       error: label `b' changed during code generation (offset 0x1e -> 0xa) [-w+error=label-redef-late]
+     5                                  cc equ 7
+;;;; -f bin
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 ????????                resd 1
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  a:
+     3 00000004 01                      b db 1
+     4                                  cc equ 7
+5 bytes
+0000000001
+;;;; -f bin -O0
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -f bin -O0
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4                                  [bits 16]
+1 bytes
+01
+;;;; -f bin
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:2: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:2: warning: dword exceeds bounds [-w+number-overflow]
+case.asm:2: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:2: warning: dword exceeds bounds [-w+number-overflow]
+case.asm:2: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:2: warning: dword exceeds bounds [-w+number-overflow]
+case.asm:2: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:2: warning: dword exceeds bounds [-w+number-overflow]
+case.asm:4: error: integer supplied as 512-bit data
+case.asm:4: error: integer supplied as 512-bit data
+case.asm:4: error: integer supplied as 512-bit data
+case.asm:4: error: integer supplied as 512-bit data
+case.asm:5: error: label `a' changed during code generation (offset 0x132 -> 0x32) [-w+error=label-redef-late]
+case.asm:6: error: label `b' changed during code generation (offset 0x132 -> 0x32) [-w+error=label-redef-late]
+exit code 1
+     1 00000000 ????                    resw 1
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2 00000002 ????????35000000EC-     times 4 dd ?, "5", -12372297272344385556
+     2          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2          ******************       warning: dword exceeds bounds [-w+number-overflow]
+     2 0000000B E7609A<rep 4h>     
+     2          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2          ******************       warning: dword exceeds bounds [-w+number-overflow]
+     2          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2          ******************       warning: dword exceeds bounds [-w+number-overflow]
+     2          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2          ******************       warning: dword exceeds bounds [-w+number-overflow]
+     3                                  [float daz]
+     4 0000000B <rep 4h>                times 4 dz 219d
+     4          ******************       error: integer supplied as 512-bit data
+     4          ******************       error: integer supplied as 512-bit data
+     4          ******************       error: integer supplied as 512-bit data
+     4          ******************       error: integer supplied as 512-bit data
+     5                                  a:
+     5          ******************       error: label `a' changed during code generation (offset 0x132 -> 0x32) [-w+error=label-redef-late]
+     6 00000032 01                      b db 1
+     6          ******************       error: label `b' changed during code generation (offset 0x132 -> 0x32) [-w+error=label-redef-late]
+     7                                  cc equ 7
+;;;; -f bin
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 <res 10h>               resq 2
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  a:
+     3 00000010 01                      b db 1
+     4                                  cc equ 7
+17 bytes
+0000000000000000000000000000000001
+;;;; -f bin -Ox
+case.asm:2: warning: dword exceeds bounds [-w+number-overflow]
+exit code 0
+     1 00000000 6163630000000000F7-     dq 'acc', -9, %()
+     1 00000009 FFFFFFFFFFFFFF     
+     2 00000010 55FB562207000000        dd (4871093077), 0b111
+     2          ******************       warning: dword exceeds bounds [-w+number-overflow]
+     3                                  a:
+     4 00000018 01                      b db 1
+     5                                  cc equ 7
+25 bytes
+6163630000000000f7ffffffffffffff55fb56220700000001
+;;;; -f bin -Ox
+exit code 0
+     1                                  [float down]
+     2                                  a:
+     3 00000000 01                      b db 1
+     4                                  cc equ 7
+1 bytes
+01
+;;;; -f bin -Ox
+exit code 0
+     1                                  [float near]
+     2                                  a:
+     3 00000000 01                      b db 1
+     4                                  cc equ 7
+1 bytes
+01
+;;;; -f bin -w+all
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 ????????                resw 2
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  a:
+     3 00000004 01                      b db 1
+     4                                  cc equ 7
+5 bytes
+0000000001
+;;;; -f bin -Ox
+case.asm:5: error: comma expected after operand, got `)'
+exit code 1
+;;;; -f bin -w+all
+case.asm:4: error: comma expected after operand, got `)'
+exit code 1
+;;;; -f bin -w+all
+exit code 0
+     1                                  [float default]
+     2                                  a:
+     3 00000000 01                      b db 1
+     4                                  cc equ 7
+1 bytes
+01
+;;;; -f bin -Ox
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4                                  [bits 64]
+1 bytes
+01
+;;;; -f bin -w+all
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 <res 10h>               resd 4
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  a:
+     3 00000010 01                      b db 1
+     4                                  cc equ 7
+17 bytes
+0000000000000000000000000000000001
+;;;; -f bin -Ox
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4                                  times 0 dd 0, -873.999369580
+1 bytes
+01
+;;;; -f bin -Ox
+case.asm:3: error: no 256-bit floating-point format supported
+exit code 1
+;;;; -f bin
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4                                  resd 0
+1 bytes
+01
+;;;; -f bin -O0
+case.asm:2: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1                                  [float near]
+     2 00000000 ??                      db ?
+     2          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     3                                  [float up]
+     4 00000001 000000000000000000-     dq qword 0, b - a, $ - $$
+     4 0000000A 000000000000000100-
+     4 00000013 000000000000       
+     5                                  a:
+     6 00000019 01                      b db 1
+     7                                  cc equ 7
+26 bytes
+0000000000000000000000000000000000010000000000000001
+;;;; -f bin -w+all
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 <res 14h>               rest 2
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+21 bytes
+010000000000000000000000000000000000000000
+;;;; -f bin -Ox
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:2: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:3: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 ????????????            resw 3
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2 00000006 <res Ah>                dt ?
+     2          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     3 00000010 <res 10h>               resb 16
+     3          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     4                                  a:
+     5 00000020 01                      b db 1
+     6                                  cc equ 7
+33 bytes
+0000000000000000000000000000000000000000000000000000000000000000
+01
+;;;; -f bin -O0
+case.asm:4: error: comma expected after operand, got `)'
+exit code 1
+;;;; -f bin
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4                                  [bits 16]
+1 bytes
+01
+;;;; -f bin -w+all
+case.asm:1: warning: overflow in floating-point constant [-w+float-overflow]
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 3520302C????6F5A00-     times 3 dw "5 0,", 2 dup (?, 0b1.100110111011000100p7, 7.23792e+2094), 1 dup (";cb1z)a0", 'y0),?cz9?]')
+     1          ******************       warning: overflow in floating-point constant [-w+float-overflow]
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     1 00000009 7C????6F5A007C3B63-
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     1 00000012 62317A296130793029-
+     1 0000001B 2C3F637A393F5D-    
+     1 0000001B <rep 3h>           
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  a:
+     3 00000066 01                      b db 1
+     4                                  cc equ 7
+103 bytes
+3520302c00006f5a007c00006f5a007c3b6362317a2961307930292c3f637a39
+3f5d3520302c00006f5a007c00006f5a007c3b6362317a2961307930292c3f63
+7a393f5d3520302c00006f5a007c00006f5a007c3b6362317a2961307930292c
+3f637a393f5d01
+;;;; -f bin -w+all
+case.asm:4: error: integer supplied as 128-bit data
+case.asm:4: error: integer supplied as 128-bit data
+case.asm:4: error: integer supplied as 128-bit data
+case.asm:5: warning: overflow in floating-point constant [-w+float-overflow]
+exit code 1
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 395B5B3F2979316179-     do 3 dup (0b11, qword "9[[?)y1ay"), `(`
+     4          ******************       error: integer supplied as 128-bit data
+     4 0000000A 00000000000000395B-
+     4          ******************       error: integer supplied as 128-bit data
+     4 00000013 5B3F29793161790000-
+     4 0000001C 0000000000395B5B3F-
+     4          ******************       error: integer supplied as 128-bit data
+     4 00000025 297931617900000000-
+     4 0000002E 000000280000000000-
+     4 00000037 000000000000000000-
+     4 00000040 00                 
+     5 00000041 3B796330F86A786979-     dq word `;yc0`, byte -743.602001559, 817.5099972
+     5          ******************       warning: overflow in floating-point constant [-w+float-overflow]
+     5 0000004A 148C8940           
+     6                                  times 0 dq 0x3
+;;;; -f bin -Ox
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 <res 10h>               resq 2
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+17 bytes
+0100000000000000000000000000000000
+;;;; -f bin -O0
+case.asm:2: error: expression syntax error
+exit code 1
+;;;; -f bin -O0
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 ????????????????        resw 4
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+9 bytes
+010000000000000000
+;;;; -f bin -O0
+case.asm:5: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:6: warning: overflow in floating-point constant [-w+float-overflow]
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4                                  [float down]
+     5 00000001 <res 28h>               rest 4
+     5          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     6 00000029 0000807F                dd 4.14142e+3746
+     6          ******************       warning: overflow in floating-point constant [-w+float-overflow]
+     7                                  [float default]
+45 bytes
+0100000000000000000000000000000000000000000000000000000000000000
+0000000000000000000000807f
+;;;; -f bin -O0
+exit code 0
+     1 00000000 0C000000                dd %(), 0ch
+     2                                  a:
+     3 00000004 01                      b db 1
+     4                                  cc equ 7
+5 bytes
+0c00000001
+;;;; -f bin -Ox
+case.asm:1: warning: character constant too long [-w+other]
+case.asm:2: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:2: error: integer supplied as 256-bit data
+case.asm:3: error: label `a' changed during code generation (offset 0x60 -> 0x40) [-w+error=label-redef-late]
+case.asm:4: error: label `b' changed during code generation (offset 0x60 -> 0x40) [-w+error=label-redef-late]
+exit code 1
+     1                                  times 0 dq (`(])5(b)c(b)\x7f`), 1 dup (0b760e527af8e9f16h, (016ff2fca9h))
+     1          ******************       warning: character constant too long [-w+other]
+     2 00000000 3029622030633B7800-     dy '0)b 0c;x', ?, 0b11101110
+     2 00000009 000000000000000000-
+     2 00000012 000000000000000000-
+     2 0000001B 0000000000-        
+     2 00000020 <res 20h>          
+     2          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2          ******************       error: integer supplied as 256-bit data
+     3                                  a:
+     3          ******************       error: label `a' changed during code generation (offset 0x60 -> 0x40) [-w+error=label-redef-late]
+     4 00000040 01                      b db 1
+     4          ******************       error: label `b' changed during code generation (offset 0x60 -> 0x40) [-w+error=label-redef-late]
+     5                                  cc equ 7
+;;;; -f bin
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 <res 9h>                resb 9
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  a:
+     3 00000009 01                      b db 1
+     4                                  cc equ 7
+10 bytes
+00000000000000000001
+;;;; -f bin -w+all
+case.asm:4: warning: denormal floating-point constant [-w+float-denorm]
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 95560100                dw 22165, 0b1.111011111001001111p-25
+     4          ******************       warning: denormal floating-point constant [-w+float-denorm]
+5 bytes
+0195560100
+;;;; -f bin -O0
+exit code 0
+     1 00000000 [00000000]              dq dword ($$)
+     2                                  a:
+     3 00000004 01                      b db 1
+     4                                  cc equ 7
+5 bytes
+0000000001
+;;;; -f bin -w+all
+case.asm:5: error: comma expected after operand, got `)'
+exit code 1
+;;;; -f bin -Ox
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4                                  resb 0
+1 bytes
+01
+;;;; -f bin
+case.asm:1: error: `~' operator may only be applied to scalar values
+exit code 1
+;;;; -f bin -O0
+case.asm:1: error: integer supplied as 80-bit data
+case.asm:1: error: integer supplied as 80-bit data
+case.asm:1: error: integer supplied as 80-bit data
+case.asm:1: error: integer supplied as 80-bit data
+case.asm:2: error: label `a' changed during code generation (offset 0x82 -> 0x5a) [-w+error=label-redef-late]
+case.asm:3: error: label `b' changed during code generation (offset 0x82 -> 0x5a) [-w+error=label-redef-late]
+exit code 1
+     1 00000000 285B20356331303F61-     dt 3 dup ('([ 5c10?a,z', '[ b0?ax?'), 094h, %(-18292280292079068229, 17647338439321342778d, 1022401764597047661)
+     1 00000009 2C7A00000000000000-
+     1 00000012 00005B2062303F6178-
+     1 0000001B 3F0000285B20356331-
+     1 00000024 303F612C7A00000000-
+     1 0000002D 00000000005B206230-
+     1 00000036 3F61783F0000285B20-
+     1 0000003F 356331303F612C7A00-
+     1 00000048 00000000000000005B-
+     1 00000051 2062303F61783F0000 
+     1          ******************       error: integer supplied as 80-bit data
+     1          ******************       error: integer supplied as 80-bit data
+     1          ******************       error: integer supplied as 80-bit data
+     1          ******************       error: integer supplied as 80-bit data
+     2                                  a:
+     2          ******************       error: label `a' changed during code generation (offset 0x82 -> 0x5a) [-w+error=label-redef-late]
+     3 0000005A 01                      b db 1
+     3          ******************       error: label `b' changed during code generation (offset 0x82 -> 0x5a) [-w+error=label-redef-late]
+     4                                  cc equ 7
+;;;; -f bin -w+all
+case.asm:7: error: expression syntax error
+exit code 1
+;;;; -f bin -w+all
+exit code 0
+     1 00000000 A5230000                dd 023a5h
+     2                                  a:
+     3 00000004 01                      b db 1
+     4                                  cc equ 7
+5 bytes
+a523000001
+;;;; -f bin -O0
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 D3CE1666870E80CA08-     dq 0o1452000350354605547323, 1 dup ((0o10), `01;[5a[`), "1 );];a[]c"
+     4 0000000A 000000000000003031-
+     4 00000013 3B5B35615B00312029-
+     4 0000001C 3B5D3B615B5D630000-
+     4 00000025 00000000           
+     5 00000029 138B9112                dd 0x9.18b136289580591fde2609414d1p-93
+45 bytes
+01d3ce1666870e80ca080000000000000030313b5b35615b003120293b5d3b61
+5b5d63000000000000138b9112
+;;;; -f bin -w+all
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 8700000000000000-       times 2 dq 0o207
+     4 00000001 <rep 2h>           
+17 bytes
+0187000000000000008700000000000000
+;;;; -f bin -Ox
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 ????                    resw 1
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+3 bytes
+010000
+;;;; -f bin
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 07000000                dd cc
+5 bytes
+0107000000
+;;;; -f bin -w+all
+case.asm:3: error: expression syntax error
+exit code 1
+;;;; -f bin -Ox
+case.asm:1: error: integer supplied as 80-bit data
+case.asm:2: error: label `a' changed during code generation (offset 0xa -> 0x0) [-w+error=label-redef-late]
+case.asm:3: error: label `b' changed during code generation (offset 0xa -> 0x0) [-w+error=label-redef-late]
+exit code 1
+     1                                  do tword b - a
+     1          ******************       error: integer supplied as 80-bit data
+     2                                  a:
+     2          ******************       error: label `a' changed during code generation (offset 0xa -> 0x0) [-w+error=label-redef-late]
+     3 00000000 01                      b db 1
+     3          ******************       error: label `b' changed during code generation (offset 0xa -> 0x0) [-w+error=label-redef-late]
+     4                                  cc equ 7
+;;;; -f bin
+case.asm:2: error: expression syntax error
+exit code 1
+;;;; -f bin -Ox
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 <res 13h>               resb 19
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  a:
+     3 00000013 01                      b db 1
+     4                                  cc equ 7
+20 bytes
+0000000000000000000000000000000000000001
+;;;; -f bin -w+all
+case.asm:1: error: no 256-bit floating-point format supported
+exit code 1
+;;;; -f bin
+exit code 0
+     1 00000000 5F0066C74368CF28F9-     dt word 05fh, 164.973278964
+     1 00000009 A40640             
+     2                                  a:
+     3 0000000C 01                      b db 1
+     4                                  cc equ 7
+13 bytes
+5f0066c74368cf28f9a4064001
+;;;; -f bin -Ox
+case.asm:1: warning: character constant too long [-w+other]
+case.asm:1: error: integer supplied as 256-bit data
+case.asm:2: error: label `a' changed during code generation (offset 0x48 -> 0x28) [-w+error=label-redef-late]
+case.asm:3: error: label `b' changed during code generation (offset 0x48 -> 0x28) [-w+error=label-redef-late]
+exit code 1
+     1 00000000 AA6AC6C5083C8DC078-     dy qword -935.504283476, (`b],015z;y5\101`), "x1"
+     1          ******************       warning: character constant too long [-w+other]
+     1          ******************       error: integer supplied as 256-bit data
+     1 00000009 310000000000000000-
+     1 00000012 000000000000000000-
+     1 0000001B 000000000000000000-
+     1 00000024 00000000           
+     2                                  a:
+     2          ******************       error: label `a' changed during code generation (offset 0x48 -> 0x28) [-w+error=label-redef-late]
+     3 00000028 01                      b db 1
+     3          ******************       error: label `b' changed during code generation (offset 0x48 -> 0x28) [-w+error=label-redef-late]
+     4                                  cc equ 7
+;;;; -f bin -Ox
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 <res 10h>               do ?
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  a:
+     3 00000010 01                      b db 1
+     4                                  cc equ 7
+17 bytes
+0000000000000000000000000000000001
+;;;; -f bin -Ox
+case.asm:2: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 780039792961297A00-     dw "x", dword "9y)a)z"
+     1 00000009 00                 
+     2 0000000A <res 18h>               resq 3
+     2          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     3                                  a:
+     4 00000022 01                      b db 1
+     5                                  cc equ 7
+35 bytes
+780039792961297a000000000000000000000000000000000000000000000000
+000001
+;;;; -f bin -Ox
+case.asm:4: error: comma expected after operand, got `)'
+exit code 1
+;;;; -f bin
+case.asm:2: warning: overflow in floating-point constant [-w+float-overflow]
+exit code 0
+     1 00000000 6D6195D5                dw 694.623435337, %(), -89.301174151
+     2 00000004 D40000000000000025-     dq 212d, 954.130595239, 9.42400e+3146
+     2          ******************       warning: overflow in floating-point constant [-w+float-overflow]
+     2 0000000D 4484750BD18D400000-
+     2 00000016 00000000F07F       
+     3                                  a:
+     4 0000001C 01                      b db 1
+     5                                  cc equ 7
+29 bytes
+6d6195d5d400000000000000254484750bd18d40000000000000f07f01
+;;;; -f bin
+exit code 0
+     1                                  rest 0
+     2                                  a:
+     3 00000000 01                      b db 1
+     4                                  cc equ 7
+1 bytes
+01
+;;;; -f bin -Ox
+case.asm:1: error: integer supplied as 128-bit data
+case.asm:1: error: integer supplied as 128-bit data
+case.asm:3: error: label `a' changed during code generation (offset 0x33 -> 0x13) [-w+error=label-redef-late]
+case.asm:4: error: label `b' changed during code generation (offset 0x33 -> 0x13) [-w+error=label-redef-late]
+exit code 1
+     1 00000000 27AFDDF9ABBED68B18-     do 0dae7h, 3.21308e1242, 0b111111
+     1          ******************       error: integer supplied as 128-bit data
+     1 00000009 0CF4D7BF6E1E50     
+     1          ******************       error: integer supplied as 128-bit data
+     2 00000010 63315D                  times 1 db "c1]"
+     3                                  a:
+     3          ******************       error: label `a' changed during code generation (offset 0x33 -> 0x13) [-w+error=label-redef-late]
+     4 00000013 01                      b db 1
+     4          ******************       error: label `b' changed during code generation (offset 0x33 -> 0x13) [-w+error=label-redef-late]
+     5                                  cc equ 7
+;;;; -f bin
+exit code 0
+     1                                  [float zero]
+     2                                  a:
+     3 00000000 01                      b db 1
+     4                                  cc equ 7
+1 bytes
+01
+;;;; -f bin
+case.asm:2: error: expression syntax error
+exit code 1
+;;;; -f bin -O0
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 <res Ch>                resd 3
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+13 bytes
+01000000000000000000000000
+;;;; -f bin -Ox
+case.asm:3: error: no 256-bit floating-point format supported
+case.asm:3: error: comma expected after operand, got `)'
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: error: expecting `)'
+exit code 1
+;;;; -f bin -O0
+case.asm:5: error: comma expected after operand, got `)'
+exit code 1
+;;;; -f bin -w+all
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4                                  [bits 32]
+1 bytes
+01
+;;;; -f bin -w+all
+case.asm:2: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 29787F000000000000-     dz `)x\x7f`, 'b,)b'
+     1 00000009 000000000000000000-
+     1 00000012 000000000000000000-
+     1 0000001B 000000000000000000-
+     1 00000024 000000000000000000-
+     1 0000002D 000000000000000000-
+     1 00000036 000000000000000000-
+     1 0000003F 00622C296200000000-
+     1 00000048 000000000000000000-
+     1 00000051 000000000000000000-
+     1 0000005A 000000000000000000-
+     1 00000063 000000000000000000-
+     1 0000006C 000000000000000000-
+     1 00000075 000000000000000000-
+     1 0000007E 0000               
+     2 00000080 <res Dh>                resb 13
+     2          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     3 0000008D 20203B30355D3B61        dq (("  ;05];a"))
+     4                                  a:
+     5 00000095 01                      b db 1
+     6                                  cc equ 7
+150 bytes
+29787f0000000000000000000000000000000000000000000000000000000000
+0000000000000000000000000000000000000000000000000000000000000000
+622c296200000000000000000000000000000000000000000000000000000000
+0000000000000000000000000000000000000000000000000000000000000000
+0000000000000000000000000020203b30355d3b6101
+;;;; -f bin -O0
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 <res Bh>                resb 11
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+12 bytes
+010000000000000000000000
+;;;; -f bin -Ox
+case.asm:2: error: integer supplied as 80-bit data
+case.asm:3: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:4: error: label `a' changed during code generation (offset 0x1a -> 0x10) [-w+error=label-redef-late]
+case.asm:5: error: label `b' changed during code generation (offset 0x1a -> 0x10) [-w+error=label-redef-late]
+exit code 1
+     1                                  times 0 dq 9.1045587473536944390192366766973889400e-35, %(0b1.10100100110111010110p-23), 0xa6
+     2                                  dt '', -1814110851
+     2          ******************       error: integer supplied as 80-bit data
+     3 00000000 <res 10h>               resb 16
+     3          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     4                                  a:
+     4          ******************       error: label `a' changed during code generation (offset 0x1a -> 0x10) [-w+error=label-redef-late]
+     5 00000010 01                      b db 1
+     5          ******************       error: label `b' changed during code generation (offset 0x1a -> 0x10) [-w+error=label-redef-late]
+     6                                  cc equ 7
+;;;; -f bin -Ox
+exit code 0
+     1                                  [bits 32]
+     2                                  a:
+     3 00000000 01                      b db 1
+     4                                  cc equ 7
+1 bytes
+01
+;;;; -f bin -O0
+case.asm:5: error: no 256-bit floating-point format supported
+exit code 1
+;;;; -f bin
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 ????????????????        resd 2
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+9 bytes
+010000000000000000
+;;;; -f bin -O0
+case.asm:6: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4                                  [bits 64]
+     5 00000001 C8FC0000BD000000        dd %(64712d), 0b10111101
+     6 00000009 <res Bh>                resb 11
+     6          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     7                                  [float up]
+20 bytes
+01c8fc0000bd0000000000000000000000000000
+;;;; -f bin -w+all
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 3B2C7930795BC3A910-     dd `;,y0y[\u00e9`, 0xc.329101cd04e43378eb7737p77
+     4 0000000A 29C367             
+13 bytes
+013b2c7930795bc3a91029c367
+;;;; -f bin -w+all
+case.asm:2: error: expression syntax error
+exit code 1
+;;;; -f bin
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:4: error: integer supplied as 128-bit data
+exit code 1
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 2C58FB05????????69-     dd 100358188, %(?, 5.2472343965021015924913e-17, 'c'), oword 051h
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     4 0000000A FC712463000000     
+     4          ******************       error: integer supplied as 128-bit data
+;;;; -f bin -O0
+case.asm:2: error: integer supplied as 512-bit data
+case.asm:3: error: label `a' changed during code generation (offset 0xcc -> 0x8c) [-w+error=label-redef-late]
+case.asm:4: error: label `b' changed during code generation (offset 0xcc -> 0x8c) [-w+error=label-redef-late]
+exit code 1
+     1 00000000 7A2C3B3B352C780AAE-     dd `z,;;5,x\n`, 450.849056661
+     1 00000009 6CE143             
+     2 0000000C 31615B5D7A795B3100-     dz `1a[]zy[1`, "5x", 06b52h
+     2 00000015 000000000000000000-
+     2 0000001E 000000000000000000-
+     2 00000027 000000000000000000-
+     2 00000030 000000000000000000-
+     2 00000039 000000000000000000-
+     2 00000042 000000000000000000-
+     2 0000004B 003578000000000000-
+     2 00000054 000000000000000000-
+     2 0000005D 000000000000000000-
+     2 00000066 000000000000000000-
+     2 0000006F 000000000000000000-
+     2 00000078 000000000000000000-
+     2 00000081 000000000000000000-
+     2 0000008A 0000               
+     2          ******************       error: integer supplied as 512-bit data
+     3                                  a:
+     3          ******************       error: label `a' changed during code generation (offset 0xcc -> 0x8c) [-w+error=label-redef-late]
+     4 0000008C 01                      b db 1
+     4          ******************       error: label `b' changed during code generation (offset 0xcc -> 0x8c) [-w+error=label-redef-late]
+     5                                  cc equ 7
+;;;; -f bin -O0
+exit code 0
+     1                                  [bits 32]
+     2                                  a:
+     3 00000000 01                      b db 1
+     4                                  cc equ 7
+1 bytes
+01
+;;;; -f bin -w+all
+case.asm:4: warning: overflow in floating-point constant [-w+float-overflow]
+case.asm:5: warning: 64-bit absolute section-crossing relocation [-w+reloc-abs-qword]
+case.asm:5: warning: 64-bit absolute section-crossing relocation [-w+reloc-abs-qword]
+case.asm:5: warning: 64-bit absolute section-crossing relocation [-w+reloc-abs-qword]
+case.asm:5: warning: 64-bit absolute section-crossing relocation [-w+reloc-abs-qword]
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 78D2D2D2                db 2.8055297515971538853e46, 3 dup (210)
+     4          ******************       warning: overflow in floating-point constant [-w+float-overflow]
+     5 00000005 [0500000000000000]-     times 4 dq a + 5
+     5          ******************       warning: 64-bit absolute section-crossing relocation [-w+reloc-abs-qword]
+     5 00000005 <rep 4h>           
+     5          ******************       warning: 64-bit absolute section-crossing relocation [-w+reloc-abs-qword]
+     5          ******************       warning: 64-bit absolute section-crossing relocation [-w+reloc-abs-qword]
+     5          ******************       warning: 64-bit absolute section-crossing relocation [-w+reloc-abs-qword]
+     6 00000025 69B1726F0000000069-     dq 3 dup (1869787497d), 0x9d
+     6 0000002E B1726F0000000069B1-
+     6 00000037 726F000000009D0000-
+     6 00000040 0000000000         
+69 bytes
+0178d2d2d2050000000000000005000000000000000500000000000000050000
+000000000069b1726f0000000069b1726f0000000069b1726f000000009d0000
+0000000000
+;;;; -f bin -Ox
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4                                  [bits 16]
+1 bytes
+01
+;;;; -f bin -w+all
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:3: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 <res 9h>                resb 9
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2 00000009 00000000309A1E4182-     dq 0b1.111010011010001100p18, 337.804966844
+     2 00000012 D5E924E11C7540     
+     3 00000019 <res 1Eh>               rest 3
+     3          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     4                                  a:
+     5 00000037 01                      b db 1
+     6                                  cc equ 7
+56 bytes
+00000000000000000000000000309a1e4182d5e924e11c754000000000000000
+000000000000000000000000000000000000000000000001
+;;;; -f bin -w+all
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4                                  [float near]
+1 bytes
+01
+;;;; -f bin -O0
+case.asm:1: warning: overflow in floating-point constant [-w+float-overflow]
+case.asm:2: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:4: error: integer supplied as 256-bit data
+case.asm:4: error: integer supplied as 256-bit data
+case.asm:4: error: integer supplied as 256-bit data
+case.asm:5: error: label `a' changed during code generation (offset 0x80 -> 0x20) [-w+error=label-redef-late]
+case.asm:6: error: label `b' changed during code generation (offset 0x80 -> 0x20) [-w+error=label-redef-late]
+exit code 1
+     1 00000000 0000807F35313B793F-     dd 0xd.386p146, '51;y??zb9'
+     1          ******************       warning: overflow in floating-point constant [-w+float-overflow]
+     1 00000009 3F7A6239000000     
+     2 00000010 ????????????????        dq ?
+     2          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     3 00000018 84000F0084000F00        dw 2 dup (132d, 0b1.1101000101111100111p-21)
+     4                                  dy -4, -38706, 0b1111101010010100000001100001011100101001001111011011110100011
+     4          ******************       error: integer supplied as 256-bit data
+     4          ******************       error: integer supplied as 256-bit data
+     4          ******************       error: integer supplied as 256-bit data
+     5                                  a:
+     5          ******************       error: label `a' changed during code generation (offset 0x80 -> 0x20) [-w+error=label-redef-late]
+     6 00000020 01                      b db 1
+     6          ******************       error: label `b' changed during code generation (offset 0x80 -> 0x20) [-w+error=label-redef-late]
+     7                                  cc equ 7
+;;;; -f bin -O0
+case.asm:1: error: `~' operator may only be applied to scalar values
+exit code 1
+;;;; -f bin -O0
+case.asm:1: warning: dword exceeds bounds [-w+number-overflow]
+case.asm:2: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:2: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:3: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 5CB9462735790000        dd 070c35a3b2746b95ch, "5y"
+     1          ******************       warning: dword exceeds bounds [-w+number-overflow]
+     2 00000008 ????????????????-       times 2 dq ?
+     2          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2 00000008 <rep 2h>           
+     2          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     3 00000018 <res Dh>                resb 13
+     3          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     4 00000025 ????????????????        resw 4
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     5                                  a:
+     6 0000002D 01                      b db 1
+     7                                  cc equ 7
+46 bytes
+5cb9462735790000000000000000000000000000000000000000000000000000
+0000000000000000000000000001
+;;;; -f bin -Ox
+case.asm:1: error: no 512-bit floating-point format supported
+exit code 1
+;;;; -f bin
+case.asm:4: error: comma expected after operand, got `)'
+exit code 1
+;;;; -f bin
+exit code 0
+     1                                  [bits 64]
+     2                                  a:
+     3 00000000 01                      b db 1
+     4                                  cc equ 7
+1 bytes
+01
+;;;; -f bin -w+all
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:3: warning: dword exceeds bounds [-w+number-overflow]
+case.asm:3: warning: dword exceeds bounds [-w+number-overflow]
+case.asm:3: warning: dword exceeds bounds [-w+number-overflow]
+case.asm:3: warning: dword exceeds bounds [-w+number-overflow]
+exit code 0
+     1 00000000 3F7A5B39285D0000-       dd '', `?z[9(]`, ?
+     1 00000008 ????????           
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2 0000000C 7474DAAE231E23BE30-     dq 0xbe231e23aeda7474, `01)(\z`
+     2 00000015 3129287A000000     
+     3 0000001C 5E132956<rep 4h>        times 4 dd 0xdd654e5e5629135e
+     3          ******************       warning: dword exceeds bounds [-w+number-overflow]
+     3          ******************       warning: dword exceeds bounds [-w+number-overflow]
+     3          ******************       warning: dword exceeds bounds [-w+number-overflow]
+     3          ******************       warning: dword exceeds bounds [-w+number-overflow]
+     4 0000002C 0080FB935C1AE3335D-     times 4 dq 0x2.634b927f7p-194, "]0a"
+     4 00000035 30610000000000-    
+     4 00000035 <rep 4h>           
+     5                                  a:
+     6 0000006C 01                      b db 1
+     7                                  cc equ 7
+109 bytes
+3f7a5b39285d0000000000007474daae231e23be303129287a0000005e132956
+5e1329565e1329565e1329560080fb935c1ae3335d306100000000000080fb93
+5c1ae3335d306100000000000080fb935c1ae3335d306100000000000080fb93
+5c1ae3335d3061000000000001
+;;;; -f bin -O0
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 ??????                  resb 3
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  a:
+     3 00000003 01                      b db 1
+     4                                  cc equ 7
+4 bytes
+00000001
+;;;; -f bin -w+all
+case.asm:2: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:3: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1                                  [bits 16]
+     2 00000000 <res 12h>               resb 18
+     2          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     3 00000012 <res 1Eh>               rest 3
+     3          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     4 00000030 90674937                dd 0b1.10010010110011110010p-17
+     5                                  a:
+     6 00000034 01                      b db 1
+     7                                  cc equ 7
+53 bytes
+0000000000000000000000000000000000000000000000000000000000000000
+000000000000000000000000000000009067493701
+;;;; -f bin -Ox
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -f bin -O0
+exit code 0
+     1                                  resd 0
+     2                                  [float zero]
+     3 00000000 FC000000                dd 252d
+     4                                  a:
+     5 00000004 01                      b db 1
+     6                                  cc equ 7
+5 bytes
+fc00000001
+;;;; -f bin -w+all
+case.asm:4: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 [0000]                  dw a
+     4          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+3 bytes
+010000
+;;;; -f bin -O0
+case.asm:4: error: comma expected after operand, got `)'
+exit code 1
+;;;; -f bin
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: warning: 8-bit relative section-crossing relocation [-w+reloc-rel-byte]
+exit code 0
+     1 00000000 63785D7828000000-       dd %(), `cx]x(`, byte (cc - $)
+     1          ******************       warning: 8-bit relative section-crossing relocation [-w+reloc-rel-byte]
+     1 00000008 (07)               
+     2                                  a:
+     3 00000009 01                      b db 1
+     4                                  cc equ 7
+10 bytes
+63785d78280000000701
+;;;; -f bin -O0
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 ????????                resd 1
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  a:
+     3 00000004 01                      b db 1
+     4                                  cc equ 7
+5 bytes
+0000000001
+;;;; -f bin -w+all
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 ????????????????        resb 8
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+9 bytes
+010000000000000000
+;;;; -f bin -w+all
+exit code 0
+     1 00000000 00C9000004000000        dd 51456d, 4
+     2                                  a:
+     3 00000008 01                      b db 1
+     4                                  cc equ 7
+9 bytes
+00c900000400000001
+;;;; -f bin -w+all
+case.asm:2: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1                                  [float daz]
+     2 00000000 ????                    resb 2
+     2          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     3                                  a:
+     4 00000002 01                      b db 1
+     5                                  cc equ 7
+3 bytes
+000001
+;;;; -f bin -O0
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 ????????                resd 1
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  a:
+     3 00000004 01                      b db 1
+     4                                  cc equ 7
+5 bytes
+0000000001
+;;;; -f bin
+case.asm:1: error: integer supplied as 512-bit data
+case.asm:2: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:5: error: label `a' changed during code generation (offset 0x5e -> 0x1e) [-w+error=label-redef-late]
+case.asm:6: error: label `b' changed during code generation (offset 0x5e -> 0x1e) [-w+error=label-redef-late]
+exit code 1
+     1                                  dz 0b10101110
+     1          ******************       error: integer supplied as 512-bit data
+     2 00000000 <res 18h>               resq 3
+     2          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     3                                  [bits 32]
+     4 00000018 30287A312800            dw "0(z1("
+     5                                  a:
+     5          ******************       error: label `a' changed during code generation (offset 0x5e -> 0x1e) [-w+error=label-redef-late]
+     6 0000001E 01                      b db 1
+     6          ******************       error: label `b' changed during code generation (offset 0x5e -> 0x1e) [-w+error=label-redef-late]
+     7                                  cc equ 7
+;;;; -f bin
+exit code 0
+     1                                  rest 0
+     2                                  a:
+     3 00000000 01                      b db 1
+     4                                  cc equ 7
+1 bytes
+01
+;;;; -f bin -O0
+case.asm:1: error: integer supplied as 80-bit data
+case.asm:3: warning: word exceeds bounds [-w+number-overflow]
+case.asm:4: error: label `a' changed during code generation (offset 0x30 -> 0x26) [-w+error=label-redef-late]
+case.asm:5: error: label `b' changed during code generation (offset 0x30 -> 0x26) [-w+error=label-redef-late]
+exit code 1
+     1 00000000 2039635D7828000000-     dt 0b110000010110110101111001101101011, " 9c]x("
+     1          ******************       error: integer supplied as 80-bit data
+     1 00000009 00                 
+     2 0000000A 30283178793B350061-     dd '0(1xy;5', `a;91[z?a0?z`
+     2 00000013 3B39315B7A3F61303F-
+     2 0000001C 7A00               
+     3 0000001E 3F5B30C3A9004CAD        dw 1 dup (`?[0\u00e9`, -2228441780)
+     3          ******************       warning: word exceeds bounds [-w+number-overflow]
+     4                                  a:
+     4          ******************       error: label `a' changed during code generation (offset 0x30 -> 0x26) [-w+error=label-redef-late]
+     5 00000026 01                      b db 1
+     5          ******************       error: label `b' changed during code generation (offset 0x30 -> 0x26) [-w+error=label-redef-late]
+     6                                  cc equ 7
+;;;; -f bin -O0
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -f bin -Ox
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:2: error: integer supplied as 256-bit data
+case.asm:3: warning: dword exceeds bounds [-w+number-overflow]
+case.asm:3: warning: dword exceeds bounds [-w+number-overflow]
+case.asm:4: error: label `a' changed during code generation (offset 0x60 -> 0x40) [-w+error=label-redef-late]
+case.asm:5: error: label `b' changed during code generation (offset 0x60 -> 0x40) [-w+error=label-redef-late]
+exit code 1
+     1 00000000 <res 10h>               resd 4
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  dy 0f964h
+     2          ******************       error: integer supplied as 256-bit data
+     3 00000010 9251000000000000A8-     dq 05192h, 2 dup (-393.247666537, dword -9207624660818078848, 0x6.183aeab4eba52eb7fc535ecbp-158)
+     3 00000019 CB2F71F69378C080D3-
+     3          ******************       warning: dword exceeds bounds [-w+number-overflow]
+     3 00000022 CFB295AED3AAEB6038-
+     3 0000002B 36A8CB2F71F69378C0-
+     3          ******************       warning: dword exceeds bounds [-w+number-overflow]
+     3 00000034 80D3CFB295AED3AAEB-
+     3 0000003D 603836             
+     4                                  a:
+     4          ******************       error: label `a' changed during code generation (offset 0x60 -> 0x40) [-w+error=label-redef-late]
+     5 00000040 01                      b db 1
+     5          ******************       error: label `b' changed during code generation (offset 0x60 -> 0x40) [-w+error=label-redef-late]
+     6                                  cc equ 7
+;;;; -f bin
+case.asm:1: error: comma expected after operand, got `)'
+exit code 1
+;;;; -f bin -Ox
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 <res 10h>               resb 16
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     5                                  [bits 16]
+     6                                  [float near]
+17 bytes
+0100000000000000000000000000000000
+;;;; -f bin -Ox
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -f bin
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:5: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 ????????????????00-     dq ?, a - b
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     4 0000000A 00000000000000     
+     5 00000011 <res Ah>                resb 10
+     5          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+27 bytes
+010000000000000000000000000000000000000000000000000000
+;;;; -f bin -Ox
+case.asm:1: warning: word exceeds bounds [-w+number-overflow]
+exit code 0
+     1 00000000 8C33FCD4                dw 0xa1a1338c, -7.977437e1
+     1          ******************       warning: word exceeds bounds [-w+number-overflow]
+     2                                  a:
+     3 00000004 01                      b db 1
+     4                                  cc equ 7
+5 bytes
+8c33fcd401
+;;;; -f bin -O0
+case.asm:5: error: expression syntax error
+exit code 1
+;;;; -f bin -O0
+case.asm:4: error: comma expected after operand, got `)'
+exit code 1
+;;;; -f bin -w+all
+case.asm:7: error: expression syntax error
+exit code 1
+;;;; -f bin -O0
+case.asm:4: error: no 256-bit floating-point format supported
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:2: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:3: error: integer supplied as 80-bit data
+case.asm:4: error: label `a' changed during code generation (offset 0x36 -> 0x2c) [-w+error=label-redef-late]
+case.asm:5: error: label `b' changed during code generation (offset 0x36 -> 0x2c) [-w+error=label-redef-late]
+exit code 1
+     1 00000000 <res Ch>                resd 3
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2 0000000C ????????                resw 2
+     2          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     3 00000010 39355BC3A900000039-     dd tword 0b1110110000, 3 dup (`95[\u00e9`), 0x9.22a70cb129a172031e8p-35
+     3          ******************       error: integer supplied as 80-bit data
+     3 00000019 355BC3A90000003935-
+     3 00000022 5BC3A9000000712A92-
+     3 0000002B 2F                 
+     4                                  a:
+     4          ******************       error: label `a' changed during code generation (offset 0x36 -> 0x2c) [-w+error=label-redef-late]
+     5 0000002C 01                      b db 1
+     5          ******************       error: label `b' changed during code generation (offset 0x36 -> 0x2c) [-w+error=label-redef-late]
+     6                                  cc equ 7
+;;;; -f bin -O0
+exit code 0
+     1                                  dz byte ''
+     2                                  a:
+     3 00000000 01                      b db 1
+     4                                  cc equ 7
+1 bytes
+01
+;;;; -f bin -w+all
+case.asm:1: error: integer supplied as 80-bit data
+case.asm:2: error: label `a' changed during code generation (offset 0x1e -> 0x14) [-w+error=label-redef-late]
+case.asm:3: error: label `b' changed during code generation (offset 0x1e -> 0x14) [-w+error=label-redef-late]
+exit code 1
+     1 00000000 E5E5CB54E179F68F86-     dt 2 dup (-4.2306863722301929244023911852067e-37), (((`[`)))
+     1 00000009 BFE5E5CB54E179F68F-
+     1 00000012 86BF               
+     1          ******************       error: integer supplied as 80-bit data
+     2                                  a:
+     2          ******************       error: label `a' changed during code generation (offset 0x1e -> 0x14) [-w+error=label-redef-late]
+     3 00000014 01                      b db 1
+     3          ******************       error: label `b' changed during code generation (offset 0x1e -> 0x14) [-w+error=label-redef-late]
+     4                                  cc equ 7
+;;;; -f bin -O0
+case.asm:1: error: no 256-bit floating-point format supported
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:2: error: integer supplied as 128-bit data
+case.asm:2: error: integer supplied as 128-bit data
+case.asm:2: error: integer supplied as 128-bit data
+case.asm:2: error: integer supplied as 128-bit data
+case.asm:2: error: integer supplied as 128-bit data
+case.asm:2: error: integer supplied as 128-bit data
+case.asm:2: error: integer supplied as 128-bit data
+case.asm:2: error: integer supplied as 128-bit data
+case.asm:2: error: integer supplied as 128-bit data
+case.asm:2: error: integer supplied as 128-bit data
+case.asm:2: error: integer supplied as 128-bit data
+case.asm:2: error: integer supplied as 128-bit data
+case.asm:4: error: label `a' changed during code generation (offset 0xf4 -> 0x34) [-w+error=label-redef-late]
+case.asm:5: error: label `b' changed during code generation (offset 0xf4 -> 0x34) [-w+error=label-redef-late]
+exit code 1
+     1 00000000 <res 28h>               rest 4
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2 00000000 <rep 4h>                times 4 do 09f8fff8cefa8e5b8h, 0o1564314754205363645164, 0x1af0f839f
+     2          ******************       error: integer supplied as 128-bit data
+     2          ******************       error: integer supplied as 128-bit data
+     2          ******************       error: integer supplied as 128-bit data
+     2          ******************       error: integer supplied as 128-bit data
+     2          ******************       error: integer supplied as 128-bit data
+     2          ******************       error: integer supplied as 128-bit data
+     2          ******************       error: integer supplied as 128-bit data
+     2          ******************       error: integer supplied as 128-bit data
+     2          ******************       error: integer supplied as 128-bit data
+     2          ******************       error: integer supplied as 128-bit data
+     2          ******************       error: integer supplied as 128-bit data
+     2          ******************       error: integer supplied as 128-bit data
+     3 00000028 906DC34CE3EB2C565B-     dd 0b1.1000011011011011001p26, 0x5.675f14e11e389p43, "[b"
+     3 00000031 620000             
+     4                                  a:
+     4          ******************       error: label `a' changed during code generation (offset 0xf4 -> 0x34) [-w+error=label-redef-late]
+     5 00000034 01                      b db 1
+     5          ******************       error: label `b' changed during code generation (offset 0xf4 -> 0x34) [-w+error=label-redef-late]
+     6                                  cc equ 7
+;;;; -f bin -Ox
+case.asm:1: error: integer supplied as 128-bit data
+case.asm:1: error: integer supplied as 128-bit data
+case.asm:1: error: integer supplied as 128-bit data
+case.asm:1: error: integer supplied as 128-bit data
+case.asm:1: error: integer supplied as 128-bit data
+case.asm:1: error: integer supplied as 128-bit data
+case.asm:1: error: integer supplied as 128-bit data
+case.asm:1: error: integer supplied as 128-bit data
+case.asm:1: error: integer supplied as 128-bit data
+case.asm:1: error: integer supplied as 128-bit data
+case.asm:1: error: integer supplied as 128-bit data
+case.asm:1: error: integer supplied as 128-bit data
+case.asm:2: error: label `a' changed during code generation (offset 0x140 -> 0x80) [-w+error=label-redef-late]
+case.asm:3: error: label `b' changed during code generation (offset 0x140 -> 0x80) [-w+error=label-redef-late]
+exit code 1
+     1 00000000 000000000000000000-     times 4 do 0b1.10001011000010000110p22, -2, %(11983d, 'b bay;5c?z', cc - $)
+     1 00000009 000060088B15406220-
+     1          ******************       error: integer supplied as 128-bit data
+     1          ******************       error: integer supplied as 128-bit data
+     1 00000012 6261793B35633F7A00-
+     1 0000001B 0000000000<rep 4h> 
+     1          ******************       error: integer supplied as 128-bit data
+     1          ******************       error: integer supplied as 128-bit data
+     1          ******************       error: integer supplied as 128-bit data
+     1          ******************       error: integer supplied as 128-bit data
+     1          ******************       error: integer supplied as 128-bit data
+     1          ******************       error: integer supplied as 128-bit data
+     1          ******************       error: integer supplied as 128-bit data
+     1          ******************       error: integer supplied as 128-bit data
+     1          ******************       error: integer supplied as 128-bit data
+     1          ******************       error: integer supplied as 128-bit data
+     2                                  a:
+     2          ******************       error: label `a' changed during code generation (offset 0x140 -> 0x80) [-w+error=label-redef-late]
+     3 00000080 01                      b db 1
+     3          ******************       error: label `b' changed during code generation (offset 0x140 -> 0x80) [-w+error=label-redef-late]
+     4                                  cc equ 7
+;;;; -f bin -Ox
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:3: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 <res 9h>                resb 9
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  [bits 16]
+     3 00000009 0942B4813496C21982-     do 974.865118291, oword %(0x8.15ba0b1bc3b3c761b1cep113, `y?);,\e`), 2 dup (byte ?)
+     3 00000012 3732BC6EE708400000-
+     3 0000001B 00C03936EC78767863-
+     3 00000024 41B7027340793F293B-
+     3 0000002D 2C1B00000000000000-
+     3 00000036 000000????         
+     3          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     4                                  times 0 dq ?, ?
+     5                                  a:
+     6 0000003B 01                      b db 1
+     7                                  cc equ 7
+60 bytes
+0000000000000000000942b4813496c219823732bc6ee70840000000c03936ec
+7876786341b7027340793f293b2c1b00000000000000000000000001
+;;;; -f bin -O0
+case.asm:1: error: integer supplied as 512-bit data
+case.asm:2: error: label `a' changed during code generation (offset 0x40 -> 0x0) [-w+error=label-redef-late]
+case.asm:3: error: label `b' changed during code generation (offset 0x40 -> 0x0) [-w+error=label-redef-late]
+exit code 1
+     1                                  dz 2639544512664356386
+     1          ******************       error: integer supplied as 512-bit data
+     2                                  a:
+     2          ******************       error: label `a' changed during code generation (offset 0x40 -> 0x0) [-w+error=label-redef-late]
+     3 00000000 01                      b db 1
+     3          ******************       error: label `b' changed during code generation (offset 0x40 -> 0x0) [-w+error=label-redef-late]
+     4                                  cc equ 7
+;;;; -f bin -w+all
+case.asm:6: error: expression syntax error
+exit code 1
+;;;; -f bin
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4                                  [bits 64]
+1 bytes
+01
+;;;; -f bin -w+all
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:2: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:2: error: integer supplied as 80-bit data
+case.asm:4: error: integer supplied as 80-bit data
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:4: error: integer supplied as 80-bit data
+case.asm:4: error: integer supplied as 80-bit data
+case.asm:4: error: integer supplied as 80-bit data
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:5: error: label `a' changed during code generation (offset 0x65 -> 0x33) [-w+error=label-redef-late]
+case.asm:6: error: label `b' changed during code generation (offset 0x65 -> 0x33) [-w+error=label-redef-late]
+exit code 1
+     1 00000000 ??                      resb 1
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2 00000001 <res Ah>ED77E834DC-     dt ?, -6, -8.1193396890e47
+     2          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2          ******************       error: integer supplied as 80-bit data
+     2 00000010 60388E9EC0         
+     3                                  [float zero]
+     4 00000015 <res 14h><res Ah>       dt %((-5), %(?, ?, 0), b), 0ee886c538f03f3abh, ?
+     4          ******************       error: integer supplied as 80-bit data
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     4          ******************       error: integer supplied as 80-bit data
+     4          ******************       error: integer supplied as 80-bit data
+     4          ******************       error: integer supplied as 80-bit data
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     5                                  a:
+     5          ******************       error: label `a' changed during code generation (offset 0x65 -> 0x33) [-w+error=label-redef-late]
+     6 00000033 01                      b db 1
+     6          ******************       error: label `b' changed during code generation (offset 0x65 -> 0x33) [-w+error=label-redef-late]
+     7                                  cc equ 7
+;;;; -f bin -Ox
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 3F00000000000000        dq 0x3f, ""
+9 bytes
+013f00000000000000
+;;;; -f bin
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -f bin
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 787961630000000000-     do "xyac", ?, %(2.283e-1766, `;);9ac9;`)
+     1 00000009 00000000000000-    
+     1 00000010 <res 10h>1EF88044- 
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     1 00000024 25312278F9B77CBF29-
+     1 0000002D 9615293B293B396163-
+     1 00000036 393B00000000000000-
+     1 0000003F 00                 
+     2                                  a:
+     3 00000040 01                      b db 1
+     4                                  cc equ 7
+65 bytes
+7879616300000000000000000000000000000000000000000000000000000000
+1ef8804425312278f9b77cbf299615293b293b396163393b0000000000000000
+01
+;;;; -f bin -O0
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:3: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 <res Bh>                resb 11
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2 0000000B E503                    db -50.624701124, 0x3
+     3 0000000D <res 1Eh>               rest 3
+     3          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     4                                  a:
+     5 0000002B 01                      b db 1
+     6                                  cc equ 7
+44 bytes
+0000000000000000000000e50300000000000000000000000000000000000000
+000000000000000000000001
+;;;; -f bin -w+all
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 ????????313B3F397A-     dd ?, "1;?9zca99bx"
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     1 00000009 63613939627800     
+     2                                  a:
+     3 00000010 01                      b db 1
+     4                                  cc equ 7
+17 bytes
+00000000313b3f397a6361393962780001
+;;;; -f bin -O0
+case.asm:5: error: expression syntax error
+exit code 1
+;;;; -f bin
+case.asm:1: error: integer supplied as 256-bit data
+case.asm:1: error: integer supplied as 256-bit data
+case.asm:2: error: label `a' changed during code generation (offset 0x40 -> 0x0) [-w+error=label-redef-late]
+case.asm:3: error: label `b' changed during code generation (offset 0x40 -> 0x0) [-w+error=label-redef-late]
+exit code 1
+     1                                  dy cc, (`y)]0y9 `)
+     1          ******************       error: integer supplied as 256-bit data
+     1          ******************       error: integer supplied as 256-bit data
+     2                                  a:
+     2          ******************       error: label `a' changed during code generation (offset 0x40 -> 0x0) [-w+error=label-redef-late]
+     3 00000000 01                      b db 1
+     3          ******************       error: label `b' changed during code generation (offset 0x40 -> 0x0) [-w+error=label-redef-late]
+     4                                  cc equ 7
+;;;; -f bin -O0
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 ????????????????        resd 2
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  a:
+     3 00000008 01                      b db 1
+     4                                  cc equ 7
+9 bytes
+000000000000000001
+;;;; -f bin
+case.asm:4: error: integer supplied as 256-bit data
+exit code 1
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 793028392039790000-     dy $$, 1 dup ("y0(9 9y", `,,0`, '1?9xz,[)')
+     4          ******************       error: integer supplied as 256-bit data
+     4 0000000A 000000000000000000-
+     4 00000013 000000000000000000-
+     4 0000001C 00000000002C2C3000-
+     4 00000025 000000000000000000-
+     4 0000002E 000000000000000000-
+     4 00000037 000000000000000000-
+     4 00000040 00313F39787A2C5B29-
+     4 00000049 000000000000000000-
+     4 00000052 000000000000000000-
+     4 0000005B 000000000000       
+;;;; -f bin
+case.asm:2: warning: dword exceeds bounds [-w+number-overflow]
+case.asm:3: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 620A00000000000000-     times 3 dz `b\n`
+     1 00000009 000000000000000000-
+     1 00000012 000000000000000000-
+     1 0000001B 000000000000000000-
+     1 00000024 000000000000000000-
+     1 0000002D 000000000000000000-
+     1 00000036 000000000000000000-
+     1 0000003F 00<rep 3h>         
+     2 000000C0 297A5B7A                dd (')z[z9;')
+     2          ******************       warning: dword exceeds bounds [-w+number-overflow]
+     3 000000C4 ??????????????          resb 7
+     3          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     4 000000CB D7370000                dd 14295d
+     5                                  a:
+     6 000000CF 01                      b db 1
+     7                                  cc equ 7
+208 bytes
+620a000000000000000000000000000000000000000000000000000000000000
+0000000000000000000000000000000000000000000000000000000000000000
+620a000000000000000000000000000000000000000000000000000000000000
+0000000000000000000000000000000000000000000000000000000000000000
+620a000000000000000000000000000000000000000000000000000000000000
+0000000000000000000000000000000000000000000000000000000000000000
+297a5b7a00000000000000d737000001
+;;;; -f bin -O0
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 ????????[00]-           times 4 db 3 dup (dword (?), a)
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     4 00000006 ????????[00]-      
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     4 0000000B ????????[00]-      
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     4 0000000B <rep 4h>           
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+61 bytes
+0100000000000000000000000000000000000000000000000000000000000000
+0000000000000000000000000000000000000000000000000000000000
+;;;; -f bin -Ox
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 ????????????            resw 3
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  a:
+     3 00000006 01                      b db 1
+     4                                  cc equ 7
+7 bytes
+00000000000001
+;;;; -f bin
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -f bin -w+all
+case.asm:2: error: no 256-bit floating-point format supported
+exit code 1
+;;;; -f bin -Ox
+exit code 0
+     1 00000000 (0700000000000000)      dq 0 dup (-468.705369403, 0b1.1000101100000100001p-23, ?), cc - $
+     2                                  a:
+     3 00000008 01                      b db 1
+     4                                  cc equ 7
+9 bytes
+070000000000000001
+;;;; -f bin
+case.asm:1: warning: overflow in floating-point constant [-w+float-overflow]
+case.asm:1: warning: overflow in floating-point constant [-w+float-overflow]
+case.asm:2: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 0000807F0000807F-       times 4 dd 7.69529e132, 5.9962e1407, $
+     1          ******************       warning: overflow in floating-point constant [-w+float-overflow]
+     1          ******************       warning: overflow in floating-point constant [-w+float-overflow]
+     1 00000008 [00000000]<rep 4h> 
+     2 00000030 <res 10h>               resd 4
+     2          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     3 00000040 000000000080C2F60C-     dt 0b1.111011011000010100p13
+     3 00000049 40                 
+     4                                  a:
+     5 0000004A 01                      b db 1
+     6                                  cc equ 7
+75 bytes
+0000807f0000807f000000000000807f0000807f000000000000807f0000807f
+000000000000807f0000807f0000000000000000000000000000000000000000
+000000000080c2f60c4001
+;;;; -f bin -Ox
+exit code 0
+     1 00000000 7979783B7878357A00-     dy "yyx;xx5z"
+     1 00000009 000000000000000000-
+     1 00000012 000000000000000000-
+     1 0000001B 0000000000         
+     2                                  a:
+     3 00000020 01                      b db 1
+     4                                  cc equ 7
+33 bytes
+7979783b7878357a000000000000000000000000000000000000000000000000
+01
+;;;; -f bin -w+all
+case.asm:2: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:2: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:2: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1                                  [float nodaz]
+     2 00000000 29632C633561612063-     times 3 dw ')c,c5aa c [', qword ?
+     2 00000009 205B00-            
+     2 0000000C ????????????????-  
+     2          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2 0000000C <rep 3h>           
+     2          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     3                                  a:
+     4 0000003C 01                      b db 1
+     5                                  cc equ 7
+61 bytes
+29632c633561612063205b00000000000000000029632c633561612063205b00
+000000000000000029632c633561612063205b00000000000000000001
+;;;; -f bin -Ox
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -f bin
+exit code 0
+     1 00000000 5D7830356200000000-     times 1 do `]x05b`
+     1 00000009 00000000000000     
+     2                                  [float near]
+     3                                  a:
+     4 00000010 01                      b db 1
+     5                                  cc equ 7
+17 bytes
+5d78303562000000000000000000000001
+;;;; -f bin -w+all
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 3ED5000000000000E1-     dq 0o152476, -4.818135166524e10, 8549407869d
+     4 0000000A 7AE229AA6F26C27D9C-
+     4 00000013 95FD01000000       
+25 bytes
+013ed5000000000000e17ae229aa6f26c27d9c95fd01000000
+;;;; -f bin
+case.asm:6: error: expression syntax error
+exit code 1
+;;;; -f bin -w+all
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 29355D7979783B00        dd ")5]yyx;"
+9 bytes
+0129355d7979783b00
+;;;; -f bin -O0
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 ????????????            resw 3
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  a:
+     3 00000006 01                      b db 1
+     4                                  cc equ 7
+7 bytes
+00000000000001
+;;;; -f bin -w+all
+exit code 0
+     1                                  [float zero]
+     2                                  a:
+     3 00000000 01                      b db 1
+     4                                  cc equ 7
+1 bytes
+01
+;;;; -f bin -w+all
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:2: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 <res Ah>                resb 10
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2 0000000A ????????????            resw 3
+     2          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     3                                  a:
+     4 00000010 01                      b db 1
+     5                                  cc equ 7
+17 bytes
+0000000000000000000000000000000001
+;;;; -f bin -Ox
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 ????????????????        resw 4
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+9 bytes
+010000000000000000
+;;;; -f bin
+case.asm:1: error: integer supplied as 512-bit data
+case.asm:2: error: integer supplied as 80-bit data
+case.asm:5: error: label `a' changed during code generation (offset 0x4a -> 0x0) [-w+error=label-redef-late]
+case.asm:6: error: label `b' changed during code generation (offset 0x4a -> 0x0) [-w+error=label-redef-late]
+exit code 1
+     1                                  dz 0o36636, 0 dup ('1', qword 06eh)
+     1          ******************       error: integer supplied as 512-bit data
+     2                                  dt 0x1
+     2          ******************       error: integer supplied as 80-bit data
+     3                                  times 0 dw -49638, `]?yb)1a\z`, ?
+     4                                  [bits 32]
+     5                                  a:
+     5          ******************       error: label `a' changed during code generation (offset 0x4a -> 0x0) [-w+error=label-redef-late]
+     6 00000000 01                      b db 1
+     6          ******************       error: label `b' changed during code generation (offset 0x4a -> 0x0) [-w+error=label-redef-late]
+     7                                  cc equ 7
+;;;; -f bin -O0
+case.asm:1: warning: word exceeds bounds [-w+number-overflow]
+exit code 0
+     1 00000000 2505F97E                dw 010525h, 0o77371
+     1          ******************       warning: word exceeds bounds [-w+number-overflow]
+     2                                  a:
+     3 00000004 01                      b db 1
+     4                                  cc equ 7
+5 bytes
+2505f97e01
+;;;; -f bin -Ox
+case.asm:2: error: no 256-bit floating-point format supported
+exit code 1
+;;;; -f bin -w+all
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4                                  times 0 dy "] 5bb]05axb"
+1 bytes
+01
+;;;; -f bin
+case.asm:2: error: expression syntax error
+exit code 1
+;;;; -f bin -O0
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 ????????????????        resq 1
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  a:
+     3 00000008 01                      b db 1
+     4                                  cc equ 7
+9 bytes
+000000000000000001
+;;;; -f bin -w+all
+case.asm:2: error: expression syntax error
+exit code 1
+;;;; -f bin -Ox
+exit code 0
+     1                                  [bits 16]
+     2                                  a:
+     3 00000000 01                      b db 1
+     4                                  cc equ 7
+1 bytes
+01
+;;;; -f bin -w+all
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 5B355B3900000000FB-     dq "[5[9", 504.81427658
+     4 0000000A 0FE146078D7F40     
+17 bytes
+015b355b3900000000fb0fe146078d7f40
+;;;; -f bin -Ox
+case.asm:1: error: no 512-bit floating-point format supported
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -f bin -w+all
+exit code 0
+     1                                  [bits 32]
+     2                                  a:
+     3 00000000 01                      b db 1
+     4                                  cc equ 7
+1 bytes
+01
+;;;; -f bin
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 <res Eh>                resb 14
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  a:
+     3 0000000E 01                      b db 1
+     4                                  cc equ 7
+15 bytes
+000000000000000000000000000001
+;;;; -f bin
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 63397A3039000000-       dd "c9z09", ?
+     4 00000009 ????????           
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+13 bytes
+0163397a303900000000000000
+;;;; -f bin -O0
+case.asm:2: warning: dword exceeds bounds [-w+number-overflow]
+exit code 0
+     1                                  [float nodaz]
+     2 00000000 62623F78                dd ('bb?xb9')
+     2          ******************       warning: dword exceeds bounds [-w+number-overflow]
+     3                                  a:
+     4 00000004 01                      b db 1
+     5                                  cc equ 7
+5 bytes
+62623f7801
+;;;; -f bin -O0
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 <res 1Eh>               rest 3
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  a:
+     3 0000001E 01                      b db 1
+     4                                  cc equ 7
+31 bytes
+00000000000000000000000000000000000000000000000000000000000001
+;;;; -f bin -Ox
+case.asm:4: error: no 256-bit floating-point format supported
+exit code 1
+;;;; -f bin -O0
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:1: warning: 64-bit segment relocation zero-extended from 16 bits [-w+zext-reloc]
+case.asm:1: error: binary output format does not support segment base references
+exit code 1
+     1 00000000 ????????????????-       dq ?, seg a, 0bf35h
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     1          ******************       warning: 64-bit segment relocation zero-extended from 16 bits [-w+zext-reloc]
+     1 00000008 [ssss]000000000000-
+     1          ******************       error: binary output format does not support segment base references
+     1 00000010 35BF000000000000   
+     2                                  a:
+     3 00000018 01                      b db 1
+     4                                  cc equ 7
+;;;; -f bin -Ox
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4                                  [float default]
+1 bytes
+01
+;;;; -f bin -w+all
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4                                  dz ''
+1 bytes
+01
+;;;; -f bin -Ox
+case.asm:4: error: integer supplied as 80-bit data
+case.asm:4: error: integer supplied as 80-bit data
+case.asm:4: error: integer supplied as 80-bit data
+case.asm:5: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 1
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 783F7839313B000000-     dt 'x?x91;', 219d, 1 dup ((''), 0x7, 8.742692e9)
+     4 0000000A 000000000028B94682-
+     4          ******************       error: integer supplied as 80-bit data
+     4          ******************       error: integer supplied as 80-bit data
+     4          ******************       error: integer supplied as 80-bit data
+     4 00000013 2040               
+     5 00000015 <res 10h>               do ?
+     5          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     6 00000025 3539625D5B6228795D-     do %(), `59b][b(y]b9\n`
+     6 0000002E 62390A00000000     
+;;;; -f bin -w+all
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4                                  dd ''
+1 bytes
+01
+;;;; -f bin
+case.asm:2: error: expecting `)'
+exit code 1
+;;;; -f bin -O0
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 ????????????            resb 6
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  a:
+     3 00000006 01                      b db 1
+     4                                  cc equ 7
+7 bytes
+00000000000001
+;;;; -f bin -Ox
+case.asm:5: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:6: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 0000                    times 1 dw 0x4.24c0ab846a324a17230b37d9e9c8a9p-179
+     5 00000003 287A00000000000000-     dt "(z", ?, 2.14781e+4259
+     5 0000000C 00<res Ah>C3327AD3-
+     5          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     5 0000001B EC817C924477       
+     6 00000021 <res 13h>               resb 19
+     6          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+52 bytes
+010000287a000000000000000000000000000000000000c3327ad3ec817c9244
+7700000000000000000000000000000000000000
+;;;; -f bin -O0
+exit code 0
+     1                                  [bits 64]
+     2                                  a:
+     3 00000000 01                      b db 1
+     4                                  cc equ 7
+1 bytes
+01
+;;;; -f bin -w+all
+case.asm:5: error: integer supplied as 80-bit data
+case.asm:5: error: integer supplied as 80-bit data
+exit code 1
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 08000000                dd %(0o10)
+     5                                  dt 0x4d, 052a3h
+     5          ******************       error: integer supplied as 80-bit data
+     5          ******************       error: integer supplied as 80-bit data
+;;;; -f bin -O0
+case.asm:1: error: no 512-bit floating-point format supported
+exit code 1
+;;;; -f bin -Ox
+case.asm:2: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1                                  [float near]
+     2 00000000 ????????                resb 4
+     2          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     3                                  a:
+     4 00000004 01                      b db 1
+     5                                  cc equ 7
+5 bytes
+0000000001
+;;;; -f bin -Ox
+exit code 0
+     1 00000000 24F4000026BA            dw 0o172044, %(a - b, 0o135046)
+     2                                  a:
+     3 00000006 01                      b db 1
+     4                                  cc equ 7
+7 bytes
+24f4000026ba01
+;;;; -f bin -O0
+case.asm:1: warning: dword exceeds bounds [-w+number-overflow]
+case.asm:1: warning: dword exceeds bounds [-w+number-overflow]
+case.asm:1: warning: dword exceeds bounds [-w+number-overflow]
+exit code 0
+     1 00000000 8DCE61C48B2B17AD-       times 3 dd -903.22734106, -10574589395475158133
+     1          ******************       warning: dword exceeds bounds [-w+number-overflow]
+     1 00000000 <rep 3h>           
+     1          ******************       warning: dword exceeds bounds [-w+number-overflow]
+     1          ******************       warning: dword exceeds bounds [-w+number-overflow]
+     2                                  a:
+     3 00000018 01                      b db 1
+     4                                  cc equ 7
+25 bytes
+8dce61c48b2b17ad8dce61c48b2b17ad8dce61c48b2b17ad01
+;;;; -f bin -O0
+case.asm:1: warning: overflow in floating-point constant [-w+float-overflow]
+exit code 0
+     1 00000000 5FC6F1285B30620000-     dd 0xf.1c65eac2160601e06dd084bd5532p-49, '[0b', 0xe.39a87ab19055f2a31e06f518606p140
+     1          ******************       warning: overflow in floating-point constant [-w+float-overflow]
+     1 00000009 00807F             
+     2                                  a:
+     3 0000000C 01                      b db 1
+     4                                  cc equ 7
+13 bytes
+5fc6f1285b3062000000807f01
+;;;; -f bin -Ox
+exit code 0
+     1                                  resw 0
+     2                                  a:
+     3 00000000 01                      b db 1
+     4                                  cc equ 7
+1 bytes
+01
+;;;; -f bin -O0
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 ????                    resw 1
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  a:
+     3 00000002 01                      b db 1
+     4                                  cc equ 7
+3 bytes
+000001
+;;;; -f bin -w+all
+case.asm:1: warning: word exceeds bounds [-w+number-overflow]
+exit code 0
+     1 00000000 F6CD2F00293962395D-     dw 0o12700746766, 02fh, %(`)9b9]5;((?)`)
+     1          ******************       warning: word exceeds bounds [-w+number-overflow]
+     1 00000009 353B28283F2900     
+     2                                  dw 0 dup (dword (03644h), 1d)
+     3 00000010 000000000000000000-     do 0b1.100010000011100011p24, 9.68155173182418952e12
+     3 00000019 0000C038881740C8CD-
+     3 00000022 70033E3F8C10068E75-
+     3 0000002B 2EC5192A40         
+     4                                  a:
+     5 00000030 01                      b db 1
+     6                                  cc equ 7
+49 bytes
+f6cd2f00293962395d353b28283f29000000000000000000000000c038881740
+c8cd70033e3f8c10068e752ec5192a4001
+;;;; -f bin -w+all
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4                                  resq 0
+1 bytes
+01
+;;;; -f bin
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 310000000000000000-     dz 2 dup ('1')
+     4 0000000A 000000000000000000-
+     4 00000013 000000000000000000-
+     4 0000001C 000000000000000000-
+     4 00000025 000000000000000000-
+     4 0000002E 000000000000000000-
+     4 00000037 000000000000000000-
+     4 00000040 003100000000000000-
+     4 00000049 000000000000000000-
+     4 00000052 000000000000000000-
+     4 0000005B 000000000000000000-
+     4 00000064 000000000000000000-
+     4 0000006D 000000000000000000-
+     4 00000076 000000000000000000-
+     4 0000007F 0000               
+129 bytes
+0131000000000000000000000000000000000000000000000000000000000000
+0000000000000000000000000000000000000000000000000000000000000000
+0031000000000000000000000000000000000000000000000000000000000000
+0000000000000000000000000000000000000000000000000000000000000000
+00
+;;;; -f bin -Ox
+exit code 0
+     1                                  [float nodaz]
+     2                                  a:
+     3 00000000 01                      b db 1
+     4                                  cc equ 7
+1 bytes
+01
+;;;; -f bin
+exit code 0
+     1 00000000 8081763D0000000079-     dd 0b1.1110110100000011000p-5, a - b, 'yb)5z199;;'
+     1 00000009 6229357A3139393B3B-
+     1 00000012 0000               
+     2                                  a:
+     3 00000014 01                      b db 1
+     4                                  cc equ 7
+21 bytes
+8081763d00000000796229357a3139393b3b000001
+;;;; -f bin -w+all
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 ????                    db ?, 1 dup (?)
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  a:
+     3 00000002 01                      b db 1
+     4                                  cc equ 7
+3 bytes
+000001
+;;;; -f bin
+case.asm:3: error: no 256-bit floating-point format supported
+case.asm:4: error: no 512-bit floating-point format supported
+case.asm:4: error: no 512-bit floating-point format supported
+case.asm:4: error: no 512-bit floating-point format supported
+exit code 1
+;;;; -f bin
+exit code 0
+     1                                  [float zero]
+     2                                  a:
+     3 00000000 01                      b db 1
+     4                                  cc equ 7
+1 bytes
+01
+;;;; -f bin -w+all
+case.asm:2: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1                                  [float nodaz]
+     2 00000000 ????????????????        resw 4
+     2          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     3                                  a:
+     4 00000008 01                      b db 1
+     5                                  cc equ 7
+9 bytes
+000000000000000001
+;;;; -f bin -w+all
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4                                  [float default]
+1 bytes
+01
+;;;; -f bin
+case.asm:2: warning: overflow in floating-point constant [-w+float-overflow]
+case.asm:3: error: integer supplied as 512-bit data
+case.asm:4: error: label `a' changed during code generation (offset 0x41 -> 0x1) [-w+error=label-redef-late]
+case.asm:5: error: label `b' changed during code generation (offset 0x41 -> 0x1) [-w+error=label-redef-late]
+exit code 1
+     1                                  times 0 dd -697262364156269998, 101d, ?
+     2 00000000 F8                      db -655.388539843
+     2          ******************       warning: overflow in floating-point constant [-w+float-overflow]
+     3                                  dz 0b100001101001110100001011111011110110101100100110001100010010
+     3          ******************       error: integer supplied as 512-bit data
+     4                                  a:
+     4          ******************       error: label `a' changed during code generation (offset 0x41 -> 0x1) [-w+error=label-redef-late]
+     5 00000001 01                      b db 1
+     5          ******************       error: label `b' changed during code generation (offset 0x41 -> 0x1) [-w+error=label-redef-late]
+     6                                  cc equ 7
+;;;; -f bin -Ox
+case.asm:4: warning: overflow in floating-point constant [-w+float-overflow]
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 F8                      db -3.281142383988625547545552657342553e35
+     4          ******************       warning: overflow in floating-point constant [-w+float-overflow]
+2 bytes
+01f8
+;;;; -f bin -O0
+case.asm:4: error: integer supplied as 512-bit data
+case.asm:4: error: integer supplied as 80-bit data
+case.asm:4: error: integer supplied as 512-bit data
+case.asm:4: error: integer supplied as 80-bit data
+case.asm:4: error: integer supplied as 512-bit data
+case.asm:4: error: integer supplied as 80-bit data
+case.asm:4: error: integer supplied as 512-bit data
+case.asm:4: error: integer supplied as 80-bit data
+case.asm:5: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:6: warning: word exceeds bounds [-w+number-overflow]
+case.asm:7: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 1
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 280000000000000000-     times 4 dz 0o1247117047051566713045, tword -17382, '('
+     4          ******************       error: integer supplied as 512-bit data
+     4          ******************       error: integer supplied as 80-bit data
+     4 0000000A 000000000000000000-
+     4 00000013 000000000000000000-
+     4 0000001C 000000000000000000-
+     4 00000025 000000000000000000-
+     4 0000002E 000000000000000000-
+     4 00000037 000000000000000000-
+     4 00000040 00<rep 4h>         
+     4          ******************       error: integer supplied as 512-bit data
+     4          ******************       error: integer supplied as 80-bit data
+     4          ******************       error: integer supplied as 512-bit data
+     4          ******************       error: integer supplied as 80-bit data
+     4          ******************       error: integer supplied as 512-bit data
+     4          ******************       error: integer supplied as 80-bit data
+     5 00000101 <res Ah>                resb 10
+     5          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     6 0000010B 636335203929357A78-     dw "cc5 9)5zxy,", 8388772335
+     6 00000114 792C00EF81         
+     6          ******************       warning: word exceeds bounds [-w+number-overflow]
+     7 00000119 ??????                  resb 3
+     7          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+;;;; -f bin -w+all
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 <res 20h>               resq 4
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  a:
+     3 00000020 01                      b db 1
+     4                                  cc equ 7
+33 bytes
+0000000000000000000000000000000000000000000000000000000000000000
+01
+;;;; -f bin -w+all
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 0100<res Ah>            dw 1 dup (1, tword ?)
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  a:
+     3 0000000C 01                      b db 1
+     4                                  cc equ 7
+13 bytes
+01000000000000000000000001
+;;;; -f bin -O0
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 <res 10h>               resd 4
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  a:
+     3 00000010 01                      b db 1
+     4                                  cc equ 7
+17 bytes
+0000000000000000000000000000000001
+;;;; -f bin -Ox
+case.asm:1: error: no 512-bit floating-point format supported
+case.asm:1: error: no 512-bit floating-point format supported
+exit code 1
+;;;; -f bin -Ox
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 7222                    dw 0x2272
+3 bytes
+017222
+;;;; -f bin
+case.asm:2: error: no 512-bit floating-point format supported
+case.asm:3: warning: character constant too long [-w+other]
+exit code 1
+;;;; -f bin -Ox
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 <res Bh>                resb 11
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  a:
+     3 0000000B 01                      b db 1
+     4                                  cc equ 7
+12 bytes
+000000000000000000000001
+;;;; -f bin -O0
+case.asm:2: warning: dword exceeds bounds [-w+number-overflow]
+exit code 0
+     1                                  [float near]
+     2 00000000 5B31203F                dd ('[1 ?,a1')
+     2          ******************       warning: dword exceeds bounds [-w+number-overflow]
+     3 00000004 3163205B3579623F00-     dq '1c [5yb?', 0b1.10111011111111011010p-19, -44067
+     3 0000000D 000000DABFCB3EDD53-
+     3 00000016 FFFFFFFFFFFF       
+     4                                  a:
+     5 0000001C 01                      b db 1
+     6                                  cc equ 7
+29 bytes
+5b31203f3163205b3579623f00000000dabfcb3edd53ffffffffffff01
+;;;; -f bin
+exit code 0
+     1                                  [float zero]
+     2                                  a:
+     3 00000000 01                      b db 1
+     4                                  cc equ 7
+1 bytes
+01
+;;;; -f bin -w+all
+case.asm:1: error: integer supplied as 256-bit data
+case.asm:2: error: label `a' changed during code generation (offset 0x20 -> 0x0) [-w+error=label-redef-late]
+case.asm:3: error: label `b' changed during code generation (offset 0x20 -> 0x0) [-w+error=label-redef-late]
+exit code 1
+     1                                  dy -1
+     1          ******************       error: integer supplied as 256-bit data
+     2                                  a:
+     2          ******************       error: label `a' changed during code generation (offset 0x20 -> 0x0) [-w+error=label-redef-late]
+     3 00000000 01                      b db 1
+     3          ******************       error: label `b' changed during code generation (offset 0x20 -> 0x0) [-w+error=label-redef-late]
+     4                                  cc equ 7
+;;;; -f bin -O0
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 ????????                resb 4
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  a:
+     3 00000004 01                      b db 1
+     4                                  cc equ 7
+5 bytes
+0000000001
+;;;; -f bin -w+all
+case.asm:5: error: expression syntax error
+exit code 1
+;;;; -f bin -w+all
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4                                  [float daz]
+1 bytes
+01
+;;;; -f bin -Ox
+case.asm:4: error: integer supplied as 512-bit data
+case.asm:4: error: integer supplied as 512-bit data
+case.asm:4: error: integer supplied as 512-bit data
+case.asm:5: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 1
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4                                  dz %(1 dup (6528188892d, a), 0b10101101011010011101010001001110000101111010100000000100100000)
+     4          ******************       error: integer supplied as 512-bit data
+     4          ******************       error: integer supplied as 512-bit data
+     4          ******************       error: integer supplied as 512-bit data
+     5 00000001 <res Fh>                resb 15
+     5          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+;;;; -f bin
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -f bin
+case.asm:5: error: `~' operator may only be applied to scalar values
+exit code 1
+;;;; -f bin -O0
+case.asm:1: error: no 512-bit floating-point format supported
+exit code 1
+;;;; -f bin -Ox
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -f bin
+case.asm:1: warning: byte exceeds bounds [-w+number-overflow]
+exit code 0
+     1 00000000 5E                      db -574822818
+     1          ******************       warning: byte exceeds bounds [-w+number-overflow]
+     2                                  a:
+     3 00000001 01                      b db 1
+     4                                  cc equ 7
+2 bytes
+5e01
+;;;; -f bin
+case.asm:2: warning: character constant too long [-w+other]
+case.asm:3: error: expression syntax error
+exit code 1
+;;;; -f bin -Ox
+case.asm:1: error: no 512-bit floating-point format supported
+exit code 1
+;;;; -f bin -O0
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4                                  [bits 16]
+1 bytes
+01
+;;;; -f bin
+exit code 0
+     1 00000000 E6272C5B3F285B2978-     dw 0b1.11111001100111110111p-6, ",[?([)x", 81.848896947
+     1 00000009 001E55             
+     2                                  a:
+     3 0000000C 01                      b db 1
+     4                                  cc equ 7
+13 bytes
+e6272c5b3f285b2978001e5501
+;;;; -f bin -Ox
+case.asm:1: error: expression syntax error
+case.asm:2: warning: character constant too long [-w+other]
+exit code 1
+;;;; -f bin
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 <res 18h>3F5B2C3F-      dq 3 dup (?), "?[,?yay?x"
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     1 0000001C 7961793F7800000000-
+     1 00000025 000000             
+     2                                  a:
+     3 00000028 01                      b db 1
+     4                                  cc equ 7
+41 bytes
+0000000000000000000000000000000000000000000000003f5b2c3f7961793f
+780000000000000001
+;;;; -f bin -Ox
+case.asm:2: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1                                  [bits 16]
+     2 00000000 ??????                  resb 3
+     2          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     3                                  a:
+     4 00000003 01                      b db 1
+     5                                  cc equ 7
+4 bytes
+00000001
+;;;; -f bin -Ox
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 DC5F9BC2397828623F-     dd -77.687223624, `9x(b?\n`
+     4 0000000A 0A0000             
+13 bytes
+01dc5f9bc2397828623f0a0000
+;;;; -f bin
+case.asm:6: error: integer supplied as 512-bit data
+exit code 1
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 108F335BA337CE2FBF-     do 2.8618737813326871729146966e59
+     4 0000000A FC25FDBC6CC440     
+     5                                  resq 0
+     6 00000011 35315D285D395B5B00-     dz "51](]9[[", "zc[z1,", 0b1111100
+     6 0000001A 000000000000000000-
+     6 00000023 000000000000000000-
+     6 0000002C 000000000000000000-
+     6 00000035 000000000000000000-
+     6 0000003E 000000000000000000-
+     6 00000047 000000000000000000-
+     6 00000050 007A635B7A312C0000-
+     6 00000059 000000000000000000-
+     6 00000062 000000000000000000-
+     6 0000006B 000000000000000000-
+     6 00000074 000000000000000000-
+     6 0000007D 000000000000000000-
+     6 00000086 000000000000000000-
+     6 0000008F 0000               
+     6          ******************       error: integer supplied as 512-bit data
+;;;; -f bin -Ox
+case.asm:1: error: integer supplied as 80-bit data
+case.asm:2: error: label `a' changed during code generation (offset 0x14 -> 0xa) [-w+error=label-redef-late]
+case.asm:3: error: label `b' changed during code generation (offset 0x14 -> 0xa) [-w+error=label-redef-late]
+exit code 1
+     1 00000000 00000000002870FDE6-     dt seg a, 0b1.11111010111000000101p-25
+     1          ******************       error: integer supplied as 80-bit data
+     1 00000009 3F                 
+     2                                  a:
+     2          ******************       error: label `a' changed during code generation (offset 0x14 -> 0xa) [-w+error=label-redef-late]
+     3 0000000A 01                      b db 1
+     3          ******************       error: label `b' changed during code generation (offset 0x14 -> 0xa) [-w+error=label-redef-late]
+     4                                  cc equ 7
+;;;; -f bin -w+all
+case.asm:1: error: no 512-bit floating-point format supported
+exit code 1
+;;;; -f bin -Ox
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 ????????                dd ?
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  a:
+     3 00000004 01                      b db 1
+     4                                  cc equ 7
+5 bytes
+0000000001
+;;;; -f bin
+exit code 0
+     1                                  [float up]
+     2                                  times 0 dw oword 0x3, 59683, 0x0
+     3                                  a:
+     4 00000000 01                      b db 1
+     5                                  cc equ 7
+1 bytes
+01
+;;;; -f bin -O0
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 623531785D620000-       times 4 dd "b51x]b"
+     4 00000001 <rep 4h>           
+33 bytes
+01623531785d620000623531785d620000623531785d620000623531785d6200
+00
+;;;; -f bin -Ox
+case.asm:5: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 48E052CA                dd -3.454994e6
+     5 00000005 <res 10h>               resq 2
+     5          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+21 bytes
+0148e052ca00000000000000000000000000000000
+;;;; -f bin -w+all
+case.asm:1: error: comma expected after operand, got `)'
+exit code 1
+;;;; -f bin -Ox
+case.asm:1: error: no 512-bit floating-point format supported
+exit code 1
+;;;; -f bin -Ox
+exit code 0
+     1 00000000 (07)<rep 3h>            times 3 db %(), cc - $
+     2                                  a:
+     3 00000003 01                      b db 1
+     4                                  cc equ 7
+4 bytes
+07070701
+;;;; -f bin
+case.asm:1: error: `~' operator may only be applied to scalar values
+exit code 1
+;;;; -f bin
+case.asm:1: error: expecting `)'
+exit code 1
+;;;; -f bin
+case.asm:4: error: no 512-bit floating-point format supported
+case.asm:4: error: no 512-bit floating-point format supported
+exit code 1
+;;;; -f bin -O0
+exit code 0
+     1 00000000 0429292079303B7978-     times 3 db 04h, `)) y0;yx[a[`, -49
+     1 00000009 5B615BCF<rep 3h>   
+     2                                  a:
+     3 00000027 01                      b db 1
+     4                                  cc equ 7
+40 bytes
+0429292079303b79785b615bcf0429292079303b79785b615bcf042929207930
+3b79785b615bcf01
+;;;; -f bin -Ox
+case.asm:5: error: integer supplied as 256-bit data
+exit code 1
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 00000000348D6A4000-     dq %(0b1.10101000110100110100p7, 0b1.1000011001010110111p27)
+     4 0000000A 0000006E65A841     
+     5 00000011 207800000000000000-     times 1 dy -8960629541194452314, 0 dup ('', ?), " x"
+     5          ******************       error: integer supplied as 256-bit data
+     5 0000001A 000000000000000000-
+     5 00000023 000000000000000000-
+     5 0000002C 0000000000         
+     6 00000031 315D3B293500            dz word `1];)5`
+;;;; -f bin
+case.asm:4: warning: byte exceeds bounds [-w+number-overflow]
+case.asm:4: warning: byte exceeds bounds [-w+number-overflow]
+case.asm:4: warning: byte exceeds bounds [-w+number-overflow]
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 303020636129287A78-     db 3 dup ('00 ca)(zxc]', 438.231698995, byte 0o70606717467), %(0xe.812d7a4eb534cdb9p-172)
+     4 0000000A 635D7E373030206361-
+     4          ******************       warning: byte exceeds bounds [-w+number-overflow]
+     4 00000013 29287A78635D7E3730-
+     4          ******************       warning: byte exceeds bounds [-w+number-overflow]
+     4 0000001C 3020636129287A7863-
+     4 00000025 5D7E3700           
+     4          ******************       warning: byte exceeds bounds [-w+number-overflow]
+41 bytes
+01303020636129287a78635d7e37303020636129287a78635d7e373030206361
+29287a78635d7e3700
+;;;; -f bin
+case.asm:1: error: integer supplied as 512-bit data
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+case.asm:3: error: label `a' changed during code generation (offset 0xc0 -> 0x80) [-w+error=label-redef-late]
+case.asm:4: error: label `b' changed during code generation (offset 0xc0 -> 0x80) [-w+error=label-redef-late]
+exit code 1
+     1 00000000 <res 80h>               dz 5d, ?, ?
+     1          ******************       error: integer supplied as 512-bit data
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  [float up]
+     3                                  a:
+     3          ******************       error: label `a' changed during code generation (offset 0xc0 -> 0x80) [-w+error=label-redef-late]
+     4 00000080 01                      b db 1
+     4          ******************       error: label `b' changed during code generation (offset 0xc0 -> 0x80) [-w+error=label-redef-late]
+     5                                  cc equ 7
+;;;; -f bin -w+all
+exit code 0
+     1 00000000 635B5D000000000000-     do "c[]"
+     1 00000009 00000000000000     
+     2                                  a:
+     3 00000010 01                      b db 1
+     4                                  cc equ 7
+17 bytes
+635b5d0000000000000000000000000001
+;;;; -f bin -w+all
+case.asm:1: error: comma expected after operand, got `)'
+case.asm:2: error: no 256-bit floating-point format supported
+exit code 1
+;;;; -f bin
+case.asm:4: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 <res Dh>                resb 13
+     4          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+14 bytes
+0100000000000000000000000000
+;;;; -f bin -w+all
+exit code 0
+     1                                  [bits 16]
+     2                                  a:
+     3 00000000 01                      b db 1
+     4                                  cc equ 7
+1 bytes
+01
+;;;; -f bin -O0
+case.asm:1: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 0
+     1 00000000 ????????                dw byte dword ?
+     1          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     2                                  a:
+     3 00000004 01                      b db 1
+     4                                  cc equ 7
+5 bytes
+0000000001
+;;;; -f bin -O0
+case.asm:5: warning: word exceeds bounds [-w+number-overflow]
+case.asm:6: error: integer supplied as 128-bit data
+case.asm:7: warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+exit code 1
+     1                                  a:
+     2 00000000 01                      b db 1
+     3                                  cc equ 7
+     4 00000001 B95D207F                dw 366.235413999, 0b1.11001000000100000100p16
+     5 00000005 9B06980C                dw 1 dup (%(), 0b1.10100110101111010001p-14, -6348872009154949992)
+     5          ******************       warning: word exceeds bounds [-w+number-overflow]
+     6                                  do cc - $
+     6          ******************       error: integer supplied as 128-bit data
+     7 00000009 793F39303B5B35795D-     dd 'y?90;[5y])', ?, 2656044502d
+     7 00000012 290000????????D605-
+     7          ******************       warning: uninitialized space declared in .text section: zeroing [-w+zeroing]
+     7 0000001B 509E               
+     8                                  

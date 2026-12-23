@@ -2,9 +2,10 @@
 
 use crate::bytes::bfmt;
 use crate::cmdline::CmdLine;
-use crate::directiv::{cpu_level, is_blank};
+use crate::directiv::cpu_level;
 use crate::error::{ERR_PASS2, ERR_UNDEAD, ERR_USAGE, ErrFile, ErrState, Halt};
 use crate::exprlib::NO_SEG;
+use crate::floats::FloatState;
 use crate::generated::iflags::{IF_386, IF_DEFAULT, IF_X86_64};
 use crate::generated::warnings::{WARN_OTHER, WARN_PHASE};
 use crate::host::Host;
@@ -12,6 +13,7 @@ use crate::labels::Labels;
 use crate::limits::{LIMIT_LINES, LIMIT_MAX, LIMIT_PASSES, LIMIT_STALLED, Limits, default_limits};
 use crate::listing::Listing;
 use crate::output::{Backend, NULL_DEBUG, backend, dfmt_find};
+use crate::parser::ParserState;
 use crate::path::set_extension;
 use crate::preproc::Preproc;
 use crate::srcfile::SrcFile;
@@ -80,6 +82,8 @@ pub(crate) struct Core<'h> {
     pub(crate) src: SrcFile,
     pub(crate) list: Listing,
     pub(crate) scan: Scan,
+    pub(crate) parser: ParserState,
+    pub(crate) float: FloatState,
     pub(crate) labels: Labels,
     pub(crate) pp: Preproc,
     pub(crate) limits: Limits,
@@ -126,6 +130,8 @@ fn session(args: &[Vec<u8>], host: &mut (dyn Host + Send)) -> u8 {
         src: SrcFile::default(),
         list: Listing::default(),
         scan: Scan::default(),
+        parser: ParserState::default(),
+        float: FloatState::default(),
         labels: Labels::default(),
         pp: Preproc::default(),
         limits: default_limits(),
@@ -403,8 +409,9 @@ impl Core<'_> {
                     let msg = bfmt!("overall line count exceeds the maximum ", limit, "\n");
                     return Err(self.fatal(msg));
                 }
-                if !self.process_directives(be, &line)? && !is_blank(&line) {
-                    return Err(self.not_ported("instructions"));
+                if !self.process_directives(be, &line)? {
+                    let insn = self.parse_line(be, &line, self.globl.bits)?;
+                    self.process_insn(be, insn)?;
                 }
             }
             self.pp_cleanup_pass();
