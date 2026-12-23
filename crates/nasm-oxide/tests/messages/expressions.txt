@@ -1,0 +1,88 @@
+expressions.asm:18: error: `?' without matching `:'
+expressions.asm:20: error: ilog2 argument is not a power of two
+expressions.asm:20: error: segment alignment `__?ilog2e?__(9)' is not power of two
+expressions.asm:21: warning: ilog2 argument is not a power of two [-w+other]
+expressions.asm:24: error: ilog2 argument is not a power of two
+expressions.asm:24: error: segment alignment `__?ilog2e?__(0)' is not power of two
+expressions.asm:30: error: expecting string as argument to __?utf16?__
+expressions.asm:31: error: expecting `)'
+expressions.asm:32: error: invalid input string to __?utf16?__
+expressions.asm:33: warning: character constant too long [-w+other]
+expressions.asm:33: error: segment alignment `__?utf32?__(abcd' is not power of two
+expressions.asm:35: warning: character constant too long [-w+other]
+expressions.asm:40: error: segment alignment `a"b' is not power of two
+expressions.asm:41: error: segment alignment `3' is not power of two
+expressions.asm:42: error: absurdly large segment alignment `1 << 31' (2^31)
+expressions.asm:43: error: absurdly large segment alignment `1 << 62' (2^62)
+expressions.asm:44: error: segment alignment `-1' is not power of two
+expressions.asm:45: error: absurdly large segment alignment `1 << 63' (2^63)
+expressions.asm:48: error: expression syntax error
+expressions.asm:49: error: expecting `)'
+expressions.asm:52: error: expression syntax error
+expressions.asm:53: error: expression syntax error
+expressions.asm:54: error: division by zero
+expressions.asm:55: error: division by zero
+expressions.asm:56: error: division by zero
+expressions.asm:57: error: division by zero
+expressions.asm:59: error: unable to multiply two non-scalar objects
+expressions.asm:60: error: segment alignment `eax * 3' is not power of two
+expressions.asm:61: error: division operator may only be applied to scalar values
+expressions.asm:62: error: shift operator may only be applied to scalar values
+expressions.asm:63: error: `|' operator may only be applied to scalar values
+expressions.asm:64: error: `&' operator may only be applied to scalar values
+expressions.asm:64: error: segment alignment `eax & 2' is not power of two
+expressions.asm:65: error: `^' operator may only be applied to scalar values
+expressions.asm:66: error: `|' operator may only be applied to scalar values
+expressions.asm:67: error: `&' operator may only be applied to scalar values
+expressions.asm:67: error: segment alignment `eax && 2' is not power of two
+expressions.asm:68: error: `^' operator may only be applied to scalar values
+expressions.asm:69: error: `<': operands differ by a non-scalar
+expressions.asm:69: error: segment alignment `eax < 2' is not power of two
+expressions.asm:70: error: `>=': operands differ by a non-scalar
+expressions.asm:70: error: segment alignment `eax >= 2' is not power of two
+expressions.asm:71: error: `<=>': operands differ by a non-scalar
+expressions.asm:71: error: segment alignment `eax <=> 2' is not power of two
+expressions.asm:74: error: `~' operator may only be applied to scalar values
+expressions.asm:75: error: `!' operator may only be applied to scalar values
+expressions.asm:76: error: function may only be applied to scalar values
+expressions.asm:77: error: the left-hand side of `?' must be a scalar value
+expressions.asm:81: error: segment alignment `$' is not power of two
+expressions.asm:84: error: cannot apply SEG to a non-relocatable value
+expressions.asm:85: error: segment alignment `$ wrt 5' is not power of two
+expressions.asm:86: error: invalid right-hand operand to WRT
+expressions.asm:87: error: segment alignment `$ wrt seg $' is not power of two
+expressions.asm:88: error: invalid right-hand operand to WRT
+expressions.asm:89: error: symbol `nosuch' not defined before use
+expressions.asm:90: error: symbol `.nosuch' not defined before use
+expressions.asm:91: error: symbol `..nosuch' not defined before use
+expressions.asm:92: error: symbol `..@nosuch' not defined before use
+expressions.asm:93: error: symbol `nosuch' not defined before use
+expressions.asm:94: error: symbol `eax' not defined before use
+expressions.asm:95: error: segment alignment `0x' is not power of two
+expressions.asm:96: error: expression syntax error
+expressions.asm:97: error: expression syntax error
+expressions.asm:98: error: expression syntax error
+expressions.asm:99: warning: $ prefix for hexadecimal is deprecated [-w+number-deprecated-hex]
+expressions.asm:100: error: symbol `f' not defined before use
+expressions.asm:101: warning: numeric constant 0x1ffffffffffffffff does not fit in 64 bits [-w+number-overflow]
+expressions.asm:101: error: segment alignment `0x1ffffffffffffffff' is not power of two
+expressions.asm:102: error: expression syntax error
+expressions.asm:103: error: expression syntax error
+expressions.asm:104: error: segment alignment `{z}' is not power of two
+expressions.asm:105: error: expression syntax error
+expressions.asm:106: error: segment alignment `{rn-sae}' is not power of two
+expressions.asm:107: error: `{bad}' is not a valid brace token
+expressions.asm:107: error: expression syntax error
+expressions.asm:108: error: unterminated braces at end of line
+expressions.asm:108: error: expression syntax error
+expressions.asm:109: error: expression syntax error
+expressions.asm:110: error: expression syntax error
+expressions.asm:112: error: expression syntax error
+expressions.asm:113: error: expression syntax error
+expressions.asm:114: error: symbol `mov' not defined before use
+expressions.asm:115: warning: `ptr' is not a NASM keyword [-w+ptr]
+expressions.asm:115: error: symbol `ptr' not defined before use
+expressions.asm:120: error: segment alignment `0t9' is not power of two
+expressions.asm:123: error: segment alignment `0?1:3' is not power of two
+expressions.asm:125: error: segment alignment `1 ? 3 : 1' is not power of two
+exit code 1

@@ -10,8 +10,11 @@ A port of NASM 3.02 to Rust. The tests of the original and its output decide wha
 NASM and prints the score. `tests/PASSING.txt` lists the tests that pass. The variables that
 select tests are described in `crates/nasm-oxide/tests/travis/mod.rs`.
 
-The workflow `Original` builds NASM 3.02, runs the same tests with it and assembles the 39 files
-of rav1e for `elf64`, `win64` and `macho64`.
+The test `messages` compares the messages of the port with those of the original, which are kept in
+`crates/nasm-oxide/tests/messages`.
+
+The workflow `Original` builds NASM 3.02, runs the same tests with it, checks the expected messages
+and assembles the 39 files of rav1e for `elf64`, `win64` and `macho64`.
 
 4 of 301 tests pass. The program exits with code 99 where it needs a part that is not ported yet.
 
@@ -20,3 +23,4 @@ of rav1e for `elf64`, `win64` and `macho64`.
 - Workspace, test driver, CI
 - Tables of instructions, registers, keywords, directives and warnings, written by `maint/gen_tables.py`
 - Command line, response files, `NASMENV`, help, error messages, listing file, dependency file, pass loop
+- Numbers, strings, expressions, labels, segments, directives and pragmas

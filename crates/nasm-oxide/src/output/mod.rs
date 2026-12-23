@@ -1,6 +1,9 @@
 //! Formats of the output.
 
+use crate::bytes::bfmt;
 use crate::error::Halt;
+use crate::generated::directives::Directive;
+use crate::labels::LabelType;
 use crate::session::Core;
 
 /// A format of debug information.
@@ -22,8 +25,108 @@ pub(crate) struct Ofmt {
     pub(crate) debug_formats: &'static [Dfmt],
 }
 
+/// How the output format sees a label.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum SymbolKind {
+    Local,
+    Global,
+    /// The offset is the size.
+    Common,
+    /// The special text of a symbol again in the last pass.
+    Fixup,
+}
+
+pub(crate) struct Symbol {
+    pub(crate) name: Vec<u8>,
+    pub(crate) segment: i32,
+    pub(crate) offset: i64,
+    pub(crate) kind: SymbolKind,
+    /// The text after the colon in the declaration.
+    pub(crate) special: Option<Vec<u8>>,
+}
+
+/// What a format did with a directive.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum DirResult {
+    Unknown,
+    Ok,
+    /// The error is already reported.
+    Error,
+    /// The parameter is wrong.
+    BadParam,
+}
+
+/// A `%pragma` directive.
+pub(crate) struct Pragma {
+    pub(crate) facility: Vec<u8>,
+    pub(crate) opname: Vec<u8>,
+    pub(crate) opcode: Directive,
+    /// The rest of the line.
+    pub(crate) tail: Vec<u8>,
+}
+
 /// The part of a format that writes the file.
 pub(crate) trait Backend {
+    /// Runs once before the first pass.
+    fn init(&mut self, cx: &mut Core) -> Result<(), Halt>;
+
+    /// Runs before every pass.
+    fn reset(&mut self, _cx: &mut Core) -> Result<(), Halt> {
+        Ok(())
+    }
+
+    fn symdef(&mut self, cx: &mut Core, symbol: &Symbol) -> Result<(), Halt>;
+
+    /// Returns the segment with this name, or [`NO_SEG`](crate::exprlib::NO_SEG). Without a
+    /// name this is the segment where a pass starts.
+    fn section(&mut self, cx: &mut Core, name: Option<&[u8]>, bits: &mut u8) -> Result<i32, Halt>;
+
+    /// May move a label at the current place to another segment. Returns the segment and
+    /// whether the offset stays the same there.
+    fn herelabel(
+        &mut self,
+        _name: &[u8],
+        _kind: LabelType,
+        segment: i32,
+        _subsection: &mut i32,
+    ) -> (i32, bool) {
+        (segment, false)
+    }
+
+    /// Raises the alignment of a segment.
+    fn sectalign(&mut self, _cx: &mut Core, _segment: i32, _align: u32) -> Result<(), Halt> {
+        Ok(())
+    }
+
+    fn segbase(&mut self, segment: i32) -> i32 {
+        segment
+    }
+
+    /// Without a value it only tells whether the format has the directive.
+    fn directive(
+        &mut self,
+        _cx: &mut Core,
+        _directive: Directive,
+        _value: Option<&[u8]>,
+    ) -> Result<DirResult, Halt> {
+        Ok(DirResult::Unknown)
+    }
+
+    /// The names that pragmas of this format may have.
+    fn pragma_names(&self) -> &'static [&'static str] {
+        &[]
+    }
+
+    /// Without a name, the pragma has the name of the format or `output`.
+    fn pragma(
+        &mut self,
+        _cx: &mut Core,
+        _name: Option<&'static str>,
+        _pragma: &Pragma,
+    ) -> Result<DirResult, Halt> {
+        Ok(DirResult::Unknown)
+    }
+
     /// Writes the rest of the file after the last pass.
     fn cleanup(&mut self, cx: &mut Core) -> Result<(), Halt>;
 }
@@ -253,9 +356,58 @@ pub(crate) fn dfmt_list() -> String {
 }
 
 /// Raw bytes. Empty files are all that it writes so far.
-struct Bin;
+#[derive(Default)]
+struct Bin {
+    /// The segment of the start of `.text` in the file.
+    start_index: i32,
+    /// The segment of the start of `.text` in memory.
+    vstart_index: i32,
+}
 
 impl Backend for Bin {
+    fn init(&mut self, cx: &mut Core) -> Result<(), Halt> {
+        self.start_index = cx.seg_alloc();
+        self.vstart_index = cx.seg_alloc();
+        Ok(())
+    }
+
+    fn symdef(&mut self, cx: &mut Core, symbol: &Symbol) -> Result<(), Halt> {
+        let name = &symbol.name;
+        if symbol.special.is_some() {
+            cx.nonfatal("binary format does not support any special symbol types")
+        } else if name.starts_with(b"..") && name.get(2) != Some(&b'@') {
+            cx.nonfatal(bfmt!("unrecognised special symbol `", name, "'"))
+        } else if symbol.kind == SymbolKind::Common {
+            cx.nonfatal("binary output format does not support common variables")
+        } else {
+            // The map file needs the labels when it is ported.
+            Ok(())
+        }
+    }
+
+    fn section(&mut self, cx: &mut Core, name: Option<&[u8]>, bits: &mut u8) -> Result<i32, Halt> {
+        if name.is_some() {
+            return Err(cx.not_ported("sections in this output format"));
+        }
+        *bits = 16;
+        Ok(self.vstart_index)
+    }
+
+    fn directive(
+        &mut self,
+        cx: &mut Core,
+        directive: Directive,
+        value: Option<&[u8]>,
+    ) -> Result<DirResult, Halt> {
+        match (directive, value) {
+            (Directive::D_ORG | Directive::D_MAP, None) => Ok(DirResult::Ok),
+            (Directive::D_ORG | Directive::D_MAP, _) => {
+                Err(cx.not_ported("directives of this output format"))
+            }
+            _ => Ok(DirResult::Unknown),
+        }
+    }
+
     fn cleanup(&mut self, _cx: &mut Core) -> Result<(), Halt> {
         Ok(())
     }
@@ -264,7 +416,7 @@ impl Backend for Bin {
 /// The writer of a format, if it is ported.
 pub(crate) fn backend(ofmt: &Ofmt) -> Option<Box<dyn Backend>> {
     match ofmt.shortname {
-        "bin" => Some(Box::new(Bin)),
+        "bin" => Some(Box::<Bin>::default()),
         _ => None,
     }
 }

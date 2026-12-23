@@ -17,3 +17,7 @@ path = "src/main.rs"
 [[test]]
 name = "main"
 path = "tests/main.rs"
+
+[[test]]
+name = "messages"
+path = "tests/messages.rs"

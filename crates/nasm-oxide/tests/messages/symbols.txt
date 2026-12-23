@@ -1,0 +1,3 @@
+symbols.asm:3: error: unrecognised special symbol `..special'
+symbols.asm:6: error: binary output format does not support common variables
+exit code 1

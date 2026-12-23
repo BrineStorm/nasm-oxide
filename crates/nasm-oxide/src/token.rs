@@ -239,3 +239,16 @@ pub(crate) const DFV_CF: i32 = 1;
 pub(crate) const DFV_ZF: i32 = 2;
 pub(crate) const DFV_SF: i32 = 4;
 pub(crate) const DFV_OF: i32 = 8;
+
+// Flags of an address in memory.
+
+pub(crate) const EAF_BYTEOFFS: u32 = 1;
+pub(crate) const EAF_WORDOFFS: u32 = 2;
+pub(crate) const EAF_TIMESTWO: u32 = 4;
+pub(crate) const EAF_REL: u32 = 8;
+pub(crate) const EAF_ABS: u32 = 16;
+pub(crate) const EAF_MIB: u32 = 32;
+pub(crate) const EAF_SIB: u32 = 64;
+pub(crate) const EAF_NOTFSGS: u32 = 128;
+pub(crate) const EAF_FS: u32 = 256;
+pub(crate) const EAF_GS: u32 = 512;

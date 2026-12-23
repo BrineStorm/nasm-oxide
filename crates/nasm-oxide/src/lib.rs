@@ -14,8 +14,11 @@
 
 mod bytes;
 mod cmdline;
+mod ctype;
 mod directiv;
 mod error;
+mod eval;
+mod exprlib;
 mod generated;
 mod help;
 mod host;
@@ -25,10 +28,13 @@ mod listing;
 mod numstr;
 mod output;
 mod path;
+mod pragma;
 mod preproc;
 mod quote;
 mod session;
 mod srcfile;
+mod stdscan;
+mod strfunc;
 mod token;
 mod x86;
 

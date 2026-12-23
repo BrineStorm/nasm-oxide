@@ -1,0 +1,11 @@
+passes.asm:3: warning: garbage found on line after directive [-w+directive-garbage-eol]
+passes.asm:4: warning: empty %pragma directive, ignored [-w+pragma-empty]
+passes.asm:5: warning: unknown %pragma output nosuch [-w+pragma-unknown]
+passes.asm:6: warning: unknown %pragma asm foo [-w+pragma-unknown]
+passes.asm:8: warning: ilog2 argument is not a power of two [-w+other]
+passes.asm:10: warning: character constant too long [-w+other]
+passes.asm:11: warning: numeric constant 0x1ffffffffffffffff does not fit in 64 bits [-w+number-overflow]
+passes.asm:13: warning: info: label `a' redefined to an identical value [-w+label-redef]
+passes.asm:12: info: label `a' originally defined here
+passes.asm:21: warning: garbage found on line after directive [-w+directive-garbage-eol]
+exit code 0

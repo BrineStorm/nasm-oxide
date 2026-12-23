@@ -4,17 +4,21 @@ use crate::bytes::bfmt;
 use crate::cmdline::CmdLine;
 use crate::directiv::{cpu_level, is_blank};
 use crate::error::{ERR_PASS2, ERR_UNDEAD, ERR_USAGE, ErrFile, ErrState, Halt};
+use crate::exprlib::NO_SEG;
 use crate::generated::iflags::{IF_386, IF_DEFAULT, IF_X86_64};
 use crate::generated::warnings::{WARN_OTHER, WARN_PHASE};
 use crate::host::Host;
 use crate::labels::Labels;
 use crate::limits::{LIMIT_LINES, LIMIT_MAX, LIMIT_PASSES, LIMIT_STALLED, Limits, default_limits};
 use crate::listing::Listing;
-use crate::output::{NULL_DEBUG, backend, dfmt_find};
+use crate::output::{Backend, NULL_DEBUG, backend, dfmt_find};
 use crate::path::set_extension;
 use crate::preproc::Preproc;
 use crate::srcfile::SrcFile;
+use crate::stdscan::Scan;
+use crate::token::{EAF_FS, EAF_GS};
 use crate::x86::tables::Iflags;
+use std::collections::HashMap;
 use std::io;
 
 const STACK_SIZE: usize = 64 << 20;
@@ -40,9 +44,11 @@ pub(crate) enum Pass {
 pub(crate) struct Globals {
     pub(crate) bits: u8,
     pub(crate) bnd: bool,
-    pub(crate) rel: bool,
-    /// Whether `FS` and `GS` stay absolute under `DEFAULT REL`.
-    pub(crate) reldef_fs_gs: bool,
+    /// The kinds of addresses that are relative without a word about it. These are `EAF_FS`,
+    /// `EAF_GS` and `EAF_NOTFSGS` for the rest.
+    pub(crate) rel: u32,
+    /// The kinds of addresses that a directive decided about.
+    pub(crate) reldef: u32,
     pub(crate) dollarhex: bool,
 }
 
@@ -51,11 +57,20 @@ impl Globals {
         Globals {
             bits,
             bnd: false,
-            rel: false,
-            reldef_fs_gs: true,
+            rel: 0,
+            reldef: EAF_FS | EAF_GS,
             dollarhex: true,
         }
     }
+}
+
+/// A segment and an offset in it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) struct Location {
+    pub(crate) offset: i64,
+    pub(crate) segment: i32,
+    /// Whether there is a location at all. The preprocessor alone has none.
+    pub(crate) known: bool,
 }
 
 pub(crate) struct Core<'h> {
@@ -64,6 +79,7 @@ pub(crate) struct Core<'h> {
     pub(crate) err: ErrState,
     pub(crate) src: SrcFile,
     pub(crate) list: Listing,
+    pub(crate) scan: Scan,
     pub(crate) labels: Labels,
     pub(crate) pp: Preproc,
     pub(crate) limits: Limits,
@@ -74,6 +90,14 @@ pub(crate) struct Core<'h> {
     pub(crate) globl: Globals,
     pub(crate) cpu: Iflags,
     pub(crate) cmd_cpu: Iflags,
+    next_seg: i32,
+    /// The current place in the output.
+    pub(crate) location: Location,
+    pub(crate) in_absolute: bool,
+    /// The place after the directive `ABSOLUTE`.
+    pub(crate) absolute: Location,
+    /// The ends of the segments.
+    offsets: HashMap<i32, i64>,
     /// Labels that moved in this pass.
     pub(crate) global_offset_changed: u64,
     /// The contents of the output file while it is open.
@@ -101,6 +125,7 @@ fn session(args: &[Vec<u8>], host: &mut (dyn Host + Send)) -> u8 {
         err: ErrState::default(),
         src: SrcFile::default(),
         list: Listing::default(),
+        scan: Scan::default(),
         labels: Labels::default(),
         pp: Preproc::default(),
         limits: default_limits(),
@@ -110,6 +135,11 @@ fn session(args: &[Vec<u8>], host: &mut (dyn Host + Send)) -> u8 {
         globl: Globals::new(0),
         cpu,
         cmd_cpu: cpu,
+        next_seg: 2,
+        location: Location::default(),
+        in_absolute: false,
+        absolute: Location::default(),
+        offsets: HashMap::new(),
         global_offset_changed: 0,
         out: None,
         depend_list: None,
@@ -128,6 +158,42 @@ fn session(args: &[Vec<u8>], host: &mut (dyn Host + Send)) -> u8 {
 }
 
 impl Core<'_> {
+    pub(crate) fn pass_count(&self) -> i64 {
+        self.passn
+    }
+
+    /// A number for a new segment. The number after it is the base of the segment.
+    pub(crate) fn seg_alloc(&mut self) -> i32 {
+        let segment = self.next_seg;
+        self.next_seg = segment.wrapping_add(2);
+        segment
+    }
+
+    /// Goes to the end of a segment and returns the offset there.
+    pub(crate) fn switch_segment(&mut self, segment: i32) -> i64 {
+        self.in_absolute = segment == NO_SEG;
+        self.location.segment = segment;
+        self.location.offset = if self.in_absolute {
+            self.absolute.offset
+        } else {
+            self.offsets.get(&segment).copied().unwrap_or(0)
+        };
+        self.location.offset
+    }
+
+    pub(crate) fn increment_offset(&mut self, delta: i64) -> i64 {
+        let offset = self.location.offset.wrapping_add(delta);
+        if delta != 0 {
+            self.location.offset = offset;
+            if self.in_absolute {
+                self.absolute.offset = offset;
+            } else {
+                self.offsets.insert(self.location.segment, offset);
+            }
+        }
+        offset
+    }
+
     fn main(&mut self, args: &[Vec<u8>]) -> Result<(), Halt> {
         self.parse_cmdline(args, 1)?;
         if self.terminate_after_phase() {
@@ -212,7 +278,8 @@ impl Core<'_> {
             return Err(self.fatal_errno(msg, &error));
         }
         self.out = Some(Vec::new());
-        self.assemble_file(&inname)?;
+        backend.init(self)?;
+        self.assemble_file(backend.as_mut(), &inname)?;
         if !self.terminate_after_phase() {
             backend.cleanup(self)?;
             if let Err(error) = self.write_output() {
@@ -273,7 +340,7 @@ impl Core<'_> {
         }
     }
 
-    fn assemble_file(&mut self, inname: &[u8]) -> Result<(), Halt> {
+    fn assemble_file(&mut self, be: &mut dyn Backend, inname: &[u8]) -> Result<(), Halt> {
         self.limits = self.cmdline_limits;
         match self.cmd.bits {
             32 if !self.cmd_cpu.cpu_level_ok(IF_386) => {
@@ -314,6 +381,19 @@ impl Core<'_> {
                 }
             }
 
+            if self.pass != Pass::First {
+                self.offsets.clear();
+            }
+            self.location = Location {
+                offset: 0,
+                segment: NO_SEG,
+                known: true,
+            };
+            be.reset(self)?;
+            let mut bits = self.globl.bits;
+            let segment = be.section(self, None, &mut bits)?;
+            self.globl.bits = bits;
+            self.switch_segment(segment);
             self.pp_reset(inname)?;
             let mut lines = 0i64;
             while let Some(line) = self.pp_getline()? {
@@ -323,8 +403,8 @@ impl Core<'_> {
                     let msg = bfmt!("overall line count exceeds the maximum ", limit, "\n");
                     return Err(self.fatal(msg));
                 }
-                if !is_blank(&line) {
-                    return Err(self.not_ported("directives and instructions"));
+                if !self.process_directives(be, &line)? && !is_blank(&line) {
+                    return Err(self.not_ported("instructions"));
                 }
             }
             self.pp_cleanup_pass();

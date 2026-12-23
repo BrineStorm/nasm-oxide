@@ -1,0 +1,54 @@
+directives.asm:5: error: `17' is not a valid segment size; must be 16, 32 or 64
+directives.asm:6: error: `' is not a valid segment size; must be 16, 32 or 64
+directives.asm:8: error: garbage found on line after directive [-w+error=directive-garbage-eol]
+directives.asm:10: error: invalid directive line
+directives.asm:11: error: unrecognized directive [nosuch]
+directives.asm:12: error: unrecognized directive [nosuch]
+directives.asm:13: error: unrecognized directive []
+directives.asm:14: error: unrecognized directive []
+directives.asm:15: error: unrecognized directive [db]
+directives.asm:16: error: unrecognized directive [prefix_]
+directives.asm:17: error: unrecognized directive [options]
+directives.asm:18: error: identifier expected after global, got `'
+directives.asm:21: error: invalid syntax in global declaration
+directives.asm:21: error: symbol `a' has inconsistent attributes `b' and ` b'
+directives.asm:23: error: symbol `a' has inconsistent attributes `b' and `c'
+directives.asm:24: error: invalid syntax in global declaration
+directives.asm:25: error: identifier expected after global, got `5'
+directives.asm:26: error: identifier expected after global, got `$5'
+directives.asm:28: error: identifier expected after global, got `a!b'
+directives.asm:29: error: identifier expected after global, got `$'
+directives.asm:34: error: symbol `b' declared both as global and static
+directives.asm:36: error: symbol `c' declared both as static and global
+directives.asm:37: error: no size specified in common declaration
+directives.asm:38: error: label `d' inconsistently redefined
+directives.asm:37: info: label `d' originally defined here
+directives.asm:39: error: invalid size specified in common declaration
+directives.asm:39: error: label `d' inconsistently redefined
+directives.asm:38: info: label `d' originally defined here
+directives.asm:40: error: label `d' inconsistently redefined
+directives.asm:39: info: label `d' originally defined here
+directives.asm:54: error: invalid parameter to [default] directive
+directives.asm:55: error: invalid parameter to [default] directive
+directives.asm:56: error: invalid parameter to [default] directive
+directives.asm:57: error: invalid parameter to [default] directive
+directives.asm:58: error: invalid parameter to [default] directive
+directives.asm:64: error: boolean flag expression must be a constant
+directives.asm:65: error: symbol `foo' not defined before use
+directives.asm:66: error: expression syntax error
+directives.asm:70: error: invalid parameter to [list] directive
+directives.asm:71: error: invalid parameter to [list] directive
+directives.asm:73: error: cannot specify 64-bit segment on processor below an x86-64
+directives.asm:75: error: cannot specify 32-bit segment on processor below a 386
+directives.asm:76: error: unknown CPU type or flag 'foo'
+directives.asm:77: error: unknown CPU type or flag 'avx'
+directives.asm:80: error: identifier expected after DEBUG
+directives.asm:83: error: identifier expected after DEBUG
+directives.asm:84: error: identifier expected after DEBUG
+directives.asm:88: warning: warning stack empty [-w+warn-stack-empty]
+directives.asm:96: error: symbol `nosuch' not defined before use
+directives.asm:98: error: expression syntax error
+directives.asm:102: warning: invalid limit value: `passes ' [-w+pragma-bad]
+directives.asm:104: warning: invalid limit value: `passes foo' [-w+pragma-bad]
+directives.asm:105: warning: unknown limit: `nosuch' [-w+pragma-unknown]
+exit code 1

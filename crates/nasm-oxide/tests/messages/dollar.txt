@@ -1,0 +1,10 @@
+dollar.asm:3: error: symbol `1f' not defined before use
+dollar.asm:4: error: symbol `f' not defined before use
+dollar.asm:10: warning: $ prefix for hexadecimal is deprecated [-w+number-deprecated-hex]
+dollar.asm:10: error: segment alignment `$1f' is not power of two
+dollar.asm:11: error: symbol `f' not defined before use
+dollar.asm:12: error: identifier expected after global, got `$5'
+dollar.asm:13: error: identifier expected after global, got `$5a:x'
+dollar.asm:14: error: identifier expected after DEBUG
+dollar.asm:15: error: identifier expected after DEBUG
+exit code 1

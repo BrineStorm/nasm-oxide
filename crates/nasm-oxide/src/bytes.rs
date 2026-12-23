@@ -86,8 +86,11 @@ pub(crate) fn is_space(byte: u8) -> bool {
     matches!(byte, b' ' | b'\t' | b'\n' | 0x0b | 0x0c | b'\r')
 }
 
+/// Skips the spaces that separate words. The end of a line is not one of them.
 pub(crate) fn skip_spaces(text: &[u8]) -> &[u8] {
-    let start = text.iter().position(|&byte| !is_space(byte));
+    let start = text
+        .iter()
+        .position(|&byte| !is_space(byte) || byte == b'\n');
     from(text, start.unwrap_or(text.len()))
 }
 
@@ -99,7 +102,7 @@ pub(crate) fn starts_with_nocase(text: &[u8], word: &str) -> bool {
 
 /// The decimal number at the start and the count of bytes read, as `strtoul` does it.
 pub(crate) fn strtoul(text: &[u8]) -> (u64, usize) {
-    let mut offset = text.len().wrapping_sub(skip_spaces(text).len());
+    let mut offset = text.iter().take_while(|byte| is_space(**byte)).count();
     let negative = at(text, offset) == b'-';
     if negative || at(text, offset) == b'+' {
         offset = offset.wrapping_add(1);

@@ -1,0 +1,13 @@
+pragmas.asm:23: warning: empty %pragma directive, ignored [-w+pragma-empty]
+pragmas.asm:25: warning: invalid limit value: `passes ' [-w+pragma-bad]
+pragmas.asm:27: warning: invalid limit value: `passes foo' [-w+pragma-bad]
+pragmas.asm:28: warning: unknown limit: `nosuch' [-w+pragma-unknown]
+pragmas.asm:29: warning: unknown %pragma output nosuch [-w+pragma-unknown]
+pragmas.asm:34: warning: unknown %pragma list foo [-w+pragma-unknown]
+pragmas.asm:35: warning: unknown %pragma asm foo [-w+pragma-unknown]
+pragmas.asm:36: warning: unknown %pragma debug foo [-w+pragma-unknown]
+pragmas.asm:37: warning: unknown %pragma null foo [-w+pragma-unknown]
+pragmas.asm:39: warning: unknown %pragma preproc foo [-w+pragma-unknown]
+pragmas.asm:40: warning: unknown %pragma file foo [-w+pragma-unknown]
+pragmas.asm:41: warning: unknown %pragma input foo [-w+pragma-unknown]
+exit code 0

@@ -1,0 +1,677 @@
+random.asm:6: error: absurdly large segment alignment `1 << (32 + (((-(__?ilog2f?__ (0x8000000000000000/ a' (2^58)
+random.asm:7: error: absurdly large segment alignment `1 << (32 + (((5 ^^ 15 ? (a' (2^32)
+random.asm:9: error: symbol `nosuch' not defined before use
+random.asm:10: error: absurdly large segment alignment `1 << (32 + (((0 <= (7 ? 7 : 0d99) ? -((0x8000000000000000)) : !(-1 <=> 0x80000000))) % 29))' (2^44)
+random.asm:11: error: absurdly large segment alignment `1 << (32 + ((((255) ? +(3) : 7|| 5) >= (0x7fffffff)* 1_000 | 5^^ (15>>> (
+A' (2^32)
+random.asm:12: error: the left-hand side of `?' must be a scalar value
+random.asm:12: error: division operator may only be applied to scalar values
+random.asm:13: error: symbol `glob' not defined before use
+random.asm:14: error: absurdly large segment alignment `1 << (32 + (((5) >> __?ilog2f?__ a' (2^32)
+random.asm:15: error: absurdly large segment alignment `1 << (32 + (((
+A' (2^36)
+random.asm:16: error: absurdly large segment alignment `1 << (32 + ((a' (2^50)
+random.asm:18: error: absurdly large segment alignment `1 << (32 + (((1_000)) % 29))' (2^46)
+random.asm:19: error: absurdly large segment alignment `1 << (32 + (((17q)<> (-1)) % 29))' (2^33)
+random.asm:20: error: absurdly large segment alignment `1 << (32 + ((0x8000000000000000) % 29))' (2^44)
+random.asm:21: error: division operator may only be applied to scalar values
+random.asm:22: error: absurdly large segment alignment `1 << (32 + (((a' (2^42)
+random.asm:23: error: absurdly large segment alignment `1 << (32 + ((((5 // 1_000) ? (-1)< (abcd' (2^33)
+random.asm:24: error: division operator may only be applied to scalar values
+random.asm:25: error: shift operator may only be applied to scalar values
+random.asm:25: error: `<=': operands differ by a non-scalar
+random.asm:25: error: shift operator may only be applied to scalar values
+random.asm:25: error: absurdly large segment alignment `1 << (32 + ((0x7fffffffffffffff <= ext2>> (0x7fffffff) <> com == 17q >> eax) % 29))' (2^32)
+random.asm:26: error: absurdly large segment alignment `1 << (32 + (((0x80000000)// a' (2^33)
+random.asm:28: error: absurdly large segment alignment `1 << (32 + (((15)== 0ffh>>> 255) % 29))' (2^32)
+random.asm:29: error: boolean flag expression must be a constant
+random.asm:30: error: absurdly large segment alignment `1 << (32 + ((0x7fffffffffffffff) % 29))' (2^43)
+random.asm:31: error: absurdly large segment alignment `1 << (32 + ((0x7fffffff == 2) % 29))' (2^32)
+random.asm:32: error: shift operator may only be applied to scalar values
+random.asm:32: error: cannot use non-relocatable expression as ABSOLUTE address
+random.asm:33: error: segment alignment `((1_000 ? 1_000 : 3)) + 0' is not power of two
+random.asm:34: error: absurdly large segment alignment `1 << (32 + ((((a' (2^33)
+random.asm:35: error: absurdly large segment alignment `1 << (32 + (((1010b | 0d99 * 1010b ? (17q% 0x80000000) : (-1) <> __?ilog2c?__ (abcd' (2^47)
+random.asm:36: warning: ilog2 argument is not a power of two [-w+other]
+random.asm:36: error: division operator may only be applied to scalar values
+random.asm:37: error: absurdly large segment alignment `1 << (32 + ((($) != +3) % 29))' (2^33)
+random.asm:38: error: absurdly large segment alignment `1 << (32 + ((~((0x80000000 ? 0x7fffffffffffffff : 0d99) // 0d99 % 17q)) % 29))' (2^45)
+random.asm:39: error: absurdly large segment alignment `1 << (32 + (((2 ? 2 : 0ffh)) % 29))' (2^34)
+random.asm:40: error: `^' operator may only be applied to scalar values
+random.asm:40: error: `&' operator may only be applied to scalar values
+random.asm:42: error: absurdly large segment alignment `1 << (32 + ((1> 0ffh) % 29))' (2^32)
+random.asm:44: error: segment alignment `(abcd' is not power of two
+random.asm:45: error: symbol `glob' not defined before use
+random.asm:46: error: absurdly large segment alignment `1 << (32 + ((((0x80000000^^ 1010b) ? 1010b : ((17q ? -1 : 0x7fffffff)))) % 29))' (2^55)
+random.asm:47: error: absurdly large segment alignment `1 << (32 + (((
+A' (2^36)
+random.asm:48: warning: ilog2 argument is not a power of two [-w+other]
+random.asm:48: error: segment alignment `((__?ilog2w?__ (0ffh) ? __?ilog2c?__ 0x8000000000000000 : 17q= 5))' is not power of two
+random.asm:50: error: absurdly large segment alignment `1 << (32 + (((0ffh)) % 29))' (2^55)
+random.asm:51: error: absurdly large segment alignment `1 << (32 + (((0> abcd' (2^33)
+random.asm:54: error: absurdly large segment alignment `1 << (32 + ((__?ilog2f?__ abcd' (2^33)
+random.asm:56: error: absurdly large segment alignment `1 << (32 + (((0x7fffffff ^^ 1)) % 29))' (2^32)
+random.asm:57: error: division operator may only be applied to scalar values
+random.asm:58: warning: ilog2 argument is not a power of two [-w+other]
+random.asm:58: error: absurdly large segment alignment `1 << (32 + (((__?ilog2w?__ 0ffh)) % 29))' (2^39)
+random.asm:59: error: absurdly large segment alignment `1 << (32 + ((((abcd' (2^33)
+random.asm:61: error: `^' operator may only be applied to scalar values
+random.asm:61: error: absurdly large segment alignment `1 << (32 + ((eax ^^ ~a' (2^32)
+random.asm:62: error: absurdly large segment alignment `1 << (32 + ((__?ilog2c?__ (3<> abcd' (2^32)
+random.asm:63: error: absurdly large segment alignment `1 << (32 + ((!17q) % 29))' (2^32)
+random.asm:64: error: segment alignment `(-((5 ^^ 0))) + 0' is not power of two
+random.asm:65: error: symbol `nosuch' not defined before use
+random.asm:66: error: absurdly large segment alignment `1 << (32 + (((5!= 
+A' (2^33)
+random.asm:67: warning: ilog2 argument is not a power of two [-w+other]
+random.asm:67: error: absurdly large segment alignment `1 << (32 + ((__?ilog2w?__ (((a' (2^32)
+random.asm:69: error: symbol `nosuch' not defined before use
+random.asm:70: error: absurdly large segment alignment `1 << (32 + ((0d99) % 29))' (2^44)
+random.asm:71: error: absurdly large segment alignment `1 << (32 + ((((+1))) % 29))' (2^33)
+random.asm:73: error: symbol `glob' not defined before use
+random.asm:74: error: absurdly large segment alignment `1 << (32 + ((7 << 0d99) % 29))' (2^58)
+random.asm:75: error: absurdly large segment alignment `1 << (32 + ((+(3)) % 29))' (2^35)
+random.asm:76: error: absurdly large segment alignment `1 << (32 + ((0x8000000000000000) % 29))' (2^44)
+random.asm:77: error: division by zero
+random.asm:78: error: absurdly large segment alignment `1 << (32 + ((((15) ? 15 > 15 : 3| 17q)) % 29))' (2^32)
+random.asm:79: error: absurdly large segment alignment `1 << (32 + ((~0x7fffffff) % 29))' (2^48)
+random.asm:80: error: `~' operator may only be applied to scalar values
+random.asm:81: error: symbol `nosuch' not defined before use
+random.asm:82: error: absurdly large segment alignment `1 << (32 + ((abcd' (2^33)
+random.asm:83: error: absurdly large segment alignment `1 << (32 + ((1010b) % 29))' (2^42)
+random.asm:85: error: symbol `nosuch' not defined before use
+random.asm:86: error: absurdly large segment alignment `1 << (32 + ((((0 ? 0 : a' (2^32)
+random.asm:87: error: absurdly large segment alignment `1 << (32 + ((-0x7fffffff || 0d99&& 17q > abcd' (2^33)
+random.asm:88: error: `|' operator may only be applied to scalar values
+random.asm:89: error: segment alignment `(-a' is not power of two
+random.asm:90: error: absurdly large segment alignment `1 << (32 + ((0d99) % 29))' (2^44)
+random.asm:91: error: absurdly large segment alignment `1 << (32 + ((0x80000000 >> abcd' (2^32)
+random.asm:92: error: division operator may only be applied to scalar values
+random.asm:93: error: the left-hand side of `?' must be a scalar value
+random.asm:93: error: division operator may only be applied to scalar values
+random.asm:94: error: absurdly large segment alignment `1 << (32 + ((7/ 7) % 29))' (2^33)
+random.asm:95: error: ilog2 argument is not a power of two
+random.asm:95: error: absurdly large segment alignment `1 << (32 + ((__?ilog2c?__ 3<> __?ilog2e?__ 
+A' (2^33)
+random.asm:97: error: shift operator may only be applied to scalar values
+random.asm:97: error: `~' operator may only be applied to scalar values
+random.asm:98: error: absurdly large segment alignment `1 << (32 + (((0x8000000000000000)) % 29))' (2^44)
+random.asm:99: error: absurdly large segment alignment `1 << (32 + (((0x80000000|| 0ffh!= (0ffh)>> 0d99)) % 29))' (2^33)
+random.asm:101: error: segment alignment `a' is not power of two
+random.asm:102: error: absurdly large segment alignment `1 << (32 + ((((3))== (
+A' (2^32)
+random.asm:103: error: absurdly large segment alignment `1 << (32 + ((((0d99&& a' (2^33)
+random.asm:105: error: division operator may only be applied to scalar values
+random.asm:106: error: absurdly large segment alignment `1 << (32 + ((255<= (0x7fffffffffffffff ? 0ffh : 1) ^ 0d99/ 3) % 29))' (2^32)
+random.asm:107: error: cannot apply SEG to a non-relocatable value
+random.asm:109: error: `<': operands differ by a non-scalar
+random.asm:110: error: absurdly large segment alignment `1 << (32 + ((((~0x7fffffffffffffff))) % 29))' (2^44)
+random.asm:111: error: absurdly large segment alignment `1 << (32 + ((7) % 29))' (2^39)
+random.asm:113: error: absurdly large segment alignment `1 << (32 + ((!
+A' (2^32)
+random.asm:114: error: absurdly large segment alignment `1 << (32 + ((+0) % 29))' (2^32)
+random.asm:115: error: absurdly large segment alignment `1 << (32 + ((0x7fffffff) % 29))' (2^39)
+random.asm:116: error: `<=': operands differ by a non-scalar
+random.asm:116: error: absurdly large segment alignment `1 << (32 + (((ext<= 255- {rn-sae} == 0x8000000000000000 == (a' (2^32)
+random.asm:118: error: absurdly large segment alignment `1 << (32 + ((-((1 / a' (2^32)
+random.asm:119: error: absurdly large segment alignment `1 << (32 + ((255== 0d99) % 29))' (2^32)
+random.asm:120: error: segment alignment `__?ilog2c?__ (1_000)' is not power of two
+random.asm:121: error: division operator may only be applied to scalar values
+random.asm:122: error: absurdly large segment alignment `1 << (32 + ((1010b >> 0ffh) % 29))' (2^32)
+random.asm:123: warning: ilog2 argument is not a power of two [-w+other]
+random.asm:123: error: absurdly large segment alignment `1 << (32 + (((1 ? 1_000 : abcd' (2^46)
+random.asm:124: warning: ilog2 argument is not a power of two [-w+other]
+random.asm:124: error: division by zero
+random.asm:125: error: segment alignment `($$&& 3) + 0' is not power of two
+random.asm:126: error: ilog2 argument is not a power of two
+random.asm:126: error: absurdly large segment alignment `1 << (32 + ((__?ilog2e?__ a' (2^38)
+random.asm:127: error: absurdly large segment alignment `1 << (32 + ((((1_000 ? 15 : abcd' (2^47)
+random.asm:128: error: segment alignment `(0d99== -1) + 0' is not power of two
+random.asm:129: error: function may only be applied to scalar values
+random.asm:130: error: absurdly large segment alignment `1 << (32 + ((-1) % 29))' (2^55)
+random.asm:131: error: absurdly large segment alignment `1 << (32 + ((-0) % 29))' (2^32)
+random.asm:133: error: symbol `glob' not defined before use
+random.asm:134: error: absurdly large segment alignment `1 << (32 + (((((255) ? 255>= 0x8000000000000000 : 0|| a' (2^32)
+random.asm:135: error: absurdly large segment alignment `1 << (32 + ((__?ilog2w?__ ((abcd' (2^32)
+random.asm:137: error: symbol `glob' not defined before use
+random.asm:138: error: absurdly large segment alignment `1 << (32 + ((((3 ? 3 : 1) ? (0x7fffffff ? 0ffh : 17q) : 17q / 0x7fffffffffffffff) = (0 / 1_000)) % 29))' (2^32)
+random.asm:139: error: absurdly large segment alignment `1 << (32 + ((~0x80000000) % 29))' (2^47)
+random.asm:140: error: symbol `glob' not defined before use
+random.asm:141: error: symbol `glob' not defined before use
+random.asm:142: error: absurdly large segment alignment `1 << (32 + (((-1010b)) % 29))' (2^46)
+random.asm:143: error: absurdly large segment alignment `1 << (32 + ((((17q) ? __?ilog2f?__ ((-1)) : (((5))))) % 29))' (2^37)
+random.asm:146: error: absurdly large segment alignment `1 << (32 + (((-1)) % 29))' (2^55)
+random.asm:147: error: absurdly large segment alignment `1 << (32 + ((-1& 
+A' (2^33)
+random.asm:149: error: division operator may only be applied to scalar values
+random.asm:150: error: absurdly large segment alignment `1 << (32 + (((0x7fffffffffffffff) %% ~1_000) % 29))' (2^39)
+random.asm:151: error: absurdly large segment alignment `1 << (32 + (((0 | 17q + (0x7fffffff) // -0x80000000)) % 29))' (2^47)
+random.asm:153: error: boolean flag expression must be a constant
+random.asm:154: error: absurdly large segment alignment `1 << (32 + ((__?ilog2c?__ 15) % 29))' (2^36)
+random.asm:155: error: absurdly large segment alignment `1 << (32 + (((-(0x80000000))) % 29))' (2^48)
+random.asm:156: error: `&' operator may only be applied to scalar values
+random.asm:156: error: segment alignment `(eax && 255) + 0' is not power of two
+random.asm:157: error: cannot apply SEG to a non-relocatable value
+random.asm:158: error: absurdly large segment alignment `1 << (32 + ((((15 ? 5 : 0ffh)* 0 >= 15)) % 29))' (2^32)
+random.asm:159: error: absurdly large segment alignment `1 << (32 + ((16<=> 3>= 7 >>> (3)) % 29))' (2^33)
+random.asm:160: error: segment alignment `(255)' is not power of two
+random.asm:161: error: `>': operands differ by a non-scalar
+random.asm:161: error: segment alignment `~0 > (ext)' is not power of two
+random.asm:162: error: absurdly large segment alignment `1 << (32 + ((0x7fffffff) % 29))' (2^39)
+random.asm:163: error: absurdly large segment alignment `1 << (32 + (((0d99>>> 0ffh ? (0 ? 1_000 : 0x8000000000000000) : -1)== ~1010b| (0d99) || abcd' (2^33)
+random.asm:164: error: segment alignment `((1010b/ 0d99) %% (
+A' is not power of two
+random.asm:165: error: division operator may only be applied to scalar values
+random.asm:166: error: absurdly large segment alignment `1 << (32 + (((0ffh)< 15+ 
+A' (2^33)
+random.asm:167: error: absurdly large segment alignment `1 << (32 + ((-0d99) % 29))' (2^44)
+random.asm:168: error: absurdly large segment alignment `1 << (32 + ((1010b || 3) % 29))' (2^33)
+random.asm:169: error: segment alignment `((__?ilog2f?__ (0))) + 0' is not power of two
+random.asm:170: error: absurdly large segment alignment `1 << (32 + ((((1010b| 5))) % 29))' (2^47)
+random.asm:171: error: absurdly large segment alignment `1 << (32 + (((__?ilog2w?__ 0x8000000000000000)^ 1) % 29))' (2^36)
+random.asm:173: error: `|' operator may only be applied to scalar values
+random.asm:173: error: segment alignment `(0d99 ? 5 : 16)/ 16 || fs' is not power of two
+random.asm:174: error: absurdly large segment alignment `1 << (32 + ((1010b > 0ffh) % 29))' (2^32)
+random.asm:175: error: absurdly large segment alignment `1 << (32 + ((0x80000000 - 0>= ~1010b) % 29))' (2^33)
+random.asm:177: error: symbol `nosuch' not defined before use
+random.asm:178: error: absurdly large segment alignment `1 << (32 + (((-abcd' (2^55)
+random.asm:179: error: absurdly large segment alignment `1 << (32 + ((1_000 %% 0ffh) % 29))' (2^35)
+random.asm:182: error: absurdly large segment alignment `1 << (32 + (((+(1) % 255<> 16 ? (1_000) / (abcd' (2^32)
+random.asm:183: error: absurdly large segment alignment `1 << (32 + ((abcd' (2^54)
+random.asm:185: error: `&' operator may only be applied to scalar values
+random.asm:186: error: absurdly large segment alignment `1 << (32 + ((__?ilog2c?__ 5|| (0)) % 29))' (2^33)
+random.asm:187: error: absurdly large segment alignment `1 << (32 + ((0d99- 0d99) % 29))' (2^32)
+random.asm:189: error: absurdly large segment alignment `0x8000000000000000' (2^63)
+random.asm:190: error: absurdly large segment alignment `1 << (32 + ((abcd' (2^32)
+random.asm:191: error: absurdly large segment alignment `1 << (32 + ((255 <= 1) % 29))' (2^32)
+random.asm:192: error: segment alignment `(!((0x80000000- 5 ? (5) : 5^ 16))) + 0' is not power of two
+random.asm:193: error: division operator may only be applied to scalar values
+random.asm:194: error: absurdly large segment alignment `1 << (32 + (((((
+A' (2^55)
+random.asm:195: error: division by zero
+random.asm:197: error: cannot use non-relocatable expression as ABSOLUTE address
+random.asm:198: error: absurdly large segment alignment `1 << (32 + ((a' (2^36)
+random.asm:199: error: absurdly large segment alignment `1 << (32 + ((0ffh) % 29))' (2^55)
+random.asm:200: error: ilog2 argument is not a power of two
+random.asm:201: error: symbol `nosuch' not defined before use
+random.asm:202: error: absurdly large segment alignment `1 << (32 + (((0x7fffffff) + (0x7fffffffffffffff)) % 29))' (2^50)
+random.asm:203: warning: ilog2 argument is not a power of two [-w+other]
+random.asm:203: error: absurdly large segment alignment `1 << (32 + ((__?ilog2w?__ 17q < 3 * 2 == (-1)< 0x7fffffffffffffff) % 29))' (2^33)
+random.asm:205: error: `~' operator may only be applied to scalar values
+random.asm:206: error: absurdly large segment alignment `1 << (32 + ((__?ilog2c?__ (17q)&& 0ffh ^ 16) % 29))' (2^33)
+random.asm:207: error: absurdly large segment alignment `1 << (32 + ((0x8000000000000000 - 1) % 29))' (2^43)
+random.asm:208: error: symbol `glob' not defined before use
+random.asm:209: error: `>=': operands differ by a non-scalar
+random.asm:209: error: absurdly large segment alignment `1 << (32 + ((+({rn-sae})>= (eax)<= -a' (2^32)
+random.asm:210: error: absurdly large segment alignment `1 << (32 + ((-abcd' (2^32)
+random.asm:211: error: absurdly large segment alignment `1 << (32 + ((7<=> !0x7fffffffffffffff>= -(17q) && 17q < a' (2^33)
+random.asm:213: error: cannot use non-relocatable expression as ABSOLUTE address
+random.asm:214: error: absurdly large segment alignment `1 << (32 + (((((a' (2^33)
+random.asm:215: error: absurdly large segment alignment `1 << (32 + ((~(0ffh) * 0x7fffffff<> 
+A' (2^33)
+random.asm:216: error: division operator may only be applied to scalar values
+random.asm:217: error: division by zero
+random.asm:218: error: absurdly large segment alignment `1 << (32 + (((1_000 ? 1 : 
+A' (2^33)
+random.asm:219: error: absurdly large segment alignment `1 << (32 + ((abcd' (2^32)
+random.asm:220: error: absurdly large segment alignment `+0x80000000' (2^31)
+random.asm:221: error: absurdly large segment alignment `(0x8000000000000000)' (2^63)
+random.asm:222: error: division by zero
+random.asm:223: error: absurdly large segment alignment `1 << (32 + ((0d99/ __?ilog2c?__ (-0ffh) <> (((16)))) % 29))' (2^33)
+random.asm:225: warning: ilog2 argument is not a power of two [-w+other]
+random.asm:225: error: shift operator may only be applied to scalar values
+random.asm:226: warning: ilog2 argument is not a power of two [-w+other]
+random.asm:226: error: absurdly large segment alignment `1 << (32 + (((((16))/ 2 ? __?ilog2w?__ 0x7fffffffffffffff% __?ilog2c?__ 0x80000000 : -3)) % 29))' (2^32)
+random.asm:227: error: absurdly large segment alignment `1 << (32 + ((7) % 29))' (2^39)
+random.asm:228: warning: ilog2 argument is not a power of two [-w+other]
+random.asm:229: error: symbol `glob' not defined before use
+random.asm:230: warning: ilog2 argument is not a power of two [-w+other]
+random.asm:230: error: division by zero
+random.asm:231: error: absurdly large segment alignment `1 << (32 + ((17q | 3 * (17q) / 16 = 1&& 0d99 <= 15) % 29))' (2^32)
+random.asm:233: error: division operator may only be applied to scalar values
+random.asm:234: error: absurdly large segment alignment `1 << (32 + (((17q = 0x8000000000000000)) % 29))' (2^32)
+random.asm:235: error: absurdly large segment alignment `1 << (32 + ((+3) % 29))' (2^35)
+random.asm:238: error: absurdly large segment alignment `1 << (32 + ((0% 255) % 29))' (2^32)
+random.asm:239: error: absurdly large segment alignment `1 << (32 + ((0ffh) % 29))' (2^55)
+random.asm:240: error: function may only be applied to scalar values
+random.asm:242: error: absurdly large segment alignment `1 << (32 + ((-(0x8000000000000000)) % 29))' (2^44)
+random.asm:243: error: absurdly large segment alignment `1 << (32 + ((__?ilog2f?__ 0x80000000 - abcd' (2^32)
+random.asm:246: error: absurdly large segment alignment `1 << (32 + (((2)) % 29))' (2^34)
+random.asm:247: error: absurdly large segment alignment `1 << (32 + ((0x8000000000000000) % 29))' (2^44)
+random.asm:248: error: `<': operands differ by a non-scalar
+random.asm:248: warning: ilog2 argument is not a power of two [-w+other]
+random.asm:248: error: absurdly large segment alignment `1 << (32 + (((0x7fffffffffffffff< fs)<= __?ilog2w?__ (1010b * 17q)&& 0x80000000) % 29))' (2^33)
+random.asm:250: error: absurdly large segment alignment `1 << (32 + ((-(((1 << 15) ? 0x7fffffff >= -(0) : (-(16))))) % 29))' (2^55)
+random.asm:251: error: absurdly large segment alignment `1 << (32 + (((-(3) ? 0x80000000> 0d99 : 15 = 3)) % 29))' (2^33)
+random.asm:252: error: absurdly large segment alignment `1 << (32 + (((255)) % 29))' (2^55)
+random.asm:253: error: absurdly large segment alignment `1 << (32 + ((0) % 29))' (2^32)
+random.asm:254: error: absurdly large segment alignment `1 << (32 + (((abcd' (2^54)
+random.asm:255: error: absurdly large segment alignment `1 << (32 + (((0d99) >>> -(0x80000000) || __?ilog2f?__ 0x7fffffff + (0x8000000000000000)) % 29))' (2^33)
+random.asm:256: error: absurdly large segment alignment `1 << (32 + ((17q) % 29))' (2^47)
+random.asm:258: error: division by zero
+random.asm:259: error: absurdly large segment alignment `1 << (32 + ((0x80000000) % 29))' (2^40)
+random.asm:260: error: symbol `glob' not defined before use
+random.asm:261: error: absurdly large segment alignment `1 << (32 + ((0ffh>= 0x80000000) % 29))' (2^32)
+random.asm:262: error: absurdly large segment alignment `1 << (32 + ((0x7fffffff) % 29))' (2^39)
+random.asm:263: error: absurdly large segment alignment `1 << (32 + ((2< 0x7fffffff = abcd' (2^32)
+random.asm:264: error: function may only be applied to scalar values
+random.asm:265: error: symbol `nosuch' not defined before use
+random.asm:266: error: absurdly large segment alignment `1 << (32 + (((((1010b)) ? +(16 << 0) : __?ilog2f?__ 0x7fffffffffffffff // 16 & 5)) % 29))' (2^48)
+random.asm:267: error: absurdly large segment alignment `1 << (32 + ((
+A' (2^33)
+random.asm:268: error: boolean flag expression must be a constant
+random.asm:269: error: boolean flag expression must be a constant
+random.asm:271: error: absurdly large segment alignment `1 << (32 + (((0d99 ? 1_000 : 255) * 0x7fffffff%% 5/ 7 + (((0ffh)))) % 29))' (2^55)
+random.asm:272: error: segment alignment `((-1)) + 0' is not power of two
+random.asm:274: error: absurdly large segment alignment `1 << (32 + ((((
+A' (2^33)
+random.asm:275: error: absurdly large segment alignment `1 << (32 + (((0)) % 29))' (2^32)
+random.asm:276: error: absurdly large segment alignment `1 << (32 + ((abcd' (2^54)
+random.asm:277: error: absurdly large segment alignment `1 << (32 + (((+(5))) % 29))' (2^37)
+random.asm:278: error: absurdly large segment alignment `1 << (32 + ((1_000) % 29))' (2^46)
+random.asm:279: error: absurdly large segment alignment `1 << (32 + ((3 >> 1010b> 5^^ 1010b) % 29))' (2^33)
+random.asm:281: error: shift operator may only be applied to scalar values
+random.asm:281: error: absurdly large segment alignment `1 << (32 + (((17q)>> (eax== eax ? ext2 : ($$ ? 0x8000000000000000 : 
+A' (2^47)
+random.asm:282: error: absurdly large segment alignment `1 << (32 + (((0x7fffffff* 17q ? __?ilog2c?__ (1) : 1 & 1_000)) % 29))' (2^32)
+random.asm:283: error: absurdly large segment alignment `1 << (32 + (((
+A' (2^33)
+random.asm:284: error: segment alignment `(-abcd' is not power of two
+random.asm:285: error: symbol `glob' not defined before use
+random.asm:286: error: absurdly large segment alignment `1 << (32 + ((0x7fffffff| -(15 | 0)) % 29))' (2^55)
+random.asm:287: error: absurdly large segment alignment `1 << (32 + ((-1== 0ffh != 7// 17q) % 29))' (2^32)
+random.asm:289: error: symbol `glob' not defined before use
+random.asm:290: error: absurdly large segment alignment `1 << (32 + (((2)) % 29))' (2^34)
+random.asm:291: error: absurdly large segment alignment `1 << (32 + ((~(255)) % 29))' (2^32)
+random.asm:293: error: shift operator may only be applied to scalar values
+random.asm:293: error: absurdly large segment alignment `1 << (32 + ((0ffh>> fs) % 29))' (2^55)
+random.asm:294: error: absurdly large segment alignment `1 << (32 + ((16&& abcd' (2^33)
+random.asm:295: error: absurdly large segment alignment `1 << (32 + (((1010b)) % 29))' (2^42)
+random.asm:296: error: absurdly large segment alignment `1 << (32 + ((-1 >= 0d99) % 29))' (2^32)
+random.asm:298: error: absurdly large segment alignment `1 << (32 + ((
+A' (2^44)
+random.asm:299: error: absurdly large segment alignment `1 << (32 + ((+((1))) % 29))' (2^33)
+random.asm:300: error: symbol `glob' not defined before use
+random.asm:301: error: function may only be applied to scalar values
+random.asm:302: error: absurdly large segment alignment `1 << (32 + ((!7) % 29))' (2^32)
+random.asm:303: error: absurdly large segment alignment `1 << (32 + ((__?ilog2f?__ (5) * 0x8000000000000000 | 1) % 29))' (2^33)
+random.asm:304: error: symbol `glob' not defined before use
+random.asm:305: error: shift operator may only be applied to scalar values
+random.asm:306: error: absurdly large segment alignment `1 << (32 + ((-3) % 29))' (2^53)
+random.asm:307: error: absurdly large segment alignment `1 << (32 + (((0x7fffffff) * -1>> 17q % 15| 0x7fffffff >>> 255<> 1) % 29))' (2^33)
+random.asm:309: error: function may only be applied to scalar values
+random.asm:310: error: absurdly large segment alignment `1 << (32 + ((0ffh) % 29))' (2^55)
+random.asm:311: error: absurdly large segment alignment `1 << (32 + ((2>> -1) % 29))' (2^32)
+random.asm:313: error: `>': operands differ by a non-scalar
+random.asm:314: error: absurdly large segment alignment `1 << (32 + ((-abcd' (2^34)
+random.asm:315: error: absurdly large segment alignment `1 << (32 + (((255 ? 17q : a' (2^47)
+random.asm:318: error: absurdly large segment alignment `1 << (32 + ((--1) % 29))' (2^33)
+random.asm:319: error: absurdly large segment alignment `1 << (32 + ((((17q ? 0x80000000 : 17q))) % 29))' (2^40)
+random.asm:321: warning: ilog2 argument is not a power of two [-w+other]
+random.asm:322: warning: ilog2 argument is not a power of two [-w+other]
+random.asm:322: error: absurdly large segment alignment `1 << (32 + ((__?ilog2f?__ ((7)) << (__?ilog2w?__ 255)) % 29))' (2^56)
+random.asm:323: error: absurdly large segment alignment `1 << (32 + (((a' (2^32)
+random.asm:324: error: absurdly large segment alignment `1 << (32 + ((((0) %% 
+A' (2^32)
+random.asm:325: error: boolean flag expression must be a constant
+random.asm:326: error: absurdly large segment alignment `1 << (32 + ((0x7fffffff) % 29))' (2^39)
+random.asm:327: error: absurdly large segment alignment `1 << (32 + ((0x8000000000000000<= 3) % 29))' (2^32)
+random.asm:328: error: segment alignment `1010b % 0x8000000000000000* (17q)' is not power of two
+random.asm:330: error: absurdly large segment alignment `1 << (32 + (((0ffh)) % 29))' (2^55)
+random.asm:331: error: absurdly large segment alignment `1 << (32 + ((0x8000000000000000// -3 >> 0>>> !(1010b) * 0> 
+A' (2^33)
+random.asm:332: error: segment alignment `0' is not power of two
+random.asm:334: error: absurdly large segment alignment `1 << (32 + (((7)) % 29))' (2^39)
+random.asm:335: error: absurdly large segment alignment `1 << (32 + ((1_000 == 0x7fffffffffffffff) % 29))' (2^32)
+random.asm:336: warning: ilog2 argument is not a power of two [-w+other]
+random.asm:338: error: absurdly large segment alignment `1 << (32 + (((3 | 1010b)) % 29))' (2^43)
+random.asm:339: warning: ilog2 argument is not a power of two [-w+other]
+random.asm:339: error: absurdly large segment alignment `1 << (32 + ((255// __?ilog2w?__ (-1)) % 29))' (2^36)
+random.asm:340: error: absurdly large segment alignment `1 << (32 + ((((
+A' (2^36)
+random.asm:341: error: symbol `glob' not defined before use
+random.asm:342: error: absurdly large segment alignment `1 << (32 + (((16^^ 17q)) % 29))' (2^32)
+random.asm:343: error: absurdly large segment alignment `1 << (32 + ((0d99) % 29))' (2^44)
+random.asm:344: error: absurdly large segment alignment `1 << (32 + ((((1_000// a' (2^33)
+random.asm:345: warning: ilog2 argument is not a power of two [-w+other]
+random.asm:345: error: absurdly large segment alignment `1 << (32 + ((__?ilog2w?__ 1010b) % 29))' (2^35)
+random.asm:346: error: absurdly large segment alignment `1 << (32 + (((-2)) % 29))' (2^54)
+random.asm:347: error: absurdly large segment alignment `1 << (32 + ((17q) % 29))' (2^47)
+random.asm:348: error: segment alignment `(__?ilog2f?__ 0x8000000000000000) + 0' is not power of two
+random.asm:349: error: symbol `nosuch' not defined before use
+random.asm:350: error: absurdly large segment alignment `1 << (32 + ((7) % 29))' (2^39)
+random.asm:351: error: absurdly large segment alignment `1 << (32 + ((__?ilog2f?__ (15= 2) < __?ilog2c?__ ((15))) % 29))' (2^33)
+random.asm:352: error: division by zero
+random.asm:354: error: absurdly large segment alignment `1 << (32 + ((+(0x7fffffff)) % 29))' (2^39)
+random.asm:355: error: absurdly large segment alignment `1 << (32 + ((1^ 0ffh) % 29))' (2^54)
+random.asm:357: error: function may only be applied to scalar values
+random.asm:358: error: cannot apply SEG to a non-relocatable value
+random.asm:359: error: absurdly large segment alignment `1 << (32 + ((~(-255)) % 29))' (2^54)
+random.asm:361: error: symbol `glob' not defined before use
+random.asm:362: error: absurdly large segment alignment `1 << (32 + (((+((0x7fffffffffffffff) << 5<= 2))) % 29))' (2^33)
+random.asm:363: error: division by zero
+random.asm:364: warning: ilog2 argument is not a power of two [-w+other]
+random.asm:364: error: cannot use non-relocatable expression as ABSOLUTE address
+random.asm:365: error: absurdly large segment alignment `1 << (32 + ((
+A' (2^36)
+random.asm:366: error: absurdly large segment alignment `1 << (32 + ((5) % 29))' (2^37)
+random.asm:367: error: absurdly large segment alignment `1 << (32 + (((2)) % 29))' (2^34)
+random.asm:368: error: division operator may only be applied to scalar values
+random.asm:370: error: absurdly large segment alignment `1 << (32 + ((1>= 
+A' (2^32)
+random.asm:371: error: absurdly large segment alignment `1 << (32 + (((0ffh)) % 29))' (2^55)
+random.asm:374: error: absurdly large segment alignment `1 << (32 + ((!0x7fffffff>> 0x7fffffffffffffff > -(0ffh != 3) ^ -1) % 29))' (2^32)
+random.asm:375: error: absurdly large segment alignment `1 << (32 + ((+0x7fffffff) % 29))' (2^39)
+random.asm:377: error: `|' operator may only be applied to scalar values
+random.asm:379: error: absurdly large segment alignment `1 << (32 + ((-(1_000)) % 29))' (2^42)
+random.asm:381: error: `>=': operands differ by a non-scalar
+random.asm:381: error: symbol `glob' not defined before use
+random.asm:382: error: absurdly large segment alignment `1 << (32 + ((1010b && 3 = 0 && 7 ^^ 5<=> 3 && (0x8000000000000000)) % 29))' (2^33)
+random.asm:383: error: absurdly large segment alignment `1 << (32 + ((0x7fffffff) % 29))' (2^39)
+random.asm:384: error: the left-hand side of `?' must be a scalar value
+random.asm:384: error: shift operator may only be applied to scalar values
+random.asm:384: error: `&' operator may only be applied to scalar values
+random.asm:386: error: absurdly large segment alignment `1 << (32 + ((0d99 - 5) % 29))' (2^39)
+random.asm:387: error: absurdly large segment alignment `1 << (32 + ((((0d99))) % 29))' (2^44)
+random.asm:388: error: symbol `glob' not defined before use
+random.asm:389: error: symbol `glob' not defined before use
+random.asm:390: error: absurdly large segment alignment `1 << (32 + ((2 >>> 
+A' (2^32)
+random.asm:391: error: absurdly large segment alignment `1 << (32 + ((a' (2^32)
+random.asm:393: error: symbol `glob' not defined before use
+random.asm:394: error: absurdly large segment alignment `1 << (32 + ((__?ilog2c?__ ((~(-1)|| 3& a' (2^38)
+random.asm:395: error: absurdly large segment alignment `1 << (32 + ((3 >= 0x7fffffffffffffff) % 29))' (2^32)
+random.asm:396: error: segment alignment `(~a' is not power of two
+random.asm:397: error: `^' operator may only be applied to scalar values
+random.asm:398: error: division by zero
+random.asm:399: error: absurdly large segment alignment `1 << (32 + ((__?ilog2f?__ (17q != a' (2^32)
+random.asm:400: error: division operator may only be applied to scalar values
+random.asm:401: error: division operator may only be applied to scalar values
+random.asm:402: error: absurdly large segment alignment `1 << (32 + (((+(3 ^^ 255) != 0ffh* 0& __?ilog2f?__ a' (2^32)
+random.asm:403: error: absurdly large segment alignment `1 << (32 + ((
+A' (2^51)
+random.asm:404: error: segment alignment `((1_000<< 5)) + 0' is not power of two
+random.asm:407: warning: ilog2 argument is not a power of two [-w+other]
+random.asm:407: error: absurdly large segment alignment `1 << (32 + (((1)= __?ilog2w?__ 1010b& ((255))) % 29))' (2^32)
+random.asm:410: error: absurdly large segment alignment `1 << (32 + ((1_000) % 29))' (2^46)
+random.asm:411: error: absurdly large segment alignment `1 << (32 + ((17q >= 5) % 29))' (2^33)
+random.asm:414: error: absurdly large segment alignment `1 << (32 + ((a' (2^32)
+random.asm:415: error: absurdly large segment alignment `1 << (32 + ((-2 / 15| (abcd' (2^45)
+random.asm:416: error: segment alignment `(17q) + 0' is not power of two
+random.asm:418: error: absurdly large segment alignment `1 << (32 + (((1010b// 0ffh)) % 29))' (2^32)
+random.asm:419: error: absurdly large segment alignment `1 << (32 + (((16 ? 15 : 255) * 0ffh| 0x7fffffffffffffff <=> ((2 ? 0 : 0) ? +0x8000000000000000 : (15))) % 29))' (2^33)
+random.asm:422: error: absurdly large segment alignment `1 << (32 + ((0ffh || (
+A' (2^33)
+random.asm:423: error: absurdly large segment alignment `1 << (32 + ((+(16)) % 29))' (2^48)
+random.asm:424: error: shift operator may only be applied to scalar values
+random.asm:424: error: `>=': operands differ by a non-scalar
+random.asm:425: error: `|' operator may only be applied to scalar values
+random.asm:425: error: ilog2 argument is not a power of two
+random.asm:426: error: absurdly large segment alignment `1 << (32 + ((7<= 5== +(16)> (abcd' (2^32)
+random.asm:427: error: absurdly large segment alignment `1 << (32 + ((((a' (2^33)
+random.asm:428: error: symbol `nosuch' not defined before use
+random.asm:429: error: division operator may only be applied to scalar values
+random.asm:430: error: absurdly large segment alignment `1 << (32 + ((-1) % 29))' (2^55)
+random.asm:431: error: absurdly large segment alignment `1 << (32 + ((-1_000) % 29))' (2^42)
+random.asm:432: error: function may only be applied to scalar values
+random.asm:434: error: absurdly large segment alignment `1 << (32 + (((-1)) % 29))' (2^55)
+random.asm:435: error: absurdly large segment alignment `1 << (32 + (((__?ilog2f?__ (!1& abcd' (2^32)
+random.asm:438: error: absurdly large segment alignment `1 << (32 + (((0x7fffffffffffffff <= 0ffh)) % 29))' (2^32)
+random.asm:439: warning: ilog2 argument is not a power of two [-w+other]
+random.asm:439: error: absurdly large segment alignment `1 << (32 + ((__?ilog2w?__ (!((7 & 5)))) % 29))' (2^32)
+random.asm:440: error: boolean flag expression must be a constant
+random.asm:441: error: `^' operator may only be applied to scalar values
+random.asm:441: error: function may only be applied to scalar values
+random.asm:442: error: absurdly large segment alignment `1 << (32 + (((3> abcd' (2^33)
+random.asm:443: error: absurdly large segment alignment `1 << (32 + ((1010b= 7) % 29))' (2^32)
+random.asm:445: error: division by zero
+random.asm:446: error: division by zero
+random.asm:447: error: absurdly large segment alignment `1 << (32 + ((5) % 29))' (2^37)
+random.asm:448: error: absurdly large segment alignment `1 << (32 + ((0x7fffffff) % 29))' (2^39)
+random.asm:449: error: symbol `nosuch' not defined before use
+random.asm:450: error: absurdly large segment alignment `1 << (32 + (((abcd' (2^58)
+random.asm:451: error: absurdly large segment alignment `1 << (32 + ((0ffh) % 29))' (2^55)
+random.asm:452: error: symbol `nosuch' not defined before use
+random.asm:453: error: shift operator may only be applied to scalar values
+random.asm:453: error: absurdly large segment alignment `1 << (32 + ((((17q) != $$>> 1010b >> ($- {rn-sae}))) % 29))' (2^33)
+random.asm:454: error: absurdly large segment alignment `1 << (32 + (((0x7fffffffffffffff)>= -(17q)>>> 0 > -1_000/ -(0d99) >>> 
+A' (2^32)
+random.asm:455: error: absurdly large segment alignment `1 << (32 + (((2)) % 29))' (2^34)
+random.asm:456: error: absurdly large segment alignment `1 << (32 + ((2 << 0x7fffffff) % 29))' (2^32)
+random.asm:458: error: absurdly large segment alignment `1 << (32 + ((1_000) % 29))' (2^46)
+random.asm:459: error: absurdly large segment alignment `1 << (32 + ((__?ilog2f?__ -1) % 29))' (2^37)
+random.asm:460: error: the left-hand side of `?' must be a scalar value
+random.asm:460: error: cannot use non-relocatable expression as ABSOLUTE address
+random.asm:462: error: absurdly large segment alignment `1 << (32 + ((0x7fffffffffffffff && 0x80000000) % 29))' (2^33)
+random.asm:463: error: absurdly large segment alignment `1 << (32 + (((0x7fffffff <> 1_000) && 0x8000000000000000) % 29))' (2^33)
+random.asm:465: error: absurdly large segment alignment `1 << (32 + ((-1 + -(2) % 7) % 29))' (2^55)
+random.asm:466: error: absurdly large segment alignment `1 << (32 + ((!17q >>> 0ffh) % 29))' (2^32)
+random.asm:467: error: absurdly large segment alignment `1 << (32 + ((1_000) % 29))' (2^46)
+random.asm:468: error: `<=>': operands differ by a non-scalar
+random.asm:469: error: function may only be applied to scalar values
+random.asm:470: error: absurdly large segment alignment `1 << (32 + ((-(255)) % 29))' (2^33)
+random.asm:471: error: absurdly large segment alignment `1 << (32 + (((0x7fffffffffffffff+ 0x7fffffff ? (0x7fffffff) : 0x7fffffffffffffff %% 15)) % 29))' (2^39)
+random.asm:472: error: absurdly large segment alignment `1 << (32 + ((7) % 29))' (2^39)
+random.asm:473: error: shift operator may only be applied to scalar values
+random.asm:473: error: `<=': operands differ by a non-scalar
+random.asm:473: error: segment alignment `(((
+A' is not power of two
+random.asm:474: error: absurdly large segment alignment `1 << (32 + (((0x7fffffffffffffff<> 5)) % 29))' (2^33)
+random.asm:475: error: absurdly large segment alignment `1 << (32 + (((0x8000000000000000 ? 255 : 7) << (255)) % 29))' (2^44)
+random.asm:477: error: symbol `glob' not defined before use
+random.asm:478: error: absurdly large segment alignment `1 << (32 + ((7+ 5) % 29))' (2^44)
+random.asm:479: error: absurdly large segment alignment `1 << (32 + ((__?ilog2f?__ 
+A' (2^46)
+random.asm:480: error: segment alignment `0d99' is not power of two
+random.asm:482: error: absurdly large segment alignment `1 << (32 + ((!(abcd' (2^33)
+random.asm:483: error: absurdly large segment alignment `1 << (32 + ((0) % 29))' (2^32)
+random.asm:484: error: absurdly large segment alignment `1 << (32 + ((15 > -1<> 0x8000000000000000|| 0) % 29))' (2^33)
+random.asm:486: error: absurdly large segment alignment `1 << (32 + ((-(abcd' (2^34)
+random.asm:487: error: absurdly large segment alignment `1 << (32 + ((((0x80000000 ^^ 1010b))) % 29))' (2^32)
+random.asm:488: error: division operator may only be applied to scalar values
+random.asm:490: error: absurdly large segment alignment `1 << (32 + (((+(1_000) ? (a' (2^33)
+random.asm:491: error: absurdly large segment alignment `1 << (32 + ((17q&& 0) % 29))' (2^32)
+random.asm:492: error: `|' operator may only be applied to scalar values
+random.asm:492: error: segment alignment `-1 | fs' is not power of two
+random.asm:493: error: cannot apply SEG to a non-relocatable value
+random.asm:494: error: absurdly large segment alignment `1 << (32 + ((~(15)) % 29))' (2^40)
+random.asm:495: error: absurdly large segment alignment `1 << (32 + ((+(((0x8000000000000000)))) % 29))' (2^44)
+random.asm:497: error: cannot apply SEG to a non-relocatable value
+random.asm:498: error: absurdly large segment alignment `1 << (32 + (((-1010b)) % 29))' (2^46)
+random.asm:499: error: absurdly large segment alignment `1 << (32 + ((abcd' (2^33)
+random.asm:501: error: cannot use non-relocatable expression as ABSOLUTE address
+random.asm:502: error: absurdly large segment alignment `1 << (32 + ((-(__?ilog2f?__ 0 != 0d99< 17q * 0x80000000& 1)) % 29))' (2^32)
+random.asm:503: error: absurdly large segment alignment `1 << (32 + ((0d99> 0x7fffffff) % 29))' (2^32)
+random.asm:504: error: absurdly large segment alignment `1 << (32 + (((5)) % 29))' (2^37)
+random.asm:505: error: division operator may only be applied to scalar values
+random.asm:506: error: absurdly large segment alignment `1 << (32 + ((5) % 29))' (2^37)
+random.asm:507: error: absurdly large segment alignment `1 << (32 + ((a' (2^33)
+random.asm:510: error: absurdly large segment alignment `1 << (32 + ((1) % 29))' (2^33)
+random.asm:511: error: absurdly large segment alignment `1 << (32 + ((0x7fffffff // 1) % 29))' (2^39)
+random.asm:512: error: absurdly large segment alignment `1 << (32 + ((-(0ffh <= 7)) % 29))' (2^32)
+random.asm:513: error: function may only be applied to scalar values
+random.asm:514: error: absurdly large segment alignment `1 << (32 + ((255) % 29))' (2^55)
+random.asm:515: error: absurdly large segment alignment `1 << (32 + (((0x80000000)) % 29))' (2^40)
+random.asm:516: error: segment alignment `-{rn-sae}' is not power of two
+random.asm:517: error: shift operator may only be applied to scalar values
+random.asm:517: error: division operator may only be applied to scalar values
+random.asm:518: error: absurdly large segment alignment `1 << (32 + ((-(
+A' (2^52)
+random.asm:519: error: absurdly large segment alignment `1 << (32 + ((+(5// 2 > 0x7fffffff> (5)<= 1010b >> 15)) % 29))' (2^33)
+random.asm:521: error: absurdly large segment alignment `1 << (32 + (((
+A' (2^36)
+random.asm:522: error: absurdly large segment alignment `1 << (32 + ((~(((0ffh)))) % 29))' (2^32)
+random.asm:523: error: absurdly large segment alignment `1 << (32 + ((7 ^^ 5) % 29))' (2^32)
+random.asm:524: error: absurdly large segment alignment `1 << (32 + ((+16) % 29))' (2^48)
+random.asm:526: error: absurdly large segment alignment `1 << (32 + ((0) % 29))' (2^32)
+random.asm:527: error: absurdly large segment alignment `1 << (32 + ((!(15 != (0) % 15)) % 29))' (2^32)
+random.asm:529: error: division operator may only be applied to scalar values
+random.asm:530: error: absurdly large segment alignment `1 << (32 + (((0ffh ? 0 : 3)) % 29))' (2^32)
+random.asm:531: error: absurdly large segment alignment `1 << (32 + ((__?ilog2w?__ 2) % 29))' (2^33)
+random.asm:532: error: symbol `glob' not defined before use
+random.asm:533: error: symbol `nosuch' not defined before use
+random.asm:534: error: absurdly large segment alignment `1 << (32 + (((((0x7fffffff ? (1010b ? 1 : 16) : a' (2^33)
+random.asm:535: error: absurdly large segment alignment `1 << (32 + ((1|| 0x7fffffff<< 2 || 0* 0d99< a' (2^33)
+random.asm:536: error: segment alignment `(~15) + 0' is not power of two
+random.asm:538: error: absurdly large segment alignment `1 << (32 + ((1 %% (3)) % 29))' (2^33)
+random.asm:539: error: absurdly large segment alignment `1 << (32 + ((0d99 %% 7 <= 16== 3) % 29))' (2^32)
+random.asm:540: error: segment alignment `(0d99 + 7) + 0' is not power of two
+random.asm:542: error: absurdly large segment alignment `1 << (32 + (((15)< (a' (2^33)
+random.asm:543: error: absurdly large segment alignment `1 << (32 + (((__?ilog2f?__ -1)) % 29))' (2^37)
+random.asm:545: error: segment alignment `((17q)) + 0' is not power of two
+random.asm:546: error: absurdly large segment alignment `1 << (32 + (((-1 ? 1_000 : a' (2^46)
+random.asm:547: warning: ilog2 argument is not a power of two [-w+other]
+random.asm:547: error: absurdly large segment alignment `1 << (32 + (((__?ilog2w?__ 7)) % 29))' (2^34)
+random.asm:548: error: `<': operands differ by a non-scalar
+random.asm:548: error: segment alignment `((1_000 ? fs < 0x80000000|| -0d99 : !(2) >> 15/ 7) - 15) + 0' is not power of two
+random.asm:549: error: division operator may only be applied to scalar values
+random.asm:550: error: absurdly large segment alignment `1 << (32 + ((!1== +5!= 3 < 1010b) % 29))' (2^33)
+random.asm:551: error: absurdly large segment alignment `1 << (32 + ((15 - 0x80000000|| (abcd' (2^33)
+random.asm:552: error: ilog2 argument is not a power of two
+random.asm:552: error: absurdly large segment alignment `1 << (32 + ((__?ilog2e?__ 3|| __?ilog2c?__ 0x8000000000000000) % 29))' (2^33)
+random.asm:554: error: absurdly large segment alignment `1 << (32 + (((__?ilog2f?__ 0x8000000000000000// 7&& 0 == (a' (2^32)
+random.asm:555: error: absurdly large segment alignment `1 << (32 + ((3<= 5) % 29))' (2^33)
+random.asm:556: error: absurdly large segment alignment `1 << (32 + (((+
+A' (2^36)
+random.asm:557: error: symbol `glob' not defined before use
+random.asm:558: error: absurdly large segment alignment `1 << (32 + ((-7) % 29))' (2^49)
+random.asm:559: error: absurdly large segment alignment `1 << (32 + ((-0d99) % 29))' (2^44)
+random.asm:562: error: absurdly large segment alignment `1 << (32 + (((0x80000000 ? abcd' (2^37)
+random.asm:563: error: absurdly large segment alignment `1 << (32 + ((((((1_000) ? (0x8000000000000000) : (15))) ? -(255%% 2<=> ~(abcd' (2^55)
+random.asm:564: warning: ilog2 argument is not a power of two [-w+other]
+random.asm:564: error: absurdly large segment alignment `1 << (32 + ((__?ilog2w?__ a' (2^38)
+random.asm:566: error: absurdly large segment alignment `1 << (32 + ((5% 0x7fffffffffffffff) % 29))' (2^37)
+random.asm:567: error: division by zero
+random.asm:569: error: `~' operator may only be applied to scalar values
+random.asm:570: error: absurdly large segment alignment `1 << (32 + (((0x80000000 ? 0x7fffffffffffffff : -1) % 16&& 0d99) % 29))' (2^33)
+random.asm:572: error: the left-hand side of `?' must be a scalar value
+random.asm:572: error: division operator may only be applied to scalar values
+random.asm:574: error: absurdly large segment alignment `1 << (32 + ((3 <> 0x80000000) % 29))' (2^33)
+random.asm:575: warning: ilog2 argument is not a power of two [-w+other]
+random.asm:575: error: absurdly large segment alignment `1 << (32 + ((__?ilog2w?__ (7 ^^ 0x7fffffff & 0d99 >>> 0& __?ilog2w?__ 0x80000000)) % 29))' (2^32)
+random.asm:576: error: absurdly large segment alignment `1 << (32 + (((1_000== 0x7fffffff ? __?ilog2f?__ 3 : 
+A' (2^33)
+random.asm:577: error: `^' operator may only be applied to scalar values
+random.asm:578: error: absurdly large segment alignment `1 << (32 + ((abcd' (2^33)
+random.asm:579: warning: ilog2 argument is not a power of two [-w+other]
+random.asm:579: error: absurdly large segment alignment `1 << (32 + ((((17q) <= __?ilog2w?__ (255))== ((0x7fffffff)&& (abcd' (2^32)
+random.asm:581: error: division operator may only be applied to scalar values
+random.asm:582: error: absurdly large segment alignment `1 << (32 + (((((0x80000000 ? 5 : -1)))) % 29))' (2^37)
+random.asm:583: error: absurdly large segment alignment `1 << (32 + ((__?ilog2f?__ (0x8000000000000000)) % 29))' (2^37)
+random.asm:584: error: cannot apply SEG to a non-relocatable value
+random.asm:585: error: division operator may only be applied to scalar values
+random.asm:586: error: absurdly large segment alignment `1 << (32 + ((-0) % 29))' (2^32)
+random.asm:587: error: absurdly large segment alignment `1 << (32 + ((0x8000000000000000<= a' (2^32)
+random.asm:588: error: segment alignment `(3) + 0' is not power of two
+random.asm:589: error: symbol `nosuch' not defined before use
+random.asm:590: error: absurdly large segment alignment `1 << (32 + (((!0ffh)) % 29))' (2^32)
+random.asm:591: error: absurdly large segment alignment `1 << (32 + ((+16) % 29))' (2^48)
+random.asm:592: error: shift operator may only be applied to scalar values
+random.asm:592: error: absurdly large segment alignment `1 << (32 + (((a' (2^42)
+random.asm:593: error: division operator may only be applied to scalar values
+random.asm:595: error: absurdly large segment alignment `1 << (32 + ((1) % 29))' (2^33)
+random.asm:597: error: function may only be applied to scalar values
+random.asm:598: error: absurdly large segment alignment `1 << (32 + ((-((0ffh))) % 29))' (2^33)
+random.asm:599: error: absurdly large segment alignment `1 << (32 + (((0x80000000 << abcd' (2^39)
+random.asm:600: error: segment alignment `(0x80000000 << 17q^^ ~(3)) + 0' is not power of two
+random.asm:601: error: `^' operator may only be applied to scalar values
+random.asm:601: error: absurdly large segment alignment `1 << (32 + ((!(!(0x7fffffff || 0x7fffffffffffffff >> 0ffh ^ rbx*2))) % 29))' (2^33)
+random.asm:602: error: absurdly large segment alignment `1 << (32 + ((((5))) % 29))' (2^37)
+random.asm:604: error: absurdly large segment alignment `1 << (32 + (((a' (2^33)
+random.asm:605: error: symbol `glob' not defined before use
+random.asm:606: error: absurdly large segment alignment `1 << (32 + ((0x80000000<=> 3) % 29))' (2^33)
+random.asm:607: error: absurdly large segment alignment `1 << (32 + (((15!= a' (2^32)
+random.asm:609: error: division operator may only be applied to scalar values
+random.asm:610: error: absurdly large segment alignment `1 << (32 + ((2& 0x7fffffffffffffff) % 29))' (2^34)
+random.asm:611: warning: ilog2 argument is not a power of two [-w+other]
+random.asm:611: error: absurdly large segment alignment `1 << (32 + ((__?ilog2w?__ 0) % 29))' (2^32)
+random.asm:613: error: division operator may only be applied to scalar values
+random.asm:614: error: absurdly large segment alignment `1 << (32 + ((a' (2^42)
+random.asm:615: error: absurdly large segment alignment `1 << (32 + ((2|| (0x8000000000000000= 1010b) >>> (-(1))) % 29))' (2^33)
+random.asm:616: error: absurdly large segment alignment `1 << (32 + ((--1) % 29))' (2^33)
+random.asm:618: error: absurdly large segment alignment `1 << (32 + (((0 ? (0x7fffffff)- 17q >>> 255 : (0 | 
+A' (2^36)
+random.asm:619: error: absurdly large segment alignment `1 << (32 + (((0d99) <> (0x7fffffffffffffff)>= 1^ (1010b)) % 29))' (2^32)
+random.asm:620: error: segment alignment `(3)' is not power of two
+random.asm:621: error: shift operator may only be applied to scalar values
+random.asm:621: error: `<=': operands differ by a non-scalar
+random.asm:622: error: absurdly large segment alignment `1 << (32 + ((((1010b) ? ((1) ? 
+A' (2^32)
+random.asm:623: error: ilog2 argument is not a power of two
+random.asm:625: error: absurdly large segment alignment `((+0x80000000)) + 0' (2^31)
+random.asm:626: error: absurdly large segment alignment `1 << (32 + ((7) % 29))' (2^39)
+random.asm:627: error: absurdly large segment alignment `1 << (32 + ((((16)+ (17q))) % 29))' (2^34)
+random.asm:629: error: symbol `glob' not defined before use
+random.asm:630: warning: ilog2 argument is not a power of two [-w+other]
+random.asm:630: error: absurdly large segment alignment `1 << (32 + ((15 <> abcd' (2^33)
+random.asm:631: error: absurdly large segment alignment `1 << (32 + ((__?ilog2c?__ 16) % 29))' (2^36)
+random.asm:633: error: symbol `nosuch' not defined before use
+random.asm:634: error: absurdly large segment alignment `1 << (32 + (((7 ? 0x7fffffffffffffff : 1_000)) % 29))' (2^43)
+random.asm:635: error: absurdly large segment alignment `1 << (32 + ((+((0 ? 17q : 3))>> __?ilog2c?__ ((0d99))) % 29))' (2^32)
+random.asm:636: error: segment alignment `(((5)))' is not power of two
+random.asm:637: error: cannot apply SEG to a non-relocatable value
+random.asm:638: error: absurdly large segment alignment `1 << (32 + (((0ffh!= 16)) % 29))' (2^33)
+random.asm:639: error: absurdly large segment alignment `1 << (32 + ((7) % 29))' (2^39)
+random.asm:642: error: absurdly large segment alignment `1 << (32 + ((((
+A' (2^33)
+random.asm:643: error: absurdly large segment alignment `1 << (32 + ((+((1010b ? 0 : a' (2^33)
+random.asm:644: error: segment alignment `((0x7fffffff >>> 1 * -7)) + 0' is not power of two
+random.asm:645: error: cannot apply SEG to a non-relocatable value
+random.asm:646: error: absurdly large segment alignment `1 << (32 + (((+(
+A' (2^36)
+random.asm:647: error: absurdly large segment alignment `1 << (32 + (((0)) % 29))' (2^32)
+random.asm:649: error: segment alignment `(1010b)' is not power of two
+random.asm:650: error: absurdly large segment alignment `1 << (32 + (((17q)) % 29))' (2^47)
+random.asm:651: error: absurdly large segment alignment `1 << (32 + (((17q = 0x7fffffffffffffff)) % 29))' (2^32)
+random.asm:653: error: symbol `glob' not defined before use
+random.asm:654: error: absurdly large segment alignment `1 << (32 + (((1010b)) % 29))' (2^42)
+random.asm:655: error: absurdly large segment alignment `1 << (32 + ((5| 1_000* 0x80000000 > 0 >= 0x7fffffffffffffff- a' (2^32)
+random.asm:657: error: `&' operator may only be applied to scalar values
+random.asm:658: error: absurdly large segment alignment `1 << (32 + (((a' (2^39)
+random.asm:660: error: segment alignment `(7) + 0' is not power of two
+random.asm:661: warning: ilog2 argument is not a power of two [-w+other]
+random.asm:661: error: segment alignment `(__?ilog2w?__ (255))' is not power of two
+random.asm:662: error: absurdly large segment alignment `1 << (32 + (((2)) % 29))' (2^34)
+random.asm:663: error: absurdly large segment alignment `1 << (32 + ((0x7fffffff) % 29))' (2^39)
+random.asm:664: error: function may only be applied to scalar values
+random.asm:665: error: absurdly large segment alignment `1 << (32 + ((com == -1) % 29))' (2^32)
+random.asm:666: error: absurdly large segment alignment `1 << (32 + ((15 + !1) % 29))' (2^47)
+random.asm:667: error: absurdly large segment alignment `1 << (32 + ((7) % 29))' (2^39)
+random.asm:669: error: `&' operator may only be applied to scalar values
+random.asm:669: error: symbol `nosuch' not defined before use
+random.asm:670: error: absurdly large segment alignment `1 << (32 + ((((~(5) ? +(0) > (0x7fffffffffffffff) : __?ilog2c?__ 0ffh))) % 29))' (2^32)
+random.asm:671: error: absurdly large segment alignment `1 << (32 + ((0) % 29))' (2^32)
+random.asm:672: error: segment alignment `(a' is not power of two
+random.asm:674: error: absurdly large segment alignment `1 << (32 + ((0x80000000* 0x80000000^ (17q)) % 29))' (2^53)
+random.asm:676: error: absurdly large segment alignment `1 << (32 + ((+((__?ilog2f?__ 0x80000000 ? __?ilog2f?__ 1010b : __?ilog2c?__ 5))) % 29))' (2^35)
+random.asm:677: error: absurdly large segment alignment `1 << (32 + ((__?ilog2f?__ 1) % 29))' (2^32)
+random.asm:678: error: absurdly large segment alignment `1 << (32 + (((-1)) % 29))' (2^55)
+random.asm:679: error: absurdly large segment alignment `1 << (32 + (((0d99 = 0ffh) // 1010b^ -0x8000000000000000 || 0x80000000 >>> 0x7fffffff == 0x7fffffff * 7<> -0ffh) % 29))' (2^33)
+random.asm:682: error: absurdly large segment alignment `1 << (32 + ((((0x7fffffffffffffff) // a' (2^33)
+random.asm:683: error: absurdly large segment alignment `1 << (32 + (((
+A' (2^33)
+random.asm:684: error: symbol `glob' not defined before use
+random.asm:685: error: `&' operator may only be applied to scalar values
+random.asm:685: error: `^' operator may only be applied to scalar values
+random.asm:685: error: segment alignment `15& ext2^ fs' is not power of two
+random.asm:686: error: absurdly large segment alignment `1 << (32 + ((((0ffh))) % 29))' (2^55)
+random.asm:687: error: absurdly large segment alignment `1 << (32 + ((-1) % 29))' (2^55)
+random.asm:689: error: absurdly large segment alignment `1 << (32 + (((0ffh)= (16 ? 255 : $$)) % 29))' (2^33)
+random.asm:690: error: absurdly large segment alignment `1 << (32 + (((__?ilog2f?__ ((16))) // ((0x7fffffff) + (3) ? abcd' (2^36)
+random.asm:691: error: absurdly large segment alignment `1 << (32 + ((17q | 
+A' (2^33)
+random.asm:692: error: segment alignment `((7& 0ffh)) = 255' is not power of two
+random.asm:693: error: segment alignment `((-rbx*2)) + 0' is not power of two
+random.asm:694: error: absurdly large segment alignment `1 << (32 + ((1010b+ 7> (3)) % 29))' (2^33)
+random.asm:695: error: absurdly large segment alignment `1 << (32 + ((-17q == ((abcd' (2^33)
+random.asm:696: error: segment alignment `((16= 1)) + 0' is not power of two
+random.asm:698: error: absurdly large segment alignment `1 << (32 + (((-0x7fffffff)) % 29))' (2^49)
+random.asm:700: error: `&' operator may only be applied to scalar values
+random.asm:700: error: absurdly large segment alignment `1 << (32 + (((0x8000000000000000 % 1 && -eax)) % 29))' (2^32)
+random.asm:701: error: absurdly large segment alignment `1 << (32 + ((-1) % 29))' (2^55)
+random.asm:702: error: absurdly large segment alignment `1 << (32 + ((0x7fffffffffffffff>= 15) % 29))' (2^33)
+random.asm:703: error: absurdly large segment alignment `1 << (32 + ((__?ilog2f?__ 0x8000000000000000 <= 0x80000000 >= a' (2^32)
+random.asm:705: error: `&' operator may only be applied to scalar values
+random.asm:705: error: shift operator may only be applied to scalar values
+random.asm:705: error: segment alignment `__?ilog2c?__ 1== (((abcd' is not power of two
+exit code 1

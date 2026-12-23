@@ -9,9 +9,9 @@ permissions:
   contents: read
 
 jobs:
-  original:
+  build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - run: sh maint/fetch-upstream.sh
@@ -27,14 +27,69 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -yq --no-install-recommends autoconf automake
       - run: sh maint/build-original.sh
-      - run: sh maint/assemble-rav1e.sh target/original/nasm target/rav1e-original
+
+  rav1e:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        format: [elf64, win64, macho64]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh maint/fetch-upstream.sh
+      - uses: actions/cache/restore@v4
+        with:
+          path: target/original/nasm
+          key: original-24.04-${{ hashFiles('maint/fetch-upstream.sh', 'maint/build-original.sh') }}
+          fail-on-cache-miss: true
+      - run: sh maint/assemble-rav1e.sh target/original/nasm target/rav1e-original ${{ matrix.format }}
       - uses: actions/upload-artifact@v4
         with:
-          name: rav1e-objects
+          name: rav1e-${{ matrix.format }}
           path: target/rav1e-original
+
+  tests:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh maint/fetch-upstream.sh
+      - uses: actions/cache/restore@v4
+        with:
+          path: target/original/nasm
+          key: original-24.04-${{ hashFiles('maint/fetch-upstream.sh', 'maint/build-original.sh') }}
+          fail-on-cache-miss: true
       - uses: dtolnay/rust-toolchain@stable
       - name: The original passes its own tests
         run: cargo test --test main
         env:
           TRAVIS_NASM: ${{ github.workspace }}/target/original/nasm
           TRAVIS_SHOW: "50"
+
+  messages:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh maint/fetch-upstream.sh
+      - uses: actions/cache/restore@v4
+        with:
+          path: target/original/nasm
+          key: original-24.04-${{ hashFiles('maint/fetch-upstream.sh', 'maint/build-original.sh') }}
+          fail-on-cache-miss: true
+      - uses: dtolnay/rust-toolchain@stable
+      - name: The messages of the original
+        run: cargo test --test messages messages
+        env:
+          MESSAGES_NASM: ${{ github.workspace }}/target/original/nasm
+          MESSAGES_UPDATE: "1"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: messages
+          path: crates/nasm-oxide/tests/messages
+      - name: The expected messages are up to date
+        run: git add -A crates/nasm-oxide/tests/messages && git diff --cached --exit-code --stat
