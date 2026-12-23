@@ -1,0 +1,40 @@
+name: Original
+
+# Builds NASM 3.02, checks the test driver with it and assembles rav1e. The objects
+# are the reference for the port. It starts only by hand.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  original:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh maint/fetch-upstream.sh
+      - name: Cache of the original
+        id: original
+        uses: actions/cache@v4
+        with:
+          path: target/original/nasm
+          key: original-24.04-${{ hashFiles('maint/fetch-upstream.sh', 'maint/build-original.sh') }}
+      - name: Tools for the build
+        if: steps.original.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -yq --no-install-recommends autoconf automake
+      - run: sh maint/build-original.sh
+      - run: sh maint/assemble-rav1e.sh target/original/nasm target/rav1e-original
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rav1e-objects
+          path: target/rav1e-original
+      - uses: dtolnay/rust-toolchain@stable
+      - name: The original passes its own tests
+        run: cargo test --test main
+        env:
+          TRAVIS_NASM: ${{ github.workspace }}/target/original/nasm
+          TRAVIS_SHOW: "50"

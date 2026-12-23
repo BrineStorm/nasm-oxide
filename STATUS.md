@@ -1,0 +1,20 @@
+# Status
+
+A port of NASM 3.02 to Rust. The tests of the original and its output decide what is correct.
+
+`crates/nasm-oxide` contains the library and the program `nasm`.
+
+## Tests
+
+`sh maint/fetch-upstream.sh` downloads NASM and rav1e, then `cargo test` runs the `travis` tests of
+NASM and prints the score. `tests/PASSING.txt` lists the tests that pass. The variables that
+select tests are described in `crates/nasm-oxide/tests/travis/mod.rs`.
+
+The workflow `Original` builds NASM 3.02, runs the same tests with it and assembles the 39 files
+of rav1e for `elf64`, `win64` and `macho64`.
+
+0 of 301 tests pass.
+
+## Done
+
+- Workspace, test driver, CI

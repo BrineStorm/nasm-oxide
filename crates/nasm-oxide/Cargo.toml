@@ -1,0 +1,19 @@
+[package]
+name = "nasm-oxide"
+description = "The Netwide Assembler for x86, ported to Rust"
+license = "BSD-2-Clause"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "nasm"
+path = "src/main.rs"
+
+[[test]]
+name = "main"
+path = "tests/main.rs"
