@@ -33,7 +33,7 @@ jobs:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
       - run: cargo fmt --all --check
-      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo clippy --workspace --all-targets --all-features -- -D warnings
 
   tables:
     runs-on: ubuntu-latest
@@ -59,6 +59,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       # The tests marked as heavy need a lot of memory and run only here.
       - run: cargo test --workspace -- --include-ignored
+      - run: cargo test -p nasm-oxide-rs --all-features
       - run: cargo build --workspace --release
         if: matrix.os == 'ubuntu-latest'
 
@@ -80,3 +81,58 @@ jobs:
           mkdir -p /tmp/rav1e && cp -r maint upstream /tmp/rav1e && cp target/release/nasm /tmp/rav1e
           cd /tmp/rav1e && ONLY=debug sh maint/assemble-rav1e.sh ./nasm out elf64 win64 macho64
           cd out && sha256sum --quiet -c "$GITHUB_WORKSPACE/tests/rav1e-debug.sha256"
+
+  # The replacement of nasm-rs, with the linker of each system and without NASM.
+  replacement:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+          - os: macos-latest
+            target: x86_64-apple-darwin
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      CARGO_BUILD_TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh maint/fetch-upstream.sh
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - name: NASM is not installed
+        run: |
+          strawberry=/c/Strawberry/c/bin/nasm.exe
+          if [ -e $strawberry ]; then mv $strawberry $strawberry.away; fi
+          ! command -v nasm
+      - run: cargo run --manifest-path tests/link/Cargo.toml
+      - run: cargo run --manifest-path tests/link/Cargo.toml --release --features parallel
+      - name: rav1e builds and its assembly gives the results of its Rust code
+        run: |
+          mkdir -p target && cp -r upstream/rav1e target/rav1e-build
+          cd target/rav1e-build
+          cat ../../tests/patch/append.toml >> Cargo.toml
+          cargo update nasm-rs
+          cargo tree --target all -i nasm-oxide-rs
+          cargo test --release --lib -- asm
+      - name: rav1d builds and links
+        env:
+          CARGO_PROFILE_RELEASE_LTO: "off"
+          RUSTUP_TOOLCHAIN: stable
+        run: |
+          cd target
+          curl -sSfL -o rav1d.crate https://static.crates.io/crates/rav1d/rav1d-1.1.0.crate
+          echo "1932f060d5e7bd49dc9f8b272c1dc5e9ce0ffe141c28be900265d3989b36c9ed  rav1d.crate" > rav1d.sum
+          if command -v sha256sum; then sha256sum -c rav1d.sum; else shasum -a 256 -c rav1d.sum; fi
+          mkdir rav1d-build && tar -xzf rav1d.crate -C rav1d-build --strip-components=1
+          cd rav1d-build
+          printf '\n[workspace]\n' >> Cargo.toml
+          cat ../../tests/patch/append.toml >> Cargo.toml
+          cargo update nasm-rs
+          cargo test --release --lib

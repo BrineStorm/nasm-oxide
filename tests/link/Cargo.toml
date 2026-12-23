@@ -1,0 +1,15 @@
+# Assembles, links and runs a small library. Outside the workspace, so that `cargo test` of the
+# workspace needs no more than the standard target.
+[package]
+name = "link"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[features]
+parallel = ["nasm-rs/parallel"]
+
+[build-dependencies]
+nasm-rs = { package = "nasm-oxide-rs", path = "../../crates/nasm-oxide-rs" }

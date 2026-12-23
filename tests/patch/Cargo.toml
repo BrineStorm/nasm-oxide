@@ -1,0 +1,18 @@
+# Puts the replacement in place of `nasm-rs` for all dependencies, through `[patch.crates-io]`.
+# Cargo demands the same name and a suitable version.
+[package]
+name = "nasm-rs"
+version = "0.3.2"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[lib]
+path = "lib.rs"
+
+[features]
+parallel = ["nasm-oxide-rs/parallel"]
+
+[dependencies]
+nasm-oxide-rs = { path = "../../crates/nasm-oxide-rs" }

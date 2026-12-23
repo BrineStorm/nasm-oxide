@@ -2,7 +2,8 @@
 
 A port of NASM 3.02 to Rust. The tests of the original and its output decide what is correct.
 
-`crates/nasm-oxide` contains the library and the program `nasm`.
+`crates/nasm-oxide` contains the library and the program `nasm`. `crates/nasm-oxide-rs` replaces the crate
+`nasm-rs` in build scripts.
 
 ## Tests
 
@@ -21,6 +22,10 @@ debug information, and CI checks that the port writes the same ones.
 
 289 of 301 tests pass. The others wait for more output formats. The program exits with code 99 where it needs a part that is not ported yet.
 
+CI builds rav1e and rav1d with the replacement on Linux, Windows and macOS without NASM and runs the
+tests of the rav1e assembly. The optimized port needs about the time of the original. Without
+optimization it is about ten times slower, see the readme of `nasm-oxide-rs`. The program in `tests/link` links and calls a small library.
+
 ## Done
 
 - Workspace, test driver, CI
@@ -34,6 +39,7 @@ debug information, and CI checks that the port writes the same ones.
 - Output formats `coff`, `win32` and `win64` with CodeView
 - Output formats `macho32` and `macho64` with DWARF
 - Preprocessor with the standard macros, macro packages, `-E` and the TASM mode
+- Replacement of `nasm-rs` with its own writer of static libraries
 
 ## Differences
 

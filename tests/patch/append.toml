@@ -1,0 +1,6 @@
+
+[patch.crates-io]
+nasm-rs = { path = "../../tests/patch" }
+
+[profile.release.package.nasm-oxide]
+opt-level = 3
