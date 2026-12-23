@@ -236,8 +236,17 @@ impl Core<'_> {
             kind,
             special: label.special.clone(),
         };
-        // The debug formats get it here too when they are ported.
-        be.symdef(self, &symbol)
+        let place = label.offset;
+        let hidden = matches!(label.kind, LabelType::Special | LabelType::Backend);
+        be.symdef(self, &symbol)?;
+        if self.debug.on && !hidden {
+            let symbol = Symbol {
+                offset: place,
+                ..symbol
+            };
+            be.debug_deflabel(self, &symbol)?;
+        }
+        Ok(())
     }
 
     /// Lets the output format move a label at the current place to another segment.

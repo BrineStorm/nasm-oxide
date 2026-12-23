@@ -5,6 +5,7 @@ use crate::error::Halt;
 use crate::generated::directives::Directive;
 use crate::labels::LabelType;
 use crate::session::Core;
+use crate::srcfile::FileName;
 use bin::{Bin, BinKind};
 use coff::{Coff, CoffKind};
 use elf::{Elf, ElfKind};
@@ -12,9 +13,12 @@ use macho::{Macho, MachoKind};
 
 mod bin;
 mod coff;
+mod dwarf;
 mod elf;
 mod macho;
+mod md5;
 mod rbtree;
+pub(crate) mod typeinfo;
 
 /// A format of debug information.
 #[derive(Debug, PartialEq, Eq)]
@@ -81,6 +85,31 @@ pub(crate) struct Pragma {
 pub(crate) trait Backend {
     /// Runs once before the first pass.
     fn init(&mut self, cx: &mut Core) -> Result<(), Halt>;
+
+    /// Runs after `init` when there will be debug information.
+    fn debug_init(&mut self, _cx: &mut Core, _dfmt: &Dfmt) -> Result<(), Halt> {
+        Ok(())
+    }
+
+    /// The next data comes from a new line of the source.
+    fn linenum(
+        &mut self,
+        _cx: &mut Core,
+        _file: FileName,
+        _line: i32,
+        _segment: i32,
+    ) -> Result<(), Halt> {
+        Ok(())
+    }
+
+    /// Runs after `symdef` when there is debug information. The offset of a common variable is
+    /// not its size here.
+    fn debug_deflabel(&mut self, _cx: &mut Core, _symbol: &Symbol) -> Result<(), Halt> {
+        Ok(())
+    }
+
+    /// Tells the type of the data after a label, see [`typeinfo`].
+    fn debug_typevalue(&mut self, _kind: u32) {}
 
     /// Runs before every pass.
     fn reset(&mut self, _cx: &mut Core) -> Result<(), Halt> {

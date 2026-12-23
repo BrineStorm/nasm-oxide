@@ -75,3 +75,8 @@ jobs:
           sh maint/assemble-rav1e.sh target/release/nasm target/rav1e elf64 win64 macho64
           cd target/rav1e
           sha256sum --quiet -c ../../tests/rav1e.sha256
+      - name: The objects with debug information are those of the original
+        run: |
+          mkdir -p /tmp/rav1e && cp -r maint upstream /tmp/rav1e && cp target/release/nasm /tmp/rav1e
+          cd /tmp/rav1e && ONLY=debug sh maint/assemble-rav1e.sh ./nasm out elf64 win64 macho64
+          cd out && sha256sum --quiet -c "$GITHUB_WORKSPACE/tests/rav1e-debug.sha256"

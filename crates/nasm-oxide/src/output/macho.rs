@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 
 use super::rbtree::RbTree;
-use super::{Backend, DirResult, Pragma, Symbol, SymbolKind};
+use super::{Backend, Dfmt, DirResult, Pragma, Symbol, SymbolKind};
 use crate::assemble::{Legacy, LegacyKind};
 use crate::bytes::{at, bfmt, from, is_space, skip_spaces, starts_with_nocase, upto};
 use crate::cmdline::{OPTIM_NO_JCC_RELAX, OPTIM_NO_JMP_RELAX};
@@ -14,6 +14,10 @@ use crate::generated::directives::Directive;
 use crate::generated::warnings::{WARN_OTHER, WARN_ZEROING};
 use crate::labels::LabelType;
 use crate::session::{Core, Pass};
+use crate::srcfile::FileName;
+use debug::Dwarf;
+
+mod debug;
 
 const SUBSECTIONS_VIA_SYMBOLS: u32 = 0x2000;
 const SYMCMD_SIZE: u32 = 24;
@@ -224,6 +228,7 @@ pub(super) struct Macho {
     got_segment: i32,
     flags: u32,
     build: BuildVersion,
+    dwarf: Option<Dwarf>,
 }
 
 fn until_zero(name: &[u8]) -> &[u8] {
@@ -373,6 +378,7 @@ impl Macho {
             got_segment: NO_SEG,
             flags: 0,
             build: BuildVersion::default(),
+            dwarf: None,
         }
     }
 
@@ -974,6 +980,7 @@ impl Macho {
     }
 
     fn write(&mut self, cx: &mut Core, out: &mut Vec<u8>) -> Result<(), Halt> {
+        self.debug_finish(cx)?;
         let format = self.format;
         let (strings, order) = self.layout_symbols();
         let (memory, file) = self.place_sections();
@@ -1078,6 +1085,24 @@ impl Backend for Macho {
         Ok(())
     }
 
+    fn debug_init(&mut self, _cx: &mut Core, _dfmt: &Dfmt) -> Result<(), Halt> {
+        self.dwarf = Some(Dwarf::new(if self.is_64() { 8 } else { 4 }));
+        Ok(())
+    }
+
+    fn linenum(
+        &mut self,
+        cx: &mut Core,
+        file: FileName,
+        line: i32,
+        _segment: i32,
+    ) -> Result<(), Halt> {
+        if let Some(dwarf) = &mut self.dwarf {
+            dwarf.linenum(cx, file, line);
+        }
+        Ok(())
+    }
+
     fn symdef(&mut self, cx: &mut Core, symbol: &Symbol) -> Result<(), Halt> {
         let name = &symbol.name;
         let special = symbol.special.as_deref();
@@ -1164,6 +1189,9 @@ impl Backend for Macho {
         let Some(section) = self.sections.get_mut(number) else {
             return Ok(());
         };
+        if let Some(dwarf) = &mut self.dwarf {
+            dwarf.output(data.segto, section.flags, section.size);
+        }
         if section.is_zerofill() {
             section.size = section.size.wrapping_add(data.size);
             if !matches!(data.kind, LegacyKind::Reserve) {

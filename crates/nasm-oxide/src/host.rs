@@ -67,7 +67,12 @@ impl Host for StdHost {
     }
 
     fn canonical(&mut self, path: &[u8]) -> Vec<u8> {
-        let full = std::fs::canonicalize(native(path));
+        // On Windows the original keeps links, and the file does not have to exist.
+        let full = if cfg!(windows) {
+            std::path::absolute(native(path))
+        } else {
+            std::fs::canonicalize(native(path))
+        };
         full.map_or_else(|_| path.to_vec(), |full| os_bytes(full.into()))
     }
 

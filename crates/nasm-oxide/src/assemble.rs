@@ -13,7 +13,7 @@ use crate::generated::warnings::{
 };
 use crate::insn::{ExtNum, ExtOp, ExtValue, Insn, element_bytes};
 use crate::listing::ListType;
-use crate::output::Backend;
+use crate::output::{Backend, typeinfo};
 use crate::session::{Core, Location, Pass};
 use crate::x86::opflags::{COLON, IMMEDIATE};
 use crate::x86::tables::{I_NONE, Template};
@@ -226,6 +226,44 @@ fn merge_resb(insn: &mut Insn, size: i64) -> i64 {
     size.wrapping_mul(times)
 }
 
+/// The type of the data for debug information.
+fn eops_type(eops: &[ExtOp]) -> u32 {
+    let mut kind = 0;
+    for eop in eops {
+        kind |= match &eop.value {
+            ExtValue::Nothing => 0,
+            ExtValue::Group(group) => eops_type(group),
+            ExtValue::Float(_) if eop.elem == 4 => typeinfo::FLOAT,
+            _ => match eop.elem {
+                1 => typeinfo::BYTE,
+                2 => typeinfo::WORD,
+                4 => typeinfo::DWORD,
+                8 => typeinfo::QWORD,
+                10 => typeinfo::TBYTE,
+                // 16 bytes count as a `yword` here, and 32 as a `zword`.
+                16 => typeinfo::YWORD,
+                32 => typeinfo::ZWORD,
+                _ => 0,
+            },
+        };
+    }
+    kind
+}
+
+fn insn_type(insn: &Insn) -> u32 {
+    match element_bytes(insn.opcode) {
+        1 => typeinfo::BYTE,
+        2 => typeinfo::WORD,
+        4 => typeinfo::DWORD,
+        8 => typeinfo::QWORD,
+        10 => typeinfo::TBYTE,
+        16 => typeinfo::OWORD,
+        32 => typeinfo::YWORD,
+        64 => typeinfo::ZWORD,
+        _ => typeinfo::LABEL,
+    }
+}
+
 impl Core<'_> {
     pub(crate) fn warn_overflow(
         &mut self,
@@ -310,6 +348,18 @@ impl Core<'_> {
             }
             OutKind::Segment => amax = 2,
             OutKind::Raw | OutKind::Zero | OutKind::Reserve => {}
+        }
+
+        if self.debug.on {
+            let place = self.src.place();
+            let segment = data.loc.segment;
+            if let Some(file) = place.filename
+                && (place != self.debug.place || segment != self.debug.segment)
+            {
+                self.debug.place = place;
+                self.debug.segment = segment;
+                be.linenum(self, file, place.lineno, segment)?;
+            }
         }
 
         let mut zeropad = 0;
@@ -651,7 +701,11 @@ impl Core<'_> {
             self.define_equ(be, insn)?;
             Ok(0)
         } else if insn.opcode.is_db() {
-            self.eops_size(&insn.eops)
+            let size = self.eops_size(&insn.eops)?;
+            if self.debug.on {
+                be.debug_typevalue(eops_type(&insn.eops));
+            }
+            Ok(size)
         } else if insn.opcode == I_INCBIN {
             let name = incbin_name(insn);
             let Ok(contents) = self.host.read(&name) else {
@@ -670,6 +724,9 @@ impl Core<'_> {
                 return Ok(-1);
             };
             let size = self.calcsize(insn, &temp)?;
+            if self.debug.on {
+                be.debug_typevalue(insn_type(insn));
+            }
             Ok(merge_resb(insn, size))
         }
     }

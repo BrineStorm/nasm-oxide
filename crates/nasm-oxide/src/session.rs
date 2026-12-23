@@ -17,7 +17,7 @@ use crate::parser::ParserState;
 use crate::path::set_extension;
 use crate::preproc::{PpMode, Predef, Preproc, Tokens};
 use crate::quote::quote_filename;
-use crate::srcfile::SrcFile;
+use crate::srcfile::{SrcFile, SrcLocation};
 use crate::stdscan::Scan;
 use crate::token::{EAF_FS, EAF_GS};
 use crate::x86::tables::Iflags;
@@ -76,12 +76,23 @@ pub(crate) struct Location {
     pub(crate) known: bool,
 }
 
+/// What the assembler knows about debug information.
+#[derive(Debug)]
+pub(crate) struct DebugState {
+    pub(crate) on: bool,
+    pub(crate) format: &'static str,
+    /// The line of the source and the segment of the last data.
+    pub(crate) place: SrcLocation,
+    pub(crate) segment: i32,
+}
+
 pub(crate) struct Core<'h> {
     pub(crate) host: &'h mut (dyn Host + Send),
     pub(crate) cmd: CmdLine,
     pub(crate) err: ErrState,
     pub(crate) src: SrcFile,
     pub(crate) list: Listing,
+    pub(crate) debug: DebugState,
     pub(crate) scan: Scan,
     pub(crate) parser: ParserState,
     pub(crate) float: FloatState,
@@ -165,6 +176,12 @@ fn session(args: &[Vec<u8>], host: &mut (dyn Host + Send)) -> u8 {
         err: ErrState::default(),
         src: SrcFile::default(),
         list: Listing::default(),
+        debug: DebugState {
+            on: false,
+            format: NULL_DEBUG.shortname,
+            place: SrcLocation::default(),
+            segment: NO_SEG,
+        },
         scan: Scan::default(),
         parser: ParserState::default(),
         float: FloatState::default(),
@@ -319,9 +336,6 @@ impl Core<'_> {
         let Some(mut backend) = backend(ofmt) else {
             return Err(self.not_ported("this output format"));
         };
-        if !dfmt.is_null() {
-            return Err(self.not_ported("debug information"));
-        }
 
         let outname = self.cmd.outname.clone().unwrap_or_default();
         if let Err(error) = self.host.write(&outname, b"") {
@@ -330,6 +344,11 @@ impl Core<'_> {
         }
         self.out = Some(Vec::new());
         backend.init(self)?;
+        if !dfmt.is_null() {
+            self.debug.on = true;
+            self.debug.format = dfmt.shortname;
+            backend.debug_init(self, dfmt)?;
+        }
         self.assemble_file(backend.as_mut(), &inname)?;
         if !self.terminate_after_phase() {
             backend.cleanup(self)?;
@@ -352,6 +371,15 @@ impl Core<'_> {
     }
 
     /// Defines the macros with the time and the formats.
+    /// The name of the assembler in debug information.
+    pub(crate) fn signature(&self) -> &'static str {
+        if self.cmd.reproducible {
+            "NASM"
+        } else {
+            "NASM 3.02"
+        }
+    }
+
     fn define_macros(&mut self, dfmt: &Dfmt) {
         let mut macros = Vec::new();
         if let Some((now, zone)) = self.host.now() {

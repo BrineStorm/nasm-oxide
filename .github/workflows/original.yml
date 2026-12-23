@@ -49,6 +49,17 @@ jobs:
         with:
           name: rav1e-${{ matrix.format }}
           path: target/rav1e-original
+      - name: The same with debug information, in the directory that CI uses too
+        run: |
+          mkdir -p /tmp/rav1e && cp -r maint upstream /tmp/rav1e && cp target/original/nasm /tmp/rav1e
+          cd /tmp/rav1e && ONLY=debug sh maint/assemble-rav1e.sh ./nasm out ${{ matrix.format }}
+          cd out && sha256sum */*.o > debug-${{ matrix.format }}.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rav1e-debug-${{ matrix.format }}
+          path: |
+            /tmp/rav1e/out/*.sha256
+            /tmp/rav1e/out/*/*.o
 
   tests:
     needs: build
@@ -85,7 +96,7 @@ jobs:
       - name: The programs with a time limit
         run: |
           mkdir target/limited
-          printf '#!/bin/sh\nexec timeout 10 "%s/target/original/nasm" "$@"\n' "$PWD" > target/limited/nasm
+          printf '#!/bin/sh\nPATH="%s/target/original:$PATH" exec timeout 10 nasm "$@"\n' "$PWD" > target/limited/nasm
           chmod +x target/limited/nasm
       - name: The messages of the original
         run: cargo test --test messages -- messages cases

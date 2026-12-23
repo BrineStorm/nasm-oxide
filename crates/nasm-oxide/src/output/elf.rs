@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 
 use super::rbtree::RbTree;
-use super::{Backend, DirResult, Symbol, SymbolKind};
+use super::{Backend, Dfmt, DirResult, Symbol, SymbolKind};
 use crate::assemble::{Legacy, LegacyKind};
 use crate::bytes::{at, bfmt, from, is_space, upto};
 use crate::error::Halt;
@@ -11,7 +11,11 @@ use crate::exprlib::{NO_SEG, is_simple, reloc_value};
 use crate::generated::directives::Directive;
 use crate::generated::warnings::{WARN_OTHER, WARN_ZEROING};
 use crate::session::{Core, Pass};
+use crate::srcfile::FileName;
 use crate::stdscan::TokenVal;
+use debug::{DWARF_SYMBOLS, Debug};
+
+mod debug;
 
 const SHT_NULL: u32 = 0;
 const SHT_PROGBITS: u32 = 1;
@@ -297,6 +301,7 @@ pub(super) struct Elf {
     special: Special,
     osabi: u8,
     abi_version: u8,
+    debug: Debug,
 }
 
 fn word_end(text: &[u8]) -> usize {
@@ -373,6 +378,7 @@ impl Elf {
             special: Special::default(),
             osabi: 0,
             abi_version: 0,
+            debug: Debug::None,
         }
     }
 
@@ -971,7 +977,7 @@ impl Elf {
     }
 
     /// Returns the table and the count of local symbols.
-    fn symbol_table(&self) -> (SymbolTable, u32) {
+    fn symbol_table(&self, debug: &[u32]) -> (SymbolTable, u32) {
         let mut table = SymbolTable::default();
         self.put_symbol(&mut table, &ElfSymbol::default());
         let file = ElfSymbol {
@@ -981,10 +987,17 @@ impl Elf {
             ..ElfSymbol::default()
         };
         self.put_symbol(&mut table, &file);
-        for section in &self.sections {
+        let sections = self.sections.iter().map(|section| section.shndx);
+        // Without sections the symbols of the debug sections have no type.
+        let info = if self.sections.is_empty() {
+            0
+        } else {
+            STT_SECTION
+        };
+        for number in sections.chain(debug.iter().copied()) {
             let symbol = ElfSymbol {
-                info: STT_SECTION,
-                section: section.shndx as i32,
+                info,
+                section: number as i32,
                 ..ElfSymbol::default()
             };
             self.put_symbol(&mut table, &symbol);
@@ -1066,21 +1079,31 @@ impl Elf {
     }
 
     fn write(&mut self, cx: &mut Core, out: &mut Vec<u8>) -> Result<(), Halt> {
+        let (reloc_prefix, reloc_kind) = self.reloc_names();
+        let mut debug_names = Vec::new();
+        for name in self.debug.section_names() {
+            debug_names.push(match name.strip_prefix('*') {
+                Some(name) => self.add_name(reloc_prefix, name.as_bytes()),
+                None => self.add_name("", name.as_bytes()),
+            });
+        }
+        let debug_number = |place: usize| debug_names.get(place).map_or(0, |name| name.0);
+        let debug_symbols = match self.debug {
+            Debug::Dwarf(_) => DWARF_SYMBOLS.map(debug_number).to_vec(),
+            _ => Vec::new(),
+        };
         let (names_number, names_name) = self.add_name("", b".shstrtab");
         let (symbols_number, symbols_name) = self.add_name("", b".symtab");
         let (strings_number, strings_name) = self.add_name("", b".strtab");
-        let (table, locals) = self.symbol_table();
+        let (table, locals) = self.symbol_table(&debug_symbols);
         let indexes_name = match table.indexes {
             Some(_) => self.add_name("", b".symtab_shndx").1,
             None => 0,
         };
 
-        let (reloc_prefix, reloc_kind) = if self.kind == ElfKind::Elf32 {
-            (".rel", SHT_REL)
-        } else {
-            (".rela", SHT_RELA)
-        };
+        let debug_rows = self.debug_rows(cx);
         let first_global = (self.sections.len() as u32)
+            .wrapping_add(debug_symbols.len() as u32)
             .wrapping_add(self.locals)
             .wrapping_add(2);
         let mut relocs = Vec::new();
@@ -1125,6 +1148,24 @@ impl Elf {
                 ..Header::default()
             });
         }
+        for (row, (_, name)) in debug_rows.iter().zip(&debug_names) {
+            let link = match (row.link, row.info) {
+                (Some(link), _) => debug_number(link),
+                (None, Some(_)) => symbols_number,
+                (None, None) => 0,
+            };
+            headers.push(Header {
+                name: *name,
+                kind: row.kind,
+                data: Some(&row.data),
+                length: row.data.len() as u64,
+                link,
+                info: row.info.map_or(0, debug_number),
+                align: row.align,
+                entsize: row.entsize,
+                ..Header::default()
+            });
+        }
         let special = |name: u32, kind: u32, data| Header {
             name,
             kind,
@@ -1153,11 +1194,7 @@ impl Elf {
                 link: symbols_number,
                 info: *info,
                 align: word,
-                entsize: match self.kind {
-                    ElfKind::Elf32 => 8,
-                    ElfKind::Elfx32 => 12,
-                    ElfKind::Elf64 => 24,
-                },
+                entsize: self.reloc_size(),
                 ..special(*name, reloc_kind, data)
             });
         }
@@ -1245,6 +1282,28 @@ impl Backend for Elf {
         self.special = special;
         self.default_segment = cx.seg_alloc();
         Ok(())
+    }
+
+    fn debug_init(&mut self, _cx: &mut Core, dfmt: &Dfmt) -> Result<(), Halt> {
+        self.debug = Debug::new(dfmt.shortname, self.word() as u8);
+        Ok(())
+    }
+
+    fn linenum(
+        &mut self,
+        _cx: &mut Core,
+        file: FileName,
+        line: i32,
+        _segment: i32,
+    ) -> Result<(), Halt> {
+        self.debug.linenum(file, line);
+        Ok(())
+    }
+
+    fn debug_typevalue(&mut self, kind: u32) {
+        if !matches!(self.debug, Debug::None) {
+            self.set_type(kind);
+        }
     }
 
     fn symdef(&mut self, cx: &mut Core, symbol: &Symbol) -> Result<(), Halt> {
@@ -1377,6 +1436,7 @@ impl Backend for Elf {
         let Some(section) = self.sections.get_mut(number) else {
             return Err(cx.panic("strange segment conditions in ELF driver"));
         };
+        self.debug.output(number, section.flags, section.length);
 
         if section.kind == SHT_NOBITS {
             section.length = section.length.wrapping_add(data.size);

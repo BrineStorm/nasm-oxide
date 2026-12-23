@@ -57,8 +57,10 @@ impl Core<'_> {
             b"ignore" => DirResult::Ok,
             _ => match self.output_pragma(be, &pragma)? {
                 Some(result) => result,
-                // `null` is the only debug format so far, and it has no pragmas.
-                None if matches!(name.as_slice(), b"debug" | b"null") => DirResult::Unknown,
+                // No debug format has pragmas.
+                None if name == b"debug" || name == self.debug.format.as_bytes() => {
+                    DirResult::Unknown
+                }
                 // Pragmas of other formats and of later releases are silently ignored.
                 None => return Ok(()),
             },

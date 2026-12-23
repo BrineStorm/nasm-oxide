@@ -2,7 +2,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use super::{Backend, DirResult, Symbol, SymbolKind};
+use super::{Backend, Dfmt, DirResult, Symbol, SymbolKind};
 use crate::assemble::{Legacy, LegacyKind};
 use crate::bytes::{at, atoi, bfmt, from, is_space, starts_with_nocase, upto};
 use crate::error::Halt;
@@ -10,6 +10,10 @@ use crate::exprlib::NO_SEG;
 use crate::generated::directives::Directive;
 use crate::generated::warnings::{WARN_OTHER, WARN_ZEROING};
 use crate::session::{Core, Pass};
+use crate::srcfile::FileName;
+use codeview::CodeView;
+
+mod codeview;
 
 const CNT_CODE: u32 = 0x20;
 const CNT_INITIALIZED: u32 = 0x40;
@@ -148,6 +152,7 @@ pub(super) struct Coff {
     symtab: i32,
     exports: Exports,
     safeseh: Option<usize>,
+    codeview: Option<CodeView>,
 }
 
 fn next_word(text: &[u8]) -> (&[u8], &[u8]) {
@@ -232,6 +237,7 @@ impl Coff {
             symtab: NO_SEG,
             exports: Exports::default(),
             safeseh: None,
+            codeview: None,
         }
     }
 
@@ -905,6 +911,7 @@ impl Coff {
     }
 
     fn write(&mut self, cx: &mut Core, out: &mut Vec<u8>) -> Result<(), Halt> {
+        self.codeview_finish(cx)?;
         if let Some(section) = self.sections.get_mut(self.exports.section) {
             for name in &self.exports.names {
                 section.write(&bfmt!("-export:", name, " "));
@@ -966,6 +973,30 @@ impl Backend for Coff {
             cx.backend_label(self, b"..imagebase", imagebase, 0)?;
         }
         Ok(())
+    }
+
+    fn debug_init(&mut self, cx: &mut Core, _dfmt: &Dfmt) -> Result<(), Halt> {
+        self.codeview_init(cx);
+        Ok(())
+    }
+
+    fn linenum(
+        &mut self,
+        cx: &mut Core,
+        file: FileName,
+        line: i32,
+        segment: i32,
+    ) -> Result<(), Halt> {
+        self.codeview_line(cx, file, line, segment)
+    }
+
+    fn debug_deflabel(&mut self, _cx: &mut Core, symbol: &Symbol) -> Result<(), Halt> {
+        self.codeview_symbol(symbol);
+        Ok(())
+    }
+
+    fn debug_typevalue(&mut self, kind: u32) {
+        self.codeview_type(kind);
     }
 
     fn symdef(&mut self, cx: &mut Core, symbol: &Symbol) -> Result<(), Halt> {
