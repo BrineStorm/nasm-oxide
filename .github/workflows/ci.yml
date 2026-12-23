@@ -83,6 +83,16 @@ jobs:
           cd out && sha256sum --quiet -c "$GITHUB_WORKSPACE/tests/rav1e-debug.sha256"
 
   # The replacement of nasm-rs, with the linker of each system and without NASM.
+  # The oldest Rust that `Cargo.toml` names.
+  msrv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh maint/fetch-upstream.sh
+      - uses: dtolnay/rust-toolchain@1.88
+      - run: cargo test --locked -p nasm-oxide
+      - run: cargo test --locked -p nasm-oxide-rs --all-features
+
   replacement:
     strategy:
       fail-fast: false
