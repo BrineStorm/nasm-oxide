@@ -493,7 +493,8 @@ fn deep_macros() {
         let first: String = messages.chars().take(200).collect();
         let (code, time) = (result.status.code(), start.elapsed().as_secs_f32());
         eprintln!("{name}: {code:?} in {time:.1} s, {first}");
-        if !matches!(code, Some(0 | 1)) || time > 60.0 {
+        // The limit finds hangs. Slow CI machines need more than a minute for `reps`.
+        if !matches!(code, Some(0 | 1)) || time > 180.0 {
             failures += 1;
         }
     }
