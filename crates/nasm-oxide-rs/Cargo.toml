@@ -12,7 +12,10 @@ publish.workspace = true
 workspace = true
 
 [features]
+default = ["optimized"]
 parallel = []
+# Builds the assembler with optimization in every profile.
+optimized = ["nasm-oxide/program"]
 
 [dependencies]
 nasm-oxide = { path = "../nasm-oxide", version = "0.1.0" }

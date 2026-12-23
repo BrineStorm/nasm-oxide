@@ -309,13 +309,27 @@ impl Build {
             run(Command::new(nasm).args(args))?;
             return Ok(object);
         }
-        let args: Vec<_> = std::iter::once(OsString::from("nasm"))
-            .chain(args)
-            .map(os_bytes)
-            .collect();
-        match nasm_oxide::run(&args, &mut StdHost) {
-            0 => Ok(object),
-            code => Err(format!("{}: nasm failed with code {code}", file.display())),
+        // The optimized program, or the library if the program is absent or cannot start.
+        let program = nasm_oxide::PROGRAM.map(|program| Command::new(program).args(&args).status());
+        let result = if let Some(Ok(status)) = program {
+            match status.code() {
+                Some(0) => Ok(()),
+                Some(code) => Err(format!("code {code}")),
+                None => Err(status.to_string()),
+            }
+        } else {
+            let args: Vec<_> = std::iter::once(OsString::from("nasm"))
+                .chain(args)
+                .map(os_bytes)
+                .collect();
+            match nasm_oxide::run(&args, &mut StdHost) {
+                0 => Ok(()),
+                code => Err(format!("code {code}")),
+            }
+        };
+        match result {
+            Ok(()) => Ok(object),
+            Err(error) => Err(format!("{}: nasm failed with {error}", file.display())),
         }
     }
 

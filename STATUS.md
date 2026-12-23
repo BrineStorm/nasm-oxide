@@ -23,8 +23,8 @@ debug information, and CI checks that the port writes the same ones.
 289 of 301 tests pass. The others wait for more output formats. The program exits with code 99 where it needs a part that is not ported yet.
 
 CI builds rav1e and rav1d with the replacement on Linux, Windows and macOS without NASM and runs the
-tests of the rav1e assembly. The optimized port needs about the time of the original. Without
-optimization it is about ten times slower, see the readme of `nasm-oxide-rs`. The program in `tests/link` links and calls a small library.
+tests of the rav1e assembly. The optimized port needs about the time of the original. The
+replacement builds an optimized program on its own, whatever the profile. The program in `tests/link` links and calls a small library.
 
 ## Done
 

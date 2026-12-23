@@ -48,3 +48,8 @@ pub use session::run;
 
 /// The release of NASM that this port follows.
 pub const NASM_VERSION: &str = "3.02";
+
+/// The path of an optimized program `nasm`, for the crate `nasm-oxide-rs`. It exists only with the
+/// feature `program`, and only if the library has no optimization. It may change at any time.
+#[doc(hidden)]
+pub const PROGRAM: Option<&str> = option_env!("NASM_OXIDE_PROGRAM");

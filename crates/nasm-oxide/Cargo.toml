@@ -10,6 +10,10 @@ publish.workspace = true
 [lints]
 workspace = true
 
+[features]
+# Builds an optimized program next to the library when the library itself has no optimization.
+program = []
+
 [[bin]]
 name = "nasm"
 path = "src/main.rs"

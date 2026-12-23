@@ -30,16 +30,11 @@ nasm-oxide-rs = "0.1"
 ## Speed
 
 Cargo builds build scripts and their dependencies without optimization, even with `--release`. The
-assembler is about ten times slower then. These lines in the `Cargo.toml` of the workspace change
-that for this one package.
+crate therefore builds the assembler a second time as an optimized program and runs that. This adds
+about 15 seconds to the first build and makes the assembler many times faster.
 
-```toml
-[profile.dev.package.nasm-oxide]
-opt-level = 3
-
-[profile.release.package.nasm-oxide]
-opt-level = 3
-```
+`default-features = false` turns it off. That suits a few small sources. The program is also left out
+when the profile already optimizes the package `nasm-oxide`, and the build script then uses the library.
 
 ## Differences from nasm-rs
 
