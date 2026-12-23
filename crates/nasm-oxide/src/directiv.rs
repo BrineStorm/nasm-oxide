@@ -285,6 +285,8 @@ impl Core<'_> {
                 let mut bits = self.globl.bits;
                 let segment = be.section(self, Some(value), &mut bits)?;
                 if segment == NO_SEG {
+                    // The message has the name without the attributes.
+                    let value = value.split(|&c| is_space(c)).next().unwrap_or(value);
                     self.nonfatal(bfmt!("segment name `", value, "' not recognized"))?;
                 } else {
                     self.globl.bits = bits;

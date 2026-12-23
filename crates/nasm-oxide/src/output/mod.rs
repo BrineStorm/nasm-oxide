@@ -6,8 +6,11 @@ use crate::generated::directives::Directive;
 use crate::labels::LabelType;
 use crate::session::Core;
 use bin::{Bin, BinKind};
+use elf::{Elf, ElfKind};
 
 mod bin;
+mod elf;
+mod rbtree;
 
 /// A format of debug information.
 #[derive(Debug, PartialEq, Eq)]
@@ -152,9 +155,10 @@ const NULL: Dfmt = dfmt(NULL_NAME, "Null");
 pub(crate) static NULL_DEBUG: Dfmt = NULL;
 
 /// The formats without a backend do not tell their directives yet.
-const fn format_directives(maxbits: u8, extension: &str) -> &'static [Directive] {
-    match (maxbits, extension.as_bytes()) {
-        (64, b"" | b".ith" | b".srec") => &[Directive::D_ORG, Directive::D_MAP],
+const fn format_directives(shortname: &str) -> &'static [Directive] {
+    match shortname.as_bytes() {
+        b"bin" | b"ith" | b"srec" => &[Directive::D_ORG, Directive::D_MAP],
+        b"elf32" | b"elfx32" | b"elf64" => &[Directive::D_OSABI],
         _ => &[],
     }
 }
@@ -172,7 +176,7 @@ const fn ofmt(
         extension,
         maxbits,
         debug_formats,
-        directives: format_directives(maxbits, extension),
+        directives: format_directives(shortname),
     }
 }
 
@@ -402,6 +406,9 @@ pub(crate) fn backend(ofmt: &Ofmt) -> Option<Box<dyn Backend>> {
         "bin" => Some(Box::new(Bin::new(BinKind::Bin))),
         "ith" => Some(Box::new(Bin::new(BinKind::Ith))),
         "srec" => Some(Box::new(Bin::new(BinKind::Srec))),
+        "elf32" => Some(Box::new(Elf::new(ElfKind::Elf32))),
+        "elfx32" => Some(Box::new(Elf::new(ElfKind::Elfx32))),
+        "elf64" => Some(Box::new(Elf::new(ElfKind::Elf64))),
         _ => None,
     }
 }

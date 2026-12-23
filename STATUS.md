@@ -11,14 +11,15 @@ NASM and prints the score. `tests/PASSING.txt` lists the tests that pass. The va
 select tests are described in `crates/nasm-oxide/tests/travis/mod.rs`.
 
 The test `messages` compares the messages of the port with those of the original, which are kept in
-`crates/nasm-oxide/tests/messages`. The test `cases` does the same for more than 1400 small sources in
+`crates/nasm-oxide/tests/messages`. The test `cases` does the same for more than 2000 small sources in
 `crates/nasm-oxide/tests/cases`, with their listing and output.
 
 The workflow `Original` builds NASM 3.02, runs the same tests with it, checks the expected messages
 and assembles the 39 files of rav1e for `elf64`, `win64` and `macho64`. `tests/rav1e.sha256` has the
-sums of the preprocessed files, and CI checks that the port writes the same ones.
+sums of the preprocessed files and the `elf64` objects, and CI checks that the port writes the same
+ones.
 
-252 of 301 tests pass. The others wait for more output formats. The program exits with code 99 where it needs a part that is not ported yet.
+280 of 301 tests pass. The others wait for more output formats. The program exits with code 99 where it needs a part that is not ported yet.
 
 ## Done
 
@@ -29,6 +30,7 @@ sums of the preprocessed files, and CI checks that the port writes the same ones
 - Data, `RESx`, `TIMES`, `EQU`, `INCBIN` and floating-point numbers
 - All instructions with their prefixes, sizes, addresses and jump optimization
 - Output formats `bin`, `ith` and `srec` with the map file
+- Output formats `elf32`, `elf64` and `elfx32` without debug information
 - Preprocessor with the standard macros, macro packages, `-E` and the TASM mode
 
 ## Differences

@@ -65,6 +65,7 @@ br2222615.1
 br2222615.2
 br2496848.1
 br2496848.2
+br3005117.1
 br3026808.1
 br3028880.1
 br3041451.1
@@ -84,7 +85,9 @@ br3200749.1
 br3385573.1
 br3385573.2
 br3392252.1
+br3392259.1
 br3392275.1
+br3392278.1
 br3392363.1
 br3392392.1
 br3392392.2
@@ -92,15 +95,24 @@ br3392396.1
 br3392442.1
 br3392528.1
 br3392531.1
+br3392637.1
 br3392707.1
 br3392707.2
+br3392711.1
 br3392739.1
 br3392751.1
 br560575.1
+br560575.2
+br560575.3
 br890790.1
+br978756.1
 clzero.1
 clzero.2
 crc32.1
+ctxlocal.1
+dbxsize.1
+elfso.1
+elfso.2
 exitrep.1
 expimp.1
 expimp.2
@@ -114,6 +126,7 @@ floatexp.1
 floatexp.2
 floatize.1
 floatize.2
+floattest.1
 floatx.1
 fpu.1
 fwdopt.1
@@ -122,6 +135,9 @@ fwdoptpp.2
 fwdoptpp.3
 fwdoptpp.4
 gather.1
+gnu_ifunc.1
+gotoff64.1
+gotoff64.2
 hexfp.1
 hle.1
 ifelse.1
@@ -131,6 +147,7 @@ iftoken.1
 ilog.1
 ilog.2
 imacro.1
+imm.1
 imm64.1
 imm64.2
 imm64.3
@@ -158,6 +175,7 @@ keylocker.1
 keylocker.2
 lar_lsl.1
 larlsl.1
+lnxhello.1
 local.1
 loopoffs.1
 loopoffs.2
@@ -174,7 +192,11 @@ movhpd.1
 movimm.1
 movimm.2
 movnti.1
+mpx-64.1
+mpx.1
 multisection.1
+multisection.2
+multisection.3
 nasmformat.1
 nasmformat.10
 nasmformat.2
@@ -192,6 +214,7 @@ nullfile.1
 optimization.1
 optimization.2
 optimization.3
+org.1
 pinsr.1
 pinsr.2
 pinsr.3
@@ -215,11 +238,14 @@ riprel.2
 riprel2.1
 riprel2.2
 selfref.1
+sha-64.1
+sha.1
 smartalign.1
 smartalign.2
 smartalign.3
 splitea.1
 sreg.1
+ssesize.1
 strlen.1
 struc.1
 test67.1
@@ -228,6 +254,7 @@ testdos.1
 testmem.1
 testnos3.1
 timesneg.1
+tmap.1
 uscore.1
 utf.1
 utf.2
@@ -240,6 +267,7 @@ vex.3
 vgather.1
 vmread.1
 vmread.2
+vmx.1
 vpcmp.1
 warnstack.1
 weirdpaste.1
