@@ -69,6 +69,14 @@ impl Listing {
         self.active & option_mask(option) != 0
     }
 
+    pub(crate) fn active_options(&self) -> u64 {
+        self.active
+    }
+
+    pub(crate) fn cmdline_options(&self) -> u64 {
+        self.cmdline
+    }
+
     pub(crate) fn active(&self) -> bool {
         self.active & 1 != 0
     }

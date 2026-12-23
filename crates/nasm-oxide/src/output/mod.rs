@@ -26,6 +26,8 @@ pub(crate) struct Ofmt {
     pub(crate) maxbits: u8,
     /// The first one is the default.
     pub(crate) debug_formats: &'static [Dfmt],
+    /// The directives that only some formats have.
+    pub(crate) directives: &'static [Directive],
 }
 
 /// How the output format sees a label.
@@ -149,6 +151,14 @@ const fn dfmt(shortname: &'static str, fullname: &'static str) -> Dfmt {
 const NULL: Dfmt = dfmt(NULL_NAME, "Null");
 pub(crate) static NULL_DEBUG: Dfmt = NULL;
 
+/// The formats without a backend do not tell their directives yet.
+const fn format_directives(maxbits: u8, extension: &str) -> &'static [Directive] {
+    match (maxbits, extension.as_bytes()) {
+        (64, b"" | b".ith" | b".srec") => &[Directive::D_ORG, Directive::D_MAP],
+        _ => &[],
+    }
+}
+
 const fn ofmt(
     shortname: &'static str,
     fullname: &'static str,
@@ -162,6 +172,7 @@ const fn ofmt(
         extension,
         maxbits,
         debug_formats,
+        directives: format_directives(maxbits, extension),
     }
 }
 

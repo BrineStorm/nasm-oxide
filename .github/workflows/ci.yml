@@ -61,3 +61,17 @@ jobs:
       - run: cargo test --workspace -- --include-ignored
       - run: cargo build --workspace --release
         if: matrix.os == 'ubuntu-latest'
+
+  rav1e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh maint/fetch-upstream.sh
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release
+      - name: The preprocessed sources are those of the original
+        run: |
+          ONLY=preprocess sh maint/assemble-rav1e.sh target/release/nasm target/rav1e
+          cd target/rav1e
+          sha256sum --quiet -c ../../tests/rav1e.sha256

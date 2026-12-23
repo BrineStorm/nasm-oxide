@@ -17,6 +17,15 @@ pub trait Host {
     fn stdout(&mut self, text: &[u8]);
     /// Prints to the standard error stream.
     fn stderr(&mut self, text: &[u8]);
+    /// The absolute path without links, or the path itself if there is none.
+    fn canonical(&mut self, path: &[u8]) -> Vec<u8> {
+        path.to_vec()
+    }
+    /// Seconds from 1970 to now, and those to add for the local time. Without them the macros
+    /// with the time are not defined.
+    fn now(&mut self) -> Option<(i64, i64)> {
+        None
+    }
     /// Whether paths follow the rules of Windows.
     fn windows_paths(&self) -> bool;
 }
@@ -50,6 +59,18 @@ pub fn os_bytes(text: std::ffi::OsString) -> Vec<u8> {
 }
 
 impl Host for StdHost {
+    /// The standard library does not know the time zone, so the local time is UTC.
+    fn now(&mut self) -> Option<(i64, i64)> {
+        let time = std::time::SystemTime::now();
+        let time = time.duration_since(std::time::UNIX_EPOCH).ok()?;
+        Some((i64::try_from(time.as_secs()).ok()?, 0))
+    }
+
+    fn canonical(&mut self, path: &[u8]) -> Vec<u8> {
+        let full = std::fs::canonicalize(native(path));
+        full.map_or_else(|_| path.to_vec(), |full| os_bytes(full.into()))
+    }
+
     fn read(&mut self, path: &[u8]) -> io::Result<Arc<[u8]>> {
         std::fs::read(native(path)).map(Arc::from)
     }

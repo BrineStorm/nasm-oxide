@@ -12,10 +12,11 @@ use crate::host::Host;
 use crate::labels::Labels;
 use crate::limits::{LIMIT_LINES, LIMIT_MAX, LIMIT_PASSES, LIMIT_STALLED, Limits, default_limits};
 use crate::listing::Listing;
-use crate::output::{Backend, NULL_DEBUG, backend, dfmt_find};
+use crate::output::{Backend, Dfmt, NULL_DEBUG, backend, dfmt_find};
 use crate::parser::ParserState;
 use crate::path::set_extension;
-use crate::preproc::Preproc;
+use crate::preproc::{PpMode, Predef, Preproc, Tokens};
+use crate::quote::quote_filename;
 use crate::srcfile::SrcFile;
 use crate::stdscan::Scan;
 use crate::token::{EAF_FS, EAF_GS};
@@ -86,6 +87,7 @@ pub(crate) struct Core<'h> {
     pub(crate) float: FloatState,
     pub(crate) labels: Labels,
     pub(crate) pp: Preproc,
+    pub(crate) tk: Tokens,
     pub(crate) limits: Limits,
     pub(crate) cmdline_limits: Limits,
     pub(crate) pass: Pass,
@@ -107,6 +109,38 @@ pub(crate) struct Core<'h> {
     /// The contents of the output file while it is open.
     pub(crate) out: Option<Vec<u8>>,
     pub(crate) depend_list: Option<Vec<Vec<u8>>>,
+}
+
+/// Year, month and day, then hour, minute and second.
+fn date_and_time(time: i64) -> ([i64; 3], [i64; 3]) {
+    // 400 years always have the same number of days.
+    let days = time.div_euclid(86_400);
+    let mut year = days
+        .div_euclid(146_097)
+        .wrapping_mul(400)
+        .wrapping_add(1970);
+    let mut days = days.rem_euclid(146_097);
+    let leap = |year: i64| year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+    loop {
+        let length = if leap(year) { 366 } else { 365 };
+        if days < length {
+            break;
+        }
+        days = days.wrapping_sub(length);
+        year = year.wrapping_add(1);
+    }
+    let february = if leap(year) { 29 } else { 28 };
+    let mut month = 1i64;
+    for length in [31, february, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] {
+        if days < length {
+            break;
+        }
+        days = days.wrapping_sub(length);
+        month = month.wrapping_add(1);
+    }
+    let seconds = time.rem_euclid(86_400);
+    let time = [seconds / 3600, seconds / 60 % 60, seconds % 60];
+    ([year, month, days.wrapping_add(1)], time)
 }
 
 /// Runs the assembler like the program `nasm` and returns its exit code. The first argument is
@@ -134,6 +168,7 @@ fn session(args: &[Vec<u8>], host: &mut (dyn Host + Send)) -> u8 {
         float: FloatState::default(),
         labels: Labels::default(),
         pp: Preproc::default(),
+        tk: Tokens::default(),
         limits: default_limits(),
         cmdline_limits: [0; LIMIT_MAX],
         pass: Pass::Init,
@@ -224,6 +259,7 @@ impl Core<'_> {
             },
         };
 
+        self.define_macros(dfmt);
         self.parse_cmdline(args, 2)?;
         if self.terminate_after_phase() {
             return Ok(());
@@ -265,11 +301,17 @@ impl Core<'_> {
         }
         self.globl = Globals::new(self.cmd.bits);
 
-        if mode.preprocess {
-            return Err(self.not_ported("preprocessing only"));
-        }
         if !mode.normal {
-            return Err(self.not_ported("dependencies without assembly"));
+            if mode.preprocess {
+                self.preprocess_file(&inname)?;
+            } else {
+                self.err.pass_start(true);
+                self.pp_reset(&inname, PpMode::Deps)?;
+                while self.pp_getline()?.is_some() {}
+                self.pp_cleanup_pass()?;
+                self.err.pass_end();
+            }
+            return self.finish_dependencies();
         }
         let Some(mut backend) = backend(ofmt) else {
             return Err(self.not_ported("this output format"));
@@ -294,12 +336,108 @@ impl Core<'_> {
             }
         }
         self.close_output(self.terminate_after_phase());
+        self.finish_dependencies()
+    }
 
+    fn finish_dependencies(&mut self) -> Result<(), Halt> {
         if let Some(list) = self.depend_list.take()
             && !self.terminate_after_phase()
         {
             self.emit_dependencies(&list)?;
         }
+        Ok(())
+    }
+
+    /// Defines the macros with the time and the formats.
+    fn define_macros(&mut self, dfmt: &Dfmt) {
+        let mut macros = Vec::new();
+        if let Some((now, zone)) = self.host.now() {
+            for (prefix, time) in [("", now.saturating_add(zone)), ("UTC_", now)] {
+                let ([year, month, day], [hour, minute, second]) = date_and_time(time);
+                macros.push(format!(
+                    "__?{prefix}DATE?__=\"{year:04}-{month:02}-{day:02}\""
+                ));
+                macros.push(format!(
+                    "__?{prefix}DATE_NUM?__={year:04}{month:02}{day:02}"
+                ));
+                macros.push(format!(
+                    "__?{prefix}TIME?__=\"{hour:02}:{minute:02}:{second:02}\""
+                ));
+                macros.push(format!(
+                    "__?{prefix}TIME_NUM?__={hour:02}{minute:02}{second:02}"
+                ));
+            }
+            macros.push(format!("__?POSIX_TIME?__={now}"));
+        }
+        macros.push(format!("__?OUTPUT_FORMAT?__={}", self.cmd.ofmt_name));
+        if !dfmt.is_null() {
+            macros.push(format!("__?DEBUG_FORMAT?__={}", dfmt.shortname));
+        }
+        let macros = macros.into_iter().map(|text| Predef::Define(text.into()));
+        self.pp.predef.extend(macros);
+    }
+
+    /// Writes the source after the preprocessor.
+    fn preprocess_file(&mut self, inname: &[u8]) -> Result<(), Halt> {
+        if let Some(name) = self.cmd.outname.clone() {
+            if let Err(error) = self.host.write(&name, b"") {
+                let msg = bfmt!("unable to open output file `", name, "'");
+                return Err(self.fatal_errno(msg, &error));
+            }
+            self.out = Some(Vec::new());
+        }
+        self.location.known = false;
+        self.pass = Pass::Preproc;
+        self.pp_reset(inname, PpMode::Preproc)?;
+        self.err.pass_start(true);
+
+        let mut file = None;
+        let mut quoted = quote_filename(b"");
+        let mut lineno = 0i32;
+        let mut lineinc = 0i32;
+        while let Some(line) = self.pp_getline()? {
+            let place = self.src.place();
+            let mut text = Vec::new();
+            if file != place.filename {
+                file = place.filename;
+                lineno = -1;
+                lineinc = i32::from(file.is_some());
+                quoted = quote_filename(file.map_or(b"", |file| self.src.name(file)));
+            } else if lineinc != 0 {
+                if lineno.wrapping_add(lineinc) == place.lineno {
+                    // An empty line stands for the one that is missing.
+                    text.push(b'\n');
+                    lineno = lineno.wrapping_add(lineinc);
+                } else if lineno.wrapping_sub(lineinc) == place.lineno {
+                    // Probably a macro.
+                    lineinc = 0;
+                }
+            } else if lineno.wrapping_add(1) == place.lineno {
+                lineinc = 1;
+            }
+            if !line.is_empty() || lineno != -1 {
+                if lineno != place.lineno {
+                    let sign = if lineinc < 0 { "" } else { "+" };
+                    #[rustfmt::skip]
+                    text.extend(bfmt!("%line ", place.lineno, sign, lineinc, " ", quoted, "\n"));
+                }
+                lineno = place.lineno.wrapping_add(lineinc);
+                text.extend_from_slice(&line);
+                text.push(b'\n');
+            }
+            match &mut self.out {
+                Some(out) => out.extend(text),
+                None => self.host.stdout(&text),
+            }
+        }
+        self.pp_cleanup_pass()?;
+        self.err.pass_end();
+        let failed = self.terminate_after_phase();
+        if !failed && let Err(error) = self.write_output() {
+            let name = self.cmd.outname.clone().unwrap_or_default();
+            self.nonfatal_errno(bfmt!("write error on output file `", name, "'"), &error)?;
+        }
+        self.close_output(failed);
         Ok(())
     }
 
@@ -400,7 +538,8 @@ impl Core<'_> {
             let segment = be.section(self, None, &mut bits)?;
             self.globl.bits = bits;
             self.switch_segment(segment);
-            self.pp_reset(inname)?;
+            let mode = if last { PpMode::Final } else { PpMode::Normal };
+            self.pp_reset(inname, mode)?;
             let mut lines = 0i64;
             while let Some(line) = self.pp_getline()? {
                 lines = lines.wrapping_add(1);
@@ -414,7 +553,7 @@ impl Core<'_> {
                     self.process_insn(be, insn)?;
                 }
             }
-            self.pp_cleanup_pass();
+            self.pp_cleanup_pass()?;
 
             if self.global_offset_changed != 0 {
                 match self.pass {
@@ -494,5 +633,19 @@ impl Core<'_> {
             _ => self.host.stdout(&text),
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::date_and_time;
+
+    #[test]
+    fn dates() {
+        assert_eq!(date_and_time(0), ([1970, 1, 1], [0, 0, 0]));
+        assert_eq!(date_and_time(-1), ([1969, 12, 31], [23, 59, 59]));
+        assert_eq!(date_and_time(951_782_400), ([2000, 2, 29], [0, 0, 0]));
+        assert_eq!(date_and_time(4_107_542_400), ([2100, 3, 1], [0, 0, 0]));
+        assert_eq!(date_and_time(1_000_000_000), ([2001, 9, 9], [1, 46, 40]));
     }
 }

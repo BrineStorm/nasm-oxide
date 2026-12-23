@@ -11,6 +11,8 @@ pub(crate) mod opcodes;
 #[rustfmt::skip]
 pub(crate) mod registers;
 #[rustfmt::skip]
+pub(crate) mod stdmac;
+#[rustfmt::skip]
 pub(crate) mod tables;
 #[rustfmt::skip]
 pub(crate) mod warnings;

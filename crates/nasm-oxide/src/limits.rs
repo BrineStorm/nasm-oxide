@@ -17,7 +17,7 @@ pub(crate) const LIMIT_PARAMS: usize = 8;
 pub(crate) const LIMIT_MAX: usize = 9;
 
 /// From here on a limit is the same as no limit.
-const LIMIT_MAX_VAL: i64 = i64::MAX >> 1;
+pub(crate) const LIMIT_MAX_VAL: i64 = i64::MAX >> 1;
 
 pub(crate) type Limits = [i64; LIMIT_MAX];
 

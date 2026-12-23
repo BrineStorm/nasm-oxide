@@ -732,8 +732,9 @@ impl Core<'_> {
                 } else {
                     let size = self.insn_size(be, &mut insn)?;
                     if size >= 0 {
-                        self.increment_offset(size);
+                        // The listing comes before the offset moves on, so the size is zero.
                         self.list_nonfinal_pass(start);
+                        self.increment_offset(size);
                     }
                 }
                 Ok(())

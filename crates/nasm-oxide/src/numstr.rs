@@ -5,7 +5,7 @@ use crate::error::Halt;
 use crate::generated::warnings::WARN_NUMBER_OVERFLOW;
 use crate::session::Core;
 
-fn radix_letter(letter: u8) -> u32 {
+pub(crate) fn radix_letter(letter: u8) -> u32 {
     match letter.to_ascii_lowercase() {
         b'b' | b'y' => 2,
         b'o' | b'q' => 8,
@@ -72,6 +72,24 @@ fn parse(text: &[u8], dollarhex: bool) -> Option<(i64, bool)> {
         result
     };
     Some((result, fits))
+}
+
+const DIGITS: &[u8; 64] = b"0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ@_";
+pub(crate) const NUMSTR_MAXBASE: u64 = 64;
+
+/// Writes a number in any base up to [`NUMSTR_MAXBASE`]. A positive `digits` is the exact number
+/// of digits, and a negative one the least number.
+pub(crate) fn numstr(value: u64, digits: i64, base: u64) -> Vec<u8> {
+    let least = usize::try_from(digits.unsigned_abs()).unwrap_or(usize::MAX);
+    let mut value = value;
+    let mut text = Vec::new();
+    while text.len() < least || (digits <= 0 && value != 0) {
+        let digit = value.checked_rem(base).unwrap_or(0);
+        text.push(at(DIGITS, digit as usize));
+        value = value.checked_div(base).unwrap_or(0);
+    }
+    text.reverse();
+    text
 }
 
 impl Core<'_> {

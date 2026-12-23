@@ -4,7 +4,8 @@
 #   sh maint/assemble-rav1e.sh PROGRAM DIRECTORY [FORMAT...]
 #
 # The objects and the preprocessed sources go into DIRECTORY/elf64, DIRECTORY/win64 and
-# DIRECTORY/macho64. Run it with the original and with the port, then compare the directories.
+# DIRECTORY/macho64. With ONLY=preprocess there are no objects. Run it with the original
+# and with the port, then compare the directories.
 set -eu
 program=$(realpath "$1")
 mkdir -p "$2"
@@ -33,7 +34,7 @@ for format in "$@"; do
         run() {
             "$program" --reproducible -f "$format" "-I$out/$format/" -Isrc/ "$1" -o "$2" $3
         }
-        run "$1" "$name.o" ""
+        [ "${ONLY:-}" = preprocess ] || run "$1" "$name.o" ""
         run "$1" "$name.i" -E
     ' sh FILE
 done

@@ -2,7 +2,8 @@
 //!
 //! The first line of a source may have options after `; options:`. The sources in `tests/cases`
 //! consist of small sources, each after a line with `;;;;` and its options. Their listing and
-//! output are compared too. The environment controls the run.
+//! output are compared too. A line `;;;+ NAME` starts another file for the source to include. The
+//! files with names that start with `pp` go through the preprocessor. The environment controls the run.
 //!
 //! - `MESSAGES_NASM=path` checks another program, such as the original.
 //! - `MESSAGES_UPDATE=1` writes the expected messages. Only the original may do it.
@@ -76,19 +77,28 @@ fn messages() {
 }
 
 /// Assembles one source and shows all that came out of it.
-fn run_case(program: &str, dir: &Path, options: &str, source: &str) -> String {
+fn run_case(program: &str, dir: &Path, trivial: bool, options: &str, source: &str) -> String {
     for name in ["case.bin", "case.lst"] {
         let _ = fs::remove_file(dir.join(name));
     }
-    fs::write(dir.join("case.asm"), source).unwrap();
+    let mut files = source.split("\n;;;+ ");
+    fs::write(dir.join("case.asm"), files.next().unwrap()).unwrap();
+    let included: Vec<_> = files.map(|file| file.split_once('\n').unwrap()).collect();
+    for (name, text) in &included {
+        fs::write(dir.join(name), text).unwrap();
+    }
     let result = Command::new(program)
         .current_dir(dir)
         .env_remove("NASMENV")
-        .args(["-a", "-o", "case.bin", "-l", "case.lst"])
+        .args(["-o", "case.bin", "-l", "case.lst"])
+        .args(trivial.then_some("-a"))
         .args(options.split_whitespace())
         .arg("case.asm")
         .output()
         .unwrap();
+    for (name, _) in &included {
+        fs::remove_file(dir.join(name)).unwrap();
+    }
     let mut text = format!(";;;; {options}\n");
     text.push_str(&String::from_utf8_lossy(&result.stderr));
     text.push_str(&String::from_utf8_lossy(&result.stdout));
@@ -99,14 +109,30 @@ fn run_case(program: &str, dir: &Path, options: &str, source: &str) -> String {
     if let Ok(listing) = fs::read(dir.join("case.lst")) {
         text.push_str(&String::from_utf8_lossy(&listing));
     }
-    if let Ok(output) = fs::read(dir.join("case.bin")) {
+    let output = fs::read(dir.join("case.bin"));
+    if let Ok(output) = &output
+        && options.split(' ').any(|option| option == "-E")
+    {
+        text.push_str(&String::from_utf8_lossy(output));
+    } else if let Ok(output) = output {
         text.push_str(&format!("{} bytes\n", output.len()));
         for line in output.chunks(32).take(64) {
             let line: Vec<_> = line.iter().map(|byte| format!("{byte:02x}")).collect();
             text.push_str(&format!("{}\n", line.concat()));
         }
     }
-    text.replace("\r\n", "\n")
+    let lines = text.lines().map(|line| {
+        // The digits of the current time become zeros.
+        let time = line.contains("%define __?") && (line.contains("DATE") || line.contains("TIME"));
+        let digit = |c: char| if c.is_ascii_digit() { '0' } else { c };
+        if let Some(start) = line.find("?__ ").filter(|_| time) {
+            let (name, value) = line.split_at(start);
+            format!("{name}{}\n", value.chars().map(digit).collect::<String>())
+        } else {
+            format!("{line}\n")
+        }
+    });
+    lines.collect()
 }
 
 #[test]
@@ -119,6 +145,7 @@ fn cases() {
 
     let run = |source: &Path| {
         let name = source.file_stem().unwrap();
+        let trivial = !name.to_str().unwrap().starts_with("pp");
         let work = Path::new(env!("CARGO_TARGET_TMPDIR"))
             .join("cases")
             .join(name);
@@ -134,7 +161,7 @@ fn cases() {
                     fs::create_dir_all(&dir).unwrap();
                     let run = move |case: &&str| {
                         let (options, text) = case.split_once('\n').unwrap_or((case, ""));
-                        run_case(program, &dir, options.trim(), &format!("{text}\n"))
+                        run_case(program, &dir, trivial, options.trim(), &format!("{text}\n"))
                     };
                     scope.spawn(move || part.iter().map(run).collect::<Vec<_>>())
                 })
@@ -243,5 +270,33 @@ fn deeply_nested_expressions() {
         let options = ["--limit-eval", "unlimited"];
         let result = nested(open, close, 200_000, &options);
         assert_eq!(result, long, "{open}");
+    }
+}
+
+#[test]
+#[ignore = "heavy"]
+fn deep_macros() {
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR"));
+    let sources = [
+        ("%rmacro r 1\n r %1 + 1\n%endmacro\n r 1\n", 1),
+        ("%rmacro r 0\n%if 1\n r\n%endif\n%endmacro\n r\n", 1),
+        ("%rmacro r 0\n%rep 2\n r\n%endrep\n%endmacro\n r\n", 1),
+        ("%include 'deep3.asm'\n", 1),
+        ("%define a(x) x a(x)\n db a(1)\n", 1),
+        ("%rep 1000000\n%endrep\n", 0),
+    ];
+    for (number, (source, code)) in sources.into_iter().enumerate() {
+        let name = format!("deep{number}.asm");
+        fs::write(dir.join(&name), source).unwrap();
+        let result = Command::new(env!("CARGO_BIN_EXE_nasm"))
+            .current_dir(dir)
+            .env_remove("NASMENV")
+            .args(["-f", "bin", "-o", "deep.bin", &name])
+            .output()
+            .unwrap();
+        let messages = String::from_utf8_lossy(&result.stderr);
+        let start: String = messages.chars().take(300).collect();
+        println!("{name}: {:?} {start}", result.status.code());
+        assert_eq!(result.status.code(), Some(code), "{name}: {start}");
     }
 }

@@ -1,13 +1,33 @@
-//! The preprocessor. So far it only reads lines and removes comments.
+//! The preprocessor. It expands macros and gives the lines for the assembler.
 
-use crate::bytes::{bfmt, from, is_space, upto};
-use crate::directiv::is_blank;
-use crate::error::{ERR_NOFILE, Halt};
+use crate::bytes::bfmt;
+use crate::error::{ERR_HERE, ERR_NO_SEVERITY, ERR_NOFILE, ERR_PP_LISTMACRO, ERR_PP_PRECOND, Halt};
+use crate::generated::stdmac::{FORMAT_MACROS, STD_NASM, STD_TASM, STD_VERSION, USE_PACKAGES};
 use crate::host::strerror;
 use crate::listing::ListType;
 use crate::session::Core;
-use crate::srcfile::SrcLocation;
-use std::sync::Arc;
+use crate::token::*;
+use exec::Stack;
+use include::{CondState, Files, Include, Packages, Source};
+use mmacro::{Line, MMacro, MacroDeadman, NL_LINE, NL_LIST};
+use smacro::Deadman;
+use state::{Context, SMacros, Table};
+use stdmac::list_options;
+use tok::List;
+
+mod cond;
+mod directives;
+mod exec;
+mod include;
+mod mmacro;
+mod smacro;
+mod state;
+mod stdmac;
+mod tok;
+mod tokenize;
+
+pub(crate) use tok::Tokens;
+pub(crate) use tokenize::PpScan;
 
 /// Text from the command line that comes before the source.
 #[derive(Debug, PartialEq, Eq)]
@@ -19,88 +39,71 @@ pub(crate) enum Predef {
     Command(Option<&'static str>, Vec<u8>),
 }
 
-/// The file being read.
-struct Include {
-    text: Arc<[u8]>,
-    offset: usize,
-    place: SrcLocation,
-    lineinc: i32,
-    /// Lines that were joined to the last one.
-    lineskip: i32,
+/// What the preprocessor works for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum PpMode {
+    /// Only the list of dependencies.
+    Deps,
+    /// A pass that writes no output.
+    Normal,
+    /// The pass that writes the output.
+    Final,
+    /// The text after the preprocessor.
+    Preproc,
 }
 
 #[derive(Default)]
 pub(crate) struct Preproc {
     pub(crate) predef: Vec<Predef>,
-    istk: Option<Include>,
-}
-
-impl Include {
-    /// Reads up to the end of a line. A backslash before it joins the next line.
-    fn line(&mut self) -> Option<Vec<u8>> {
-        self.place.lineno = self
-            .place
-            .lineno
-            .wrapping_add(self.lineskip)
-            .wrapping_add(self.lineinc);
-        self.lineskip = 0;
-        let mut line = Vec::new();
-        let mut joined = false;
-        loop {
-            let byte = self.text.get(self.offset).copied();
-            self.offset = self.offset.saturating_add(1);
-            let next = self.text.get(self.offset).copied();
-            match byte {
-                None if line.is_empty() => return None,
-                None | Some(0 | 0x1a) => return Some(line),
-                Some(end @ (b'\r' | b'\n')) => {
-                    if end == b'\r' && next == Some(b'\n') {
-                        self.offset = self.offset.saturating_add(1);
-                    }
-                    if !joined {
-                        return Some(line);
-                    }
-                    joined = false;
-                }
-                Some(b'\\') if matches!(next, Some(b'\r' | b'\n')) => {
-                    joined = true;
-                    self.lineskip = self.lineskip.wrapping_add(self.lineinc);
-                }
-                Some(byte) => line.push(byte),
-            }
-        }
-    }
-}
-
-/// Puts directives without brackets into brackets. Macros could do this too, and this
-/// function goes away with the port of the preprocessor.
-fn directive_shim(line: Vec<u8>) -> Vec<u8> {
-    let text = line.trim_ascii();
-    let end = text.iter().position(|&c| is_space(c)).unwrap_or(text.len());
-    let word = upto(text, end).to_ascii_lowercase();
-    let tail = from(text, end).trim_ascii();
-    let (name, value): (&[u8], &[u8]) = match word.as_slice() {
-        b"use16" => (b"bits", b"16"),
-        b"use32" => (b"bits", b"32"),
-        b"use64" => (b"bits", b"64"),
-        b"bits" | b"org" | b"section" | b"segment" | b"default" | b"cpu" | b"global"
-        | b"extern" | b"common" | b"static" | b"required" | b"absolute" | b"float"
-            if !tail.is_empty() && !tail.starts_with(b":") =>
-        {
-            (&word, tail)
-        }
-        _ => return line,
-    };
-    bfmt!("[", name, " ", value, "]")
+    /// The files that are being read, the innermost one last.
+    istk: Vec<Include>,
+    contexts: Vec<Context>,
+    smacros: Table,
+    smac: SMacros,
+    mmacros: Table,
+    mmac: Vec<MMacro>,
+    mmac_free: Vec<usize>,
+    files: Files,
+    packages: Packages,
+    /// Which packages of `%use` were read.
+    use_loaded: Vec<bool>,
+    smacro_deadman: Deadman,
+    mmacro_deadman: MacroDeadman,
+    /// The number for the next context or macro call.
+    unique: u64,
+    sane_empty_expansion: bool,
+    noaliases: bool,
+    list_smacros: bool,
+    indirect_depth: u32,
+    /// The options of the command line are still to be read.
+    do_predef: bool,
+    /// The macro or the repeated block that is being read.
+    defining: Option<usize>,
+    nested_mac_count: u32,
+    nested_rep_count: u32,
+    /// The current line comes after `%exitmacro` or in a condition that is not true.
+    suppressed: bool,
+    deps: bool,
+    stack: Stack,
 }
 
 impl Core<'_> {
     /// Opens the source for a pass.
-    pub(crate) fn pp_reset(&mut self, file: &[u8]) -> Result<(), Halt> {
-        let text = match self.host.read(file) {
+    pub(crate) fn pp_reset(&mut self, file: &[u8], mode: PpMode) -> Result<(), Halt> {
+        self.pp_free();
+        self.pp.defining = None;
+        self.pp.nested_mac_count = 0;
+        self.pp.nested_rep_count = 0;
+        self.pp.unique = 0;
+        self.pp.noaliases = false;
+        self.pp.sane_empty_expansion = false;
+        self.pp.list_smacros = !self.cmd.trivial && self.list.option(b's');
+        self.pp.use_loaded = vec![false; USE_PACKAGES.len()];
+        self.pp.deps = mode == PpMode::Deps;
+        self.pp.do_predef = false;
+
+        let text = match self.read_source(file) {
             Ok(text) => text,
-            // Linux opens a directory like a file and finds nothing in it.
-            Err(error) if error.kind() == std::io::ErrorKind::IsADirectory => Arc::from([]),
             Err(error) => {
                 let error = strerror(&error);
                 let msg = bfmt!("unable to open input file `", file, "' ", error);
@@ -108,96 +111,334 @@ impl Core<'_> {
             }
         };
         self.src.set(0, file);
-        self.pp.istk = Some(Include {
-            text,
-            offset: 0,
-            place: self.src.place(),
-            lineinc: 1,
-            lineskip: 0,
-        });
-        if let Some(list) = &mut self.depend_list
-            && !list.iter().any(|name| name == file)
-        {
-            list.push(file.to_vec());
+        let mut include = Include::new(Source::File { text, offset: 0 }, self.src.place());
+        include.lineinc = 1;
+        self.pp.istk.push(include);
+        self.add_dependency(file);
+        if self.cmd.trivial {
+            return Ok(());
         }
-        if !self.pp.predef.is_empty() {
-            return Err(self.not_ported("options that define macros"));
+
+        self.pp_start_stdmac();
+        self.add_magic()?;
+        if self.cmd.tasm {
+            self.pp.packages.add(&STD_TASM);
+        }
+        self.pp.packages.add(&STD_NASM);
+        self.pp.packages.add(&STD_VERSION);
+        let format = self.cmd.ofmt.shortname;
+        if let Some((_, macros)) = FORMAT_MACROS.iter().find(|(name, _)| *name == format) {
+            self.pp.packages.add(macros);
+        }
+        let limits = self.limit_names();
+        self.define_smacro(b"__?NASM_LIMITS?__", true, limits, None)?;
+        let options = list_options(self.list.cmdline_options());
+        let options = self.make_tok_qstr(None, &options);
+        self.define_smacro(b"__?LIST_OPTIONS_DEFAULT?__", true, Some(options), None)?;
+        self.pp.do_predef = true;
+        let pass = match mode {
+            PpMode::Deps => 0,
+            PpMode::Normal => 1,
+            PpMode::Final => 2,
+            PpMode::Preproc => 3,
+        };
+        let pass = self.make_tok_num(None, pass);
+        self.define_smacro(b"__?PASS?__", true, Some(pass), None)?;
+        Ok(())
+    }
+
+    /// Frees everything that a pass made.
+    fn pp_free(&mut self) {
+        self.pp.istk.clear();
+        self.pp.contexts.clear();
+        self.pp.smacros.clear();
+        self.pp.smac.clear();
+        self.pp.mmacros.clear();
+        self.pp.mmac.clear();
+        self.pp.mmac_free.clear();
+        self.pp.packages.clear();
+        self.tk.clear();
+    }
+
+    /// Makes directives of the options from the command line.
+    fn inject_predefs(&mut self) -> Result<(), Halt> {
+        self.pp.do_predef = false;
+        let predefs = std::mem::take(&mut self.pp.predef);
+        for predef in predefs.iter().rev() {
+            let (directive, rest): (Option<&str>, List) = match predef {
+                Predef::Include(name) => {
+                    let name = self.tk.new_token(None, TOKEN_INTERNAL_STR, name);
+                    (Some("%include"), Some(name))
+                }
+                Predef::Define(text) => {
+                    let mut text = text.clone();
+                    if let Some(equals) = text.iter_mut().find(|byte| **byte == b'=') {
+                        *equals = b' ';
+                    }
+                    (Some("%define"), self.tokenize(&text)?)
+                }
+                Predef::Undefine(text) => (Some("%undef"), self.tokenize(text)?),
+                Predef::Command(directive, text) => (*directive, self.tokenize(text)?),
+            };
+            let mut first = rest;
+            if let Some(directive) = directive {
+                let white = self.tk.new_white(rest);
+                let head = self.tokenize(directive.as_bytes())?;
+                first = match self.tk.last(head) {
+                    Some(last) => {
+                        self.tk.set_next(last, Some(white));
+                        head
+                    }
+                    None => Some(white),
+                };
+            }
+            if let Some(istk) = self.pp.istk.last_mut() {
+                istk.expansion.push(Line {
+                    first,
+                    ..Line::default()
+                });
+            }
+        }
+        self.pp.predef = predefs;
+        Ok(())
+    }
+
+    /// Reads a line of the innermost file.
+    fn read_line(&mut self) -> Result<Option<Vec<u8>>, Halt> {
+        let Some(istk) = self.pp.istk.last_mut() else {
+            return Ok(None);
+        };
+        let line = match istk.source {
+            Source::File { .. } => {
+                let line = istk.line();
+                self.src.set_linnum(istk.place.lineno);
+                line
+            }
+            Source::Stdmac => self.pp.packages.line().map(<[u8]>::to_vec),
+        };
+        let (nolist, lineno) = (istk.nolist, istk.place.lineno);
+        match &line {
+            Some(line) if nolist == 0 => self.list.line(ListType::Read, lineno, line),
+            None if self.pp.do_predef => self.inject_predefs()?,
+            _ => {}
+        }
+        Ok(line)
+    }
+
+    /// Ends a macro or a repeated block, or starts the block again.
+    fn finish_macro(&mut self, end: &Line, number: usize) -> Result<(), Halt> {
+        let Some(mmac) = self.pp.mmac.get_mut(number) else {
+            if let Some(istk) = self.pp.istk.last_mut() {
+                istk.expansion.pop();
+            }
+            return Ok(());
+        };
+        let named = mmac.name.is_some();
+        if !named && mmac.in_progress > 1 && !end.suppressed {
+            mmac.in_progress = mmac.in_progress.wrapping_sub(1);
+            self.push_body(number);
+            return Ok(());
+        }
+        let (nolist, mstk) = (mmac.nolist, mmac.mstk);
+        if self.pp.defining.is_some()
+            && let Some(name) = mmac.name.clone()
+        {
+            let msg = bfmt!(
+                "`%rep' without `%endrep' within expansion of macro `",
+                name,
+                "'"
+            );
+            return Err(self.fatal(msg));
+        }
+        if named {
+            let levels = self.pp.mmacro_deadman.levels.wrapping_sub(1);
+            self.pp.mmacro_deadman.levels = levels;
+            if levels == 0 {
+                self.pp.mmacro_deadman = MacroDeadman::default();
+            }
+            self.clear_mmacro(number);
+        }
+        let Some(istk) = self.pp.istk.last_mut() else {
+            return Ok(());
+        };
+        if nolist & NL_LINE != 0 {
+            istk.noline = istk.noline.saturating_sub(1);
+        } else if istk.noline == 0 {
+            if self.src.macro_current() == Some(number) {
+                self.src.macro_pop();
+            }
+            self.src.update(end.place);
+        }
+        if nolist & NL_LIST != 0 {
+            istk.nolist = istk.nolist.saturating_sub(1);
+        } else if istk.nolist == 0 {
+            self.list.downlevel(ListType::Macro);
+        }
+        istk.place = end.place;
+        istk.mstk = mstk;
+        istk.expansion.pop();
+        if !named {
+            self.free_rep(number);
         }
         Ok(())
     }
 
+    fn check_token_length(&mut self) -> Result<(), Halt> {
+        if self.tk.too_long {
+            return Err(self.fatal("impossibly large token"));
+        }
+        Ok(())
+    }
+
+    /// The next line that is not a directive, a part of a definition or skipped. Returns
+    /// nothing at the end of the source.
+    fn pp_tokline(&mut self) -> Result<Option<List>, Halt> {
+        loop {
+            let Some(istk) = self.pp.istk.last_mut() else {
+                return Ok(None);
+            };
+            if let Some(end) = istk.expansion.last()
+                && let Some(number) = end.finishes
+            {
+                let end = Line { ..*end };
+                self.finish_macro(&end, number)?;
+                continue;
+            }
+
+            let mut suppressed = false;
+            let mut list;
+            if let Some(line) = istk.expansion.pop() {
+                istk.place = line.place;
+                suppressed = line.suppressed;
+                list = line.first;
+                let nolist = istk.nolist;
+                if istk.noline == 0 {
+                    self.src.update(line.place);
+                }
+                if nolist == 0 && !suppressed {
+                    let text = self.detoken(list, false)?;
+                    self.list.line(ListType::Macro, line.place.lineno, &text);
+                }
+            } else if let Some(text) = self.read_line()? {
+                list = self.tokenize(&text)?;
+            } else {
+                let waiting = self.pp.istk.last();
+                if waiting.is_none_or(|istk| istk.expansion.is_empty()) {
+                    self.pop_include_stack()?;
+                }
+                continue;
+            }
+            self.check_token_length()?;
+
+            let state = self.pp.istk.last().and_then(|istk| istk.conds.last());
+            suppressed |= state.is_some_and(|state| !state.emitting());
+            self.pp.suppressed = suppressed;
+            if self.pp.defining.is_none() && !suppressed {
+                list = self.expand_mmac_params(list)?;
+            }
+            if let Some(output) = self.do_directive(list, suppressed)? {
+                if output.is_some() {
+                    return Ok(Some(output));
+                }
+                continue;
+            }
+            if let Some(number) = self.pp.defining {
+                self.add_line(number, list);
+                continue;
+            }
+            if suppressed {
+                self.tk.free_list(list);
+                continue;
+            }
+            list = self.expand_smacro(list)?;
+            self.check_token_length()?;
+            if !self.expand_mmacro(list)? {
+                return Ok(Some(list));
+            }
+        }
+    }
+
+    /// Adds a line to the macro that is being read.
+    fn add_line(&mut self, number: usize, list: List) {
+        let place = self.pp.istk.last().map(|istk| istk.place);
+        let mut token = list;
+        let mut label = false;
+        while token.is_some() {
+            label |= self.tk.is(token, TOKEN_MMACRO_PARAM) && self.tk.text(token) == b"%00";
+            token = self.tk.next(token);
+        }
+        if let Some(mmac) = self.pp.mmac.get_mut(number) {
+            mmac.capture_label |= label && mmac.name.is_some();
+            mmac.expansion.push(Line {
+                first: list,
+                place: place.unwrap_or_default(),
+                ..Line::default()
+            });
+        }
+    }
+
     /// The next line after the preprocessor, or nothing at the end of the source.
     pub(crate) fn pp_getline(&mut self) -> Result<Option<Vec<u8>>, Halt> {
-        let Some(include) = &mut self.pp.istk else {
+        let Some(list) = self.pp_tokline()? else {
             return Ok(None);
         };
-        let line = include.line();
-        let lineno = include.place.lineno;
-        self.src.set_linnum(lineno);
-        let Some(line) = line else {
-            self.pp.istk = None;
-            self.list.downlevel(ListType::Include);
-            self.src.update(SrcLocation::default());
-            return Ok(None);
-        };
-        self.list.line(ListType::Read, lineno, &line);
-        let line = if self.cmd.trivial {
-            line
-        } else if is_blank(&line) {
-            Vec::new()
-        } else if line.contains(&b'%') || line.windows(3).any(|part| part == b"__?") {
-            return Err(self.not_ported("the preprocessor"));
-        } else {
-            directive_shim(line)
-        };
-        if self.list.option(b'e') && !line.is_empty() {
+        let line = self.detoken(list, true)?;
+        self.tk.free_list(list);
+        let listed = self.pp.istk.last().is_some_and(|istk| istk.nolist == 0);
+        if listed && !line.is_empty() && self.list.option(b'e') {
             let text = bfmt!(" ;;; ", line);
             self.list.line(ListType::Macro, -1, &text);
         }
         Ok(Some(line))
     }
 
-    pub(crate) fn pp_cleanup_pass(&mut self) {
-        self.pp.istk = None;
+    pub(crate) fn pp_cleanup_pass(&mut self) -> Result<(), Halt> {
+        if let Some(number) = self.pp.defining {
+            let name = self.mmacro(number).and_then(|mmac| mmac.name.clone());
+            match name {
+                Some(name) => {
+                    let msg = bfmt!("end of input while still defining macro `", name, "'");
+                    self.nonfatal(msg)?;
+                }
+                None => self.nonfatal("end of input while still in %rep")?,
+            }
+            self.pp.defining = None;
+        }
+        while !self.pp.istk.is_empty() {
+            self.pop_include_stack()?;
+        }
+        self.src.update(Default::default());
+        self.pp_free();
+        Ok(())
     }
 
-    /// Whether the preprocessor hides a message. Nothing does that without macros.
-    pub(crate) fn pp_suppress_error(&self, _severity: u32) -> bool {
-        false
+    /// Whether the preprocessor hides a message, because it skips the line.
+    pub(crate) fn pp_suppress_error(&self, severity: u32) -> bool {
+        let state = self.pp.istk.last().and_then(|istk| istk.conds.last());
+        state.is_some_and(|state| {
+            if severity & ERR_PP_PRECOND != 0 {
+                *state == CondState::Never
+            } else {
+                !state.emitting()
+            }
+        })
     }
 
     /// Shows the macros that led to a message.
-    pub(crate) fn pp_error_list_macros(&mut self, _severity: u32) -> Result<(), Halt> {
-        Ok(())
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn lines() {
-        let mut include = Include {
-            text: Arc::from(&b"a\r\nb\\\n c\rd\x1ae\\x\n\nf"[..]),
-            offset: 0,
-            place: SrcLocation::default(),
-            lineinc: 1,
-            lineskip: 0,
-        };
-        let mut lines = Vec::new();
-        while let Some(line) = include.line() {
-            lines.push((include.place.lineno, String::from_utf8(line).unwrap()));
+    pub(crate) fn pp_error_list_macros(&mut self, severity: u32) -> Result<(), Halt> {
+        let severity = severity | ERR_PP_LISTMACRO | ERR_NO_SEVERITY | ERR_HERE;
+        while let Some(number) = self.src.error_down() {
+            let Some(mmac) = self.mmacro(number) else {
+                break;
+            };
+            if mmac.nolist & NL_LIST != 0 || mmac.place.filename.is_none() {
+                break;
+            }
+            let name = mmac.name.as_deref().unwrap_or_default();
+            let msg = bfmt!("... from macro `", name, "' defined");
+            self.error(severity, msg)?;
         }
-        let lines: Vec<_> = lines.iter().map(|(n, line)| (*n, line.as_str())).collect();
-        let expected = [
-            (1, "a"),
-            (2, "b c"),
-            (4, "d"),
-            (5, "e\\x"),
-            (6, ""),
-            (7, "f"),
-        ];
-        assert_eq!(lines, expected);
+        self.src.error_reset();
+        Ok(())
     }
 }

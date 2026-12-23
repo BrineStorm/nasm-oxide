@@ -73,6 +73,12 @@ impl SrcFile {
         self.stack.last().map_or(self.top, |level| level.place)
     }
 
+    /// The name of the file that is being read.
+    pub(crate) fn name_bytes(&self) -> Option<Vec<u8>> {
+        let name = self.place().filename?;
+        Some(self.name(name).to_vec())
+    }
+
     pub(crate) fn place_error(&self) -> SrcLocation {
         let level = self.error.checked_sub(1);
         level
@@ -93,6 +99,11 @@ impl SrcFile {
 
     pub(crate) fn macro_push(&mut self, source: usize, place: SrcLocation) {
         self.stack.push(MacroLocation { place, source });
+    }
+
+    /// The number of the macro that is being read.
+    pub(crate) fn macro_current(&self) -> Option<usize> {
+        self.stack.last().map(|level| level.source)
     }
 
     pub(crate) fn macro_pop(&mut self) {

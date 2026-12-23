@@ -5,6 +5,7 @@ use crate::ctype::{is_brcchar, is_idchar, is_idstart, is_numchar, is_numstart, s
 use crate::error::Halt;
 use crate::generated::keywords::MAX_KEYWORD;
 use crate::generated::warnings::{WARN_NUMBER_DEPRECATED_HEX, WARN_PTR};
+use crate::preproc::PpScan;
 use crate::quote::unquote;
 use crate::session::Core;
 use crate::token::*;
@@ -51,7 +52,7 @@ impl TokenVal {
         self.t_len = 0;
     }
 
-    fn apply(&mut self, keyword: Keyword) {
+    pub(crate) fn apply(&mut self, keyword: Keyword) {
         self.t_type = keyword.kind;
         self.t_integer = i64::from(keyword.number);
         self.t_inttwo = i64::from(keyword.second);
@@ -83,6 +84,8 @@ pub(crate) struct Scan {
     buffer: Vec<u8>,
     pos: usize,
     pushback: Vec<TokenVal>,
+    /// The tokens of the preprocessor, while it evaluates something.
+    pub(crate) tokens: Option<PpScan>,
 }
 
 /// A place to return to.
@@ -209,6 +212,9 @@ impl Core<'_> {
             return Ok(());
         }
         tv.clear();
+        if let Some(scan) = self.scan.tokens {
+            return self.ppscan(scan, tv);
+        }
         self.scan.skip_spaces();
         let start = self.scan.pos;
         tv.t_start = start;

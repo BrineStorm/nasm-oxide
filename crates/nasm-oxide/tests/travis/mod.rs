@@ -322,9 +322,10 @@ fn run(program: &Path, work: &Path, test: &Test) -> Result<(), String> {
     if cfg!(windows) {
         // The original writes text through the C library, which adds these.
         for text in [&mut finished.stdout, &mut finished.stderr] {
-            *text = String::from_utf8_lossy(text)
-                .replace("\r\n", "\n")
-                .into_bytes();
+            let next = text.iter().skip(1).copied().chain([0]);
+            let pairs = text.iter().copied().zip(next);
+            let kept = pairs.filter(|pair| *pair != (b'\r', b'\n'));
+            *text = kept.map(|(byte, _)| byte).collect();
         }
     }
     let expected = |name: &str| {

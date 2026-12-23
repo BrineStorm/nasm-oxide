@@ -1,0 +1,484 @@
+;;;; 
+case.asm:2: error: macro `a' defined both with and without parameters [-w+error=pp-macro-def-param-single]
+case.asm:5: warning: single-line macro `b' exists, but not taking 1 parameter [-w+pp-macro-params-single]
+case.asm:5: error: comma expected after operand, got `('
+exit code 1
+;;;; 
+case.asm:3: error: comma expected after operand, got `2+3'
+case.asm:4: error: comma expected after operand, got `"q"'
+exit code 1
+;;;; 
+case.asm:5: error: division by zero
+exit code 1
+;;;; 
+exit code 0
+     1                                  %macro m 0
+     2                                   db 0
+     3                                  %endmacro
+     4                                  %macro m 1
+     5                                   db %1
+     6                                  %endmacro
+     7                                  %macro m 2+
+     8                                   db %1, %2
+     9                                  %endmacro
+    10                                   m
+     2 00000000 00                  <1>  db 0
+    11                                   m 1
+     5 00000001 01                  <1>  db %1
+    12                                   m 1,2,3
+     8 00000002 010203              <1>  db %1, %2
+    13                                   m {1,2},3
+     8 00000005 010203              <1>  db %1, %2
+8 bytes
+0001010203010203
+;;;; 
+case.asm:7: warning: multi-line macro `m' exists, but not taking 4 parameters [-w+pp-macro-params-multi]
+case.asm:7: error: instruction expected, found `m 1'
+case.asm:8: warning: multi-line macro `m' exists, but not taking 0 parameters [-w+pp-macro-params-multi]
+case.asm:8: warning: label `m' alone on a line without a colon might be in error [-w+label-orphan]
+exit code 1
+;;;; 
+exit code 0
+     1                                  %macro m 1-*
+     2                                  %rep %0
+     3                                   db %1
+     4                                  %rotate 1
+     5                                  %endrep
+     6                                  %rotate -2
+     7                                   db %1
+     8                                  %rotate %0
+     9                                   db %{1:-1}
+    10                                   db %{-1:1}
+    11                                  %endmacro
+    12                                   m 1,2,3,4
+     2                              <1> %rep %0
+     3                              <1>  db %1
+     4                              <1> %rotate 1
+     5                              <1> %endrep
+     3 00000000 01                  <2>  db %1
+     4                              <2> %rotate 1
+     3 00000001 02                  <2>  db %1
+     4                              <2> %rotate 1
+     3 00000002 03                  <2>  db %1
+     4                              <2> %rotate 1
+     3 00000003 04                  <2>  db %1
+     4                              <2> %rotate 1
+     6                              <1> %rotate -2
+     7 00000004 03                  <1>  db %1
+     8                              <1> %rotate %0
+     9 00000005 03040102            <1>  db %1:-1
+    10 00000009 02010403            <1>  db %-1:1
+    13                                   m 9
+     2                              <1> %rep %0
+     3                              <1>  db %1
+     4                              <1> %rotate 1
+     5                              <1> %endrep
+     3 0000000D 09                  <2>  db %1
+     4                              <2> %rotate 1
+     6                              <1> %rotate -2
+     7 0000000E 09                  <1>  db %1
+     8                              <1> %rotate %0
+     9 0000000F 09                  <1>  db %1:-1
+    10 00000010 09                  <1>  db %-1:1
+17 bytes
+0102030403030401020201040309090909
+;;;; 
+exit code 0
+     1                                  %macro lab 1
+     2                                  %%a: jmp %%a
+     3                                  %1: db $-%%a
+     4                                  %endmacro
+     5                                   lab x
+     2 00000000 EBFE                <1> %%a: jmp %%a
+     3 00000002 02                  <1> %1: db $-%%a
+     6                                   lab y
+     2 00000003 EBFE                <1> %%a: jmp %%a
+     3 00000005 02                  <1> %1: db $-%%a
+     7 00000006 [0300]                   dw ..@1.a
+8 bytes
+ebfe02ebfe020300
+;;;; 
+exit code 0
+     1                                  %macro lab 0
+     2                                  %00: db 1
+     3                                  %endmacro
+     4                                  foo: lab
+     2 00000000 01                  <1> %00: db 1
+     5                                  bar lab
+     2 00000001 01                  <1> %00: db 1
+     6 00000002 [0000][0100]             dw foo, bar
+6 bytes
+010100000100
+;;;; 
+case.asm:7: error: condition code `cxz' is not invertible
+case.asm:3: ... from macro `cc' defined here
+case.asm:7: error: instruction expected, found `j near'
+case.asm:3: ... from macro `cc' defined here
+case.asm:7: error: condition code `cxz' is not invertible
+case.asm:4: ... from macro `cc' defined here
+case.asm:7: error: invalid combination of opcode and operands
+case.asm:4: ... from macro `cc' defined here
+case.asm:8: error: macro parameter `%+1' is not a condition code
+case.asm:2: ... from macro `cc' defined here
+case.asm:8: error: instruction expected, found `j near'
+case.asm:2: ... from macro `cc' defined here
+case.asm:8: error: macro parameter `%-1' is not a condition code
+case.asm:3: ... from macro `cc' defined here
+case.asm:8: error: instruction expected, found `j near'
+case.asm:3: ... from macro `cc' defined here
+case.asm:8: error: macro parameter `%-1' is not a condition code
+case.asm:4: ... from macro `cc' defined here
+case.asm:8: error: invalid combination of opcode and operands
+case.asm:4: ... from macro `cc' defined here
+exit code 1
+;;;; 
+case.asm:15: warning: negative `%rep' count: -1 [-w+pp-rep-negative]
+exit code 0
+     1                                  %rep 3
+     2                                   db 1
+     3                                  %endrep
+     2 00000000 01                  <1>  db 1
+     2 00000001 01                  <1>  db 1
+     2 00000002 01                  <1>  db 1
+     4                                  %assign i 0
+     5                                  %rep 10
+     6                                   db i
+     7                                  %assign i i+1
+     8                                  %if i==4
+     9                                  %exitrep
+    10                                  %endif
+    11                                  %endrep
+     6 00000003 00                  <1>  db i
+     7                              <1> %assign i i+1
+     8                              <1> %if i==4
+     9                              <1> %exitrep
+    10                              <1> %endif
+     6 00000004 01                  <1>  db i
+     7                              <1> %assign i i+1
+     8                              <1> %if i==4
+     9                              <1> %exitrep
+    10                              <1> %endif
+     6 00000005 02                  <1>  db i
+     7                              <1> %assign i i+1
+     8                              <1> %if i==4
+     9                              <1> %exitrep
+    10                              <1> %endif
+     6 00000006 03                  <1>  db i
+     7                              <1> %assign i i+1
+     8                              <1> %if i==4
+     9                              <1> %exitrep
+    12                                  %rep 0
+    13                                   db 9
+    14                                  %endrep
+    15                                  %rep -1
+    15          ******************       warning: negative `%rep' count: -1 [-w+pp-rep-negative]
+    16                                   db 9
+    17                                  %endrep
+7 bytes
+01010100010203
+;;;; 
+case.asm:10: error: `%exitmacro' not within `%macro' block
+case.asm:11: error: `%exitrep' not within `%rep' block
+exit code 1
+;;;; 
+case.asm:5: error: instruction expected, found `r 1'
+case.asm:3: ... from macro `r' defined here
+case.asm:6: warning: reserved directive `%rmacro', treating as '%macro' [-w+pp-reserved]
+case.asm:13: error: instruction expected, found `rr 2'
+case.asm:10: ... from macro `rr' defined here
+exit code 1
+;;;; 
+case.asm:10: error: `%pop' in wrong context: other, expected inner
+case.asm:13: error: `%pop': context stack is empty
+case.asm:14: error: `%pop': context stack is empty
+exit code 1
+;;;; 
+exit code 0
+     1                                  %push a
+     2                                  %push b
+     3                                  %$$x equ 3
+     4 00000000 03                       db %$$x
+     5                                  %ifctx b
+     6 00000001 01                       db 1
+     7                                  %elifctx a
+     8                                   db 2
+     9                                  %endif
+    10                                  %ifctx c
+    11                                   db 3
+    12                                  %else
+    13 00000002 04                       db 4
+    14                                  %endif
+3 bytes
+030104
+;;;; 
+exit code 0
+     1                                  %ifdef a
+     2                                   db 1
+     3                                  %elifndef a
+     4 00000000 02                       db 2
+     5                                  %else
+     6                                   db 3
+     7                                  %endif
+     8                                  %define a
+     9                                  %ifdef a
+    10 00000001 04                       db 4
+    11                                  %endif
+    12                                  %ifdef a b
+    13 00000002 05                       db 5
+    14                                  %endif
+    15                                  %if 0
+    16                                  %if bogus
+    17                                  %else
+    18                                  %endif
+    19                                   db 6
+    20                                  %elif 1
+    21 00000003 07                       db 7
+    22                                  %elif 1/0
+    23                                   db 8
+    24                                  %endif
+4 bytes
+02040507
+;;;; 
+case.asm:1: error: `%else': no matching `%if'
+case.asm:2: error: `%endif': no matching `%if'
+case.asm:3: error: `%elif': no matching `%if'
+case.asm:6: warning: `%else' after `%else', ignoring content [-w+pp-else-else]
+case.asm:10: fatal: expected `%endif' before end of file
+exit code 1
+;;;; 
+case.asm:16: error: `%ifidn' expects two comma-separated arguments
+exit code 1
+;;;; 
+case.asm:23: error: `%ifmacro' expects a macro name
+exit code 1
+;;;; 
+case.asm:24: warning: multi-line macro `t' exists, but not taking 0 parameters [-w+pp-macro-params-multi]
+case.asm:24: warning: label `t' alone on a line without a colon might be in error [-w+label-orphan]
+exit code 0
+     1                                  %macro t 1
+     2                                  %ifid %1
+     3                                   db 1
+     4                                  %elifnum %1
+     5                                   db 2
+     6                                  %elifstr %1
+     7                                   db 3
+     8                                  %else
+     9                                   db 4
+    10                                  %endif
+    11                                  %iftoken %1
+    12                                   db 5
+    13                                  %endif
+    14                                  %ifempty %1
+    15                                   db 6
+    16                                  %endif
+    17                                  %endmacro
+    18                                   t abc
+     2                              <1> %ifid %1
+     3 00000000 01                  <1>  db 1
+     4                              <1> %elifnum %1
+     5                              <1>  db 2
+     6                              <1> %elifstr %1
+     7                              <1>  db 3
+     8                              <1> %else
+     9                              <1>  db 4
+    10                              <1> %endif
+    11                              <1> %iftoken %1
+    12 00000001 05                  <1>  db 5
+    13                              <1> %endif
+    14                              <1> %ifempty %1
+    15                              <1>  db 6
+    16                              <1> %endif
+    19                                   t 12
+     2                              <1> %ifid %1
+     3                              <1>  db 1
+     4                              <1> %elifnum %1
+     5 00000002 02                  <1>  db 2
+     6                              <1> %elifstr %1
+     7                              <1>  db 3
+     8                              <1> %else
+     9                              <1>  db 4
+    10                              <1> %endif
+    11                              <1> %iftoken %1
+    12 00000003 05                  <1>  db 5
+    13                              <1> %endif
+    14                              <1> %ifempty %1
+    15                              <1>  db 6
+    16                              <1> %endif
+    20                                   t -12
+     2                              <1> %ifid %1
+     3                              <1>  db 1
+     4                              <1> %elifnum %1
+     5 00000004 02                  <1>  db 2
+     6                              <1> %elifstr %1
+     7                              <1>  db 3
+     8                              <1> %else
+     9                              <1>  db 4
+    10                              <1> %endif
+    11                              <1> %iftoken %1
+    12                              <1>  db 5
+    13                              <1> %endif
+    14                              <1> %ifempty %1
+    15                              <1>  db 6
+    16                              <1> %endif
+    21                                   t "abc"
+     2                              <1> %ifid %1
+     3                              <1>  db 1
+     4                              <1> %elifnum %1
+     5                              <1>  db 2
+     6                              <1> %elifstr %1
+     7 00000005 03                  <1>  db 3
+     8                              <1> %else
+     9                              <1>  db 4
+    10                              <1> %endif
+    11                              <1> %iftoken %1
+    12 00000006 05                  <1>  db 5
+    13                              <1> %endif
+    14                              <1> %ifempty %1
+    15                              <1>  db 6
+    16                              <1> %endif
+    22                                   t `x`
+     2                              <1> %ifid %1
+     3                              <1>  db 1
+     4                              <1> %elifnum %1
+     5                              <1>  db 2
+     6                              <1> %elifstr %1
+     7 00000007 03                  <1>  db 3
+     8                              <1> %else
+     9                              <1>  db 4
+    10                              <1> %endif
+    11                              <1> %iftoken %1
+    12 00000008 05                  <1>  db 5
+    13                              <1> %endif
+    14                              <1> %ifempty %1
+    15                              <1>  db 6
+    16                              <1> %endif
+    23                                   t a b
+     2                              <1> %ifid %1
+     3 00000009 01                  <1>  db 1
+     4                              <1> %elifnum %1
+     5                              <1>  db 2
+     6                              <1> %elifstr %1
+     7                              <1>  db 3
+     8                              <1> %else
+     9                              <1>  db 4
+    10                              <1> %endif
+    11                              <1> %iftoken %1
+    12                              <1>  db 5
+    13                              <1> %endif
+    14                              <1> %ifempty %1
+    15                              <1>  db 6
+    16                              <1> %endif
+    24                                   t
+    24          ******************       warning: multi-line macro `t' exists, but not taking 0 parameters [-w+pp-macro-params-multi]
+    24          ******************       warning: label `t' alone on a line without a colon might be in error [-w+label-orphan]
+    25                                   t {}
+     2                              <1> %ifid %1
+     3                              <1>  db 1
+     4                              <1> %elifnum %1
+     5                              <1>  db 2
+     6                              <1> %elifstr %1
+     7                              <1>  db 3
+     8                              <1> %else
+     9 0000000A 04                  <1>  db 4
+    10                              <1> %endif
+    11                              <1> %iftoken %1
+    12                              <1>  db 5
+    13                              <1> %endif
+    14                              <1> %ifempty %1
+    15 0000000B 06                  <1>  db 6
+    16                              <1> %endif
+    26                                   t $
+     2                              <1> %ifid %1
+     3                              <1>  db 1
+     4                              <1> %elifnum %1
+     5                              <1>  db 2
+     6                              <1> %elifstr %1
+     7                              <1>  db 3
+     8                              <1> %else
+     9 0000000C 04                  <1>  db 4
+    10                              <1> %endif
+    11                              <1> %iftoken %1
+    12 0000000D 05                  <1>  db 5
+    13                              <1> %endif
+    14                              <1> %ifempty %1
+    15                              <1>  db 6
+    16                              <1> %endif
+    27                                   t 1.5
+     2                              <1> %ifid %1
+     3                              <1>  db 1
+     4                              <1> %elifnum %1
+     5                              <1>  db 2
+     6                              <1> %elifstr %1
+     7                              <1>  db 3
+     8                              <1> %else
+     9 0000000E 04                  <1>  db 4
+    10                              <1> %endif
+    11                              <1> %iftoken %1
+    12 0000000F 05                  <1>  db 5
+    13                              <1> %endif
+    14                              <1> %ifempty %1
+    15                              <1>  db 6
+    16                              <1> %endif
+16 bytes
+01050205020305030501040604050405
+;;;; 
+case.asm:21: error: `%strlen' requires string as second parameter
+case.asm:22: error: non-string passed to `%strcat': a
+case.asm:23: error: `%substr' requires a string as parameter
+exit code 1
+;;;; 
+case.asm:1: error: `%define' expects a macro identifier
+case.asm:2: error: `%define' expects a macro identifier
+case.asm:3: error: `%define' expects a macro identifier
+case.asm:4: error: `%undef' expects a macro identifier
+case.asm:5: error: `%assign' expects a macro identifier
+case.asm:6: error: `%strlen' expects a macro identifier
+case.asm:7: error: `%macro' expects a macro name
+case.asm:8: error: `%macro' expects a parameter count
+case.asm:10: error: `%macro' expects a parameter count after `-'
+case.asm:12: error: minimum parameter count exceeds maximum
+case.asm:14: warning: too many default macro parameters in macro `z' [-w+pp-macro-defaults]
+case.asm:16: error: `%rep' expects a repeat count
+case.asm:18: error: `%rotate' invoked outside a macro call
+case.asm:19: error: `%endmacro': not defining a macro
+case.asm:20: error: `%endrep': no matching `%rep'
+case.asm:21: error: label, instruction or prefix expected at start of line, found `%'
+case.asm:22: error: unknown preprocessor directive `%iffy'
+case.asm:24: error: `%pop' expects a context identifier
+case.asm:25: error: `%push' expects a context identifier
+exit code 1
+;;;; 
+case.asm:6: fatal: stop
+exit code 1
+;;;; 
+c.c:22: error: `%line' expects a line number
+c.c:23: error: `%line' expects a line number
+exit code 1
+;;;; 
+case.asm:9: error: label, instruction or prefix expected at start of line, found `%'
+case.asm:10: warning: label `db1' alone on a line without a colon might be in error [-w+label-orphan]
+case.asm:11: error: expression syntax error
+exit code 1
+;;;; 
+exit code 0
+     1                                  %defalias old new
+     2                                  %define new 5
+     3 00000000 05                       db old
+     4                                  %define old 6
+     5 00000001 06                       db new
+     6                                  %ifdefalias old
+     7 00000002 01                       db 1
+     8                                  %endif
+     9                                  %undefalias old
+    10 00000003 06                       db new
+    11                                  %ifdef old
+    12                                   db 2
+    13                                  %endif
+4 bytes
+05060106
+;;;; 
+case.asm:8: error: invalid option to %clear: bogus
+case.asm:10: warning: label `m' alone on a line without a colon might be in error [-w+label-orphan]
+case.asm:11: error: `%unmacro' expects a macro name
+case.asm:12: error: `%unmacro' expects a parameter count
+exit code 1

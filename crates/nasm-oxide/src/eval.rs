@@ -3,6 +3,7 @@
 use crate::bytes::bfmt;
 use crate::error::{ERR_NONFATAL, ERR_WARNING, Halt};
 use crate::exprlib::*;
+use crate::floats::float_format;
 use crate::generated::warnings::WARN_OTHER;
 use crate::labels::LabelType;
 use crate::limits::LIMIT_EVAL;
@@ -58,7 +59,8 @@ macro_rules! value {
 
 struct Eval<'a, 'h> {
     cx: &'a mut Core<'h>,
-    be: &'a mut dyn Backend,
+    /// The preprocessor has none.
+    be: Option<&'a mut dyn Backend>,
     tv: &'a mut TokenVal,
     opflags: &'a mut u32,
     /// Whether every symbol must be known.
@@ -77,7 +79,23 @@ impl Core<'_> {
         tv: &mut TokenVal,
         opflags: &mut u32,
         critical: bool,
-        mut hint: Option<&mut EvalHints>,
+        hint: Option<&mut EvalHints>,
+    ) -> Value {
+        self.evaluate_with(Some(be), tv, opflags, critical, hint)
+    }
+
+    /// Evaluates an expression where every symbol must be known, without an output format.
+    pub(crate) fn evaluate_plain(&mut self, tv: &mut TokenVal) -> Value {
+        self.evaluate_with(None, tv, &mut 0, true, None)
+    }
+
+    fn evaluate_with<'a>(
+        &'a mut self,
+        be: Option<&'a mut dyn Backend>,
+        tv: &'a mut TokenVal,
+        opflags: &'a mut u32,
+        critical: bool,
+        mut hint: Option<&'a mut EvalHints>,
     ) -> Value {
         if let Some(hint) = &mut hint {
             hint.kind = Hint::None;
@@ -274,7 +292,8 @@ impl Eval<'_, '_> {
         if segment & 1 != 0 {
             return self.fail("SEG applied to something which is already a segment base");
         }
-        let base = self.be.segbase(segment.wrapping_add(1));
+        let base = segment.wrapping_add(1);
+        let base = self.be.as_mut().map_or(base, |be| be.segbase(base));
         Ok(Some(if base == NO_SEG {
             unknown_expr()
         } else {
@@ -503,7 +522,7 @@ impl Eval<'_, '_> {
                 }
                 Ok(Some(expr))
             }
-            TOKEN_FLOATIZE => Err(self.cx.not_ported("floating-point numbers in expressions")),
+            TOKEN_FLOATIZE => self.floatize(),
             TOKEN_STRFUNC => self.strfunc(),
             TOKEN_LPAR => {
                 self.scan()?;
@@ -518,6 +537,35 @@ impl Eval<'_, '_> {
             }
             _ => self.fail("expression syntax error"),
         }
+    }
+
+    /// The bits of a floating-point number, at most 64 of them.
+    fn floatize(&mut self) -> Value {
+        let ffmt = self.tv.t_integer as i32;
+        self.scan()?;
+        if !self.expect(TOKEN_LPAR, "expecting `('")? {
+            return Ok(None);
+        }
+        let minus = self.tv.t_type == TOKEN_MINUS;
+        if minus || self.tv.t_type == TOKEN_PLUS {
+            self.scan()?;
+        }
+        if self.tv.t_type != TOKEN_FLOAT {
+            return self.fail("expecting floating-point number");
+        }
+        let bytes = value!(self.cx.float_const(&self.tv.t_charptr, minus, ffmt));
+        self.scan()?;
+        if !self.expect(TOKEN_RPAR, "expecting `)'")? {
+            return Ok(None);
+        }
+        let offset = float_format(ffmt).map_or(0, |format| format.offset);
+        let value = bytes
+            .iter()
+            .skip(offset)
+            .take(8)
+            .rev()
+            .fold(0i64, |value, &byte| value << 8 | i64::from(byte));
+        Ok(Some(scalarvect(value)))
     }
 
     fn operand(&mut self) -> Value {

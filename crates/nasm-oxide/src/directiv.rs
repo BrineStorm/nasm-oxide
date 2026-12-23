@@ -237,6 +237,16 @@ impl Core<'_> {
         })
     }
 
+    /// Whether a directive exists, for the preprocessor.
+    pub(crate) fn directive_known(&self, name: &[u8]) -> bool {
+        let directive = directive_find(name);
+        if directive < Directive::D_ofmt {
+            directive > Directive::D_corrupt
+        } else {
+            directive < Directive::D_pragma_tokens && self.cmd.ofmt.directives.contains(&directive)
+        }
+    }
+
     /// Runs the directive in a line, if there is one.
     pub(crate) fn process_directives(
         &mut self,

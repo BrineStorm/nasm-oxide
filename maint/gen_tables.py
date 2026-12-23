@@ -293,6 +293,75 @@ def warnings():
     write_text("warnings.rs", text)
 
 
+def macros():
+    """Repeats the reading part of macros/macros.pl, which writes into the sources."""
+    files = [("version.mac", perl("version.pl", "mac", stdin="version"))]
+    for folder in ("macros", "output"):
+        for path in sorted((NASM / folder).glob("*.mac")):
+            files.append((path.name, path.read_text(encoding="latin-1")))
+    comment = re.compile(r"""^\s*(([^'";]|"[^"]*"|'[^']*')*?)\s*(;.*)?$""")
+    blocks = {}
+    packages = []
+    for name, text in files:
+        lines = iter(text.replace("\r\n", "\n").split("\n"))
+        current = None
+        for line in lines:
+            while line.endswith("\\"):
+                line = line[:-1] + next(lines, "")
+            line = re.sub(r"\s+", " ", comment.sub(r"\1", line))
+            if not line:
+                continue
+            head = re.match(r"^(OUT|STD|USE):\s*(\S+)", line)
+            if head:
+                kind, block = head.groups()
+                current = blocks.setdefault(f"{kind}_{block}".upper(), [])
+                if kind == "USE":
+                    packages.append(block)
+                    upper = block.upper()
+                    current.append(f"%define __?USE_{upper}?__")
+                    current.append(f"%defalias __USE_{upper}__ __?USE{upper}?__")
+            elif current is None:
+                raise SystemExit(f"{name}: macros outside a block")
+            else:
+                current.append(line)
+
+    data = bytearray()
+    ranges = {}
+    for block, lines in blocks.items():
+        start = len(data)
+        for line in lines:
+            line = line.encode("latin-1")
+            size = len(line)
+            while size > 127:
+                data.append(size & 127 | 128)
+                size >>= 7
+            data.append(size)
+            data += line
+        ranges[block] = f"Stdmac {{ start: {start}, end: {len(data)} }}"
+
+    formats = []
+    for path in sorted((NASM / "output").glob("out*.c")):
+        source = path.read_text(encoding="latin-1")
+        pattern = r'struct ofmt of_\w+ = \{\s*"[^"]*",\s*"(\w+)",[^}]*?\b(\w+)_stdmac,'
+        formats += re.findall(pattern, source)
+
+    text = "/// The standard macros. Every line has its length before it.\n"
+    text += 'pub(crate) static STDMAC: &[u8] = include_bytes!("stdmac.bin");\n\n'
+    text += "/// The place of a package in [`STDMAC`].\n"
+    text += "pub(crate) struct Stdmac {\n    pub(crate) start: usize,\n    pub(crate) end: usize,\n}\n\n"
+    for block, place in ranges.items():
+        if not block.startswith("USE_"):
+            text += f"pub(crate) static {block}: Stdmac = {place};\n"
+    text += "\n/// The macros of the output formats.\n"
+    text += f"pub(crate) static FORMAT_MACROS: [(&str, &Stdmac); {len(formats)}] = [\n"
+    text += "".join(f'    ("{name}", &OUT_{block.upper()}),\n' for name, block in formats) + "];\n\n"
+    text += "/// The packages of `%use`.\n"
+    text += f"pub(crate) static USE_PACKAGES: [(&str, Stdmac); {len(packages)}] = [\n"
+    text += "".join(f'    ("{name}", {ranges["USE_" + name.upper()]}),\n' for name in packages) + "];\n"
+    write_text("stdmac.rs", text)
+    (OUT / "stdmac.bin").write_bytes(data)
+
+
 def main():
     if not NASM.is_dir():
         raise SystemExit("run `sh maint/fetch-upstream.sh` first")
@@ -302,6 +371,7 @@ def main():
     keywords(registers())
     directives()
     warnings()
+    macros()
     for path in sorted(OUT.iterdir()):
         print(f"{path.stat().st_size:8} {path.name}")
 
