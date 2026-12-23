@@ -28,6 +28,14 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
 
+  tables:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh maint/fetch-upstream.sh
+      - run: python3 maint/gen_tables.py
+      - run: git diff --exit-code && test -z "$(git status --porcelain)"
+
   test:
     strategy:
       fail-fast: false

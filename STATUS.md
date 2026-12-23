@@ -18,3 +18,4 @@ of rav1e for `elf64`, `win64` and `macho64`.
 ## Done
 
 - Workspace, test driver, CI
+- Tables of instructions, registers, keywords, directives and warnings, written by `maint/gen_tables.py`

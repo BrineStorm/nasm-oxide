@@ -181,6 +181,10 @@ fn prepare(work: &Path) {
         let path = entry.unwrap().path();
         fs::copy(&path, dir.join(path.file_name().unwrap())).unwrap();
     }
+    // The only file outside the tests that they include.
+    fs::create_dir_all(work.join("misc")).unwrap();
+    let macros = root().join("upstream/nasm/misc/exebin.mac");
+    fs::copy(macros, work.join("misc/exebin.mac")).unwrap();
 }
 
 struct Finished {
@@ -324,6 +328,12 @@ fn run(program: &Path, work: &Path, test: &Test) -> Result<(), String> {
         }
     }
     let expected = |name: &str| {
+        if name == "_version.stdout" {
+            // The makefile of the original writes this file.
+            let version = fs::read_to_string(root().join("upstream/nasm/version")).unwrap();
+            let text = format!("NASM version {} compiled on ?\n", version.trim_end());
+            return Ok(text.into_bytes());
+        }
         let path = originals().join(name);
         fs::read(path).map_err(|e| format!("{name}: {e}"))
     };
