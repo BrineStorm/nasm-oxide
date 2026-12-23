@@ -6,9 +6,11 @@ use crate::generated::directives::Directive;
 use crate::labels::LabelType;
 use crate::session::Core;
 use bin::{Bin, BinKind};
+use coff::{Coff, CoffKind};
 use elf::{Elf, ElfKind};
 
 mod bin;
+mod coff;
 mod elf;
 mod rbtree;
 
@@ -159,6 +161,8 @@ const fn format_directives(shortname: &str) -> &'static [Directive] {
     match shortname.as_bytes() {
         b"bin" | b"ith" | b"srec" => &[Directive::D_ORG, Directive::D_MAP],
         b"elf32" | b"elfx32" | b"elf64" => &[Directive::D_OSABI],
+        b"coff" | b"win64" => &[Directive::D_EXPORT],
+        b"win32" => &[Directive::D_EXPORT, Directive::D_SAFESEH],
         _ => &[],
     }
 }
@@ -409,6 +413,9 @@ pub(crate) fn backend(ofmt: &Ofmt) -> Option<Box<dyn Backend>> {
         "elf32" => Some(Box::new(Elf::new(ElfKind::Elf32))),
         "elfx32" => Some(Box::new(Elf::new(ElfKind::Elfx32))),
         "elf64" => Some(Box::new(Elf::new(ElfKind::Elf64))),
+        "coff" => Some(Box::new(Coff::new(CoffKind::Coff))),
+        "win32" => Some(Box::new(Coff::new(CoffKind::Win32))),
+        "win64" => Some(Box::new(Coff::new(CoffKind::Win64))),
         _ => None,
     }
 }

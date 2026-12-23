@@ -370,6 +370,8 @@ impl Core<'_> {
             // The session ends in any case, with the code of the first error.
             let _ = self.print_final_report(true);
             self.list_cleanup();
+        } else {
+            self.list_abandon();
         }
         self.close_output(true);
         if severity & ERR_USAGE != 0 {

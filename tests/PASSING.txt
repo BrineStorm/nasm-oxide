@@ -92,6 +92,7 @@ br3392363.1
 br3392392.1
 br3392392.2
 br3392396.1
+br3392411.1
 br3392442.1
 br3392528.1
 br3392531.1
@@ -108,6 +109,8 @@ br890790.1
 br978756.1
 clzero.1
 clzero.2
+coffalign.1
+cofftest.1
 crc32.1
 ctxlocal.1
 dbxsize.1
@@ -182,6 +185,7 @@ loopoffs.2
 lwp.1
 macro-defaults.1
 macro-defaults.2
+masmdisp.1
 mmxsize.1
 mmxsize.2
 mout.1
@@ -215,6 +219,7 @@ optimization.1
 optimization.2
 optimization.3
 org.1
+org.2
 pinsr.1
 pinsr.2
 pinsr.3
@@ -272,6 +277,7 @@ vpcmp.1
 warnstack.1
 weirdpaste.1
 weirdpaste.2
+winalign.1
 xchg.1
 xchg.2
 xcrypt.1

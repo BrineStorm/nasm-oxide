@@ -605,7 +605,7 @@ impl Elf {
         let mut tv = TokenVal::invalid();
         cx.scan.reset(text);
         let value = cx.evaluate(self, &mut tv, &mut forward, critical, None)?;
-        if forward != 0 {
+        if forward != 0 && !critical {
             return Ok((None, true));
         }
         let Some(value) = value else {

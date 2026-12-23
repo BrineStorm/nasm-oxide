@@ -305,6 +305,11 @@ impl Core<'_> {
 
     pub(crate) fn list_cleanup(&mut self) {
         self.list.emit();
+        self.list_abandon();
+    }
+
+    /// Writes the listing without the line that is not complete yet.
+    pub(crate) fn list_abandon(&mut self) {
         if let Some((name, text)) = self.list.file.take() {
             // A listing that cannot be written gives no message.
             let _ = self.host.write(&name, &text);
