@@ -72,7 +72,6 @@ jobs:
       - run: cargo build --release
       - name: The objects and the preprocessed sources are those of the original
         run: |
-          sh maint/assemble-rav1e.sh target/release/nasm target/rav1e elf64 win64
-          ONLY=preprocess sh maint/assemble-rav1e.sh target/release/nasm target/rav1e macho64
+          sh maint/assemble-rav1e.sh target/release/nasm target/rav1e elf64 win64 macho64
           cd target/rav1e
           sha256sum --quiet -c ../../tests/rav1e.sha256

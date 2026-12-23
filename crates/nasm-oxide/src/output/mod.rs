@@ -8,10 +8,12 @@ use crate::session::Core;
 use bin::{Bin, BinKind};
 use coff::{Coff, CoffKind};
 use elf::{Elf, ElfKind};
+use macho::{Macho, MachoKind};
 
 mod bin;
 mod coff;
 mod elf;
+mod macho;
 mod rbtree;
 
 /// A format of debug information.
@@ -98,7 +100,7 @@ pub(crate) trait Backend {
     /// whether the offset stays the same there.
     fn herelabel(
         &mut self,
-        _name: &[u8],
+        _cx: &mut Core,
         _kind: LabelType,
         segment: i32,
         _subsection: &mut i32,
@@ -416,6 +418,8 @@ pub(crate) fn backend(ofmt: &Ofmt) -> Option<Box<dyn Backend>> {
         "coff" => Some(Box::new(Coff::new(CoffKind::Coff))),
         "win32" => Some(Box::new(Coff::new(CoffKind::Win32))),
         "win64" => Some(Box::new(Coff::new(CoffKind::Win64))),
+        "macho32" => Some(Box::new(Macho::new(MachoKind::Macho32))),
+        "macho64" => Some(Box::new(Macho::new(MachoKind::Macho64))),
         _ => None,
     }
 }

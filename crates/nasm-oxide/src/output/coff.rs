@@ -1133,7 +1133,7 @@ impl Backend for Coff {
     }
 
     fn cleanup(&mut self, cx: &mut Core) -> Result<(), Halt> {
-        let mut out = cx.out.take().unwrap_or_default();
+        let mut out = cx.take_out();
         let result = self.write(cx, &mut out);
         cx.out = Some(out);
         result

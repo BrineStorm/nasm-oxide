@@ -445,6 +445,12 @@ impl Core<'_> {
         Ok(())
     }
 
+    /// Takes the contents of the output file. The file stays open, so that it goes away after a
+    /// fatal error.
+    pub(crate) fn take_out(&mut self) -> Vec<u8> {
+        self.out.as_mut().map(std::mem::take).unwrap_or_default()
+    }
+
     fn write_output(&mut self) -> io::Result<()> {
         match (&self.cmd.outname, &self.out) {
             (Some(name), Some(contents)) => self.host.write(name, contents),

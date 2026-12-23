@@ -252,13 +252,14 @@ impl Core<'_> {
         if here.segment == NO_SEG || here.segment != *segment || here.offset != *offset {
             return;
         }
-        let Some(label) = self.labels.list.get_mut(number) else {
+        let Some(label) = self.labels.list.get(number) else {
             return;
         };
-        let mut subsection = label.subsection;
-        let name = label.mangled_name();
-        let (new, copy_offset) = be.herelabel(name, label.kind, *segment, &mut subsection);
-        label.subsection = subsection;
+        let (kind, mut subsection) = (label.kind, label.subsection);
+        let (new, copy_offset) = be.herelabel(self, kind, *segment, &mut subsection);
+        if let Some(label) = self.labels.list.get_mut(number) {
+            label.subsection = subsection;
+        }
         if new == *segment {
             return;
         }

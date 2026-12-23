@@ -1327,7 +1327,7 @@ impl Backend for Bin {
         self.compute_vstarts(cx, &nobits)?;
         self.apply_relocs();
 
-        let mut out = cx.out.take().unwrap_or_default();
+        let mut out = cx.take_out();
         let result = match self.kind {
             BinKind::Bin => self.write_bin(cx, &mut out),
             BinKind::Ith => {
