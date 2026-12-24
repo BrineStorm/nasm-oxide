@@ -16,7 +16,7 @@ pub(crate) fn radix_letter(letter: u8) -> u32 {
 }
 
 /// The value of the digits and whether it fits in 64 bits.
-fn parse(text: &[u8], dollarhex: bool) -> Option<(i64, bool)> {
+pub(crate) fn parse(text: &[u8], dollarhex: bool) -> Option<(i64, bool)> {
     let mut text = skip_spaces(text);
     let negative = at(text, 0) == b'-';
     if negative {

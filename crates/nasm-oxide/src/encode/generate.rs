@@ -16,7 +16,7 @@ use crate::x86::opflags::*;
 use crate::x86::tables::{Template, register_value};
 
 /// Whether this is an opcode of `NOP` with an operand.
-fn is_hint_nop(opcode: i64) -> bool {
+pub(crate) fn is_hint_nop(opcode: i64) -> bool {
     let low = match opcode >> 8 {
         0 | 0x0f => opcode & 0xff,
         _ => return false,

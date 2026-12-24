@@ -18,6 +18,10 @@ program = []
 name = "nasm"
 path = "src/main.rs"
 
+[[bin]]
+name = "ndisasm"
+path = "src/ndisasm.rs"
+
 [[test]]
 name = "main"
 path = "tests/main.rs"

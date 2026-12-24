@@ -109,11 +109,11 @@ fn gen_sib(scale: i32, index: i32, base: i32) -> Result<u8, Wrong> {
 }
 
 /// The displacement of one byte counts in units of 1 << this.
-fn disp8_shift(insn: &Insn) -> u32 {
-    let broadcast = insn.evex & EVEX_B != 0;
-    let wide = u32::from(insn.evex & EVEX_W != 0);
-    let length = insn.evex >> EVEX_LL_SHIFT & 3;
-    let (base, more) = match insn.evex_tuple {
+pub(crate) fn disp8_shift(evex: u32, tuple: u8) -> u32 {
+    let broadcast = evex & EVEX_B != 0;
+    let wide = u32::from(evex & EVEX_W != 0);
+    let length = evex >> EVEX_LL_SHIFT & 3;
+    let (base, more) = match tuple {
         // The full vector and a half of it.
         1 | 2 if broadcast => (2, wide),
         1 | 3 => (4, length),
@@ -144,7 +144,7 @@ fn memory_mod(insn: &mut Insn, eaflags: u32, offset: i64, known: bool, zero_ok: 
     if eaflags & EAF_WORDOFFS != 0 {
         return 2;
     }
-    let shift = disp8_shift(insn);
+    let shift = disp8_shift(insn.evex, insn.evex_tuple);
     let disp8 = offset.wrapping_shr(shift) as i8;
     let full = sext(offset, u32::from(insn.addr_size));
     insn.ea.disp8 = disp8;

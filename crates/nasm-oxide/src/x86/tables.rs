@@ -1,5 +1,6 @@
 //! Access to the tables of instructions, keywords and registers.
 
+use crate::generated::disasm::MAPS;
 use crate::generated::iflags::{IF_ANY, IF_CPU_FIELD, IF_FIELD_COUNT};
 use crate::generated::keywords::KEYWORDS;
 use crate::generated::opcodes::{I_DB, I_INCBIN, I_RESB};
@@ -15,6 +16,7 @@ static TEMPLATES: &[u8] = include_bytes!("../generated/templates.bin");
 static OPERANDS: &[u8] = include_bytes!("../generated/operands.bin");
 static BYTECODES: &[u8] = include_bytes!("../generated/bytecodes.bin");
 static IFLAGS: &[u8] = include_bytes!("../generated/iflags.bin");
+static DISASM: &[u8] = include_bytes!("../generated/disasm.bin");
 static NAMES: &[u8] = include_bytes!("../generated/names.bin");
 static NAME_OFFSETS: &[u8] = include_bytes!("../generated/name_offsets.bin");
 static NAME_ORDER: &[u8] = include_bytes!("../generated/name_order.bin");
@@ -63,6 +65,35 @@ impl Opcode {
             .iter()
             .map(Template::decode)
     }
+}
+
+/// The templates that the disassembler tries for the first byte of an opcode in a map.
+pub(crate) fn disasm_templates(map: u32, byte: u8) -> impl Iterator<Item = (Opcode, Template)> {
+    let (words, _) = DISASM.as_chunks::<2>();
+    let word = |index: usize| words.get(index).map_or(0, |word| u16::from_le_bytes(*word));
+    let map = if map < MAPS as u32 {
+        map as usize
+    } else {
+        MAPS
+    };
+    let list = match (map < MAPS).then(|| usize::from(word(map))) {
+        Some(start @ 1..) => usize::from(word(start.wrapping_add(usize::from(byte)))),
+        _ => 0,
+    };
+    let count = if list == 0 { 0 } else { word(list) };
+    let (pairs, _) = words
+        .get(list.wrapping_add(1)..)
+        .unwrap_or_default()
+        .as_chunks::<2>();
+    let (templates, _) = TEMPLATES.as_chunks::<12>();
+    let pairs = pairs.get(..usize::from(count)).unwrap_or_default();
+    pairs.iter().filter_map(|[opcode, template]| {
+        let template = templates.get(usize::from(u16::from_le_bytes(*template)))?;
+        Some((
+            Opcode(u16::from_le_bytes(*opcode)),
+            Template::decode(template),
+        ))
+    })
 }
 
 /// The flags of a template, one bit for each `IF_` number.

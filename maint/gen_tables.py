@@ -90,6 +90,7 @@ def instructions():
     opflags("0"), decoflags("0")
     commands = {}
     templates = []
+    numbers = {}
     pattern = re.compile(
         r"^\s*\{I_(\w+), (\d), \{([^}]*)\}, (NO_DECORATOR|\{[^}]*\}), "
         r"nasm_bytecodes\+(\d+), (\d+), (\d+)\},$"
@@ -114,6 +115,7 @@ def instructions():
             code, flag, xda_line = (int(match.group(n)) for n in (5, 6, 7))
             if code >= len(codes) or flag >= len(flags):
                 raise SystemExit(f"a number is out of range in {line}")
+            numbers[line.strip()] = (opcodes.index(opcode), len(templates))
             templates.append(
                 struct.pack(
                     "<HHIHH",
@@ -142,6 +144,8 @@ def instructions():
     (OUT / "bytecodes.bin").write_bytes(codes)
     (OUT / "iflags.bin").write_bytes(b"".join(struct.pack("<7I", *f) for f in flags))
     (OUT / "operands.bin").write_bytes(b"".join(bytes(t) for t in tuples))
+
+    disassembler(table("d"), numbers, table("i"))
 
     # Names in the order of the opcodes, each one with its length, and the opcodes
     # sorted by name.
@@ -189,6 +193,58 @@ def instructions():
     for name, number in re.findall(r"^#define IF_(\w+)\s+(\d+)$", numbers, re.M):
         text += f"pub(crate) const IF_{name}: usize = {number};\n"
     write_text("iflags.rs", text)
+
+
+def disassembler(source, numbers, header):
+    """The templates for every first byte of an opcode.
+
+    The file has 16-bit words. The first ones point to the maps, a map points to the lists of its
+    256 opcodes, and a list has its length and pairs of an instruction and a template. Zero stands
+    for a map or a list that does not exist.
+    """
+    lines = re.findall(r"^\s*(\{I_.*\},)$", between(source, "instrux[]", "\n};"), re.M)
+    maps = re.findall(r"^    /\* +\d+ \*/ (\w+),$", between(source, "ndisasm_itable[]", "\n};"), re.M)
+    words = [0] * len(maps)
+    for number, name in enumerate(maps):
+        if name == "NULL":
+            continue
+        lists = re.findall(r"(\bNULL|\bitbl_\w+),?$", between(source, f"{name}[256]", "\n};"), re.M)
+        if len(lists) != 256:
+            raise SystemExit(f"{name} has a wrong number of opcodes")
+        words[number] = start = len(words)
+        words += [0] * 256
+        for opcode, entry in enumerate(lists):
+            if entry == "NULL":
+                continue
+            entries = re.findall(r"instrux \+ (\d+)", between(source, f"{entry}[]", "\n};"))
+            words[start + opcode] = len(words)
+            words.append(len(entries))
+            for index in entries:
+                words += numbers[lines[int(index)]]
+    if len(words) > 0xFFFF:
+        raise SystemExit("the disassembler needs larger numbers")
+    (OUT / "disasm.bin").write_bytes(struct.pack(f"<{len(words)}H", *words))
+
+    text = f"pub(crate) const MAPS: usize = {len(maps)};\n"
+    for name, base in re.findall(r"#define (MAP_BASE_\w+) \((\d+-\d+)\)", header):
+        first, second = map(int, base.split("-"))
+        text += f"pub(crate) const {name}: u32 = {first - second};\n"
+    # The registers of a class in the order of their numbers in the encoding.
+    text += "\n"
+    tables = re.findall(
+        r"nasm_rd_(\w+)\[DISREGTBLSZ\] = \{(.*?)\}",
+        perl("x86/regs.pl", "dc", "x86/regs.dat"),
+        re.S,
+    )
+    for name, body in tables:
+        registers = [r.strip() for r in body.split(",") if r.strip()]
+        if len(registers) != 32:
+            raise SystemExit(f"{name} has a wrong number of registers")
+        text += f"pub(crate) static RD_{name.upper()}: [i32; 32] = [\n"
+        for row in range(0, 32, 8):
+            text += "    " + ", ".join(registers[row : row + 8]) + ",\n"
+        text += "];\n"
+    write_text("disasm.rs", "use crate::generated::registers::*;\n\n" + text)
 
 
 def registers():

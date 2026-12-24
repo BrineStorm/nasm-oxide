@@ -29,7 +29,7 @@ const OPTIM_LEVEL_1: u32 = OPTIM_STRICT_INSTR
     | OPTIM_DISABLE_FWREF;
 
 /// The original shows the date of its build here.
-const NASM_DATE: &str = "an unknown date";
+pub(crate) const NASM_DATE: &str = "an unknown date";
 
 /// How many response files may be inside each other.
 const MAX_RESPONSE_FILES: usize = 1000;

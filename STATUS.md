@@ -2,7 +2,7 @@
 
 A port of NASM 3.02 to Rust. The tests of the original and its output decide what is correct.
 
-`crates/nasm-oxide` contains the library and the program `nasm`. `crates/nasm-oxide-rs` replaces the crate
+`crates/nasm-oxide` contains the library and the programs `nasm` and `ndisasm`. `crates/nasm-oxide-rs` replaces the crate
 `nasm-rs` in build scripts.
 
 ## Tests
@@ -46,6 +46,7 @@ replacement builds an optimized program on its own, whatever the profile. The pr
 - Output format `as86` and the trace format `dbg`. The original has no tests of their files, so the files are not compared yet.
 - Preprocessor with the standard macros, macro packages, `-E` and the TASM mode
 - Limits on memory and steps in the library, 1 GiB and 10 billion by default. The program `nasm` has none
+- Disassembler `ndisasm`. The original has no tests for it, so the output is not compared yet
 - Replacement of `nasm-rs` with its own writer of static libraries
 
 ## Differences

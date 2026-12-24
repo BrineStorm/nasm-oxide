@@ -1,7 +1,7 @@
 //! Turns an instruction into bytes.
 
-mod ea;
-mod generate;
+pub(crate) mod ea;
+pub(crate) mod generate;
 mod matching;
 mod size;
 
@@ -17,51 +17,54 @@ use crate::x86::tables::register_name;
 // What the prefixes REX, REX2, VEX and EVEX need. The first byte is the REX prefix itself.
 
 /// The bits of a REX prefix.
-const REX_MASK: u32 = 0x4f;
-const REX_B: u32 = 0x01;
-const REX_X: u32 = 0x02;
-const REX_R: u32 = 0x04;
-const REX_W: u32 = 0x08;
+pub(crate) const REX_MASK: u32 = 0x4f;
+pub(crate) const REX_B: u32 = 0x01;
+pub(crate) const REX_X: u32 = 0x02;
+pub(crate) const REX_R: u32 = 0x04;
+pub(crate) const REX_W: u32 = 0x08;
 /// `LOCK` in place of REX.R outside 64-bit mode.
-const REX_L: u32 = 0x20;
+pub(crate) const REX_L: u32 = 0x20;
 /// The prefix is there even without other bits.
-const REX_P: u32 = 0x40;
+pub(crate) const REX_P: u32 = 0x40;
 /// A high register such as `AH`, which forbids the prefix.
-const REX_H: u32 = 0x80;
-const REX_V: u32 = 0x100;
+pub(crate) const REX_H: u32 = 0x80;
+pub(crate) const REX_V: u32 = 0x100;
 /// High registers do not ask for the prefix.
-const REX_NH: u32 = 0x200;
-const REX_EV: u32 = 0x400;
-const REX_2: u32 = 0x800;
-const REX_B1: u32 = 0x1000;
-const REX_X1: u32 = 0x2000;
-const REX_R1: u32 = 0x4000;
+pub(crate) const REX_NH: u32 = 0x200;
+pub(crate) const REX_EV: u32 = 0x400;
+pub(crate) const REX_2: u32 = 0x800;
+pub(crate) const REX_B1: u32 = 0x1000;
+pub(crate) const REX_X1: u32 = 0x2000;
+pub(crate) const REX_R1: u32 = 0x4000;
 /// The instruction is 64 bits wide without REX.W.
-const REX_NW: u32 = 0x8000;
-const REX_BV: u32 = 0x10000;
-const REX_XV: u32 = 0x20000;
-const REX_RV: u32 = 0x40000;
-const REX_BXR0: u32 = REX_B | REX_X | REX_R;
-const REX_BXR1: u32 = REX_B1 | REX_X1 | REX_R1;
-const REX_BXR: u32 = REX_BXR0 | REX_BXR1;
-const REX_FOR_B: u32 = REX_B | REX_B1 | REX_BV | REX_H | REX_P;
-const REX_FOR_X: u32 = REX_X | REX_X1 | REX_XV | REX_H | REX_P;
-const REX_FOR_R: u32 = REX_R | REX_R1 | REX_RV | REX_H | REX_P;
+pub(crate) const REX_NW: u32 = 0x8000;
+pub(crate) const REX_BV: u32 = 0x10000;
+pub(crate) const REX_XV: u32 = 0x20000;
+pub(crate) const REX_RV: u32 = 0x40000;
+pub(crate) const REX_BXR0: u32 = REX_B | REX_X | REX_R;
+pub(crate) const REX_BXR1: u32 = REX_B1 | REX_X1 | REX_R1;
+pub(crate) const REX_BXR: u32 = REX_BXR0 | REX_BXR1;
+pub(crate) const REX_FOR_B: u32 = REX_B | REX_B1 | REX_BV | REX_H | REX_P;
+pub(crate) const REX_FOR_X: u32 = REX_X | REX_X1 | REX_XV | REX_H | REX_P;
+pub(crate) const REX_FOR_R: u32 = REX_R | REX_R1 | REX_RV | REX_H | REX_P;
 
-const EVEX_B4: u32 = 1 << 11;
-const EVEX_R4: u32 = 1 << 12;
-const EVEX_X3: u32 = 1 << 14;
-const EVEX_X4: u32 = 1 << 18;
-const EVEX_W: u32 = 1 << 23;
-const EVEX_AAA: u32 = 7 << 24;
-const EVEX_NF: u32 = 1 << 26;
-const EVEX_V4: u32 = 1 << 27;
-const EVEX_B: u32 = 1 << 28;
-const EVEX_ND: u32 = 1 << 28;
+pub(crate) const EVEX_B4: u32 = 1 << 11;
+pub(crate) const EVEX_R4: u32 = 1 << 12;
+pub(crate) const EVEX_B3: u32 = 1 << 13;
+pub(crate) const EVEX_X3: u32 = 1 << 14;
+pub(crate) const EVEX_R3: u32 = 1 << 15;
+pub(crate) const EVEX_X4: u32 = 1 << 18;
+pub(crate) const EVEX_W: u32 = 1 << 23;
+pub(crate) const EVEX_AAA: u32 = 7 << 24;
+pub(crate) const EVEX_NF: u32 = 1 << 26;
+pub(crate) const EVEX_V4: u32 = 1 << 27;
+pub(crate) const EVEX_B: u32 = 1 << 28;
+pub(crate) const EVEX_ND: u32 = 1 << 28;
+pub(crate) const EVEX_ZU: u32 = 1 << 28;
 /// The length of the vector or the rounding mode.
-const EVEX_LL_SHIFT: u32 = 29;
-const EVEX_LL: u32 = 3 << EVEX_LL_SHIFT;
-const EVEX_Z: u32 = 1 << 31;
+pub(crate) const EVEX_LL_SHIFT: u32 = 29;
+pub(crate) const EVEX_LL: u32 = 3 << EVEX_LL_SHIFT;
+pub(crate) const EVEX_Z: u32 = 1 << 31;
 
 /// The lowest `bits` bits of a value with their sign.
 fn sext(value: i64, bits: u32) -> i64 {
@@ -105,7 +108,7 @@ fn rex_high_vector(rex: u32) -> u32 {
 }
 
 /// The name of a prefix in messages.
-fn prefix_name(prefix: i32) -> &'static str {
+pub(crate) fn prefix_name(prefix: i32) -> &'static str {
     const NAMES: [&str; 29] = [
         "a16", "a32", "a64", "asp", "lock", "o16", "o32", "o64", "osp", "rep", "repe", "repne",
         "repnz", "repz", "wait", "xacquire", "xrelease", "bnd", "nobnd", "{rex}", "{rex2}",

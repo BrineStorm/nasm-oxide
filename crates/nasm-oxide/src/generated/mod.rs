@@ -1,6 +1,8 @@
 //! Tables that `maint/gen_tables.py` writes. This file is the only one written by hand.
 
 #[rustfmt::skip]
+pub(crate) mod disasm;
+#[rustfmt::skip]
 pub(crate) mod directives;
 #[rustfmt::skip]
 pub(crate) mod iflags;

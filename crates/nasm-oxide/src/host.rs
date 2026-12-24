@@ -61,13 +61,13 @@ pub struct StdHost {
 }
 
 #[cfg(unix)]
-fn native(path: &[u8]) -> std::path::PathBuf {
+pub(crate) fn native(path: &[u8]) -> std::path::PathBuf {
     use std::os::unix::ffi::OsStrExt;
     std::ffi::OsStr::from_bytes(path).into()
 }
 
 #[cfg(not(unix))]
-fn native(path: &[u8]) -> std::path::PathBuf {
+pub(crate) fn native(path: &[u8]) -> std::path::PathBuf {
     String::from_utf8_lossy(path).into_owned().into()
 }
 

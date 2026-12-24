@@ -18,6 +18,7 @@ mod bytes;
 mod cmdline;
 mod ctype;
 mod directiv;
+mod disasm;
 mod encode;
 mod error;
 mod eval;
@@ -45,6 +46,7 @@ mod token;
 mod x86;
 
 pub use budget::Budget;
+pub use disasm::ndisasm;
 pub use host::{Host, StdHost, os_bytes};
 pub use session::{run, run_with};
 
