@@ -450,6 +450,9 @@ impl Core<'_> {
         }
         if hidden == 0 {
             include.place = self.src.place();
+            if self.pp.trace {
+                self.trace_include(true, place.unwrap_or_default(), include.place);
+            }
         }
         self.meter.add(include.memory());
         self.pp.istk.push(include);
@@ -467,7 +470,7 @@ impl Core<'_> {
             };
             return Err(self.fatal(bfmt!("expected `%endif' before end of ", what)));
         }
-        let (nolist, noline) = (include.nolist, include.noline);
+        let (nolist, noline, inner) = (include.nolist, include.noline, include.place);
         if let Some(include) = self.pp.istk.pop() {
             self.meter.release(include.memory());
             for line in include.expansion {
@@ -480,7 +483,11 @@ impl Core<'_> {
         }
         if noline == 0 {
             let place = self.pp.istk.last().map(|istk| istk.place);
-            self.src.update(place.unwrap_or_default());
+            let place = place.unwrap_or_default();
+            if self.pp.trace {
+                self.trace_include(false, place, inner);
+            }
+            self.src.update(place);
         }
         Ok(())
     }

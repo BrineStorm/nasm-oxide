@@ -5,7 +5,8 @@ use crate::error::{ERR_HERE, ERR_NO_SEVERITY, ERR_NOFILE, ERR_PP_LISTMACRO, ERR_
 use crate::generated::stdmac::{FORMAT_MACROS, STD_NASM, STD_TASM, STD_VERSION, USE_PACKAGES};
 use crate::host::strerror;
 use crate::listing::ListType;
-use crate::session::Core;
+use crate::session::{Core, Pass};
+use crate::srcfile::SrcLocation;
 use crate::token::*;
 use exec::Stack;
 use include::{CondState, Files, Include, Packages, Source};
@@ -74,6 +75,8 @@ pub(crate) struct Preproc {
     sane_empty_expansion: bool,
     noaliases: bool,
     list_smacros: bool,
+    /// Macros and files go into the trace of the format `dbg`.
+    trace: bool,
     indirect_depth: u32,
     /// The options of the command line are still to be read.
     do_predef: bool,
@@ -123,6 +126,7 @@ impl Core<'_> {
         self.pp.noaliases = false;
         self.pp.sane_empty_expansion = false;
         self.pp.list_smacros = !self.cmd.trivial && self.list.option(b's');
+        self.pp.trace = !self.cmd.trivial && self.debug.trace && self.pass == Pass::Final;
         self.pp.use_loaded = vec![false; USE_PACKAGES.len()];
         self.pp.deps = mode == PpMode::Deps;
         self.pp.do_predef = false;
@@ -140,6 +144,9 @@ impl Core<'_> {
         include.lineinc = 1;
         self.meter.add(include.memory());
         self.pp.istk.push(include);
+        if self.pp.trace {
+            self.trace_include(true, SrcLocation::default(), self.src.place());
+        }
         self.add_dependency(file);
         if self.cmd.trivial {
             return Ok(());
@@ -321,14 +328,22 @@ impl Core<'_> {
             }
             self.src.update(end.place);
         }
+        let mut traced = false;
         if nolist & NL_LIST != 0 {
             istk.nolist = istk.nolist.saturating_sub(1);
         } else if istk.nolist == 0 {
+            // A macro that called itself has no end in the trace.
+            traced = self.pp.trace && named && mstk.mmac != Some(number);
             self.list.downlevel(ListType::Macro);
         }
         istk.place = end.place;
         istk.mstk = mstk;
         istk.expansion.pop();
+        if traced {
+            let call = self.pp.mmac.get_mut(number);
+            let call = call.and_then(|mmac| mmac.trace_call.take());
+            self.trace_macro_end(call)?;
+        }
         if !named {
             self.free_rep(number);
         }
@@ -465,6 +480,9 @@ impl Core<'_> {
             self.pop_include_stack()?;
         }
         self.src.update(Default::default());
+        if self.pp.trace {
+            self.trace_macros()?;
+        }
         self.pp_free();
         Ok(())
     }

@@ -1,6 +1,6 @@
 //! Formats of the output.
 
-use crate::assemble::Legacy;
+use crate::assemble::{Legacy, OutData};
 use crate::error::Halt;
 use crate::exprlib::{is_simple, reloc_value};
 use crate::generated::directives::Directive;
@@ -9,16 +9,20 @@ use crate::session::Core;
 use crate::srcfile::FileName;
 use crate::stdscan::TokenVal;
 use aout::{Aout, AoutKind};
+use as86::As86;
 use bin::{Bin, BinKind};
 use coff::{Coff, CoffKind};
+use dbg::Dbg;
 use elf::{Elf, ElfKind};
 use ieee::Ieee;
 use macho::{Macho, MachoKind};
 use obj::{Obj, ObjKind};
 
 mod aout;
+mod as86;
 mod bin;
 mod coff;
+pub(crate) mod dbg;
 mod dwarf;
 mod elf;
 mod ieee;
@@ -45,6 +49,8 @@ pub(crate) struct Ofmt {
     pub(crate) maxbits: u8,
     /// The first one is the default.
     pub(crate) debug_formats: &'static [Dfmt],
+    /// The format shows addresses as they are, also when their values are known.
+    pub(crate) traces: bool,
     /// The directives that only some formats have.
     pub(crate) directives: &'static [Directive],
 }
@@ -117,7 +123,7 @@ pub(crate) trait Backend {
     }
 
     /// Tells the type of the data after a label, see [`typeinfo`].
-    fn debug_typevalue(&mut self, _kind: u32) {}
+    fn debug_typevalue(&mut self, _cx: &mut Core, _info: u32) {}
 
     /// Runs before every pass.
     fn reset(&mut self, _cx: &mut Core) -> Result<(), Halt> {
@@ -125,6 +131,11 @@ pub(crate) trait Backend {
     }
 
     fn symdef(&mut self, cx: &mut Core, symbol: &Symbol) -> Result<(), Halt>;
+
+    /// Takes data together with where it comes from.
+    fn output_data(&mut self, cx: &mut Core, data: &OutData, bytes: &[u8]) -> Result<(), Halt> {
+        self.output(cx, &data.legacy(bytes))
+    }
 
     /// Adds data to a segment.
     fn output(&mut self, cx: &mut Core, data: &Legacy) -> Result<(), Halt>;
@@ -138,6 +149,7 @@ pub(crate) trait Backend {
     fn herelabel(
         &mut self,
         _cx: &mut Core,
+        _name: &[u8],
         _kind: LabelType,
         segment: i32,
         _subsection: &mut i32,
@@ -195,7 +207,7 @@ const fn dfmt(shortname: &'static str, fullname: &'static str) -> Dfmt {
 const NULL: Dfmt = dfmt(NULL_NAME, "Null");
 pub(crate) static NULL_DEBUG: Dfmt = NULL;
 
-/// The formats without a backend do not tell their directives yet.
+/// The format `dbg` has all directives, so it has no list.
 const fn format_directives(shortname: &str) -> &'static [Directive] {
     match shortname.as_bytes() {
         b"bin" | b"ith" | b"srec" => &[Directive::D_ORG, Directive::D_MAP],
@@ -226,6 +238,7 @@ const fn ofmt(
         extension,
         maxbits,
         debug_formats,
+        traces: matches!(shortname.as_bytes(), b"dbg"),
         directives: format_directives(shortname),
     }
 }
@@ -484,6 +497,8 @@ pub(crate) fn backend(ofmt: &Ofmt) -> Option<Box<dyn Backend>> {
         "srec" => Some(Box::new(Bin::new(BinKind::Srec))),
         "aout" => Some(Box::new(Aout::new(AoutKind::Linux))),
         "aoutb" => Some(Box::new(Aout::new(AoutKind::Bsd))),
+        "as86" => Some(Box::new(As86::default())),
+        "dbg" => Some(Box::new(Dbg::new())),
         "elf32" => Some(Box::new(Elf::new(ElfKind::Elf32))),
         "elfx32" => Some(Box::new(Elf::new(ElfKind::Elfx32))),
         "elf64" => Some(Box::new(Elf::new(ElfKind::Elf64))),

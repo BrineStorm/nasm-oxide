@@ -13,6 +13,7 @@ use crate::host::Host;
 use crate::labels::Labels;
 use crate::limits::{LIMIT_LINES, LIMIT_MAX, LIMIT_PASSES, LIMIT_STALLED, Limits, default_limits};
 use crate::listing::Listing;
+use crate::output::dbg::MacroTrace;
 use crate::output::{Backend, Dfmt, NULL_DEBUG, backend, dfmt_find};
 use crate::parser::ParserState;
 use crate::path::set_extension;
@@ -79,13 +80,17 @@ pub(crate) struct Location {
 }
 
 /// What the assembler knows about debug information.
-#[derive(Debug)]
 pub(crate) struct DebugState {
     pub(crate) on: bool,
     pub(crate) format: &'static str,
     /// The line of the source and the segment of the last data.
     pub(crate) place: SrcLocation,
     pub(crate) segment: i32,
+    /// The output format is `dbg` and writes debug information.
+    pub(crate) trace: bool,
+    /// The segment where a pass starts in the format `dbg`.
+    pub(crate) init_seg: i32,
+    pub(crate) macros: MacroTrace,
 }
 
 pub(crate) struct Core<'h> {
@@ -194,6 +199,9 @@ fn session(args: &[Vec<u8>], host: &mut (dyn Host + Send), budget: &Budget) -> u
             format: NULL_DEBUG.shortname,
             place: SrcLocation::default(),
             segment: NO_SEG,
+            trace: false,
+            init_seg: 0,
+            macros: MacroTrace::default(),
         },
         scan: Scan::default(),
         parser: ParserState::default(),
@@ -356,7 +364,7 @@ impl Core<'_> {
             return self.finish_dependencies();
         }
         let Some(mut backend) = backend(ofmt) else {
-            return Err(self.not_ported("this output format"));
+            return Err(self.panic("output format without a backend"));
         };
 
         let outname = self.cmd.outname.clone().unwrap_or_default();
@@ -368,6 +376,7 @@ impl Core<'_> {
         backend.init(self)?;
         if !dfmt.is_null() {
             self.debug.on = true;
+            self.debug.trace = ofmt.traces;
             self.debug.format = dfmt.shortname;
             backend.debug_init(self, dfmt)?;
         }

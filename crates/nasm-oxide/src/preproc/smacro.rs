@@ -3,7 +3,7 @@
 use super::state::*;
 use super::tok::{List, TokId, is_smac_param, smac_nparam, tok_smac_param};
 use super::tokenize::c_str;
-use crate::bytes::{Char, bfmt};
+use crate::bytes::{Char, bfmt, from, upto};
 use crate::error::{ERR_LISTMSG, Halt};
 use crate::exprlib::{is_simple, reloc_value};
 use crate::generated::warnings::*;
@@ -304,7 +304,7 @@ impl Core<'_> {
                 number
             }
         };
-        if self.pp.list_smacros {
+        if self.pp.list_smacros || self.pp.trace {
             let directive = match (template.alias, casesense) {
                 (true, true) => "%defalias",
                 (true, false) => "%idefalias",
@@ -413,7 +413,7 @@ impl Core<'_> {
             }
             let (context, alias) = (level.context, smac.alias);
             let name = level.name.clone();
-            if self.list.option(b'd') && self.pp.list_smacros {
+            if self.list.option(b'd') && (self.pp.list_smacros || self.pp.trace) {
                 let directive = if alias { "%undefalias" } else { "%undef" };
                 self.list_smacro_def(directive, context, number)?;
             }
@@ -518,6 +518,7 @@ impl Core<'_> {
         if !smac.params.is_empty() {
             text.push(b')');
         }
+        let end = text.len();
         text.push(b' ');
         let mut tokens = Vec::new();
         let mut list = smac.expansion;
@@ -528,7 +529,16 @@ impl Core<'_> {
         for token in tokens.into_iter().rev() {
             text.extend_from_slice(self.tk.text(token));
         }
-        self.error(ERR_LISTMSG, c_str(&text))
+        if self.pp.list_smacros {
+            self.error(ERR_LISTMSG, c_str(&text))?;
+        }
+        if self.pp.trace {
+            let define = !directive.starts_with("%undef");
+            let text = if define { &text } else { upto(&text, end) };
+            let start = directive.len().saturating_add(1);
+            self.trace_smacro(define, c_str(from(text, start)));
+        }
+        Ok(())
     }
 
     /// Reads the parameters of a definition. `place` is the token before them and becomes the

@@ -238,10 +238,16 @@ impl Core<'_> {
     }
 
     /// Whether a directive exists, for the preprocessor.
-    pub(crate) fn directive_known(&self, name: &[u8]) -> bool {
+    pub(crate) fn directive_known(&mut self, name: &[u8]) -> bool {
         let directive = directive_find(name);
         if directive < Directive::D_ofmt {
             directive > Directive::D_corrupt
+        } else if self.cmd.ofmt.traces {
+            let known = directive > Directive::D_ofmt && directive < Directive::D_pragma_tokens;
+            if known {
+                self.trace_directive_known(directive);
+            }
+            known
         } else {
             directive < Directive::D_pragma_tokens && self.cmd.ofmt.directives.contains(&directive)
         }
@@ -286,7 +292,8 @@ impl Core<'_> {
                 let segment = be.section(self, Some(value), &mut bits)?;
                 if segment == NO_SEG {
                     // The message of the other formats has the name without the attributes.
-                    let value = if self.cmd.ofmt.shortname.starts_with("aout") {
+                    let whole = ["aout", "aoutb", "as86"].contains(&self.cmd.ofmt.shortname);
+                    let value = if whole {
                         value
                     } else {
                         value.split(|&c| is_space(c)).next().unwrap_or(value)
@@ -492,6 +499,8 @@ impl Core<'_> {
             self.nonfatal("identifier expected after DEBUG")?;
         } else if length > DEBUG_ID_MAX {
             self.nonfatal("DEBUG identifier too long")?;
+        } else if self.pass == Pass::Final {
+            self.trace_debug_directive(name, skip_spaces(from(text, length)));
         }
         Ok(())
     }

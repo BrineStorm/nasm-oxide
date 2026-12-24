@@ -1250,6 +1250,7 @@ impl Backend for Macho {
     fn herelabel(
         &mut self,
         cx: &mut Core,
+        _name: &[u8],
         kind: LabelType,
         segment: i32,
         subsection: &mut i32,

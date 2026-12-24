@@ -57,7 +57,12 @@ impl Core<'_> {
             b"ignore" => DirResult::Ok,
             _ => match self.output_pragma(be, &pragma)? {
                 Some(result) => result,
-                // No debug format has pragmas.
+                None if self.debug.trace && (name == b"debug" || name == b"dbgdbg") => {
+                    let own = (name == b"dbgdbg").then_some("dbgdbg");
+                    self.trace_pragma(own, &pragma);
+                    DirResult::Ok
+                }
+                // The other debug formats have no pragmas.
                 None if name == b"debug"
                     || name == self.debug.format.as_bytes()
                     || name == b"elf"

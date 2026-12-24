@@ -43,6 +43,7 @@ replacement builds an optimized program on its own, whatever the profile. The pr
 - Output formats `aout` and `aoutb`. Only the tests of the original check them so far.
 - Output format `ieee` with LADsoft debug information. The original has only one test for it, which checks messages, so the files are
   not compared yet.
+- Output format `as86` and the trace format `dbg`. The original has no tests of their files, so the files are not compared yet.
 - Preprocessor with the standard macros, macro packages, `-E` and the TASM mode
 - Limits on memory and steps in the library, 1 GiB and 10 billion by default. The program `nasm` has none
 - Replacement of `nasm-rs` with its own writer of static libraries

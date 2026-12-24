@@ -583,13 +583,17 @@ impl Core<'_> {
         let Some(parent) = self.pp.istk.last() else {
             return Ok(());
         };
-        let mut include = Include::new(Source::File { text, offset: 0 }, parent.place);
+        let outer = parent.place;
+        let mut include = Include::new(Source::File { text, offset: 0 }, outer);
         include.nolist = parent.nolist;
         include.noline = parent.noline;
         if include.noline == 0 {
             self.src.set(0, found.path.as_deref().unwrap_or(&file));
             include.place = self.src.place();
             include.lineinc = 1;
+            if self.pp.trace {
+                self.trace_include(true, outer, include.place);
+            }
         }
         if include.nolist == 0 {
             self.list.uplevel(ListType::Include, 0);

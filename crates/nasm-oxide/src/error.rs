@@ -49,9 +49,6 @@ pub(crate) const ERR_PP_LISTMACRO: u32 = 0x800;
 pub(crate) const ERR_HOLD: u32 = 0x1000;
 pub(crate) const ERR_PERROR: u32 = 0x2000;
 
-/// Exit code for a source that needs a part that is not ported. The original never uses it.
-const EXIT_NOT_PORTED: u8 = 99;
-
 /// The program ends now with this exit code.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct Halt {
@@ -619,24 +616,6 @@ impl Core<'_> {
     /// An error in the assembler itself.
     pub(crate) fn panic<M: AsRef<[u8]>>(&mut self, msg: M) -> Halt {
         self.critical(ERR_PANIC, msg.as_ref())
-    }
-
-    /// The source needs a part of the original that is not ported.
-    pub(crate) fn not_ported(&mut self, what: &str) -> Halt {
-        let place = self.error_where(0);
-        let text = bfmt!(
-            place.filename.as_deref().unwrap_or(b"nasm"),
-            self.err.line(place.lineno),
-            self.err.before_msg(),
-            "not ported yet, ",
-            what,
-            "\n"
-        );
-        self.put_error(&text);
-        self.close_output(true);
-        Halt {
-            code: EXIT_NOT_PORTED,
-        }
     }
 
     pub(crate) fn terminate_after_phase(&self) -> bool {

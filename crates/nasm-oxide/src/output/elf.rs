@@ -1276,7 +1276,7 @@ impl Backend for Elf {
         Ok(())
     }
 
-    fn debug_typevalue(&mut self, kind: u32) {
+    fn debug_typevalue(&mut self, _cx: &mut Core, kind: u32) {
         if !matches!(self.debug, Debug::None) {
             self.set_type(kind);
         }

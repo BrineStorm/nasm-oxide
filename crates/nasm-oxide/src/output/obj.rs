@@ -915,7 +915,7 @@ impl Backend for Obj {
         Ok(())
     }
 
-    fn debug_typevalue(&mut self, kind: u32) {
+    fn debug_typevalue(&mut self, _cx: &mut Core, kind: u32) {
         let Some(borland) = &mut self.borland else {
             return;
         };

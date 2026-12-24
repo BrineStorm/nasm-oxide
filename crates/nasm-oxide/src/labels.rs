@@ -276,7 +276,12 @@ impl Core<'_> {
             return;
         };
         let (kind, mut subsection) = (label.kind, label.subsection);
-        let (new, copy_offset) = be.herelabel(self, kind, *segment, &mut subsection);
+        let name = if self.cmd.ofmt.traces {
+            label.mangled_name().to_vec()
+        } else {
+            Vec::new()
+        };
+        let (new, copy_offset) = be.herelabel(self, &name, kind, *segment, &mut subsection);
         if let Some(label) = self.labels.list.get_mut(number) {
             label.subsection = subsection;
         }

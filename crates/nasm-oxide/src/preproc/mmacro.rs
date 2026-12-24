@@ -71,6 +71,9 @@ pub(super) struct MMacro {
     pub(super) nparam: usize,
     pub(super) rotate: usize,
     pub(super) unique: u64,
+    /// The numbers of the macro and of the call in the trace.
+    pub(super) trace_def: Option<usize>,
+    pub(super) trace_call: Option<usize>,
 }
 
 impl MMacro {
@@ -721,11 +724,38 @@ impl Core<'_> {
                 self.list_mmacro_call(number);
             }
             self.list.uplevel(ListType::Macro, 0);
+            if self.pp.trace {
+                self.trace_mmacro_call(number)?;
+            }
         }
         if line {
             self.src.macro_push(number, place);
         }
         Ok(true)
+    }
+
+    fn trace_mmacro_call(&mut self, number: usize) -> Result<(), Halt> {
+        let Some(mmac) = self.pp.mmac.get(number) else {
+            return Ok(());
+        };
+        if mmac.trace_call.is_some() {
+            let msg = "assertion !m->dbg.inv failed in debug_macro_start at asm/preproc.c:7107";
+            return Err(self.panic(msg));
+        }
+        let def = match mmac.trace_def {
+            Some(def) => def,
+            None => {
+                let name = mmac.name.clone().unwrap_or_default();
+                let place = mmac.place;
+                self.trace_macro_def(&name, place)
+            }
+        };
+        let call = self.trace_macro_start(def);
+        if let Some(mmac) = self.pp.mmac.get_mut(number) {
+            mmac.trace_def = Some(def);
+            mmac.trace_call = Some(call);
+        }
+        Ok(())
     }
 
     /// Writes a call to the listing.

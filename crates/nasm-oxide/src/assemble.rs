@@ -61,6 +61,8 @@ pub(crate) struct OutData {
     pub(crate) twrt: i32,
     /// The place that relative addresses count from.
     pub(crate) relbase: i64,
+    /// The name, the number of the template and the operands of the instruction.
+    pub(crate) template: Option<(&'static [u8], usize, u8)>,
     /// The name of the value in warnings.
     pub(crate) what: Option<&'static str>,
 }
@@ -200,6 +202,7 @@ impl OutData {
             tsegment: 0,
             twrt: 0,
             relbase: 0,
+            template: None,
             what: None,
         }
     }
@@ -209,7 +212,7 @@ impl OutData {
         self.insoffs = self.insoffs.wrapping_add(size.cast_signed());
     }
 
-    fn legacy<'a>(&self, bytes: &'a [u8]) -> Legacy<'a> {
+    pub(crate) fn legacy<'a>(&self, bytes: &'a [u8]) -> Legacy<'a> {
         let (mut segment, mut wrt) = (self.tsegment, self.twrt);
         let signed = self.flags & OUT_SIGNED != 0;
         let kind = match self.kind {
@@ -281,7 +284,7 @@ fn eops_type(eops: &[ExtOp]) -> u32 {
 }
 
 fn insn_type(insn: &Insn) -> u32 {
-    match element_bytes(insn.opcode) {
+    let kind = match element_bytes(insn.opcode) {
         1 => typeinfo::BYTE,
         2 => typeinfo::WORD,
         4 => typeinfo::DWORD,
@@ -290,8 +293,9 @@ fn insn_type(insn: &Insn) -> u32 {
         16 => typeinfo::OWORD,
         32 => typeinfo::YWORD,
         64 => typeinfo::ZWORD,
-        _ => typeinfo::LABEL,
-    }
+        _ => return typeinfo::LABEL,
+    };
+    (insn.operand(0).offset as u32).wrapping_shl(8) | kind
 }
 
 impl Core<'_> {
@@ -350,7 +354,8 @@ impl Core<'_> {
                 } else {
                     (data.toffset, NO_SEG)
                 };
-                if data.tsegment == fixed && data.twrt == NO_SEG {
+                let known = data.tsegment == fixed && data.twrt == NO_SEG;
+                if known && !self.cmd.ofmt.traces {
                     if data.size >= u64::from(data.bits >> 3) {
                         // Addresses wrap around in modes with few bits.
                         data.flags &= !OUT_SIGNMASK;
@@ -360,7 +365,7 @@ impl Core<'_> {
                     let size = usize::try_from(data.size).unwrap_or(usize::MAX);
                     bytes = value.get(..size).unwrap_or(&value);
                     data.kind = OutKind::Raw;
-                } else {
+                } else if !known {
                     self.meter.add(RELOC_COST);
                     amax = u64::from(self.cmd.ofmt.maxbits >> 3);
                     let class = match (data.size, relative) {
@@ -440,13 +445,16 @@ impl Core<'_> {
         self.list.output(data, Some(bytes));
 
         if data.loc.segment != NO_SEG {
+            if self.debug.trace {
+                self.trace_macro_data(data.loc.segment, data.loc.offset, data.size);
+            }
             const CHUNK: u64 = ZERO_BUF_SIZE as u64;
             let mut size = data.size;
             while data.kind == OutKind::Zero && size > CHUNK {
                 data.size = CHUNK;
                 self.meter.step(1);
                 self.check_budget()?;
-                be.output(self, &data.legacy(&ZERO_BUFFER))?;
+                be.output_data(self, data, &ZERO_BUFFER)?;
                 size = size.wrapping_sub(CHUNK);
                 data.advance(CHUNK);
             }
@@ -454,7 +462,7 @@ impl Core<'_> {
             if data.kind == OutKind::Zero {
                 bytes = bytes.get(..size as usize).unwrap_or(bytes);
             }
-            be.output(self, &data.legacy(bytes))?;
+            be.output_data(self, data, bytes)?;
         } else if data.kind != OutKind::Reserve {
             self.nonfatal("attempt to assemble code in [ABSOLUTE] space")?;
         }
@@ -466,7 +474,7 @@ impl Core<'_> {
             data.kind = OutKind::Zero;
             data.size = zeropad;
             self.list.output(data, Some(zeros));
-            be.output(self, &data.legacy(zeros))?;
+            be.output_data(self, data, zeros)?;
             data.advance(zeropad);
         }
         data.size = real_size;
@@ -689,6 +697,7 @@ impl Core<'_> {
         }
         data.inslen = merge_resb(insn, data.inslen);
         data.insoffs = 0;
+        data.template = Some((insn.opcode.name(), insn.itempindex, temp.operands));
         self.gencode(be, data, insn, &temp)?;
         if data.insoffs != data.inslen {
             let (is, was) = (data.insoffs as u32, data.inslen as u32);
@@ -769,7 +778,8 @@ impl Core<'_> {
         } else if insn.opcode.is_db() {
             let size = self.eops_size(&insn.eops)?;
             if self.debug.on {
-                be.debug_typevalue(eops_type(&insn.eops));
+                let count = (insn.operands as u32).wrapping_shl(8);
+                be.debug_typevalue(self, count | eops_type(&insn.eops));
             }
             Ok(size)
         } else if insn.opcode == I_INCBIN {
@@ -791,7 +801,7 @@ impl Core<'_> {
             };
             let size = self.calcsize(insn, &temp)?;
             if self.debug.on {
-                be.debug_typevalue(insn_type(insn));
+                be.debug_typevalue(self, insn_type(insn));
             }
             Ok(merge_resb(insn, size))
         }
