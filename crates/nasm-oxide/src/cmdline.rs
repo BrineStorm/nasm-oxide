@@ -10,6 +10,8 @@ use crate::output::{Ofmt, default_ofmt, ofmt_find};
 use crate::preproc::Predef;
 use crate::quote::{quote_for_pmake, quote_for_wmake};
 use crate::session::Core;
+use std::collections::HashSet;
+use std::sync::Arc;
 
 pub(crate) const OPTIM_NO_JCC_RELAX: u32 = 1;
 pub(crate) const OPTIM_NO_JMP_RELAX: u32 = 2;
@@ -62,6 +64,8 @@ pub(crate) struct CmdLine {
     /// The `OPTIM_` flags.
     pub(crate) optimizing: u32,
     pub(crate) include_path: Vec<Vec<u8>>,
+    /// The same paths, to find the ones that repeat.
+    include_seen: HashSet<Vec<u8>>,
     pub(crate) tasm: bool,
     /// The option `-a`, which skips the preprocessor.
     pub(crate) trivial: bool,
@@ -71,7 +75,8 @@ pub(crate) struct CmdLine {
     /// The segment size at the start.
     pub(crate) bits: u8,
     stop_options: bool,
-    response_files: usize,
+    /// The response files in use, each inside the one before it.
+    response_files: Vec<(Vec<u8>, Arc<[u8]>)>,
 }
 
 impl CmdLine {
@@ -98,6 +103,7 @@ impl CmdLine {
             wmake: false,
             optimizing: OPTIM_ALL_ENABLED,
             include_path: Vec::new(),
+            include_seen: HashSet::new(),
             tasm: false,
             trivial: false,
             no_line: false,
@@ -105,7 +111,7 @@ impl CmdLine {
             reproducible: false,
             bits: 16,
             stop_options: false,
-            response_files: 0,
+            response_files: Vec::new(),
         }
     }
 
@@ -474,7 +480,7 @@ impl Core<'_> {
             }
             b'O' => self.set_optimizing(param)?,
             b'i' | b'I' => {
-                if !self.cmd.include_path.iter().any(|path| path == param) {
+                if self.cmd.include_seen.insert(param.to_vec()) {
                     self.cmd.include_path.push(param.to_vec());
                 }
             }
@@ -536,14 +542,20 @@ impl Core<'_> {
     /// Applies a file with one argument on a line.
     fn open_and_process_respfile(&mut self, name: &[u8], pass: u8) -> Result<(), Halt> {
         let msg = bfmt!("unable to open response file `", name, "'");
-        if self.cmd.response_files >= MAX_RESPONSE_FILES {
+        if self.cmd.response_files.len() >= MAX_RESPONSE_FILES {
             return Err(self.fatal(bfmt!(msg, ":Too many open files")));
         }
-        let text = match self.host.read(name) {
-            Ok(text) => text,
-            Err(error) => return Err(self.fatal_errno(msg, &error)),
+        // A file that includes itself is kept in memory once.
+        let mut files = self.cmd.response_files.iter();
+        let text = match files.find(|file| file.0 == name) {
+            Some((_, text)) => Arc::clone(text),
+            None => match self.host.read(name) {
+                Ok(text) => text,
+                Err(error) => return Err(self.fatal_errno(msg, &error)),
+            },
         };
-        self.cmd.response_files = self.cmd.response_files.saturating_add(1);
+        let file = (name.to_vec(), Arc::clone(&text));
+        self.cmd.response_files.push(file);
         let mut previous: &[u8] = b"";
         for line in text.split_inclusive(|byte| *byte == b'\n') {
             let end = line
@@ -557,7 +569,7 @@ impl Core<'_> {
             previous = if used { b"" } else { line };
         }
         self.process_arg(previous, None, pass)?;
-        self.cmd.response_files = self.cmd.response_files.saturating_sub(1);
+        self.cmd.response_files.pop();
         Ok(())
     }
 
@@ -637,7 +649,7 @@ impl Core<'_> {
         }
         if let Some(name) = self.cmd.errname.clone() {
             // Without the file the messages stay on the standard error stream.
-            if self.host.write(&name, b"").is_ok() {
+            if self.host.open(&name).is_ok() {
                 self.err.file = ErrFile::File;
             }
         }

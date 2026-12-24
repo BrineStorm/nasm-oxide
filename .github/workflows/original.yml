@@ -1,9 +1,15 @@
 name: Original
 
 # Builds NASM 3.02, checks the test driver with it and assembles rav1e. The objects
-# are the reference for the port. It starts only by hand.
+# are the reference for the port. It starts by hand. A change of the expected messages starts only
+# the job that compares them with the original.
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - crates/nasm-oxide/tests/messages/**
+      - crates/nasm-oxide/tests/cases/**
 
 permissions:
   contents: read
@@ -30,6 +36,7 @@ jobs:
 
   rav1e:
     needs: build
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
@@ -63,6 +70,7 @@ jobs:
 
   tests:
     needs: build
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:

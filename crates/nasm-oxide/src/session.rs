@@ -347,7 +347,7 @@ impl Core<'_> {
         };
 
         let outname = self.cmd.outname.clone().unwrap_or_default();
-        if let Err(error) = self.host.write(&outname, b"") {
+        if let Err(error) = self.host.open(&outname) {
             let msg = bfmt!("unable to open output file `", outname, "'");
             return Err(self.fatal_errno(msg, &error));
         }
@@ -421,7 +421,7 @@ impl Core<'_> {
     /// Writes the source after the preprocessor.
     fn preprocess_file(&mut self, inname: &[u8]) -> Result<(), Halt> {
         if let Some(name) = self.cmd.outname.clone() {
-            if let Err(error) = self.host.write(&name, b"") {
+            if let Err(error) = self.host.open(&name) {
                 let msg = bfmt!("unable to open output file `", name, "'");
                 return Err(self.fatal_errno(msg, &error));
             }

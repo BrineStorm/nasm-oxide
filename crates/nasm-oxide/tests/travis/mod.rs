@@ -312,11 +312,17 @@ fn run(program: &Path, work: &Path, test: &Test) -> Result<(), String> {
         }
     }
     // Without this an output of the previous run could pass.
-    match fs::remove_file(work.join(&output)) {
-        Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
-            return Err(format!("cannot remove {output}: {e}"));
+    let outputs = test.targets.iter().filter_map(|target| match target {
+        Target::Output { file, .. } => Some(format!("{DIR}/{file}")),
+        _ => None,
+    });
+    for file in outputs.chain([output.clone()]) {
+        match fs::remove_file(work.join(&file)) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
+                return Err(format!("cannot remove {file}: {e}"));
+            }
+            _ => {}
         }
-        _ => {}
     }
     let mut finished = assemble(program, work, test, &output)?;
     if cfg!(windows) {

@@ -13,5 +13,9 @@ fn main() -> ExitCode {
     } else {
         Budget::UNLIMITED
     };
-    ExitCode::from(nasm_oxide::run_with(&args, &mut StdHost, &budget))
+    ExitCode::from(nasm_oxide::run_with(
+        &args,
+        &mut StdHost::default(),
+        &budget,
+    ))
 }

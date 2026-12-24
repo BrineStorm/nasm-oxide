@@ -481,7 +481,7 @@ impl Bin {
                 b"stdout" => self.map_file = Some(MapFile::Stdout),
                 b"stderr" => self.map_file = Some(MapFile::Stderr),
                 _ => {
-                    if cx.host.write(word, b"").is_err() {
+                    if cx.host.open(word).is_err() {
                         cx.nonfatal(bfmt!("unable to open map file `", word, "'"))?;
                         self.map_control = 0;
                         return Ok(());

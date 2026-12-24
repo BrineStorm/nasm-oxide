@@ -293,7 +293,7 @@ impl Core<'_> {
         if name.is_empty() {
             return Ok(());
         }
-        if self.host.write(name, b"").is_err() {
+        if self.host.open(name).is_err() {
             return self.nonfatal(bfmt!("unable to open listing file `", name, "'"));
         }
         let list = &mut self.list;

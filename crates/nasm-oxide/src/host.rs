@@ -1,5 +1,7 @@
 //! Everything that the assembler asks of the system.
 
+use std::collections::HashMap;
+use std::fs::File;
 use std::io;
 use std::sync::Arc;
 
@@ -7,6 +9,11 @@ use std::sync::Arc;
 pub trait Host {
     /// The contents of a file.
     fn read(&mut self, path: &[u8]) -> io::Result<Arc<[u8]>>;
+    /// Creates an empty file, whose contents come later with [`Host::write`]. A host may keep the
+    /// file open until then. A pipe needs that, because its reader stops when it is closed.
+    fn open(&mut self, path: &[u8]) -> io::Result<()> {
+        self.write(path, b"")
+    }
     /// Creates a file or replaces its contents.
     fn write(&mut self, path: &[u8], contents: &[u8]) -> io::Result<()>;
     /// Removes a file.
@@ -31,8 +38,11 @@ pub trait Host {
 }
 
 /// The real system.
-#[derive(Clone, Copy, Debug, Default)]
-pub struct StdHost;
+#[derive(Debug, Default)]
+pub struct StdHost {
+    /// Files without their contents yet.
+    open: HashMap<Vec<u8>, File>,
+}
 
 #[cfg(unix)]
 fn native(path: &[u8]) -> std::path::PathBuf {
@@ -80,11 +90,22 @@ impl Host for StdHost {
         std::fs::read(native(path)).map(Arc::from)
     }
 
+    fn open(&mut self, path: &[u8]) -> io::Result<()> {
+        let file = File::create(native(path))?;
+        self.open.insert(path.to_vec(), file);
+        Ok(())
+    }
+
     fn write(&mut self, path: &[u8], contents: &[u8]) -> io::Result<()> {
-        std::fs::write(native(path), contents)
+        use std::io::Write;
+        match self.open.remove(path) {
+            Some(mut file) => file.write_all(contents),
+            None => std::fs::write(native(path), contents),
+        }
     }
 
     fn remove(&mut self, path: &[u8]) -> io::Result<()> {
+        self.open.remove(path);
         std::fs::remove_file(native(path))
     }
 
@@ -135,4 +156,56 @@ pub(crate) fn strerror(error: &io::Error) -> String {
         }
     };
     text.to_owned()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Host, StdHost};
+    use std::fs;
+
+    #[test]
+    fn a_file_is_opened_once() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/tmp/host");
+        fs::create_dir_all(&dir).unwrap();
+        let [name, moved] = ["a", "b"].map(|name| dir.join(name));
+        let _ = fs::remove_file(&moved);
+        let path = name.to_str().unwrap().as_bytes();
+
+        let mut host = StdHost::default();
+        host.open(path).unwrap();
+        // The contents go into the same file under its new name, so nothing is opened again.
+        fs::rename(&name, &moved).unwrap();
+        host.write(path, b"text").unwrap();
+        assert_eq!(fs::read(&moved).unwrap(), b"text");
+        assert!(!name.exists());
+
+        host.open(path).unwrap();
+        host.remove(path).unwrap();
+        assert!(!name.exists());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_pipe_gets_the_whole_output() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/tmp/pipe");
+        fs::create_dir_all(&dir).unwrap();
+        let [pipe, source] = ["pipe", "a.asm"].map(|name| dir.join(name));
+        let _ = fs::remove_file(&pipe);
+        let made = std::process::Command::new("mkfifo").arg(&pipe).status();
+        assert!(made.unwrap().success());
+        fs::write(&source, "db 'text'\n").unwrap();
+        let reader = std::thread::spawn({
+            let pipe = pipe.clone();
+            move || fs::read(pipe).unwrap()
+        });
+        let args = [
+            "nasm",
+            "-o",
+            pipe.to_str().unwrap(),
+            source.to_str().unwrap(),
+        ];
+        let args = args.map(|arg| arg.as_bytes().to_vec());
+        assert_eq!(crate::run(&args, &mut StdHost::default()), 0);
+        assert_eq!(reader.join().unwrap(), b"text");
+    }
 }

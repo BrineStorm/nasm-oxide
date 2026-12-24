@@ -5,7 +5,10 @@
 //! output are compared too. A line `;;;+ NAME` starts another file for the source to include. The
 //! files with names that start with `pp` go through the preprocessor. So do those that start with
 //! `debug`. Their output contains full paths, so the original runs in `DEBUG_DIR`, and the port gets
-//! this directory from a host in memory. The environment controls the run.
+//! this directory from a host in memory.
+//! A byte outside of UTF-8 is written as `<xFF>` in the sources and in the results of `tests/cases`.
+//!
+//! The environment controls the run.
 //!
 //! - `MESSAGES_NASM=path` checks another program, such as the original.
 //! - `MESSAGES_UPDATE=1` writes the expected messages. Only the original may do it.
@@ -18,6 +21,42 @@ use std::sync::Arc;
 use std::{fs, io};
 
 const DEBUG_DIR: &str = "/tmp/nasm-cases";
+
+/// The text with every byte outside of UTF-8 as `<xFF>`.
+fn readable(bytes: &[u8]) -> String {
+    let mut text = String::new();
+    for chunk in bytes.utf8_chunks() {
+        text.push_str(chunk.valid());
+        for byte in chunk.invalid() {
+            text.push_str(&format!("<x{byte:02X}>"));
+        }
+    }
+    text
+}
+
+/// The bytes that `readable` shows as this text.
+fn raw(text: &str) -> Vec<u8> {
+    let mut parts = text.split("<x");
+    let mut bytes = parts.next().unwrap().as_bytes().to_vec();
+    for part in parts {
+        let byte = part.split_once('>').filter(|(byte, _)| byte.len() == 2);
+        match byte.map(|(byte, rest)| (u8::from_str_radix(byte, 16), rest)) {
+            Some((Ok(byte), rest)) => {
+                bytes.push(byte);
+                bytes.extend(rest.as_bytes());
+            }
+            _ => bytes.extend([b"<x", part.as_bytes()].concat()),
+        }
+    }
+    bytes
+}
+
+#[test]
+fn bytes_outside_of_utf8() {
+    let bytes = b"a\xFFb\xC3<x>\xD0\x96<x1";
+    assert_eq!(readable(bytes), "a<xFF>b<xC3><x>\u{416}<x1");
+    assert_eq!(raw(&readable(bytes)), bytes);
+}
 
 #[test]
 fn messages() {
@@ -38,6 +77,7 @@ fn messages() {
 
     let mut failures = 0;
     for source in sources {
+        let _ = fs::remove_file(&out);
         let text = fs::read_to_string(&source).unwrap();
         let options = text.lines().next().unwrap_or_default();
         let options = options.strip_prefix("; options:").unwrap_or_default();
@@ -50,7 +90,7 @@ fn messages() {
             .arg(source.file_name().unwrap())
             .output()
             .unwrap();
-        let messages = String::from_utf8_lossy(&result.stderr).replace("\r\n", "\n");
+        let messages = readable(&result.stderr).replace("\r\n", "\n");
         let code = result.status.code().unwrap_or(-1);
         let messages = format!("{messages}exit code {code}\n");
         let expected = source.with_extension("txt");
@@ -58,6 +98,9 @@ fn messages() {
             fs::write(expected, messages).unwrap();
             continue;
         }
+        let name = source.display();
+        assert_eq!(readable(&result.stdout), "", "stdout of {name}");
+        assert_eq!(out.exists(), code == 0, "output of {name}");
         let expected = fs::read_to_string(expected).unwrap_or_default();
         if messages == expected {
             continue;
@@ -89,11 +132,11 @@ fn run_case(program: &str, dir: &Path, trivial: bool, options: &str, source: &st
         let _ = fs::remove_file(dir.join(name));
     }
     let mut files = source.split("\n;;;+ ");
-    fs::write(dir.join("case.asm"), files.next().unwrap()).unwrap();
+    fs::write(dir.join("case.asm"), raw(files.next().unwrap())).unwrap();
     let included: Vec<_> = files.map(|file| file.split_once('\n').unwrap()).collect();
     for (name, text) in &included {
         fs::create_dir_all(dir.join(name).parent().unwrap()).unwrap();
-        fs::write(dir.join(name), text).unwrap();
+        fs::write(dir.join(name), raw(text)).unwrap();
     }
     let result = Command::new(program)
         .current_dir(dir)
@@ -130,15 +173,15 @@ fn show_case(
     limit: usize,
 ) -> String {
     let mut text = format!(";;;; {options}\n");
-    text.push_str(&String::from_utf8_lossy(messages));
+    text.push_str(&readable(messages));
     text.push_str(&format!("exit code {code}\n"));
     if let Some(listing) = listing {
-        text.push_str(&String::from_utf8_lossy(listing));
+        text.push_str(&readable(listing));
     }
     if let Some(output) = output
         && options.split(' ').any(|option| option == "-E")
     {
-        text.push_str(&String::from_utf8_lossy(output));
+        text.push_str(&readable(output));
     } else if let Some(output) = output {
         text.push_str(&format!("{} bytes\n", output.len()));
         let zeros = |line: &[u8]| limit == usize::MAX && line.iter().all(|byte| *byte == 0);
@@ -246,7 +289,7 @@ fn run_debug_case(original: Option<&str>, options: &str, source: &str) -> String
         for (name, text) in files {
             let path = dir.join(name);
             fs::create_dir_all(path.parent().unwrap()).unwrap();
-            fs::write(path, text).unwrap();
+            fs::write(path, raw(text)).unwrap();
         }
         let result = Command::new(original)
             .current_dir(dir)
@@ -268,7 +311,7 @@ fn run_debug_case(original: Option<&str>, options: &str, source: &str) -> String
     }
     let mut host = MemoryHost::default();
     for (name, text) in files {
-        host.write(name.as_bytes(), text.as_bytes()).unwrap();
+        host.write(name.as_bytes(), &raw(text)).unwrap();
     }
     let args: Vec<_> = args.iter().map(|arg| arg.as_bytes().to_vec()).collect();
     let code = nasm_oxide::run(&args, &mut host);

@@ -322,7 +322,8 @@ impl Build {
                 .chain(args)
                 .map(os_bytes)
                 .collect();
-            match nasm_oxide::run(&args, &mut StdHost) {
+            let code = nasm_oxide::run(&args, &mut StdHost::default());
+            match code {
                 0 => Ok(()),
                 code => Err(format!("code {code}")),
             }
