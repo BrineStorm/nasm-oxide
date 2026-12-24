@@ -21,6 +21,10 @@ amx-2.2
 amx.1
 andbyte.1
 andbyte.2
+aoutso.1
+aoutso.2
+aouttest.1
+aouttest.2
 apx-arithm.1
 apx-arithm.2
 apx-ccmpscc.1

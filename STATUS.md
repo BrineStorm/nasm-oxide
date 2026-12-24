@@ -20,7 +20,7 @@ and assembles the 39 files of rav1e for `elf64`, `win64` and `macho64`. `tests/r
 sums of the preprocessed files and the objects, `tests/rav1e-debug.sha256` those of the objects with
 debug information, and CI checks that the port writes the same ones.
 
-296 of 301 tests pass. The others wait for more output formats. The program exits with code 99 where it needs a part that is not ported yet.
+300 of 301 tests pass. The last one waits for the format `ieee`. The program exits with code 99 where it needs a part that is not ported yet.
 
 CI builds rav1e and rav1d with the replacement on Linux, Windows and macOS without NASM and runs the
 tests of the rav1e assembly. The optimized port needs about the time of the original. The
@@ -40,6 +40,7 @@ replacement builds an optimized program on its own, whatever the profile. The pr
 - Output formats `macho32` and `macho64` with DWARF
 - Output formats `obj` and `obj2` with Borland debug records. Only the tests of the original check
   them so far. The time zone of the sources is always UTC in the comments with their times.
+- Output formats `aout` and `aoutb`. Only the tests of the original check them so far.
 - Preprocessor with the standard macros, macro packages, `-E` and the TASM mode
 - Limits on memory and steps in the library, 1 GiB and 10 billion by default. The program `nasm` has none
 - Replacement of `nasm-rs` with its own writer of static libraries

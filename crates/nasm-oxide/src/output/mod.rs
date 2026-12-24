@@ -2,16 +2,20 @@
 
 use crate::assemble::Legacy;
 use crate::error::Halt;
+use crate::exprlib::{is_simple, reloc_value};
 use crate::generated::directives::Directive;
 use crate::labels::LabelType;
 use crate::session::Core;
 use crate::srcfile::FileName;
+use crate::stdscan::TokenVal;
+use aout::{Aout, AoutKind};
 use bin::{Bin, BinKind};
 use coff::{Coff, CoffKind};
 use elf::{Elf, ElfKind};
 use macho::{Macho, MachoKind};
 use obj::{Obj, ObjKind};
 
+mod aout;
 mod bin;
 mod coff;
 mod dwarf;
@@ -443,6 +447,30 @@ impl Core<'_> {
         buffer.resize(end, 0);
         Ok(())
     }
+
+    /// Evaluates the size of a symbol. The flag tells that it depends on later labels.
+    fn symbol_size(
+        &mut self,
+        be: &mut dyn Backend,
+        text: &[u8],
+        critical: bool,
+    ) -> Result<(Option<i32>, bool), Halt> {
+        let mut forward = 0;
+        let mut tv = TokenVal::invalid();
+        self.scan.reset(text);
+        let value = self.evaluate(be, &mut tv, &mut forward, critical, None)?;
+        if forward != 0 && !critical {
+            return Ok((None, true));
+        }
+        let Some(value) = value else {
+            return Ok((None, false));
+        };
+        if !is_simple(&value) {
+            self.nonfatal("cannot use relocatable expression as symbol size")?;
+            return Ok((None, false));
+        }
+        Ok((Some(reloc_value(&value) as i32), false))
+    }
 }
 
 /// The writer of a format, if it is ported.
@@ -451,6 +479,8 @@ pub(crate) fn backend(ofmt: &Ofmt) -> Option<Box<dyn Backend>> {
         "bin" => Some(Box::new(Bin::new(BinKind::Bin))),
         "ith" => Some(Box::new(Bin::new(BinKind::Ith))),
         "srec" => Some(Box::new(Bin::new(BinKind::Srec))),
+        "aout" => Some(Box::new(Aout::new(AoutKind::Linux))),
+        "aoutb" => Some(Box::new(Aout::new(AoutKind::Bsd))),
         "elf32" => Some(Box::new(Elf::new(ElfKind::Elf32))),
         "elfx32" => Some(Box::new(Elf::new(ElfKind::Elfx32))),
         "elf64" => Some(Box::new(Elf::new(ElfKind::Elf64))),

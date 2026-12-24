@@ -7,12 +7,11 @@ use super::{Backend, Dfmt, DirResult, Symbol, SymbolKind};
 use crate::assemble::{Legacy, LegacyKind};
 use crate::bytes::{at, bfmt, from, is_space, upto};
 use crate::error::Halt;
-use crate::exprlib::{NO_SEG, is_simple, reloc_value};
+use crate::exprlib::NO_SEG;
 use crate::generated::directives::Directive;
 use crate::generated::warnings::{WARN_OTHER, WARN_ZEROING};
 use crate::session::{Core, Pass};
 use crate::srcfile::FileName;
-use crate::stdscan::TokenVal;
 use debug::{DWARF_SYMBOLS, Debug};
 
 mod debug;
@@ -304,11 +303,11 @@ pub(super) struct Elf {
     debug: Debug,
 }
 
-fn word_end(text: &[u8]) -> usize {
+pub(super) fn word_end(text: &[u8]) -> usize {
     text.iter().position(|&c| is_space(c)).unwrap_or(text.len())
 }
 
-fn skip_blanks(text: &[u8]) -> &[u8] {
+pub(super) fn skip_blanks(text: &[u8]) -> &[u8] {
     let start = text.iter().position(|&c| !is_space(c));
     from(text, start.unwrap_or(text.len()))
 }
@@ -600,30 +599,6 @@ impl Elf {
         }
     }
 
-    /// Evaluates the size of a symbol. The flag tells that it depends on later labels.
-    fn symbol_size(
-        &mut self,
-        cx: &mut Core,
-        text: &[u8],
-        critical: bool,
-    ) -> Result<(Option<i32>, bool), Halt> {
-        let mut forward = 0;
-        let mut tv = TokenVal::invalid();
-        cx.scan.reset(text);
-        let value = cx.evaluate(self, &mut tv, &mut forward, critical, None)?;
-        if forward != 0 && !critical {
-            return Ok((None, true));
-        }
-        let Some(value) = value else {
-            return Ok((None, false));
-        };
-        if !is_simple(&value) {
-            cx.nonfatal("cannot use relocatable expression as symbol size")?;
-            return Ok((None, false));
-        }
-        Ok((Some(reloc_value(&value) as i32), false))
-    }
-
     /// Sets the size that was not known in the first pass.
     fn fix_size(&mut self, cx: &mut Core, symbol: &Symbol) -> Result<(), Halt> {
         let Some(number) = self.forward.get_mut(&symbol.name).and_then(Vec::pop) else {
@@ -631,7 +606,7 @@ impl Elf {
         };
         let special = symbol.special.as_deref().unwrap_or_default();
         let text = skip_blanks(from(special, word_end(special)));
-        let (size, _) = self.symbol_size(cx, text, true)?;
+        let (size, _) = cx.symbol_size(self, text, true)?;
         if let Some(size) = size
             && let Some(symbol) = self.symbols.get_mut(number)
         {
@@ -1381,7 +1356,7 @@ impl Backend for Elf {
             }
             if !words.rest.is_empty() {
                 let scan = std::mem::take(&mut cx.scan);
-                let result = self.symbol_size(cx, words.rest, false);
+                let result = cx.symbol_size(self, words.rest, false);
                 cx.scan = scan;
                 let (known, later) = result?;
                 size = known.unwrap_or(size);
