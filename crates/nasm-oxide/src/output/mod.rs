@@ -12,6 +12,7 @@ use aout::{Aout, AoutKind};
 use bin::{Bin, BinKind};
 use coff::{Coff, CoffKind};
 use elf::{Elf, ElfKind};
+use ieee::Ieee;
 use macho::{Macho, MachoKind};
 use obj::{Obj, ObjKind};
 
@@ -20,6 +21,7 @@ mod bin;
 mod coff;
 mod dwarf;
 mod elf;
+mod ieee;
 mod macho;
 mod md5;
 mod obj;
@@ -206,6 +208,7 @@ const fn format_directives(shortname: &str) -> &'static [Directive] {
             Directive::D_IMPORT,
             Directive::D_EXPORT,
         ],
+        b"ieee" => &[Directive::D_UPPERCASE],
         _ => &[],
     }
 }
@@ -487,6 +490,7 @@ pub(crate) fn backend(ofmt: &Ofmt) -> Option<Box<dyn Backend>> {
         "coff" => Some(Box::new(Coff::new(CoffKind::Coff))),
         "win32" => Some(Box::new(Coff::new(CoffKind::Win32))),
         "win64" => Some(Box::new(Coff::new(CoffKind::Win64))),
+        "ieee" => Some(Box::new(Ieee::new())),
         "obj" => Some(Box::new(Obj::new(ObjKind::Obj))),
         "obj2" => Some(Box::new(Obj::new(ObjKind::Obj2))),
         "macho32" => Some(Box::new(Macho::new(MachoKind::Macho32))),

@@ -108,6 +108,7 @@ pub(crate) struct Core<'h> {
     passn: i64,
     /// The time of the start in seconds, for the file header.
     pub(crate) start_time: i64,
+    pub(crate) local_time: i64,
     pub(crate) globl: Globals,
     pub(crate) cpu: Iflags,
     pub(crate) cmd_cpu: Iflags,
@@ -201,6 +202,7 @@ fn session(args: &[Vec<u8>], host: &mut (dyn Host + Send), budget: &Budget) -> u
         pass: Pass::Init,
         passn: 0,
         start_time: 0,
+        local_time: 0,
         globl: Globals::new(0),
         cpu,
         cmd_cpu: cpu,
@@ -402,6 +404,7 @@ impl Core<'_> {
         let mut macros = Vec::new();
         if let Some((now, zone)) = self.host.now() {
             self.start_time = now;
+            self.local_time = now.saturating_add(zone);
             for (prefix, time) in [("", now.saturating_add(zone)), ("UTC_", now)] {
                 let ([year, month, day], [hour, minute, second]) = date_and_time(time);
                 macros.push(format!(
