@@ -127,7 +127,7 @@ pub(crate) struct Core<'h> {
 }
 
 /// Year, month and day, then hour, minute and second.
-fn date_and_time(time: i64) -> ([i64; 3], [i64; 3]) {
+pub(crate) fn date_and_time(time: i64) -> ([i64; 3], [i64; 3]) {
     // 400 years always have the same number of days.
     let days = time.div_euclid(86_400);
     let mut year = days
@@ -379,7 +379,6 @@ impl Core<'_> {
         Ok(())
     }
 
-    /// Defines the macros with the time and the formats.
     /// The name of the assembler in debug information.
     pub(crate) fn signature(&self) -> &'static str {
         if self.cmd.reproducible {
@@ -389,6 +388,16 @@ impl Core<'_> {
         }
     }
 
+    /// The name of the assembler in comments of object files.
+    pub(crate) fn comment(&self) -> &'static str {
+        if self.cmd.reproducible {
+            "The Netwide Assembler"
+        } else {
+            "The Netwide Assembler 3.02"
+        }
+    }
+
+    /// Defines the macros with the time and the formats.
     fn define_macros(&mut self, dfmt: &Dfmt) {
         let mut macros = Vec::new();
         if let Some((now, zone)) = self.host.now() {

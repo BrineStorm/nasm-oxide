@@ -33,6 +33,11 @@ pub trait Host {
     fn now(&mut self) -> Option<(i64, i64)> {
         None
     }
+    /// Seconds from 1970 to the last change of a file, and those to add for the local time.
+    /// Object files in the `obj` format list the sources that have it.
+    fn modified(&mut self, _path: &[u8]) -> Option<(i64, i64)> {
+        None
+    }
     /// Whether paths follow the rules of Windows.
     fn windows_paths(&self) -> bool;
 }
@@ -72,6 +77,12 @@ impl Host for StdHost {
     /// The standard library does not know the time zone, so the local time is UTC.
     fn now(&mut self) -> Option<(i64, i64)> {
         let time = std::time::SystemTime::now();
+        let time = time.duration_since(std::time::UNIX_EPOCH).ok()?;
+        Some((i64::try_from(time.as_secs()).ok()?, 0))
+    }
+
+    fn modified(&mut self, path: &[u8]) -> Option<(i64, i64)> {
+        let time = std::fs::metadata(native(path)).ok()?.modified().ok()?;
         let time = time.duration_since(std::time::UNIX_EPOCH).ok()?;
         Some((i64::try_from(time.as_secs()).ok()?, 0))
     }

@@ -10,6 +10,7 @@ use bin::{Bin, BinKind};
 use coff::{Coff, CoffKind};
 use elf::{Elf, ElfKind};
 use macho::{Macho, MachoKind};
+use obj::{Obj, ObjKind};
 
 mod bin;
 mod coff;
@@ -17,6 +18,7 @@ mod dwarf;
 mod elf;
 mod macho;
 mod md5;
+mod obj;
 mod rbtree;
 pub(crate) mod typeinfo;
 
@@ -194,6 +196,12 @@ const fn format_directives(shortname: &str) -> &'static [Directive] {
         b"elf32" | b"elfx32" | b"elf64" => &[Directive::D_OSABI],
         b"coff" | b"win64" => &[Directive::D_EXPORT],
         b"win32" => &[Directive::D_EXPORT, Directive::D_SAFESEH],
+        b"obj" | b"obj2" => &[
+            Directive::D_GROUP,
+            Directive::D_UPPERCASE,
+            Directive::D_IMPORT,
+            Directive::D_EXPORT,
+        ],
         _ => &[],
     }
 }
@@ -449,6 +457,8 @@ pub(crate) fn backend(ofmt: &Ofmt) -> Option<Box<dyn Backend>> {
         "coff" => Some(Box::new(Coff::new(CoffKind::Coff))),
         "win32" => Some(Box::new(Coff::new(CoffKind::Win32))),
         "win64" => Some(Box::new(Coff::new(CoffKind::Win64))),
+        "obj" => Some(Box::new(Obj::new(ObjKind::Obj))),
+        "obj2" => Some(Box::new(Obj::new(ObjKind::Obj2))),
         "macho32" => Some(Box::new(Macho::new(MachoKind::Macho32))),
         "macho64" => Some(Box::new(Macho::new(MachoKind::Macho64))),
         _ => None,

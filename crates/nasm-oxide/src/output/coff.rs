@@ -155,7 +155,8 @@ pub(super) struct Coff {
     codeview: Option<CodeView>,
 }
 
-fn next_word(text: &[u8]) -> (&[u8], &[u8]) {
+/// The first word, and the text from the next one on.
+pub(super) fn next_word(text: &[u8]) -> (&[u8], &[u8]) {
     let end = text.iter().position(|&c| is_space(c));
     let end = end.unwrap_or(text.len());
     let rest = from(text, end);

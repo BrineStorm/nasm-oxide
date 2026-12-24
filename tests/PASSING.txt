@@ -14,6 +14,8 @@ align13.3
 align13s.1
 align13s.2
 align13s.3
+alonesym-obj.1
+alonesym-obj.2
 amx-2.1
 amx-2.2
 amx.1
@@ -97,6 +99,7 @@ br3392442.1
 br3392528.1
 br3392531.1
 br3392637.1
+br3392643.1
 br3392707.1
 br3392707.2
 br3392711.1
@@ -119,6 +122,7 @@ ctxlocal.1
 dbxsize.1
 elfso.1
 elfso.2
+elif.1
 exitrep.1
 expimp.1
 expimp.2
@@ -218,6 +222,9 @@ newrdwr.1
 nop.1
 null.1
 nullfile.1
+obj.1
+obj.2
+objexe.1
 optimization.1
 optimization.2
 optimization.3
