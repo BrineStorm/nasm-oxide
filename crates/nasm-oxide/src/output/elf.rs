@@ -497,6 +497,7 @@ impl Elf {
         } else {
             cx.seg_alloc()
         };
+        cx.meter.keep(name.len().saturating_mul(6));
         let (shndx, strpos) = self.add_name("", name);
         let number = self.sections.len();
         self.sections.push(Section {
@@ -658,7 +659,7 @@ impl Elf {
             return Ok(0);
         };
         let key = offset.cast_unsigned();
-        let found = section.globals.search(key);
+        let found = section.globals.search(key, &cx.meter);
         let Some((start, global)) = found.filter(|(start, _)| !exact || *start == key) else {
             cx.nonfatal("unable to find a suitable global symbol for this reference")?;
             return Ok(0);
@@ -1379,7 +1380,7 @@ impl Backend for Elf {
             } else if section != XSHN_ABS {
                 let number = self.by_index.get(&(segment >> 1));
                 if let Some(section) = number.and_then(|&number| self.sections.get_mut(number)) {
-                    section.globals.insert(value, self.globals);
+                    section.globals.insert(value, self.globals, &cx.meter);
                 }
             }
             self.globals = self.globals.wrapping_add(1);
@@ -1414,7 +1415,7 @@ impl Backend for Elf {
         self.debug.output(number, section.flags, section.length);
 
         if section.kind == SHT_NOBITS {
-            section.length = section.length.wrapping_add(data.size);
+            section.length = section.length.wrapping_add(data.bss_size());
             if !reserve {
                 let msg = bfmt!(
                     "attempt to initialize memory in BSS section `",
@@ -1514,7 +1515,12 @@ impl Backend for Elf {
     }
 
     fn pragma_names(&self) -> &'static [&'static str] {
-        &["elf"]
+        // `elfx32` has no list.
+        if self.kind == ElfKind::Elfx32 {
+            &[]
+        } else {
+            &["elf"]
+        }
     }
 
     fn cleanup(&mut self, cx: &mut Core) -> Result<(), Halt> {

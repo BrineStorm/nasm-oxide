@@ -17,6 +17,7 @@ use crate::output::{Backend, typeinfo};
 use crate::session::{Core, Location, Pass};
 use crate::x86::opflags::{COLON, IMMEDIATE};
 use crate::x86::tables::{I_NONE, Template};
+use std::sync::Arc;
 
 /// The memory for a relocation in a backend.
 const RELOC_COST: u64 = 48;
@@ -90,6 +91,18 @@ pub(crate) struct Legacy<'a> {
     pub(crate) wrt: i32,
 }
 
+impl Legacy<'_> {
+    /// How much longer the data makes a section without contents. Signed addresses
+    /// make it shorter.
+    pub(crate) fn bss_size(&self) -> u64 {
+        if matches!(self.kind, LegacyKind::Address { signed: true }) {
+            self.size.wrapping_neg()
+        } else {
+            self.size
+        }
+    }
+}
+
 fn overflow_signed(value: i64, bytes: u64) -> bool {
     let shift = 64u32.saturating_sub((bytes as u32).wrapping_shl(3));
     bytes < 8 && value.wrapping_shl(shift).wrapping_shr(shift) != value
@@ -149,6 +162,18 @@ fn incbin_part(insn: &Insn, size: usize) -> (i64, i64) {
     }
     let rest = size.wrapping_sub(base);
     (base, number(2).map_or(rest, |limit| rest.min(limit)))
+}
+
+/// The steps for a copy of the items of a data declaration.
+fn eops_cost(eops: &[ExtOp]) -> usize {
+    eops.iter().fold(0, |sum, eop| {
+        let size = match &eop.value {
+            ExtValue::Text(text) | ExtValue::Made(text) | ExtValue::Float(text) => text.len() >> 6,
+            ExtValue::Group(group) => eops_cost(group),
+            _ => 0,
+        };
+        sum.saturating_add(size).saturating_add(1)
+    })
 }
 
 fn incbin_name(insn: &Insn) -> Vec<u8> {
@@ -539,6 +564,26 @@ impl Core<'_> {
         Ok(())
     }
 
+    /// Reads a file, unless it is the same one as the last time.
+    fn incbin_file(&mut self, name: &[u8], size: u64) -> Result<Option<Arc<[u8]>>, Halt> {
+        if let Some((last, contents)) = &self.incbin {
+            if last == name {
+                return Ok(Some(contents.clone()));
+            }
+            self.meter.release(contents.len() as u64);
+        }
+        self.incbin = None;
+        self.meter.step((size >> 6) as usize);
+        self.meter.add(size);
+        self.check_budget()?;
+        let Ok(contents) = self.host.read(name) else {
+            self.meter.release(size);
+            return Ok(None);
+        };
+        self.incbin = Some((name.to_vec(), contents.clone()));
+        Ok(Some(contents))
+    }
+
     fn out_incbin(
         &mut self,
         be: &mut dyn Backend,
@@ -550,10 +595,10 @@ impl Core<'_> {
             return Ok(());
         }
         let name = incbin_name(insn);
-        let Ok(contents) = self.host.read(&name) else {
+        let Ok(total) = self.host.size(&name) else {
             return self.nonfatal(bfmt!("`incbin': unable to open file `", name, "'"));
         };
-        let (base, len) = incbin_part(insn, contents.len());
+        let (base, len) = incbin_part(insn, total as usize);
         self.list.set_offset(data.loc.offset.cast_unsigned());
         if len == 0 {
             return Ok(());
@@ -561,6 +606,9 @@ impl Core<'_> {
         let Ok(size) = usize::try_from(len) else {
             // No buffer can have this size.
             return Err(self.fatal("out of memory!"));
+        };
+        let Some(contents) = self.incbin_file(&name, total)? else {
+            return self.nonfatal(bfmt!("`incbin': unable to open file `", name, "'"));
         };
         let part = usize::try_from(base).ok();
         let part = part.and_then(|base| contents.get(base..)?.get(..size));
@@ -726,12 +774,12 @@ impl Core<'_> {
             Ok(size)
         } else if insn.opcode == I_INCBIN {
             let name = incbin_name(insn);
-            let Ok(contents) = self.host.read(&name) else {
+            let Ok(size) = self.host.size(&name) else {
                 let msg = bfmt!("`incbin': unable to get length of file `", name, "'");
                 self.nonfatal(msg)?;
                 return Ok(0);
             };
-            let (_, len) = incbin_part(insn, contents.len());
+            let (_, len) = incbin_part(insn, size as usize);
             let times = std::mem::replace(&mut insn.times, 1);
             Ok(len.wrapping_mul(i64::from(times)))
         } else {
@@ -764,8 +812,10 @@ impl Core<'_> {
         let last = self.pass == Pass::Final;
         let mut times = insn.times;
         let mut first = true;
+        // Every repetition copies the instruction.
+        let steps = eops_cost(&insn.eops).saturating_add(1);
         while times > 0 {
-            self.meter.step(insn.eops.len().saturating_add(1));
+            self.meter.step(steps);
             self.check_budget()?;
             let mut copy = insn.clone();
             copy.loc = self.location;

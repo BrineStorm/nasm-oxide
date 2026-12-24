@@ -17,13 +17,15 @@ use crate::generated::stdmac::USE_PACKAGES;
 use crate::generated::warnings::*;
 use crate::limits::LIMIT_REP;
 use crate::listing::ListType;
-use crate::quote::{BADCTL, unquote};
+use crate::quote::{BADCTL, unquote_with};
 use crate::session::Core;
 use crate::stdscan::{TokenVal, token_hash};
 use crate::token::*;
 
 /// The memory for an entry of the stack of `%push`.
-const CONTEXT_COST: u64 = 200;
+fn context_cost(name: Option<&[u8]>) -> u64 {
+    200u64.saturating_add(name.map_or(0, <[u8]>::len) as u64)
+}
 
 const COMMA: i32 = b',' as i32;
 
@@ -47,25 +49,6 @@ impl Default for Stack {
             local: 0,
         }
     }
-}
-
-/// Reads a quoted name of a `#` line, where double quotes have the escapes of C.
-fn unquote_c(text: &[u8]) -> Vec<u8> {
-    let inner = text.strip_prefix(b"\"");
-    let Some(inner) = inner.and_then(|text| text.strip_suffix(b"\"")) else {
-        return unquote(text, BADCTL).text;
-    };
-    let mut quoted = vec![b'`'];
-    let mut escaped = false;
-    for &byte in inner {
-        if byte == b'`' && !escaped {
-            quoted.push(b'\\');
-        }
-        escaped = byte == b'\\' && !escaped;
-        quoted.push(byte);
-    }
-    quoted.push(b'`');
-    unquote(&quoted, BADCTL).text
 }
 
 /// The size in bytes that a word like `dword` stands for, or zero.
@@ -209,7 +192,8 @@ impl Core<'_> {
                     self.nonfatal(bfmt!("expected `%endrep' before `", name, "'"))?;
                     return Ok(None);
                 };
-                self.pp.mmacros.add(&own, number);
+                let bytes = self.pp.mmacros.add(&own, number);
+                self.meter.add(bytes.saturating_add(own.len() as u64));
                 self.pp.defining = None;
             }
             Op::Exitmacro => {
@@ -294,10 +278,13 @@ impl Core<'_> {
         if place.is_some() {
             let file = if !self.tk.is(place, TOKEN_STR) {
                 self.detoken(place, false)?
-            } else if at(&name, 0) == b'#' {
-                unquote_c(self.tk.text(place))
             } else {
-                unquote(self.tk.text(place), BADCTL).text
+                let quote = if at(&name, 0) == b'#' { b'"' } else { b'`' };
+                let string = unquote_with(self.tk.text(place), BADCTL, quote);
+                if string.bad_control {
+                    self.nonfatal("control character in string not allowed here")?;
+                }
+                string.text
             };
             self.meter.keep(file.len());
             self.src.set(lineno, c_str(&file));
@@ -659,7 +646,7 @@ impl Core<'_> {
         if op == Op::Push {
             let number = self.pp.unique;
             self.pp.unique = number.wrapping_add(1);
-            self.meter.add(CONTEXT_COST);
+            self.meter.add(context_cost(name.as_deref()));
             self.pp.contexts.push(Context {
                 name,
                 number,
@@ -671,6 +658,8 @@ impl Core<'_> {
             return self.nonfatal(bfmt!("`", directive, "': context stack is empty"));
         };
         if op == Op::Repl {
+            self.meter.release(context_cost(context.name.as_deref()));
+            self.meter.add(context_cost(name.as_deref()));
             context.name = name;
             return Ok(());
         }
@@ -686,7 +675,8 @@ impl Core<'_> {
             }
         }
         if let Some(context) = self.pp.contexts.pop() {
-            self.meter.release(CONTEXT_COST);
+            self.meter.release(context_cost(context.name.as_deref()));
+            self.meter.release(context.localmac.memory());
             self.free_context(context);
         }
         Ok(())
@@ -1037,11 +1027,8 @@ impl Core<'_> {
                 let msg = bfmt!("`", directive, "' expects a macro identifier to alias");
                 return self.nonfatal(msg);
             };
+            // The rest of the line gives no warning.
             let rest = self.tk.cut(target);
-            if self.tk.skip_white(rest).is_some() {
-                let msg = "trailing garbage after aliasing identifier ignored";
-                self.warn(WARN_PP_TRAILING, msg)?;
-            }
             self.tk.free_list(rest);
             template.alias = true;
         } else if op == Op::Xdefine {
@@ -1117,18 +1104,7 @@ impl Core<'_> {
             self.nonfatal(bfmt!("non-constant value given to `", name, "'"))?;
             return Ok(None);
         }
-        Ok(Some((reloc_value(&value), rest)))
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn names_of_c() {
-        assert_eq!(unquote_c(b"\"a\\\\b\""), b"a\\b");
-        assert_eq!(unquote_c(b"\"a`b\""), b"a`b");
-        assert_eq!(unquote_c(b"'a\\b'"), b"a\\b");
+        // Not `reloc_value`, because a register that is multiplied by zero may come first.
+        Ok(Some((value.first().map_or(0, |term| term.value), rest)))
     }
 }

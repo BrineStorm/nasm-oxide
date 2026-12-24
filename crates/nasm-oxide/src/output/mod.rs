@@ -150,8 +150,8 @@ pub(crate) trait Backend {
         Ok(())
     }
 
-    fn segbase(&mut self, segment: i32) -> i32 {
-        segment
+    fn segbase(&mut self, _cx: &mut Core, segment: i32) -> Result<i32, Halt> {
+        Ok(segment)
     }
 
     /// Without a value it only tells whether the format has the directive.

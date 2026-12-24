@@ -100,6 +100,8 @@ pub(crate) struct ErrState {
     /// Warnings of a pass that is not the last one.
     warn_list: Option<Vec<Vec<u8>>>,
     holds: Vec<Vec<ErrText>>,
+    /// The text was read before, so its messages appeared already.
+    pub(crate) quiet: bool,
 }
 
 impl Default for ErrState {
@@ -116,6 +118,7 @@ impl Default for ErrState {
             warning_stack: Vec::new(),
             warn_list: None,
             holds: Vec::new(),
+            quiet: false,
         }
     }
 }
@@ -424,7 +427,7 @@ impl Core<'_> {
             self.meter.step(20);
             self.check_budget()?;
         }
-        if self.is_suppressed(severity) {
+        if self.err.quiet || self.is_suppressed(severity) {
             return Ok(());
         }
         let text = ErrText {

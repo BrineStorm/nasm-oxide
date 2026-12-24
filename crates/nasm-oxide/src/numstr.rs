@@ -83,7 +83,8 @@ pub(crate) fn numstr(value: u64, digits: i64, base: u64) -> Vec<u8> {
     let least = usize::try_from(digits.unsigned_abs()).unwrap_or(usize::MAX);
     let mut value = value;
     let mut text = Vec::new();
-    while text.len() < least || (digits <= 0 && value != 0) {
+    // A number has at most 255 digits.
+    while text.len() < 255 && (text.len() < least || (digits <= 0 && value != 0)) {
         let digit = value.checked_rem(base).unwrap_or(0);
         text.push(at(DIGITS, digit as usize));
         value = value.checked_div(base).unwrap_or(0);

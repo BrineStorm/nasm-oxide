@@ -199,7 +199,7 @@ impl Coff {
         if place == count {
             let name = cx.src.name(file).to_vec();
             let fullname = cx.host.canonical(&name);
-            let sum = if let Ok(contents) = cx.host.read(&fullname) {
+            let sum = if let Some(contents) = cx.pp_input(&fullname)? {
                 md5(&contents)
             } else {
                 cx.nonfatal(bfmt!(

@@ -40,8 +40,11 @@ impl Core<'_> {
             Cond::Ctx => {
                 let mut found = false;
                 let mut place = *list;
-                while place.is_some() {
+                loop {
                     place = self.tk.skip_white(place);
+                    if place.is_none() {
+                        break;
+                    }
                     if !self.tk.is(place, TOKEN_ID) {
                         return self.expects(name, "context identifiers");
                     }
@@ -229,8 +232,7 @@ impl Core<'_> {
             left = self.tk.next(a);
             right = self.tk.next(b);
         }
-        let left = self.tk.skip_white(left);
-        let right = self.tk.skip_white(right);
+        // Blanks before the comma make the arguments different.
         Ok(Answer::Is(self.tk.is(left, COMMA) && right.is_none()))
     }
 
@@ -254,13 +256,14 @@ impl Core<'_> {
             place = self.read_param_range(place, &mut spec, directive)?;
         } else if place.is_some() {
             self.expects(directive, "a parameter count or nothing")?;
+            place = self.read_param_end(place, &mut spec, directive)?;
         }
         let chain = self.pp.mmacros.get(&text).iter();
         let found = chain.filter_map(|&number| self.pp.mmac.get(number));
         let found = found
             .filter(|mmac| mmac.name.as_deref() == Some(&text[..]))
             .any(|mmac| mmac.overlaps(&spec));
-        if self.tk.skip_tok_white(place).is_some() {
+        if self.tk.next(place).is_some() {
             let msg = bfmt!("trailing garbage after `", directive, "' ignored");
             self.warn(WARN_PP_TRAILING, msg)?;
         }
@@ -274,16 +277,16 @@ impl Core<'_> {
         if bracket {
             name = skip_spaces(from(name, 1));
         }
-        let end = name.iter().position(|&byte| is_space(byte));
-        let word = name.get(..end.unwrap_or(name.len())).unwrap_or_default();
         if !bracket {
-            if at(word, 0) == b'%' {
-                return nasm_directive(word).is_some();
+            if at(name, 0) == b'%' {
+                return nasm_directive(name).is_some();
             }
-            if self.cmd.tasm && tasm_directive(word).is_some() {
+            if self.cmd.tasm && tasm_directive(name).is_some() {
                 return true;
             }
         }
+        let end = name.iter().position(|&byte| is_space(byte));
+        let word = name.get(..end.unwrap_or(name.len())).unwrap_or_default();
         self.directive_known(word)
     }
 }

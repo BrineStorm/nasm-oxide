@@ -1114,35 +1114,42 @@ impl Backend for Obj {
         Ok(())
     }
 
-    fn segbase(&mut self, segment: i32) -> i32 {
+    fn segbase(&mut self, cx: &mut Core, segment: i32) -> Result<i32, Halt> {
         let base = |index: i32| index.wrapping_add(1);
         let group_base = |group: usize| self.groups.get(group).map_or(NO_SEG, |g| base(g.index));
         let number = self.find_segment(segment.wrapping_sub(1));
         if let Some(own) = number.and_then(|number| self.segments.get(number)) {
-            return if own.align >= SEG_ABS {
+            return Ok(if own.align >= SEG_ABS {
                 own.align
             } else {
                 own.group.map_or(segment, group_base)
-            };
+            });
         }
         let index = segment / 2;
         if index >= self.external_room {
-            return segment;
+            return Ok(segment);
         }
         let external = self.external_by_index.get(&index);
-        match external.and_then(|&external| self.externals.get(external)) {
-            // It may come later in the source.
-            None => NO_SEG,
-            Some(external) => match external.wrt {
-                DefaultWrt::None => segment,
-                DefaultWrt::Name(_) => NO_SEG,
-                DefaultWrt::Segment(number) => {
-                    let segment = self.segments.get(number);
-                    segment.map_or(NO_SEG, |segment| base(segment.index))
+        Ok(
+            match external.and_then(|&external| self.externals.get(external)) {
+                None if cx.pass == Pass::Final => {
+                    let msg =
+                        "assertion !pass_final() failed in obj_segbase at output/outobj.c:1992";
+                    return Err(cx.panic(msg));
                 }
-                DefaultWrt::Group(group) => group_base(group),
+                // It may come later in the source.
+                None => NO_SEG,
+                Some(external) => match external.wrt {
+                    DefaultWrt::None => segment,
+                    DefaultWrt::Name(_) => NO_SEG,
+                    DefaultWrt::Segment(number) => {
+                        let segment = self.segments.get(number);
+                        segment.map_or(NO_SEG, |segment| base(segment.index))
+                    }
+                    DefaultWrt::Group(group) => group_base(group),
+                },
             },
-        }
+        )
     }
 
     fn directive(

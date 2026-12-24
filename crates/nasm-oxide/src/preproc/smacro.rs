@@ -299,7 +299,8 @@ impl Core<'_> {
             }
             None => {
                 let number = self.pp.smac.add(smac);
-                self.smac_table(context).add(&name, number);
+                let bytes = self.smac_table(context).add(&name, number);
+                self.meter.add(bytes);
                 number
             }
         };
@@ -412,7 +413,7 @@ impl Core<'_> {
             }
             let (context, alias) = (level.context, smac.alias);
             let name = level.name.clone();
-            if self.list.option(b'd') {
+            if self.list.option(b'd') && self.pp.list_smacros {
                 let directive = if alias { "%undefalias" } else { "%undef" };
                 self.list_smacro_def(directive, context, number)?;
             }
@@ -458,6 +459,7 @@ impl Core<'_> {
                 self.clear_smacro_table(None, what);
             }
             if what & CLEAR_MMACRO != 0 {
+                self.meter.release(self.pp.mmacros.memory());
                 self.pp.mmacros.clear();
             }
         }
@@ -656,6 +658,8 @@ impl Core<'_> {
         while let Some(token) = tok
             && let Some(mut next) = self.tk.next(token)
         {
+            self.meter.step(1);
+            self.check_tokens()?;
             let mut did_paste = false;
             match self.tk.kind(token) {
                 TOKEN_WHITESPACE => {
@@ -683,7 +687,12 @@ impl Core<'_> {
                         break;
                     };
                     next = second;
+                    if first.is_none() {
+                        // Nothing is on the left, so the next operator pastes to this token.
+                        prev_nonspace = Some(head);
+                    }
                     if let Some(first) = first {
+                        let again = self.tk.is(first, TOKEN_PASTE);
                         let text = bfmt!(self.tk.text(first), self.tk.text(second));
                         self.tk.free_token(first);
                         let rest = self.tk.free_token(second);
@@ -694,6 +703,15 @@ impl Core<'_> {
                         let last = self.tk.append(Some(made), prev_next);
                         self.tk.set_next(last, rest);
                         next = made;
+                        if again && self.tk.is(made, TOKEN_PASTE) {
+                            // The same two tokens came back.
+                            prev_next = made;
+                            prev_nonspace = Some(made);
+                            match self.tk.next(made) {
+                                Some(rest) => next = rest,
+                                None => break,
+                            }
+                        }
                     }
                 }
                 kind => {
@@ -756,9 +774,13 @@ impl Core<'_> {
         let mut nparam = 1usize;
         let mut paren = 1usize;
         let mut brackets = 0usize;
+        let mut walked = 0usize;
         while paren != 0 {
+            walked = walked.wrapping_add(1);
             list = self.tk.next(list);
             if list.is_none() {
+                self.tk.walk(walked);
+                self.check_tokens()?;
                 self.nonfatal("macro call expects terminating `)'")?;
                 return Ok((0, None));
             }
@@ -771,6 +793,8 @@ impl Core<'_> {
                 _ => {}
             }
         }
+        self.tk.walk(walked);
+        self.check_tokens()?;
         Ok((nparam, list))
     }
 

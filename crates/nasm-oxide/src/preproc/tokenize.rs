@@ -276,7 +276,8 @@ impl Core<'_> {
             }
             return Ok((p, TOKEN_MOD, b"%".to_vec()));
         }
-        if c == b'[' {
+        // Braces around brackets, as in `%{[name]}`, mean the same.
+        if at(body, 1) == b'[' {
             return Ok((p, TOKEN_INDIRECT, from(body, 2).to_vec()));
         }
         let mut body = body.to_vec();

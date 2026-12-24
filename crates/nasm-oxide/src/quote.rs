@@ -171,6 +171,12 @@ impl Output {
 /// Reads the string at the start of a text. A text without a quote stays as it is. The mask has
 /// a bit for every control character that is forbidden.
 pub(crate) fn unquote(text: &[u8], forbidden: u32) -> Unquoted {
+    unquote_with(text, forbidden, b'`')
+}
+
+/// Reads a string where only the quote `start` has escapes. A string in backquotes stays as it
+/// is with another one.
+pub(crate) fn unquote_with(text: &[u8], forbidden: u32, start: u8) -> Unquoted {
     let mut out = Output {
         text: Vec::new(),
         seen: 0,
@@ -178,7 +184,7 @@ pub(crate) fn unquote(text: &[u8], forbidden: u32) -> Unquoted {
     };
     let quote = at(text, 0);
     let end = match quote {
-        b'`' => unescape(text, &mut out),
+        quote if quote == start => unescape(text, start, &mut out),
         b'\'' | b'"' => {
             let end = skip_string(text).unwrap_or(text.len());
             for &byte in text.get(1..end).unwrap_or_default() {
@@ -202,14 +208,15 @@ pub(crate) fn unquote(text: &[u8], forbidden: u32) -> Unquoted {
     }
 }
 
-/// Reads a string in backquotes and returns the offset of its end.
-fn unescape(text: &[u8], out: &mut Output) -> usize {
+/// Reads a string with escapes and returns the offset of its end.
+fn unescape(text: &[u8], quote: u8, out: &mut Output) -> usize {
     let mut pos = 1usize;
     loop {
         let byte = at(text, pos);
         match byte {
             b'\\' => pos = escape(text, pos.wrapping_add(1), out),
-            0 | b'`' => return pos,
+            0 => return pos,
+            _ if byte == quote => return pos,
             _ => {
                 out.emit(byte);
                 pos = pos.wrapping_add(1);
@@ -361,6 +368,15 @@ mod tests {
         );
         assert_eq!(plain(b"`\\U7fffffff`").0, b"\xfd\xbf\xbf\xbf\xbf\xbf");
         assert_eq!(plain(b"`a\\"), (b"a\\".to_vec(), 3));
+    }
+
+    #[test]
+    fn unquoting_like_c() {
+        let plain = |text: &[u8]| unquote_with(text, 0, b'"').text;
+        assert_eq!(plain(b"\"a\\x41`\\\"b\""), b"aA`\"b");
+        assert_eq!(plain(b"\"a\\\""), b"a\"");
+        assert_eq!(plain(b"`a\\n`"), b"`a\\n`");
+        assert_eq!(plain(b"'a\\n'"), b"a\\n");
     }
 
     #[test]

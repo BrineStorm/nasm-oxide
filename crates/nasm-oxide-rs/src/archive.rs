@@ -15,8 +15,12 @@ fn number(value: usize) -> Result<u32, String> {
 
 /// The header of a member. The time and the owner are zero, so equal sources give equal files.
 fn put_header(out: &mut Vec<u8>, name: &str, mode: &str, size: usize) {
-    let header = format!("{name:<16}{:<12}{:<6}{:<6}{mode:<8}{size:<10}`\n", 0, 0, 0);
-    out.extend_from_slice(header.as_bytes());
+    // The field for the name has 16 bytes, so padding by characters is wrong.
+    let end = out.len().saturating_add(16);
+    out.extend_from_slice(name.as_bytes());
+    out.resize(end, b' ');
+    let rest = format!("{:<12}{:<6}{:<6}{mode:<8}{size:<10}`\n", 0, 0, 0);
+    out.extend_from_slice(rest.as_bytes());
 }
 
 fn pad(out: &mut Vec<u8>, align: usize, byte: u8) {
@@ -101,7 +105,7 @@ pub(crate) fn bsd(members: &[Member]) -> Result<Vec<u8>, String> {
         let size = length.saturating_add(data.len().next_multiple_of(8));
         put_header(out, &format!("#1/{length}"), mode, size);
         out.extend_from_slice(name.as_bytes());
-        pad(out, 8, 0);
+        out.resize(start.saturating_add(length), 0);
         out.extend_from_slice(data);
         pad(out, 8, 0);
     }
@@ -139,4 +143,60 @@ pub(crate) fn bsd(members: &[Member]) -> Result<Vec<u8>, String> {
     let mut out = whole(whole(0)?.len())?;
     out.extend_from_slice(&body);
     Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Member, bsd, gnu};
+
+    /// Reads the members back by their headers, like a linker does.
+    fn read(archive: &[u8]) -> Vec<(Vec<u8>, Vec<u8>)> {
+        let mut rest = archive.strip_prefix(b"!<arch>\n").unwrap();
+        let mut long = Vec::new();
+        let mut found = Vec::new();
+        while !rest.is_empty() {
+            let (header, tail) = rest.split_at(60);
+            assert_eq!(&header[58..], b"`\n");
+            let field = |from: usize, to: usize| header[from..to].trim_ascii_end().to_vec();
+            let number = |text: &[u8]| std::str::from_utf8(text).unwrap().parse::<usize>();
+            let name = field(0, 16);
+            let size = number(&field(48, 58)).unwrap();
+            let (data, tail) = tail.split_at(size);
+            rest = tail.get(size % 2..).unwrap_or_default();
+            if name == b"//" {
+                long = data.to_vec();
+            } else if let Some(length) = name.strip_prefix(b"#1/") {
+                let (name, data) = data.split_at(number(length).unwrap());
+                let end = name.iter().position(|&byte| byte == 0).unwrap();
+                found.push((name[..end].to_vec(), data.to_vec()));
+            } else if name.len() > 1 && name[0] == b'/' {
+                let name = &long[number(&name[1..]).unwrap()..];
+                let end = name.iter().position(|&byte| byte == b'/').unwrap();
+                found.push((name[..end].to_vec(), data.to_vec()));
+            } else {
+                found.push((name.strip_suffix(b"/").unwrap().to_vec(), data.to_vec()));
+            }
+        }
+        found
+    }
+
+    #[test]
+    fn names_of_all_lengths() {
+        let mut names: Vec<String> = (1..=40).map(|length| "n".repeat(length)).collect();
+        names.push("\u{434}\u{43e}\u{43c}.o".to_string());
+        let member = |name: &String| Member {
+            name: name.clone(),
+            data: name.as_bytes().repeat(8),
+        };
+        let members: Vec<Member> = names.iter().map(member).collect();
+        for archive in [gnu(&members), bsd(&members)] {
+            let found = read(&archive.unwrap());
+            // The first one is the index.
+            assert_eq!(found.len(), members.len() + 1);
+            for (found, member) in found[1..].iter().zip(&members) {
+                assert_eq!(found.0, member.name.as_bytes());
+                assert_eq!(found.1, member.data);
+            }
+        }
+    }
 }

@@ -166,6 +166,36 @@ const SOURCES: &[(&str, &str, &str)] = &[
          i 1, 2, 3\n",
     ),
     ("-E", "memory", "%rep 100000\nmov eax, ebx\n%endrep\n"),
+    // Work without new tokens.
+    ("-f bin", "steps", "times 1000000 db 'LONG'\n"),
+    ("-f bin", "steps", "%define f(x) x\ndb NEST\n"),
+    // Long names.
+    ("-f bin", "memory", "%rep 1000\n%push LONG\n%endrep\n"),
+    (
+        "-f bin",
+        "memory",
+        "%assign i 0\n%rep 1000\n%assign i i+1\n%macro LONG%[i] 0\n%endmacro\n%endrep\n",
+    ),
+    (
+        "-f bin",
+        "memory",
+        "%assign i 0\n%rep 1000\n%assign i i+1\n%define LONG%[i]\n%undef LONG%[i]\n%endrep\n",
+    ),
+    (
+        "-f elf32",
+        "memory",
+        "%pragma output lprefix LONG\n%assign i 0\n%rep 1000\n%assign i i+1\nname%[i]:\n%endrep\n",
+    ),
+    (
+        "-f elf64",
+        "memory",
+        "%assign i 0\n%rep 1000\n%assign i i+1\nsection LONG%[i]\n%endrep\n",
+    ),
+    (
+        "-f win64",
+        "memory",
+        "%assign i 0\n%rep 1000\n%assign i i+1\nsection LONG%[i]\n%endrep\n",
+    ),
 ];
 
 #[test]
@@ -182,9 +212,14 @@ fn sources() {
                 steps: 10 * STEPS,
                 ..budget
             },
-            _ => budget,
+            _ => Budget {
+                memory: 10 * MEMORY,
+                ..budget
+            },
         };
-        let (code, last) = assemble(options, source, &budget);
+        let text = source.replace("LONG", &"n".repeat(20_000));
+        let text = text.replace("NEST", &"f(".repeat(5000));
+        let (code, last) = assemble(options, &text, &budget);
         let expected = match *reason {
             "memory" => format!("the source needs more than {MEMORY} bytes of memory"),
             _ => format!("the source needs more than {STEPS} steps"),

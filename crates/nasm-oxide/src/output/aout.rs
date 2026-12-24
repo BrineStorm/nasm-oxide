@@ -495,17 +495,12 @@ impl Backend for Aout {
     fn output(&mut self, cx: &mut Core, data: &Legacy) -> Result<(), Halt> {
         let is_data = data.segto == self.data.index;
         if data.segto == self.bss.index {
-            let mut size = data.size as u32;
+            let size = data.bss_size() as u32;
             if !matches!(data.kind, LegacyKind::Reserve) {
                 cx.warn(
                     WARN_OTHER,
                     "attempt to initialize memory in the BSS section: ignored",
                 )?;
-                // Signed addresses have a negative size here, so they make the
-                // section shorter.
-                if matches!(data.kind, LegacyKind::Address { signed: true }) {
-                    size = size.wrapping_neg();
-                }
             }
             self.bss.len = self.bss.len.wrapping_add(size);
             return Ok(());
@@ -527,8 +522,10 @@ impl Backend for Aout {
                 );
                 cx.warn(WARN_ZEROING, msg)?;
                 let section = self.target(is_data);
-                cx.grow(&mut section.data, data.size)?;
-                section.len = section.len.wrapping_add(data.size as u32);
+                // The size has 32 bits here.
+                let size = data.size as u32;
+                cx.grow(&mut section.data, u64::from(size))?;
+                section.len = section.len.wrapping_add(size);
                 Ok(())
             }
             LegacyKind::Raw(bytes) => self.target(is_data).write(cx, bytes),

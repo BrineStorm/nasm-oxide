@@ -22,8 +22,9 @@ use crate::srcfile::{SrcFile, SrcLocation};
 use crate::stdscan::Scan;
 use crate::token::{EAF_FS, EAF_GS};
 use crate::x86::tables::Iflags;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::io;
+use std::sync::Arc;
 
 const STACK_SIZE: usize = 64 << 20;
 
@@ -125,6 +126,10 @@ pub(crate) struct Core<'h> {
     /// The contents of the output file while it is open.
     pub(crate) out: Option<Vec<u8>>,
     pub(crate) depend_list: Option<Vec<Vec<u8>>>,
+    /// The same names, to find the ones that repeat.
+    pub(crate) depend_seen: HashSet<Vec<u8>>,
+    /// The name and the contents of the last file of `INCBIN`.
+    pub(crate) incbin: Option<(Vec<u8>, Arc<[u8]>)>,
 }
 
 /// Year, month and day, then hour, minute and second.
@@ -214,6 +219,8 @@ fn session(args: &[Vec<u8>], host: &mut (dyn Host + Send), budget: &Budget) -> u
         global_offset_changed: 0,
         out: None,
         depend_list: None,
+        depend_seen: HashSet::new(),
+        incbin: None,
     };
     let code = match cx.main(args.get(1..).unwrap_or_default()) {
         Ok(()) => u8::from(cx.terminate_after_phase()),
@@ -337,6 +344,10 @@ impl Core<'_> {
                 self.preprocess_file(&inname)?;
             } else {
                 self.err.pass_start(true);
+                if self.cmd.depend_missing_ok {
+                    // The missing files may be generated later, so only the names count.
+                    self.cmd.include_path.clear();
+                }
                 self.pp_reset(&inname, PpMode::Deps)?;
                 while self.pp_getline()?.is_some() {}
                 self.pp_cleanup_pass()?;

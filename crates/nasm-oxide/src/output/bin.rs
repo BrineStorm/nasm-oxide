@@ -1280,6 +1280,7 @@ impl Backend for Bin {
         } else {
             let vstart = cx.seg_alloc();
             let start = cx.seg_alloc();
+            cx.meter.keep(name.len().saturating_mul(2));
             let number = self.add_section(name, start, vstart);
             if let Some(section) = self.sections.get_mut(number) {
                 if name == b".data" {

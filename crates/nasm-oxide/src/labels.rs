@@ -244,6 +244,9 @@ impl Core<'_> {
             kind,
             special: label.special.clone(),
         };
+        // The output formats have copies of the name. Its own length is counted already.
+        let added = symbol.name.len().saturating_sub(label.name.len());
+        self.meter.keep(added.saturating_mul(6));
         let place = label.offset;
         let hidden = matches!(label.kind, LabelType::Special | LabelType::Backend);
         be.symdef(self, &symbol)?;
@@ -298,6 +301,12 @@ impl Core<'_> {
     ) -> Result<bool, Halt> {
         let special = special.filter(|text| !text.is_empty());
         let (number, created) = self.labels.find_or_create(name, self.cmd.tasm);
+        if let Some(special) = special
+            && let Some(label) = self.labels.list.get(number)
+            && label.special.is_none()
+        {
+            self.meter.keep(special.len().saturating_mul(2));
+        }
         self.count_label(number, created);
         let Some(label) = self.labels.list.get_mut(number) else {
             return Ok(false);

@@ -102,6 +102,15 @@ impl Preproc {
     }
 }
 
+/// The text of the option `-d` as in the directive `%define`.
+fn define_text(text: &[u8]) -> Vec<u8> {
+    let mut text = text.to_vec();
+    if let Some(equals) = text.iter_mut().find(|byte| **byte == b'=') {
+        *equals = b' ';
+    }
+    text
+}
+
 impl Core<'_> {
     /// Opens the source for a pass.
     pub(crate) fn pp_reset(&mut self, file: &[u8], mode: PpMode) -> Result<(), Halt> {
@@ -178,8 +187,28 @@ impl Core<'_> {
         self.tk.clear();
     }
 
+    /// Remembers an option for the start of a pass. Its text is read at once, so this is the time
+    /// of the messages about it.
+    pub(crate) fn add_predef(&mut self, predef: Predef) -> Result<(), Halt> {
+        let list = match &predef {
+            Predef::Include(_) => None,
+            Predef::Define(text) => self.tokenize(&define_text(text))?,
+            Predef::Undefine(text) | Predef::Command(_, text) => self.tokenize(text)?,
+        };
+        self.tk.free_list(list);
+        self.pp.predef.push(predef);
+        Ok(())
+    }
+
     /// Makes directives of the options from the command line.
     fn inject_predefs(&mut self) -> Result<(), Halt> {
+        self.err.quiet = true;
+        let result = self.make_predefs();
+        self.err.quiet = false;
+        result
+    }
+
+    fn make_predefs(&mut self) -> Result<(), Halt> {
         self.pp.do_predef = false;
         let predefs = std::mem::take(&mut self.pp.predef);
         for predef in predefs.iter().rev() {
@@ -189,10 +218,7 @@ impl Core<'_> {
                     (Some("%include"), Some(name))
                 }
                 Predef::Define(text) => {
-                    let mut text = text.clone();
-                    if let Some(equals) = text.iter_mut().find(|byte| **byte == b'=') {
-                        *equals = b' ';
-                    }
+                    let text = define_text(text);
                     (Some("%define"), self.tokenize(&text)?)
                 }
                 Predef::Undefine(text) => (Some("%undef"), self.tokenize(text)?),
@@ -259,8 +285,15 @@ impl Core<'_> {
             return Ok(());
         }
         let (nolist, mstk) = (mmac.nolist, mmac.mstk);
+        let name = mmac.name.clone();
+        if let Some(open) = self.pp.defining {
+            let open = self.pp.mmac.get(open);
+            if open.is_some_and(|open| open.name.is_some()) {
+                return Err(self.panic("defining with name in expansion"));
+            }
+        }
         if self.pp.defining.is_some()
-            && let Some(name) = mmac.name.clone()
+            && let Some(name) = name
         {
             let msg = bfmt!(
                 "`%rep' without `%endrep' within expansion of macro `",

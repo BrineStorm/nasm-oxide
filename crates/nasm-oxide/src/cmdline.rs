@@ -387,15 +387,15 @@ impl Core<'_> {
             }
             TextOption::Pragma => {
                 let command = Predef::Command(Some("%pragma"), value.to_vec());
-                self.pp.predef.push(command);
+                self.add_predef(command)?;
             }
             TextOption::Bits => {
                 let command = Predef::Command(Some("BITS"), value.to_vec());
-                self.pp.predef.push(command);
+                self.add_predef(command)?;
             }
             TextOption::Before => {
                 let command = Predef::Command(None, value.to_vec());
-                self.pp.predef.push(command);
+                self.add_predef(command)?;
             }
             TextOption::Limit | TextOption::Debug | TextOption::Info => {}
         }
@@ -528,8 +528,8 @@ impl Core<'_> {
                 self.cmd.listname = Some(self.check_filename(old, param, "listing")?);
             }
             b'p' | b'P' => self.pp.predef.push(Predef::Include(param.to_vec())),
-            b'd' | b'D' => self.pp.predef.push(Predef::Define(param.to_vec())),
-            b'u' | b'U' => self.pp.predef.push(Predef::Undefine(param.to_vec())),
+            b'd' | b'D' => self.add_predef(Predef::Define(param.to_vec()))?,
+            b'u' | b'U' => self.add_predef(Predef::Undefine(param.to_vec()))?,
             b'L' => self.list.update_options(param, true),
             b'w' | b'W' => {
                 self.set_warning_status(param)?;

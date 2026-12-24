@@ -68,7 +68,11 @@ pub(super) struct Template {
 
 /// Macros by name in any case. The newest macro of a name is the last one.
 #[derive(Default)]
-pub(super) struct Table(HashMap<Box<[u8]>, Vec<usize>>);
+pub(super) struct Table {
+    chains: HashMap<Box<[u8]>, Vec<usize>>,
+    /// The bytes of the names, which stay when their macros are gone.
+    bytes: u64,
+}
 
 /// Calls a function with the name in lower case. Short names need no allocation.
 fn with_lower<T>(name: &[u8], call: impl FnOnce(&[u8]) -> T) -> T {
@@ -85,28 +89,42 @@ fn with_lower<T>(name: &[u8], call: impl FnOnce(&[u8]) -> T) -> T {
 
 impl Table {
     pub(super) fn get(&self, name: &[u8]) -> &[usize] {
-        with_lower(name, |name| self.0.get(name).map_or(&[][..], Vec::as_slice))
+        with_lower(name, |name| {
+            self.chains.get(name).map_or(&[][..], Vec::as_slice)
+        })
     }
 
     pub(super) fn get_mut(&mut self, name: &[u8]) -> Option<&mut Vec<usize>> {
-        with_lower(name, |name| self.0.get_mut(name))
+        with_lower(name, |name| self.chains.get_mut(name))
     }
 
-    pub(super) fn add(&mut self, name: &[u8], number: usize) {
-        with_lower(name, |name| match self.0.get_mut(name) {
-            Some(chain) => chain.push(number),
-            None => {
-                self.0.insert(name.into(), vec![number]);
+    /// Returns the memory of the name if it is new.
+    pub(super) fn add(&mut self, name: &[u8], number: usize) -> u64 {
+        with_lower(name, |name| match self.chains.get_mut(name) {
+            Some(chain) => {
+                chain.push(number);
+                0
             }
-        });
+            None => {
+                self.chains.insert(name.into(), vec![number]);
+                let bytes = (name.len() as u64).saturating_add(64);
+                self.bytes = self.bytes.saturating_add(bytes);
+                bytes
+            }
+        })
+    }
+
+    pub(super) fn memory(&self) -> u64 {
+        self.bytes
     }
 
     pub(super) fn chains(&mut self) -> impl Iterator<Item = &mut Vec<usize>> {
-        self.0.values_mut()
+        self.chains.values_mut()
     }
 
     pub(super) fn clear(&mut self) {
-        self.0.clear();
+        self.chains.clear();
+        self.bytes = 0;
     }
 }
 

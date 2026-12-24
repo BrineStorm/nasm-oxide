@@ -536,7 +536,7 @@ impl Macho {
         let section = section.and_then(|number| self.sections.get(number));
         let tree = section.map_or(&self.absolute, |section| &section.symbols);
         let offset = offset.cast_unsigned();
-        let found = tree.search(offset);
+        let found = tree.search(offset, &cx.meter);
         let found = found.filter(|(key, _)| !exact || *key == offset);
         if found.is_none() {
             let place = if section.is_none() { " absolute " } else { "" };
@@ -1142,12 +1142,12 @@ impl Backend for Macho {
         let mut in_file = 0;
         if symbol.segment == NO_SEG {
             kind |= N_ABS;
-            self.absolute.insert(value, number);
+            self.absolute.insert(value, number, &cx.meter);
         } else if let Some(place) = self.find(symbol.segment) {
             kind |= N_SECT;
             in_file = place.wrapping_add(1) as u8;
             if let Some(section) = self.sections.get_mut(place) {
-                section.symbols.insert(value, number);
+                section.symbols.insert(value, number, &cx.meter);
             }
         } else {
             self.externals.insert(symbol.segment, number);
@@ -1193,7 +1193,7 @@ impl Backend for Macho {
             dwarf.output(data.segto, section.flags, section.size);
         }
         if section.is_zerofill() {
-            section.size = section.size.wrapping_add(data.size);
+            section.size = section.size.wrapping_add(data.bss_size());
             if !matches!(data.kind, LegacyKind::Reserve) {
                 let msg = "attempt to initialize memory in BSS section: ignored";
                 cx.warn(WARN_OTHER, msg)?;

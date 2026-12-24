@@ -293,7 +293,10 @@ impl Eval<'_, '_> {
             return self.fail("SEG applied to something which is already a segment base");
         }
         let base = segment.wrapping_add(1);
-        let base = self.be.as_mut().map_or(base, |be| be.segbase(base));
+        let base = match self.be.as_mut() {
+            Some(be) => be.segbase(self.cx, base)?,
+            None => base,
+        };
         Ok(Some(if base == NO_SEG {
             unknown_expr()
         } else {

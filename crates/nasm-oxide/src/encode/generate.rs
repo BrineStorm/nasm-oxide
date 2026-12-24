@@ -167,7 +167,7 @@ impl Core<'_> {
         data.kind = OutKind::Segment;
         data.flags = OUT_UNSIGNED;
         data.toffset = 0;
-        data.tsegment = be.segbase(op.segment | 1);
+        data.tsegment = be.segbase(self, op.segment | 1)?;
         data.twrt = op.wrt;
         data.size = 2;
         self.out(be, data, &[])

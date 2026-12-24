@@ -217,6 +217,9 @@ pub(super) struct Found {
     pub(super) entry: Option<usize>,
 }
 
+/// The contents of a file, which a probe does not read.
+type Text = Option<Arc<[u8]>>;
+
 impl Core<'_> {
     /// Reads a file. Linux opens a directory like a file and finds nothing in it.
     pub(super) fn read_source(&mut self, name: &[u8]) -> io::Result<Arc<[u8]>> {
@@ -226,10 +229,28 @@ impl Core<'_> {
         }
     }
 
+    fn try_source(&mut self, name: &[u8], probe: bool) -> Option<Text> {
+        if probe {
+            return self.host.exists(name).then_some(None);
+        }
+        self.read_source(name).ok().map(Some)
+    }
+
+    /// The contents of a file that the output format needs.
+    pub(crate) fn pp_input(&mut self, file: &[u8]) -> Result<Option<Arc<[u8]>>, Halt> {
+        Ok(self.inc_fopen(file, false, 0)?.text)
+    }
+
     /// Looks for a file, also in the include path. Returns the contents, the path and whether
     /// the name itself is the path.
-    fn inc_fopen_search(&mut self, file: &[u8], exact: bool) -> Option<(Arc<[u8]>, Vec<u8>, bool)> {
-        if let Ok(text) = self.read_source(file) {
+    /// A probe does not read the file.
+    fn inc_fopen_search(
+        &mut self,
+        file: &[u8],
+        exact: bool,
+        probe: bool,
+    ) -> Option<(Text, Vec<u8>, bool)> {
+        if let Some(text) = self.try_source(file, probe) {
             return Some((text, file.to_vec(), true));
         }
         if exact {
@@ -240,7 +261,7 @@ impl Core<'_> {
         while let Some(dir) = self.cmd.include_path.get(number) {
             let is_empty = dir.is_empty();
             let path = catfile(dir, file, windows);
-            if let Ok(text) = self.read_source(&path) {
+            if let Some(text) = self.try_source(&path, probe) {
                 return Some((text, path, is_empty));
             }
             number = number.wrapping_add(1);
@@ -278,13 +299,11 @@ impl Core<'_> {
         let number = match entry {
             Some(number) => number,
             None => {
+                let probe = mode & INC_PROBE != 0;
                 if let Some((contents, name, exact)) =
-                    self.inc_fopen_search(file, mode & INC_EXACT != 0)
+                    self.inc_fopen_search(file, mode & INC_EXACT != 0, probe)
                 {
-                    // A probe does not open anything, so there is nothing to return.
-                    if mode & INC_PROBE == 0 {
-                        text = Some(contents);
-                    }
+                    text = contents;
                     path = Some(name);
                     if exact {
                         mode |= INC_EXACT;
@@ -384,8 +403,9 @@ impl Core<'_> {
 
     pub(super) fn add_dependency(&mut self, file: &[u8]) {
         if let Some(list) = &mut self.depend_list
-            && !list.iter().any(|name| name == file)
+            && self.depend_seen.insert(file.to_vec())
         {
+            self.meter.keep(file.len().saturating_mul(2));
             list.push(file.to_vec());
         }
     }

@@ -9,6 +9,17 @@ use std::sync::Arc;
 pub trait Host {
     /// The contents of a file.
     fn read(&mut self, path: &[u8]) -> io::Result<Arc<[u8]>>;
+    /// Whether a file or a directory is there and may be read.
+    fn exists(&mut self, path: &[u8]) -> bool {
+        match self.read(path) {
+            Ok(_) => true,
+            Err(error) => error.kind() == io::ErrorKind::IsADirectory,
+        }
+    }
+    /// The length of a file.
+    fn size(&mut self, path: &[u8]) -> io::Result<u64> {
+        self.read(path).map(|contents| contents.len() as u64)
+    }
     /// Creates an empty file, whose contents come later with [`Host::write`]. A host may keep the
     /// file open until then. A pipe needs that, because its reader stops when it is closed.
     fn open(&mut self, path: &[u8]) -> io::Result<()> {
@@ -99,6 +110,25 @@ impl Host for StdHost {
 
     fn read(&mut self, path: &[u8]) -> io::Result<Arc<[u8]>> {
         std::fs::read(native(path)).map(Arc::from)
+    }
+
+    fn exists(&mut self, path: &[u8]) -> bool {
+        let path = native(path);
+        // Opening a pipe would wait for its writer.
+        std::fs::metadata(&path).is_ok_and(|data| !data.is_file() || File::open(&path).is_ok())
+    }
+
+    fn size(&mut self, path: &[u8]) -> io::Result<u64> {
+        use std::io::{Seek, SeekFrom};
+        let path = native(path);
+        let data = std::fs::metadata(&path)?;
+        if data.is_file() {
+            Ok(data.len())
+        } else if data.is_dir() {
+            Err(io::ErrorKind::IsADirectory.into())
+        } else {
+            File::open(&path)?.seek(SeekFrom::End(0))
+        }
     }
 
     fn open(&mut self, path: &[u8]) -> io::Result<()> {

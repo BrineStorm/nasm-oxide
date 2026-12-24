@@ -3,7 +3,7 @@
 use super::smacro::MMAC_MASKS;
 use super::state::same_name;
 use super::tok::{List, TokId};
-use crate::bytes::{at, bfmt, from, strtoul};
+use crate::bytes::{at, bfmt, from, skip_spaces, strtoul, upto};
 use crate::error::Halt;
 use crate::generated::warnings::*;
 use crate::limits::{LIMIT_MACRO_LEVELS, LIMIT_MMACROS, LIMIT_PARAMS};
@@ -134,16 +134,32 @@ static CONDITION_CODES: [(&str, &str); 34] = [
     ("rcxz", ""), ("s", "ns"), ("z", "nz"), ("", ""),
 ];
 
+/// Reads a number like `%d` of the C library. Returns it with the rest of the text.
+fn scan_number(text: &[u8]) -> Option<(i64, &[u8])> {
+    let text = skip_spaces(text);
+    let sign = usize::from(matches!(at(text, 0), b'-' | b'+'));
+    let digits = from(text, sign);
+    let count = digits.iter().take_while(|c| c.is_ascii_digit()).count();
+    if count == 0 {
+        return None;
+    }
+    let mut value = 0i64;
+    for &digit in upto(digits, count) {
+        let digit = i64::from(digit.wrapping_sub(b'0'));
+        value = value.saturating_mul(10).saturating_add(digit);
+    }
+    if at(text, 0) == b'-' {
+        value = value.wrapping_neg();
+    }
+    // The library cuts off the upper half.
+    Some((i64::from(value as i32), from(digits, count)))
+}
+
 /// Reads `%d:%d` like the C library.
 fn parse_range(text: &[u8]) -> Option<(i64, i64)> {
-    let colon = text.iter().position(|&byte| byte == b':')?;
-    let number = |text: &[u8]| std::str::from_utf8(text).ok()?.parse::<i64>().ok();
-    let first = number(text.get(..colon)?)?;
-    let rest = from(text, colon.wrapping_add(1));
-    let sign = usize::from(matches!(at(rest, 0), b'-' | b'+'));
-    let digits = from(rest, sign).iter().take_while(|c| c.is_ascii_digit());
-    let end = sign.wrapping_add(digits.count());
-    Some((first, number(rest.get(..end)?)?))
+    let (first, rest) = scan_number(text)?;
+    let (last, _) = scan_number(rest.strip_prefix(b":")?)?;
+    Some((first, last))
 }
 
 impl Core<'_> {
@@ -232,7 +248,7 @@ impl Core<'_> {
         def: &mut MMacro,
         directive: &[u8],
     ) -> Result<List, Halt> {
-        let mut place = list;
+        let place = list;
         if self.tk.is(place, TOKEN_NUM) {
             let text = self.tk.text(place).to_vec();
             def.nparam_min = self.read_param_count(&text)?;
@@ -240,6 +256,17 @@ impl Core<'_> {
         } else {
             self.nonfatal(bfmt!("`", directive, "' expects a parameter count"))?;
         }
+        self.read_param_end(place, def, directive)
+    }
+
+    /// Reads what follows the first number, like `-2`, `-*` or `+`. Returns the last token.
+    pub(super) fn read_param_end(
+        &mut self,
+        list: List,
+        def: &mut MMacro,
+        directive: &[u8],
+    ) -> Result<List, Halt> {
+        let mut place = list;
         if self.tk.is(self.tk.next(place), i32::from(b'-')) {
             place = self.tk.next(self.tk.next(place));
             if self.tk.is(place, i32::from(b'*')) {
@@ -754,6 +781,11 @@ impl Core<'_> {
         text: &[u8],
         tail: TokId,
     ) -> Result<TokId, Halt> {
+        let Some((first, last)) = parse_range(text) else {
+            let msg =
+                "assertion parsed == 2 failed in expand_mmac_params_range at asm/preproc.c:5731";
+            return Err(self.panic(msg));
+        };
         let Some(mmac) = self.pp.mmac.get(number) else {
             return Ok(tail);
         };
@@ -767,14 +799,7 @@ impl Core<'_> {
             let value = usize::try_from(value).ok()?;
             (value >= 1 && value <= mmac.nparam).then_some(value)
         };
-        let range = parse_range(text);
-        let range = range.and_then(|(first, last)| {
-            if first == 0 || last == 0 {
-                return None;
-            }
-            Some((position(first)?, position(last)?))
-        });
-        let Some((mut first, last)) = range else {
+        let Some((mut first, last)) = position(first).zip(position(last)) else {
             self.nonfatal(bfmt!("`%{", text, "}': macro parameters out of range"))?;
             return Ok(tail);
         };
@@ -957,7 +982,10 @@ mod tests {
     fn ranges() {
         assert_eq!(parse_range(b"1:3"), Some((1, 3)));
         assert_eq!(parse_range(b"-1:-3"), Some((-1, -3)));
+        assert_eq!(parse_range(b" 1: +3x"), Some((1, 3)));
+        assert_eq!(parse_range(b"4294967297:2"), Some((1, 2)));
         assert_eq!(parse_range(b"1:"), None);
+        assert_eq!(parse_range(b"1 :3"), None);
     }
 
     #[test]

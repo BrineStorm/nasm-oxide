@@ -58,7 +58,12 @@ impl Core<'_> {
             _ => match self.output_pragma(be, &pragma)? {
                 Some(result) => result,
                 // No debug format has pragmas.
-                None if name == b"debug" || name == self.debug.format.as_bytes() => {
+                None if name == b"debug"
+                    || name == self.debug.format.as_bytes()
+                    || name == b"elf"
+                        && self.cmd.ofmt.shortname == "elfx32"
+                        && self.debug.format == "stabs" =>
+                {
                     DirResult::Unknown
                 }
                 // Pragmas of other formats and of later releases are silently ignored.
@@ -82,6 +87,10 @@ impl Core<'_> {
                     " ",
                     pragma.opname
                 );
+                // The message appears twice for the output format.
+                if name == b"output" {
+                    self.nonfatal(&msg)?;
+                }
                 self.nonfatal(msg)
             }
         }

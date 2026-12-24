@@ -244,6 +244,7 @@ impl Ieee {
         let mut combine = Combine::Public;
         let number = self.segments.len();
         let index = cx.seg_alloc();
+        cx.meter.keep(text.len().saturating_mul(2));
         self.any_segments = true;
         while !rest.is_empty() {
             let word;
@@ -594,11 +595,11 @@ impl Backend for Ieee {
         Ok(())
     }
 
-    fn segbase(&mut self, segment: i32) -> i32 {
+    fn segbase(&mut self, _cx: &mut Core, segment: i32) -> Result<i32, Halt> {
         let number = self.segment_by_index.get(&segment.wrapping_sub(1));
         match number.and_then(|&number| self.segments.get(number)) {
-            Some(own) if own.align >= SEG_ABS => own.align,
-            _ => segment,
+            Some(own) if own.align >= SEG_ABS => Ok(own.align),
+            _ => Ok(segment),
         }
     }
 

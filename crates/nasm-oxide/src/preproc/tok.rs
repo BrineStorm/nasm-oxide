@@ -2,6 +2,7 @@
 
 use crate::bytes::from;
 use crate::token::*;
+use std::cell::Cell;
 use std::num::NonZeroU32;
 
 /// The number of a token in the arena.
@@ -78,8 +79,8 @@ pub(crate) struct Tokens {
     pub(crate) too_long: bool,
     /// The bytes of the long texts.
     long: u64,
-    /// The tokens made so far, in all passes.
-    work: u64,
+    /// The tokens made so far, in all passes, and a part of those that were only read.
+    work: Cell<u64>,
 }
 
 pub(crate) fn tok_smac_param(param: usize) -> i32 {
@@ -109,14 +110,21 @@ impl Tokens {
     }
 
     pub(crate) fn work(&self) -> u64 {
+        self.work.get()
+    }
+
+    /// Counts tokens that were only read, which is faster than to make them.
+    pub(crate) fn walk(&self, count: usize) {
         self.work
+            .set(self.work.get().saturating_add((count >> 3) as u64));
     }
 
     /// Counts a text that gets a place in the arena.
     fn count_text(&mut self, text: &Text) {
         let size = text.memory();
         self.long = self.long.saturating_add(size);
-        self.work = self.work.saturating_add(1).saturating_add(size >> 6);
+        let work = self.work.get().saturating_add(1);
+        self.work.set(work.saturating_add(size >> 6));
     }
 
     fn get(&self, token: impl Into<List>) -> &Token {
@@ -314,9 +322,12 @@ impl Tokens {
 
     pub(crate) fn last(&self, list: List) -> List {
         let mut last = list?;
+        let mut walked = 0usize;
         while let Some(next) = self.next(last) {
             last = next;
+            walked = walked.wrapping_add(1);
         }
+        self.walk(walked);
         Some(last)
     }
 

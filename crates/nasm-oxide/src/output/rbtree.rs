@@ -1,6 +1,8 @@
 //! A threaded left-leaning red-black tree with the shape that it has in the original. The shape
 //! decides which one of several symbols with the same address is found.
 
+use crate::budget::Meter;
+
 const BLACK: u8 = 1;
 /// The left link leads to the previous node.
 const PRED: u8 = 2;
@@ -53,10 +55,12 @@ impl RbTree {
     }
 
     /// The entry with the greatest key up to this one.
-    pub(super) fn search(&self, key: u64) -> Option<(u64, u32)> {
+    pub(super) fn search(&self, key: u64, meter: &Meter) -> Option<(u64, u32)> {
         let mut best = None;
         let mut tree = self.root;
+        let mut depth = 0usize;
         while let Some(node) = self.nodes.get(tree) {
+            depth = depth.wrapping_add(1);
             if node.key > key {
                 if node.flags & PRED != 0 {
                     break;
@@ -70,10 +74,12 @@ impl RbTree {
                 tree = node.right;
             }
         }
+        // The steps grow with the depth of the tree.
+        meter.step(depth >> 2);
         best
     }
 
-    pub(super) fn insert(&mut self, key: u64, value: u32) {
+    pub(super) fn insert(&mut self, key: u64, value: u32, meter: &Meter) {
         let number = self.nodes.len();
         let mut new = Node {
             key,
@@ -112,6 +118,7 @@ impl RbTree {
             tree = link;
         }
         self.nodes.push(new);
+        meter.step(path.len() >> 2);
 
         let mut child = number;
         while let Some((mut tree, go_left)) = path.pop() {
@@ -196,22 +203,24 @@ impl RbTree {
 #[cfg(test)]
 mod tests {
     use super::RbTree;
+    use crate::budget::Meter;
 
     #[test]
     fn finds_the_nearest_key() {
         for step in [1u64, 7, 61] {
+            let meter = Meter::default();
             let mut tree = RbTree::new();
-            assert_eq!(tree.search(5), None);
+            assert_eq!(tree.search(5, &meter), None);
             for i in 0..100u64 {
                 let key = i * step % 101;
-                tree.insert(key * 10 + 10, key as u32);
+                tree.insert(key * 10 + 10, key as u32, &meter);
             }
-            assert_eq!(tree.search(9), None);
+            assert_eq!(tree.search(9, &meter), None);
             for i in 0..100u64 {
                 let key = i * step % 101;
                 let found = Some((key * 10 + 10, key as u32));
-                assert_eq!(tree.search(key * 10 + 10), found);
-                assert_eq!(tree.search(key * 10 + 19), found);
+                assert_eq!(tree.search(key * 10 + 10, &meter), found);
+                assert_eq!(tree.search(key * 10 + 19, &meter), found);
             }
         }
     }

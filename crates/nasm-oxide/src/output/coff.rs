@@ -307,6 +307,7 @@ impl Coff {
         } else {
             cx.seg_alloc()
         };
+        cx.meter.keep(name.len().saturating_mul(4));
         let (name, strpos) = self.section_name(name);
         let number = self.sections.len();
         self.by_index.entry(index).or_insert(number);
@@ -388,6 +389,7 @@ impl Coff {
         }
 
         let is_associative = selection == SELECT_ASSOCIATIVE;
+        cx.meter.step(self.sections.len() >> 2);
         let mut found = None;
         for (number, section) in self.sections.iter().enumerate() {
             let same_comdat = section.comdat.as_deref() == comdat;
@@ -608,6 +610,7 @@ impl Coff {
                 .map_or(0, |&(symbol, _)| symbol));
         };
         let wanted = section.map_or(-1, |number| (number as i32).wrapping_add(1));
+        cx.meter.step(self.symbols.len() >> 2);
         let mut found = None;
         for (number, symbol) in (0u32..).zip(&self.symbols) {
             if symbol.section == wanted && symbol.value == offset as i32 {
@@ -1037,7 +1040,7 @@ impl Backend for Coff {
 
         let size = data.size as u32;
         let Some(contents) = &mut section.data else {
-            section.length = section.length.wrapping_add(size);
+            section.length = section.length.wrapping_add(data.bss_size() as u32);
             if !matches!(data.kind, LegacyKind::Reserve) {
                 let msg = bfmt!(
                     "attempt to initialize memory in BSS section `",
@@ -1056,7 +1059,8 @@ impl Backend for Coff {
                     "': zeroing"
                 );
                 cx.warn(WARN_ZEROING, msg)?;
-                cx.grow(contents, data.size)?;
+                // The size has 32 bits here.
+                cx.grow(contents, u64::from(size))?;
                 section.length = section.length.wrapping_add(size);
             }
             LegacyKind::Raw(bytes) => {
