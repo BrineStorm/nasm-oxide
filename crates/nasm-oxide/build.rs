@@ -11,6 +11,7 @@ use std::process::Command;
 
 fn main() {
     println!("cargo::rerun-if-changed=build.rs");
+    println!("cargo::rustc-check-cfg=cfg(limited)");
     if env::var_os("CARGO_FEATURE_PROGRAM").is_none() {
         return;
     }
@@ -43,7 +44,8 @@ fn build() -> Result<String, String> {
     dependency.push(&library);
     rustc(
         Command::new(rustc_path()?)
-            .args(["--crate-name=nasm", "--crate-type=bin", "--extern"])
+            .args(["--crate-name=nasm", "--crate-type=bin", "--cfg=limited"])
+            .arg("--extern")
             .arg(dependency)
             .args(["src/main.rs", "-o"])
             .arg(&program),

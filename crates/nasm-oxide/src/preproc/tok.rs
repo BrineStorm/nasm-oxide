@@ -40,6 +40,14 @@ impl Text {
         }
     }
 
+    /// The memory besides the token.
+    fn memory(&self) -> u64 {
+        match self {
+            Text::Short(..) => 0,
+            Text::Long(text) => text.len() as u64,
+        }
+    }
+
     fn get(&self) -> &[u8] {
         match self {
             Text::Short(len, text) => text.get(..usize::from(*len)).unwrap_or_default(),
@@ -68,6 +76,10 @@ pub(crate) struct Tokens {
     free: List,
     /// Set by a text that is longer than the limit.
     pub(crate) too_long: bool,
+    /// The bytes of the long texts.
+    long: u64,
+    /// The tokens made so far, in all passes.
+    work: u64,
 }
 
 pub(crate) fn tok_smac_param(param: usize) -> i32 {
@@ -88,6 +100,23 @@ impl Tokens {
     pub(crate) fn clear(&mut self) {
         self.all.clear();
         self.free = None;
+        self.long = 0;
+    }
+
+    pub(crate) fn memory(&self) -> u64 {
+        let tokens = self.all.len().saturating_mul(size_of::<Token>());
+        self.long.saturating_add(tokens as u64)
+    }
+
+    pub(crate) fn work(&self) -> u64 {
+        self.work
+    }
+
+    /// Counts a text that gets a place in the arena.
+    fn count_text(&mut self, text: &Text) {
+        let size = text.memory();
+        self.long = self.long.saturating_add(size);
+        self.work = self.work.saturating_add(1).saturating_add(size >> 6);
     }
 
     fn get(&self, token: impl Into<List>) -> &Token {
@@ -101,6 +130,7 @@ impl Tokens {
     }
 
     fn insert(&mut self, token: Token) -> TokId {
+        self.count_text(&token.text);
         if let Some(id) = self.free
             && let Some(place) = self.get_mut(id)
         {
@@ -162,11 +192,13 @@ impl Tokens {
             return None;
         }
         let next = place.next;
+        let size = place.text.memory();
         *place = Token {
             next: free,
             kind: FREE,
             ..NOTHING.clone()
         };
+        self.long = self.long.saturating_sub(size);
         self.free = Some(token);
         next
     }
@@ -209,8 +241,12 @@ impl Tokens {
 
     pub(crate) fn set_text(&mut self, token: TokId, text: &[u8]) {
         let text = self.make_text(text);
+        if self.get_mut(token).is_some() {
+            self.count_text(&text);
+        }
         if let Some(token) = self.get_mut(token) {
-            token.text = text;
+            let old = std::mem::replace(&mut token.text, text);
+            self.long = self.long.saturating_sub(old.memory());
         }
     }
 

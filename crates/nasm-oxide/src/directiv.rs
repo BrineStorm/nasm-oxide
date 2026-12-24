@@ -7,7 +7,7 @@ use crate::exprlib::{Expr, NO_SEG, is_really_simple, reloc_seg, reloc_value};
 use crate::generated::directives::{DIRECTIVES, Directive};
 use crate::generated::iflags::*;
 use crate::generated::registers::{R_FS, R_GS};
-use crate::generated::warnings::WARN_DIRECTIVE_GARBAGE_EOL;
+use crate::generated::warnings::{NUM_WARNINGS, WARN_DIRECTIVE_GARBAGE_EOL};
 use crate::labels::LabelType;
 use crate::output::{Backend, DirResult};
 use crate::quote::skip_string;
@@ -306,6 +306,7 @@ impl Core<'_> {
                 if at(value, 0) | 0x20 != b'p' {
                     self.set_warning_status(value)?;
                 } else if value.eq_ignore_ascii_case(b"push") {
+                    self.meter.add(NUM_WARNINGS as u64);
                     self.err.push_warnings();
                 } else if value.eq_ignore_ascii_case(b"pop") {
                     self.pop_warnings()?;

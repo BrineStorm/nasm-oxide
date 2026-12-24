@@ -162,7 +162,9 @@ impl Core<'_> {
         let mut name = name;
         let mut steps = 0usize;
         'restart: loop {
-            for &number in self.smac_chain(context, name).iter().rev() {
+            let chain = self.smac_chain(context, name);
+            self.meter.step(chain.len());
+            for &number in chain.iter().rev() {
                 let Some(smac) = self.pp.smac.get(number) else {
                     continue;
                 };
@@ -290,9 +292,8 @@ impl Core<'_> {
         };
         let number = match old {
             Some(number) => {
-                if let Some(old) = self.pp.smac.get_mut(number) {
-                    let expansion = std::mem::replace(old, smac).expansion;
-                    self.tk.free_list(expansion);
+                if let Some(old) = self.pp.smac.replace(number, smac) {
+                    self.tk.free_list(old.expansion);
                 }
                 number
             }
@@ -958,6 +959,7 @@ impl Core<'_> {
         let mut tline: List = None;
         let mut cond_comma = false;
         while let Some(token) = list {
+            self.check_tokens()?;
             let mut next = self.tk.next(token);
             let mut made = Some(token);
             match self.tk.kind(token) {
@@ -1023,6 +1025,7 @@ impl Core<'_> {
         let Some(mstart) = self.tk.next(*place) else {
             return Ok(false);
         };
+        self.meter.step(1);
         let deadman = &mut self.pp.smacro_deadman;
         deadman.total = deadman.total.wrapping_sub(1);
         deadman.levels = deadman.levels.wrapping_sub(1);
@@ -1061,6 +1064,7 @@ impl Core<'_> {
             None => self.tk.text(mstart),
         };
         let chain = self.smac_chain(context, mname);
+        self.meter.step(chain.len());
         let named = |number: usize| {
             let smac = self.pp.smac.get(number)?;
             same_name(&smac.name, mname, smac.casesense).then_some(smac)
@@ -1122,6 +1126,7 @@ impl Core<'_> {
         let mut params = Vec::new();
         if nparam != 0 {
             let specs = Rc::clone(&smac.params);
+            self.meter.step(specs.len());
             // A macro of the same name without parameters fits any call. Its call has
             // parameters all the same.
             (params, end) = self.parse_smacro_args(end, nparam, &specs);

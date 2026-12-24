@@ -179,6 +179,14 @@ impl Label {
 }
 
 impl Core<'_> {
+    /// Counts the memory of a new label. The backends have the name too.
+    fn count_label(&mut self, number: usize, created: bool) {
+        if created && let Some(label) = self.labels.list.get(number) {
+            self.meter.keep(label.name.len().saturating_mul(4));
+            self.meter.keep(400);
+        }
+    }
+
     /// The type, the segment and the offset of a defined label.
     pub(crate) fn lookup_label(&mut self, name: &[u8]) -> Option<(LabelType, i32, i64)> {
         let number = self.labels.find(name, self.cmd.tasm)?;
@@ -289,7 +297,8 @@ impl Core<'_> {
         special: Option<&[u8]>,
     ) -> Result<bool, Halt> {
         let special = special.filter(|text| !text.is_empty());
-        let (number, _) = self.labels.find_or_create(name, self.cmd.tasm);
+        let (number, created) = self.labels.find_or_create(name, self.cmd.tasm);
+        self.count_label(number, created);
         let Some(label) = self.labels.list.get_mut(number) else {
             return Ok(false);
         };
@@ -362,6 +371,7 @@ impl Core<'_> {
         let lpass = self.pass_count().wrapping_add(1);
         let tasm = self.cmd.tasm;
         let (number, created) = self.labels.find_or_create(name, tasm);
+        self.count_label(number, created);
         let Labels { mangle, list, .. } = &mut self.labels;
         let Some(label) = list.get_mut(number) else {
             return Ok(());

@@ -170,6 +170,8 @@ impl Core<'_> {
     pub(super) fn free_rep(&mut self, number: usize) {
         if let Some(rep) = self.pp.mmac.get_mut(number) {
             let rep = std::mem::take(rep);
+            let lines = rep.expansion.len();
+            self.pp.lines = self.pp.lines.saturating_sub(lines);
             for line in rep.expansion {
                 self.tk.free_list(line.first);
             }
@@ -182,6 +184,8 @@ impl Core<'_> {
         let (Some(body), Some(istk)) = (self.pp.mmac.get(number), self.pp.istk.last_mut()) else {
             return;
         };
+        self.pp.lines = self.pp.lines.saturating_add(body.expansion.len());
+        self.meter.step(body.expansion.len());
         for line in body.expansion.iter().rev() {
             istk.expansion.push(Line {
                 first: self.tk.dup_list(line.first),
@@ -418,6 +422,7 @@ impl Core<'_> {
             return Ok(None);
         }
         let name = self.tk.text(token);
+        self.meter.step(self.mmacro_chain(name).len());
         let start = self.mmacro_chain(name).iter().rposition(|&number| {
             self.mmacro(number)
                 .is_some_and(|mmac| mmac.in_progress != 1 && mmac.named(name))
@@ -673,6 +678,7 @@ impl Core<'_> {
                         place,
                         ..Line::default()
                     });
+                    self.pp.lines = self.pp.lines.saturating_add(1);
                 }
             }
         }
@@ -774,6 +780,10 @@ impl Core<'_> {
         };
         let mut tail = tail;
         loop {
+            self.check_tokens()?;
+            let Some(mmac) = self.pp.mmac.get(number) else {
+                return Ok(tail);
+            };
             let (param, len) = mmac.param(mmac.rotated(first));
             tail = self.tk.dup_listn(param, len, tail);
             if first == last {
@@ -814,6 +824,7 @@ impl Core<'_> {
         let mut next = list;
         while let Some(token) = next {
             next = self.tk.cut(token);
+            self.check_tokens()?;
             let kind = self.tk.kind(token);
             // The new token, or nothing if the token goes away.
             let new: Option<(i32, Vec<u8>)> = match (kind, number) {

@@ -18,6 +18,11 @@ use crate::session::{Core, Location, Pass};
 use crate::x86::opflags::{COLON, IMMEDIATE};
 use crate::x86::tables::{I_NONE, Template};
 
+/// The memory for a relocation in a backend.
+const RELOC_COST: u64 = 48;
+/// The memory for a line in the debug information.
+const LINE_COST: u64 = 32;
+
 const ZERO_BUF_SIZE: usize = 65536;
 static ZERO_BUFFER: [u8; ZERO_BUF_SIZE] = [0; ZERO_BUF_SIZE];
 
@@ -305,6 +310,8 @@ impl Core<'_> {
         if data.size == 0 {
             return Ok(());
         }
+        self.meter.step(1);
+        self.check_budget()?;
         let real_size = data.size;
         let mut bytes = bytes;
         let value;
@@ -329,6 +336,7 @@ impl Core<'_> {
                     bytes = value.get(..size).unwrap_or(&value);
                     data.kind = OutKind::Raw;
                 } else {
+                    self.meter.add(RELOC_COST);
                     amax = u64::from(self.cmd.ofmt.maxbits >> 3);
                     let class = match (data.size, relative) {
                         (1, false) => WARN_RELOC_ABS_BYTE,
@@ -346,7 +354,10 @@ impl Core<'_> {
                     self.warn(class, msg)?;
                 }
             }
-            OutKind::Segment => amax = 2,
+            OutKind::Segment => {
+                self.meter.add(RELOC_COST);
+                amax = 2;
+            }
             OutKind::Raw | OutKind::Zero | OutKind::Reserve => {}
         }
 
@@ -356,6 +367,7 @@ impl Core<'_> {
             if let Some(file) = place.filename
                 && (place != self.debug.place || segment != self.debug.segment)
             {
+                self.meter.add(LINE_COST);
                 self.debug.place = place;
                 self.debug.segment = segment;
                 be.linenum(self, file, place.lineno, segment)?;
@@ -407,6 +419,8 @@ impl Core<'_> {
             let mut size = data.size;
             while data.kind == OutKind::Zero && size > CHUNK {
                 data.size = CHUNK;
+                self.meter.step(1);
+                self.check_budget()?;
                 be.output(self, &data.legacy(&ZERO_BUFFER))?;
                 size = size.wrapping_sub(CHUNK);
                 data.advance(CHUNK);
@@ -471,6 +485,8 @@ impl Core<'_> {
                 ExtValue::Group(group) if group.is_empty() => {}
                 ExtValue::Group(group) => {
                     for _ in 0..eop.dup {
+                        self.meter.step(1);
+                        self.check_budget()?;
                         self.out_eops(be, data, group)?;
                     }
                 }
@@ -549,6 +565,8 @@ impl Core<'_> {
         let part = usize::try_from(base).ok();
         let part = part.and_then(|base| contents.get(base..)?.get(..size));
         for number in 0..times {
+            self.meter.step(1);
+            self.check_budget()?;
             data.insoffs = 0;
             data.inslen = 0;
             self.list.uplevel(ListType::Incbin, len);
@@ -747,6 +765,8 @@ impl Core<'_> {
         let mut times = insn.times;
         let mut first = true;
         while times > 0 {
+            self.meter.step(insn.eops.len().saturating_add(1));
+            self.check_budget()?;
             let mut copy = insn.clone();
             copy.loc = self.location;
             copy.times = times;

@@ -656,6 +656,7 @@ impl Core<'_> {
 
         let mut result: List = None;
         for (index, chunk) in args.chunks_exact_mut(group).enumerate() {
+            self.check_tokens()?;
             if index != 0 {
                 result = Some(self.tk.new_char(result, b','));
             }

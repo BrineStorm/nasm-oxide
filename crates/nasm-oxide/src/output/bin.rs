@@ -871,6 +871,15 @@ impl Bin {
         Ok(())
     }
 
+    /// The records are text with more than two characters for a byte.
+    fn count_records(&self, cx: &mut Core) -> Result<(), Halt> {
+        for section in self.written() {
+            cx.meter
+                .add((section.contents.len() as u64).saturating_mul(3));
+        }
+        cx.check_budget()
+    }
+
     fn write_ith(&self, out: &mut Vec<u8>) {
         let mut current = 0;
         for section in self.written() {
@@ -1331,12 +1340,18 @@ impl Backend for Bin {
         let result = match self.kind {
             BinKind::Bin => self.write_bin(cx, &mut out),
             BinKind::Ith => {
-                self.write_ith(&mut out);
-                Ok(())
+                let result = self.count_records(cx);
+                if result.is_ok() {
+                    self.write_ith(&mut out);
+                }
+                result
             }
             BinKind::Srec => {
-                self.write_srec(&mut out);
-                Ok(())
+                let result = self.count_records(cx);
+                if result.is_ok() {
+                    self.write_srec(&mut out);
+                }
+                result
             }
         };
         cx.out = Some(out);

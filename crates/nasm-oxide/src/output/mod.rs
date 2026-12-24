@@ -414,6 +414,8 @@ pub(crate) fn dfmt_list() -> String {
 impl Core<'_> {
     /// Makes room in a buffer that the source can make as large as it wants.
     fn reserve(&mut self, buffer: &mut Vec<u8>, size: u64) -> Result<usize, Halt> {
+        self.meter.add(size);
+        self.check_budget()?;
         let size = usize::try_from(size).ok();
         match size.filter(|&size| buffer.try_reserve(size).is_ok()) {
             Some(size) => Ok(buffer.len().wrapping_add(size)),

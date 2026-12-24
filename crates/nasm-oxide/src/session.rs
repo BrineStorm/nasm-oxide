@@ -1,5 +1,6 @@
 //! One run of the assembler, from the command line to the output file.
 
+use crate::budget::{Budget, Meter};
 use crate::bytes::bfmt;
 use crate::cmdline::CmdLine;
 use crate::directiv::cpu_level;
@@ -99,6 +100,7 @@ pub(crate) struct Core<'h> {
     pub(crate) labels: Labels,
     pub(crate) pp: Preproc,
     pub(crate) tk: Tokens,
+    pub(crate) meter: Meter,
     pub(crate) limits: Limits,
     pub(crate) cmdline_limits: Limits,
     pub(crate) pass: Pass,
@@ -157,17 +159,22 @@ fn date_and_time(time: i64) -> ([i64; 3], [i64; 3]) {
 }
 
 /// Runs the assembler like the program `nasm` and returns its exit code. The first argument is
-/// the name of the program.
+/// the name of the program. The memory and the time have the limits of [`Budget::default`].
 pub fn run(args: &[Vec<u8>], host: &mut (dyn Host + Send)) -> u8 {
+    run_with(args, host, &Budget::default())
+}
+
+/// The same as [`run`] with other limits.
+pub fn run_with(args: &[Vec<u8>], host: &mut (dyn Host + Send), budget: &Budget) -> u8 {
     std::thread::scope(|scope| {
         std::thread::Builder::new()
             .stack_size(STACK_SIZE)
-            .spawn_scoped(scope, || session(args, host))
+            .spawn_scoped(scope, || session(args, host, budget))
             .map_or(EXIT_PANIC, |thread| thread.join().unwrap_or(EXIT_PANIC))
     })
 }
 
-fn session(args: &[Vec<u8>], host: &mut (dyn Host + Send)) -> u8 {
+fn session(args: &[Vec<u8>], host: &mut (dyn Host + Send), budget: &Budget) -> u8 {
     let cpu = cpu_level(IF_DEFAULT);
     let progname = args.first().filter(|name| !name.is_empty());
     let mut cx = Core {
@@ -188,6 +195,7 @@ fn session(args: &[Vec<u8>], host: &mut (dyn Host + Send)) -> u8 {
         labels: Labels::default(),
         pp: Preproc::default(),
         tk: Tokens::default(),
+        meter: Meter::new(*budget),
         limits: default_limits(),
         cmdline_limits: [0; LIMIT_MAX],
         pass: Pass::Init,
@@ -227,6 +235,7 @@ impl Core<'_> {
     pub(crate) fn seg_alloc(&mut self) -> i32 {
         let segment = self.next_seg;
         self.next_seg = segment.wrapping_add(2);
+        self.meter.keep(1024);
         segment
     }
 
@@ -457,6 +466,7 @@ impl Core<'_> {
                 text.extend_from_slice(&line);
                 text.push(b'\n');
             }
+            self.meter.add(text.len() as u64);
             match &mut self.out {
                 Some(out) => out.extend(text),
                 None => self.host.stdout(&text),

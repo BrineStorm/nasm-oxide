@@ -22,6 +22,9 @@ use crate::session::Core;
 use crate::stdscan::{TokenVal, token_hash};
 use crate::token::*;
 
+/// The memory for an entry of the stack of `%push`.
+const CONTEXT_COST: u64 = 200;
+
 const COMMA: i32 = b',' as i32;
 
 /// How deep files can include each other.
@@ -296,6 +299,7 @@ impl Core<'_> {
             } else {
                 unquote(self.tk.text(place), BADCTL).text
             };
+            self.meter.keep(file.len());
             self.src.set(lineno, c_str(&file));
         } else {
             self.src.set_linnum(lineno);
@@ -603,6 +607,7 @@ impl Core<'_> {
         if include.nolist == 0 {
             self.list.uplevel(ListType::Include, 0);
         }
+        self.meter.add(include.memory());
         self.pp.istk.push(include);
         Ok(())
     }
@@ -654,6 +659,7 @@ impl Core<'_> {
         if op == Op::Push {
             let number = self.pp.unique;
             self.pp.unique = number.wrapping_add(1);
+            self.meter.add(CONTEXT_COST);
             self.pp.contexts.push(Context {
                 name,
                 number,
@@ -680,6 +686,7 @@ impl Core<'_> {
             }
         }
         if let Some(context) = self.pp.contexts.pop() {
+            self.meter.release(CONTEXT_COST);
             self.free_context(context);
         }
         Ok(())

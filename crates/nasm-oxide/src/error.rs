@@ -210,6 +210,8 @@ impl ErrState {
 impl Core<'_> {
     /// Prints to where the messages go.
     pub(crate) fn put_error(&mut self, text: &[u8]) {
+        // The host may collect the messages.
+        self.meter.keep(text.len());
         match self.err.file {
             ErrFile::Stderr => self.host.stderr(text),
             ErrFile::Stdout => self.host.stdout(text),
@@ -418,6 +420,10 @@ impl Core<'_> {
         if true_type >= ERR_CRITICAL {
             return Err(self.critical(severity, msg));
         }
+        if true_type < ERR_FATAL {
+            self.meter.step(20);
+            self.check_budget()?;
+        }
         if self.is_suppressed(severity) {
             return Ok(());
         }
@@ -429,7 +435,10 @@ impl Core<'_> {
             errno,
         };
         match self.err.holds.last_mut() {
-            Some(hold) if true_type <= ERR_NONFATAL => hold.push(text),
+            Some(hold) if true_type <= ERR_NONFATAL => {
+                self.meter.add((text.msg.len() as u64).saturating_add(100));
+                hold.push(text);
+            }
             _ => self.issue_error(text)?,
         }
         // The listing appears in the last pass only, so this check comes after the message.
@@ -514,7 +523,10 @@ impl Core<'_> {
                 suffix
             );
             match &mut self.err.warn_list {
-                Some(list) if buffer => list.push(line),
+                Some(list) if buffer => {
+                    self.meter.add((line.len() as u64).saturating_add(24));
+                    list.push(line);
+                }
                 _ => {
                     buffer = false;
                     // The first error prints the warnings that waited for it.

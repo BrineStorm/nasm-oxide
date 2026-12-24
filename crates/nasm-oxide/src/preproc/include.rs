@@ -93,6 +93,14 @@ impl Include {
         }
     }
 
+    /// The memory of the text and of the entry.
+    pub(super) fn memory(&self) -> u64 {
+        match &self.source {
+            Source::File { text, .. } => (text.len() as u64).saturating_add(512),
+            Source::Stdmac => 512,
+        }
+    }
+
     /// Reads up to the end of a line. A backslash before it joins the next line.
     pub(super) fn line(&mut self) -> Option<Vec<u8>> {
         let Source::File { text, offset } = &mut self.source else {
@@ -331,6 +339,10 @@ impl Core<'_> {
     /// Remembers the result of a search under the name and the canonical path.
     fn add_file(&mut self, file: &[u8], path: Option<Vec<u8>>, exact: bool) -> usize {
         let canonical = path.as_ref().map(|path| self.host.canonical(path));
+        let length = canonical.as_ref().map_or(0, Vec::len);
+        self.meter
+            .keep(file.len().saturating_add(length.saturating_mul(4)));
+        self.meter.keep(512);
         let files = &mut self.pp.files;
         let number = files.all.len();
         files.all.push(FileEntry {
@@ -419,6 +431,7 @@ impl Core<'_> {
         if hidden == 0 {
             include.place = self.src.place();
         }
+        self.meter.add(include.memory());
         self.pp.istk.push(include);
     }
 
@@ -436,7 +449,9 @@ impl Core<'_> {
         }
         let (nolist, noline) = (include.nolist, include.noline);
         if let Some(include) = self.pp.istk.pop() {
+            self.meter.release(include.memory());
             for line in include.expansion {
+                self.pp.lines = self.pp.lines.saturating_sub(1);
                 self.tk.free_list(line.first);
             }
         }

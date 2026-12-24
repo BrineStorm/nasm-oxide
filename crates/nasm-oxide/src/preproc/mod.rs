@@ -85,12 +85,28 @@ pub(crate) struct Preproc {
     suppressed: bool,
     deps: bool,
     stack: Stack,
+    /// The lines of macros, both defined and waiting.
+    lines: usize,
+}
+
+impl Preproc {
+    pub(crate) fn memory(&self) -> u64 {
+        let conds = self.istk.last().map_or(0, |istk| istk.conds.len());
+        let lines = self.lines.saturating_mul(size_of::<Line>());
+        let mmacros = self
+            .mmac
+            .len()
+            .saturating_mul(size_of::<MMacro>().saturating_add(200));
+        let sum = conds.saturating_add(lines).saturating_add(mmacros) as u64;
+        sum.saturating_add(self.smac.memory())
+    }
 }
 
 impl Core<'_> {
     /// Opens the source for a pass.
     pub(crate) fn pp_reset(&mut self, file: &[u8], mode: PpMode) -> Result<(), Halt> {
         self.pp_free();
+        self.meter.pass_start();
         self.pp.defining = None;
         self.pp.nested_mac_count = 0;
         self.pp.nested_rep_count = 0;
@@ -113,6 +129,7 @@ impl Core<'_> {
         self.src.set(0, file);
         let mut include = Include::new(Source::File { text, offset: 0 }, self.src.place());
         include.lineinc = 1;
+        self.meter.add(include.memory());
         self.pp.istk.push(include);
         self.add_dependency(file);
         if self.cmd.trivial {
@@ -157,6 +174,7 @@ impl Core<'_> {
         self.pp.mmac.clear();
         self.pp.mmac_free.clear();
         self.pp.packages.clear();
+        self.pp.lines = 0;
         self.tk.clear();
     }
 
@@ -192,6 +210,7 @@ impl Core<'_> {
                     None => Some(white),
                 };
             }
+            self.pp.lines = self.pp.lines.saturating_add(1);
             if let Some(istk) = self.pp.istk.last_mut() {
                 istk.expansion.push(Line {
                     first,
@@ -294,6 +313,8 @@ impl Core<'_> {
     /// nothing at the end of the source.
     fn pp_tokline(&mut self) -> Result<Option<List>, Halt> {
         loop {
+            self.meter.step(1);
+            self.check_budget()?;
             let Some(istk) = self.pp.istk.last_mut() else {
                 return Ok(None);
             };
@@ -308,6 +329,7 @@ impl Core<'_> {
             let mut suppressed = false;
             let mut list;
             if let Some(line) = istk.expansion.pop() {
+                self.pp.lines = self.pp.lines.saturating_sub(1);
                 istk.place = line.place;
                 suppressed = line.suppressed;
                 list = line.first;
@@ -320,6 +342,7 @@ impl Core<'_> {
                     self.list.line(ListType::Macro, line.place.lineno, &text);
                 }
             } else if let Some(text) = self.read_line()? {
+                self.meter.step(text.len() >> 4);
                 list = self.tokenize(&text)?;
             } else {
                 let waiting = self.pp.istk.last();
@@ -368,6 +391,7 @@ impl Core<'_> {
             token = self.tk.next(token);
         }
         if let Some(mmac) = self.pp.mmac.get_mut(number) {
+            self.pp.lines = self.pp.lines.saturating_add(1);
             mmac.capture_label |= label && mmac.name.is_some();
             mmac.expansion.push(Line {
                 first: list,

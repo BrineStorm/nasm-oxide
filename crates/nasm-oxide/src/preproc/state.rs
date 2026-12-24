@@ -49,6 +49,14 @@ pub(super) struct SMacro {
     pub(super) alias: bool,
 }
 
+impl SMacro {
+    /// The memory for the name, which a table has as well, and for the parameters.
+    fn extra(&self) -> u64 {
+        let params = self.params.len().saturating_mul(size_of::<SmacParam>());
+        self.name.len().saturating_mul(2).saturating_add(params) as u64
+    }
+}
+
 /// What a definition has besides the name and the expansion.
 #[derive(Clone, Default)]
 pub(super) struct Template {
@@ -107,6 +115,8 @@ impl Table {
 pub(super) struct SMacros {
     all: Vec<SMacro>,
     free: Vec<usize>,
+    /// The bytes of the names and of the parameters.
+    extra: u64,
 }
 
 impl SMacros {
@@ -118,7 +128,25 @@ impl SMacros {
         self.all.get_mut(number)
     }
 
+    pub(super) fn memory(&self) -> u64 {
+        // A macro has an entry in a table too.
+        let macros = self
+            .all
+            .len()
+            .saturating_mul(size_of::<SMacro>().saturating_add(100));
+        self.extra.saturating_add(macros as u64)
+    }
+
+    /// Puts another macro in the place of an older one, which is the result.
+    pub(super) fn replace(&mut self, number: usize, smac: SMacro) -> Option<SMacro> {
+        let size = smac.extra();
+        let old = std::mem::replace(self.all.get_mut(number)?, smac);
+        self.extra = self.extra.saturating_sub(old.extra()).saturating_add(size);
+        Some(old)
+    }
+
     pub(super) fn add(&mut self, smac: SMacro) -> usize {
+        self.extra = self.extra.saturating_add(smac.extra());
         if let Some(number) = self.free.pop()
             && let Some(place) = self.all.get_mut(number)
         {
@@ -132,6 +160,7 @@ impl SMacros {
     pub(super) fn remove(&mut self, tk: &mut Tokens, number: usize) {
         if let Some(smac) = self.all.get_mut(number) {
             tk.free_list(smac.expansion);
+            self.extra = self.extra.saturating_sub(smac.extra());
             *smac = SMacro::default();
             self.free.push(number);
         }
@@ -144,6 +173,7 @@ impl SMacros {
     pub(super) fn clear(&mut self) {
         self.all.clear();
         self.free.clear();
+        self.extra = 0;
     }
 }
 

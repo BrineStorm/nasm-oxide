@@ -64,6 +64,10 @@ fn err_fill_char(severity: u32) -> char {
 }
 
 impl Listing {
+    pub(crate) fn memory(&self) -> u64 {
+        self.file.as_ref().map_or(0, |(_, text)| text.len() as u64)
+    }
+
     /// Whether the listing is being written and has an option.
     pub(crate) fn option(&self, option: u8) -> bool {
         self.active & option_mask(option) != 0
@@ -321,6 +325,7 @@ impl Core<'_> {
         if self.list.file.is_none() {
             return;
         }
+        self.meter.add((text.len() as u64).saturating_add(32));
         self.list.errors.push((severity, text));
         if severity & ERR_MASK >= ERR_FATAL {
             self.list.emit();

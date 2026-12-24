@@ -13,6 +13,7 @@
 )]
 
 mod assemble;
+mod budget;
 mod bytes;
 mod cmdline;
 mod ctype;
@@ -43,8 +44,9 @@ mod strfunc;
 mod token;
 mod x86;
 
+pub use budget::Budget;
 pub use host::{Host, StdHost, os_bytes};
-pub use session::run;
+pub use session::{run, run_with};
 
 /// The release of NASM that this port follows.
 pub const NASM_VERSION: &str = "3.02";
