@@ -1020,6 +1020,12 @@ impl Core<'_> {
                 let decorator = first_term(&value).1;
                 // There may be no operand before.
                 let Some(previous) = opnum.checked_sub(1) else {
+                    if !matches!(
+                        i32::try_from(decorator).unwrap_or(0),
+                        BRC_SAE | BRC_RN | BRC_RU | BRC_RD | BRC_RZ
+                    ) {
+                        self.nonfatal("invalid decorator")?;
+                    }
                     insn.evex_rm = decorator;
                     return Ok(Ok(opnum));
                 };

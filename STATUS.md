@@ -15,6 +15,9 @@ The test `messages` compares the messages of the port with those of the original
 `crates/nasm-oxide/tests/messages`. The test `cases` does the same for more than 9000 small sources in
 `crates/nasm-oxide/tests/cases`, with their listing and output.
 
+The assembly of dav1d, x264, FFmpeg, libjpeg-turbo, AWS-LC, ISA-L, ipsec-mb, OpenH264, SVT-AV1 and libvpx was compared
+once with NASM 3.02 for Windows. For `win64` and `elf64` the objects are the same, without AWS-LC for `elf64`.
+
 The workflow `Original` builds NASM 3.02, runs the same tests with it, checks the expected messages
 and assembles the 39 files of rav1e for `elf64`, `win64` and `macho64`. `tests/rav1e.sha256` has the
 sums of the preprocessed files and the objects, `tests/rav1e-debug.sha256` those of the objects with
@@ -51,4 +54,5 @@ replacement builds an optimized program on its own, whatever the profile. The pr
 
 - The macros with the local date and time use UTC, because the standard library does not know the time zone
 - `ndisasm -e` with input from a pipe and `%pragma dbg maxdump` work like in the Linux build of the original on every system
+- Groups of data in parentheses can be nested 8192 deep
 - The message about `%clear` inside of several running macros may name another one of them
