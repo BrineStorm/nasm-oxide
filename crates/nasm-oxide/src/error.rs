@@ -245,6 +245,18 @@ impl ErrState {
         true
     }
 
+    /// The message about a response file that cannot be read, which has no place.
+    pub(crate) fn response_file(&self, msg: Vec<u8>) -> Vec<u8> {
+        if self.format != ErrFormat::Json {
+            return msg;
+        }
+        let place = Place {
+            filename: None,
+            lineno: 0,
+        };
+        json(&place, ERR_FATAL, &msg, "")
+    }
+
     fn line(&self, lineno: i32) -> Vec<u8> {
         match (lineno, self.format) {
             (0, _) => Vec::new(),
@@ -567,7 +579,9 @@ impl Core<'_> {
             }
         }
         let skip = self.skip_this_pass(severity);
-        if !skip && true_type == ERR_NONFATAL && !buffer {
+        // A line about a macro belongs to the error before it.
+        let counts = severity & ERR_PP_LISTMACRO == 0;
+        if !skip && true_type == ERR_NONFATAL && !buffer && counts {
             let most = self.err.max_errors;
             if most != 0 && self.err.errors >= most {
                 return Err(self.fatal(format!("more than {most} errors")));

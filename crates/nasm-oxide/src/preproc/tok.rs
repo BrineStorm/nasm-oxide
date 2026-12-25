@@ -306,10 +306,6 @@ impl Tokens {
         list
     }
 
-    pub(crate) fn text_match(&self, a: TokId, b: TokId) -> bool {
-        self.text(a) == self.text(b)
-    }
-
     pub(crate) fn reverse(&mut self, mut list: List) -> List {
         let mut prev = None;
         while let Some(token) = list {
@@ -397,14 +393,5 @@ impl Tokens {
             to.kind = kind;
             to.text = text;
         }
-    }
-
-    pub(crate) fn len(&self, mut list: List) -> usize {
-        let mut count = 0usize;
-        while list.is_some() {
-            count = count.wrapping_add(1);
-            list = self.next(list);
-        }
-        count
     }
 }

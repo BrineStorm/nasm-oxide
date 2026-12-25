@@ -25,7 +25,6 @@ pub(crate) const TOKEN_MINUS: i32 = b'-' as i32;
 pub(crate) const TOKEN_COMMA: i32 = b',' as i32;
 pub(crate) const TOKEN_LBRACE: i32 = b'{' as i32;
 pub(crate) const TOKEN_RBRACE: i32 = b'}' as i32;
-pub(crate) const TOKEN_LBRACKET: i32 = b'[' as i32;
 pub(crate) const TOKEN_RBRACKET: i32 = b']' as i32;
 pub(crate) const TOKEN_QMARK: i32 = b'?' as i32;
 pub(crate) const TOKEN_EQ: i32 = b'=' as i32;
@@ -135,7 +134,6 @@ pub(crate) const R_NONE: i32 = -1;
 // Prefixes of instructions.
 
 pub(crate) const P_NONE: i32 = 0;
-pub(crate) const P_ANY: i32 = 1;
 pub(crate) const PREFIX_ENUM_START: i32 = REG_ENUM_LIMIT;
 pub(crate) const P_A16: i32 = PREFIX_ENUM_START;
 pub(crate) const P_A32: i32 = P_A16 + 1;
@@ -231,7 +229,6 @@ pub(crate) const BRC_RU: i32 = BRC_RD + 1;
 pub(crate) const BRC_RZ: i32 = BRC_RU + 1;
 pub(crate) const BRC_SAE: i32 = BRC_RZ + 1;
 pub(crate) const BRC_Z: i32 = BRC_SAE + 1;
-pub(crate) const DECORATOR_ENUM_LIMIT: i32 = BRC_Z + 1;
 
 // Default flags of `CCMPcc` and `CTESTcc`.
 

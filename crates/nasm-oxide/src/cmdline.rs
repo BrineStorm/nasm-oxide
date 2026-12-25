@@ -614,8 +614,10 @@ impl Core<'_> {
             Ok(text) => text,
             Err(error) => {
                 let colon = if name.is_empty() { "" } else { ": " };
-                self.host
-                    .stderr(&bfmt!(name, colon, strerror(&error), "\n"));
+                let msg = bfmt!(name, colon, strerror(&error));
+                let mut line = self.err.response_file(msg);
+                line.push(b'\n');
+                self.host.stderr(&line);
                 return Err(Halt { code: 255 });
             }
         };

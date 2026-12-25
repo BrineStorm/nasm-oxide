@@ -226,24 +226,6 @@ impl Core<'_> {
         self.evaluate(be, &mut tv, &mut 0, true, None)
     }
 
-    /// Whether a directive exists.
-    pub(crate) fn directive_valid(
-        &mut self,
-        be: &mut dyn Backend,
-        name: &[u8],
-    ) -> Result<bool, Halt> {
-        let directive = directive_find(name);
-        Ok(if directive <= Directive::D_corrupt {
-            false
-        } else if directive < Directive::D_ofmt {
-            true
-        } else if directive < Directive::D_pragma_tokens {
-            be.directive(self, directive, None)? == DirResult::Ok
-        } else {
-            false
-        })
-    }
-
     /// Whether a directive exists, for the preprocessor.
     pub(crate) fn directive_known(&mut self, name: &[u8]) -> bool {
         let directive = directive_find(name);
@@ -586,9 +568,4 @@ impl Core<'_> {
         }
         Ok(Some(reloc_value(&expr) != 0))
     }
-}
-
-/// Whether a line has no code. Until the preprocessor is ported, this removes the comments.
-pub(crate) fn is_blank(line: &[u8]) -> bool {
-    matches!(at(skip_spaces(line), 0), 0 | b';')
 }

@@ -101,7 +101,7 @@ jobs:
           key: original-24.04-${{ hashFiles('maint/fetch-upstream.sh', 'maint/build-original.sh') }}
           fail-on-cache-miss: true
       - uses: dtolnay/rust-toolchain@stable
-      - name: The programs with a time limit
+      - name: A wrapper for the original
         run: |
           mkdir target/limited
           printf '#!/bin/sh\nPATH="%s/target/original:$PATH" exec timeout 10 nasm "$@"\n' "$PWD" > target/limited/nasm

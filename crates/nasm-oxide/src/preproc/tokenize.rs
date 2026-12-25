@@ -6,7 +6,7 @@ use crate::ctype::{is_idchar, is_idstart, is_numchar, is_numstart, skip};
 use crate::error::Halt;
 use crate::exprlib::Expr;
 use crate::generated::warnings::*;
-use crate::quote::{BADCTL, quote, skip_string, unquote};
+use crate::quote::{BADCTL, skip_string, unquote};
 use crate::session::Core;
 use crate::stdscan::{TokenVal, token_hash};
 use crate::token::*;
@@ -376,18 +376,6 @@ impl Core<'_> {
             self.tk.set_kind(token, TOKEN_INTERNAL_STR);
         }
         Ok(())
-    }
-
-    pub(crate) fn quote_any_token(&mut self, token: TokId) {
-        let text = quote(self.tk.text(token));
-        self.tk.set_text(token, &text);
-        self.tk.set_kind(token, TOKEN_STR);
-    }
-
-    pub(crate) fn quote_token(&mut self, token: TokId) {
-        if self.tk.is(token, TOKEN_INTERNAL_STR) {
-            self.quote_any_token(token);
-        }
     }
 
     /// Reads an expression from tokens. Returns it with the first token after it.

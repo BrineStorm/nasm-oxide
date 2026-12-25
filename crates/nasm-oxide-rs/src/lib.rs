@@ -19,7 +19,7 @@ mod object;
 
 use archive::Member;
 use nasm_oxide::{StdHost, os_bytes};
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap};
 use std::env;
 use std::ffi::OsString;
 use std::fs;
@@ -249,6 +249,7 @@ impl Build {
     pub fn compile_objects(&mut self) -> Result<Vec<PathBuf>, String> {
         let target = self.get_target();
         self.check_version()?;
+        self.check_names()?;
         let args = self.get_args(&target);
         let src = env::var_os("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR must be set");
         let src = PathBuf::from(src);
@@ -371,6 +372,21 @@ impl Build {
             Ok(()) => Ok((object, files()?)),
             Err(error) => Err(format!("{}: nasm failed with {error}", file.display())),
         }
+    }
+
+    /// Fails if two sources would write the same object.
+    fn check_names(&self) -> Result<(), String> {
+        let mut objects = HashMap::new();
+        for file in &self.files {
+            let object = file.file_stem();
+            if let Some(other) = objects.insert(object, file)
+                && other != file
+            {
+                let (other, file) = (other.display(), file.display());
+                return Err(format!("{other} and {file} would write the same object"));
+            }
+        }
+        Ok(())
     }
 
     fn archive(&self, output: &Path, target: &str, objects: &[PathBuf]) -> Result<(), String> {

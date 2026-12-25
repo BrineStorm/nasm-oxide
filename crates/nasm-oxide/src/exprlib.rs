@@ -143,8 +143,3 @@ pub(crate) fn reloc_wrt(expr: &[ExprTerm]) -> i32 {
         .filter(|term| term.kind == EXPR_WRT)
         .map_or(NO_SEG, |term| term.value as i32)
 }
-
-/// Whether the current segment is subtracted.
-pub(crate) fn is_self_relative(expr: &[ExprTerm], segment: i32) -> bool {
-    expr_class(expr, segment) & EC_SELFREL != 0
-}

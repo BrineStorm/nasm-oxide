@@ -65,6 +65,13 @@ impl Host for MemoryHost {
     }
 }
 
+fn budget(memory: u64, steps: u64) -> Budget {
+    let mut budget = Budget::default();
+    budget.memory = memory;
+    budget.steps = steps;
+    budget
+}
+
 /// The exit code and the last message.
 fn assemble(options: &str, source: &str, budget: &Budget) -> (u8, String) {
     let mut host = MemoryHost::default();
@@ -219,23 +226,12 @@ const SOURCES: &[(&str, &str, &str)] = &[
 
 #[test]
 fn sources() {
-    let budget = Budget {
-        memory: MEMORY,
-        steps: STEPS,
-        time: None,
-    };
     let mut failures = 0;
     for (options, reason, source) in SOURCES {
         // The output grows in the last pass only, after many steps.
         let budget = match *reason {
-            "memory" => Budget {
-                steps: 10 * STEPS,
-                ..budget
-            },
-            _ => Budget {
-                memory: 10 * MEMORY,
-                ..budget
-            },
+            "memory" => budget(MEMORY, 10 * STEPS),
+            _ => budget(10 * MEMORY, STEPS),
         };
         let text = source.replace("LONG", &"n".repeat(20_000));
         let text = text.replace("NEST", &"f(".repeat(5000));
@@ -251,7 +247,7 @@ fn sources() {
     }
 
     // A small source needs little.
-    let (code, last) = assemble("-f elf64", "global a\na: ret\n", &budget);
+    let (code, last) = assemble("-f elf64", "global a\na: ret\n", &budget(MEMORY, STEPS));
     assert_eq!((code, last.as_str()), (0, ""));
     assert_eq!(failures, 0);
 }
@@ -260,10 +256,8 @@ const ENDLESS: &str = "%pragma limit rep 1000000000\n%rep 1000000000\n%endrep\n"
 
 #[test]
 fn time() {
-    let budget = Budget {
-        time: Some(Duration::from_millis(50)),
-        ..Budget::UNLIMITED
-    };
+    let mut budget = Budget::UNLIMITED;
+    budget.time = Some(Duration::from_millis(50));
     let start = Instant::now();
     let (code, last) = assemble("-f bin", ENDLESS, &budget);
     assert_eq!(code, 1);
@@ -325,6 +319,10 @@ fn json() {
 "#;
     assert_eq!(text, expected);
     // The text about the usage is no JSON, so it is left out.
+    let (code, text) = messages("-X json @none", "");
+    let expected = r#"{"file":null,"line":0,"severity":"fatal","message":"none: No such file or directory"}
+"#;
+    assert_eq!((code, text.as_str()), (255, expected));
     let (code, text) = messages("-X json -f none", "");
     assert_eq!((code, text.lines().count()), (1, 1), "{text}");
     assert!(
@@ -351,6 +349,11 @@ fn max_errors() {
         (count, last.as_str()),
         (2, "a.asm:3: fatal: more than 2 errors")
     );
+    // The lines about the macros belong to their error.
+    let source = "%macro m 0\nbogus 1\n%endmacro\n%macro n 0\nm\n%endmacro\nn\n";
+    let all = messages("", source);
+    assert_eq!(all.1.lines().count(), 3, "{}", all.1);
+    assert_eq!(messages("--max-errors=1", source), all);
     let (_, text) = messages("--max-errors=x", source);
     assert!(text.contains("invalid number of errors `x'"), "{text}");
 }

@@ -11,7 +11,8 @@ pub trait Host {
     fn read(&mut self, path: &[u8]) -> io::Result<Arc<[u8]>>;
     /// The contents of a file, or only its first `limit` bytes if it has more. Some files of the
     /// system, such as `/dev/zero`, have no end. A host with such files must not read them whole.
-    fn read_limited(&mut self, path: &[u8], _limit: u64) -> io::Result<Arc<[u8]>> {
+    fn read_limited(&mut self, path: &[u8], limit: u64) -> io::Result<Arc<[u8]>> {
+        let _ = limit;
         self.read(path)
     }
     /// Whether a file or a directory is there and may be read.
@@ -51,7 +52,8 @@ pub trait Host {
     }
     /// Seconds from 1970 to the last change of a file, and those to add for the local time.
     /// Object files in the `obj` format list the sources that have it.
-    fn modified(&mut self, _path: &[u8]) -> Option<(i64, i64)> {
+    fn modified(&mut self, path: &[u8]) -> Option<(i64, i64)> {
+        let _ = path;
         None
     }
     /// Whether the session has to end now, with a fatal error and the exit code 1. The assembler
@@ -82,14 +84,16 @@ pub(crate) fn native(path: &[u8]) -> std::path::PathBuf {
     String::from_utf8_lossy(path).into_owned().into()
 }
 
-/// A string of the system as bytes.
+/// A string of the system as bytes, for the programs of this repository. It may change at any time.
+#[doc(hidden)]
 #[cfg(unix)]
 pub fn os_bytes(text: std::ffi::OsString) -> Vec<u8> {
     use std::os::unix::ffi::OsStringExt;
     text.into_vec()
 }
 
-/// A string of the system as bytes.
+/// A string of the system as bytes, for the programs of this repository. It may change at any time.
+#[doc(hidden)]
 #[cfg(not(unix))]
 pub fn os_bytes(text: std::ffi::OsString) -> Vec<u8> {
     text.to_string_lossy().into_owned().into_bytes()

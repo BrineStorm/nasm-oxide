@@ -3,7 +3,7 @@
 use crate::generated::disasm::MAPS;
 use crate::generated::iflags::{IF_ANY, IF_CPU_FIELD, IF_FIELD_COUNT};
 use crate::generated::keywords::KEYWORDS;
-use crate::generated::opcodes::{I_DB, I_INCBIN, I_RESB};
+use crate::generated::opcodes::{I_DB, I_RESB};
 use crate::generated::registers::REGISTERS;
 use crate::generated::tables::{DECOFLAGS, OPFLAGS};
 use crate::token::{R_ZERO, TOKEN_ID, TOKEN_INSN};
@@ -43,11 +43,6 @@ impl Opcode {
     /// `DB`, `DW` and the others that write data.
     pub(crate) fn is_db(self) -> bool {
         self >= I_DB && self < I_RESB
-    }
-
-    /// `RESB`, `RESW` and the others that reserve space.
-    pub(crate) fn is_resb(self) -> bool {
-        self >= I_RESB && self < I_INCBIN
     }
 
     /// The templates in the order in which the original tries them.
@@ -292,7 +287,7 @@ mod tests {
         assert_eq!(templates, size::TEMPLATES);
         assert!(I_NONE.name().is_empty());
         assert_eq!(I_NONE.templates().len(), 0);
-        assert!(!I_NONE.is_db() && !I_NONE.is_resb());
+        assert!(!I_NONE.is_db());
     }
 
     #[test]

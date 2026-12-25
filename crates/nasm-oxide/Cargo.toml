@@ -3,6 +3,11 @@ name = "nasm-oxide"
 description = "The Netwide Assembler for x86, ported to Rust"
 license = "BSD-2-Clause"
 readme = "README.md"
+repository.workspace = true
+keywords = ["nasm", "assembler", "x86", "asm", "simd"]
+categories = ["development-tools::build-utils", "compilers"]
+# The tests need files from outside of the package.
+exclude = ["/tests"]
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

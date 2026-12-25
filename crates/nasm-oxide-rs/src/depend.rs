@@ -5,8 +5,13 @@ pub(crate) fn files(rule: &[u8]) -> Vec<String> {
     // An empty line ends the rule. The rules of the option `-MP` follow it.
     let text = String::from_utf8_lossy(rule).replace("\r\n", "\n");
     let rule = text.split("\n\n").next().unwrap_or_default();
-    // The target may contain a colon too, but no space comes before it.
-    let Some((_, names)) = rule.split_once(" :") else {
+    // The target may contain a colon too. A space of its own has an odd number of backslashes.
+    let end = rule.match_indices(" :").find(|(offset, _)| {
+        let target = rule.get(..*offset).unwrap_or_default();
+        let name = target.trim_end_matches('\\');
+        target.len().saturating_sub(name.len()) % 2 == 0
+    });
+    let Some((_, names)) = end.and_then(|(offset, _)| rule.get(offset..)?.split_once(':')) else {
         return Vec::new();
     };
     let names = names.replace("\\\n", " ");
@@ -69,6 +74,7 @@ mod tests {
             "f\\ g",
         ];
         assert_eq!(files(rule), expected);
+        assert_eq!(files(b"out\\ :\\ x/a.o : a.asm\n"), ["a.asm"]);
         assert!(files(b"").is_empty());
         assert!(files(b"a.o :\n\n").is_empty());
     }

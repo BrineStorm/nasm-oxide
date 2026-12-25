@@ -8,8 +8,10 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 /// How much one call of [`run_with`](crate::run_with) may use. Beyond that the session ends with a
-/// fatal error and the exit code 1.
+/// fatal error and the exit code 1. Later versions may add limits, so start with
+/// [`Budget::default`] or [`Budget::UNLIMITED`] and change the fields.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Budget {
     /// Bytes of memory. The count is an estimate, and the real use can be a few times as high for
     /// a short time.

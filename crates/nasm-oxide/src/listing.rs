@@ -16,7 +16,6 @@ const LIST_ALL_OPTIONS_MASK: u64 = !3;
 pub(crate) enum ListType {
     Read,
     Macro,
-    MacroNolist,
     Include,
     Incbin,
     Times,

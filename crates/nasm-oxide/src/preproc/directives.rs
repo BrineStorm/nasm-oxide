@@ -1,6 +1,6 @@
 //! Names of the directives of the preprocessor.
 
-use crate::bytes::{from, starts_with_nocase};
+use crate::bytes::starts_with_nocase;
 
 /// What `%if` and its relatives ask.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -246,11 +246,6 @@ pub(super) fn tasm_directive(name: &[u8]) -> Option<Directive> {
 /// The name of the function that asks the same as a condition.
 pub(super) fn is_function(condition: &str, negative: bool) -> String {
     format!("%is{}{condition}", if negative { "n" } else { "" })
-}
-
-/// How a message calls a directive that is named after what it exits.
-pub(super) fn exited(name: &[u8]) -> &[u8] {
-    from(name, "%exit".len())
 }
 
 #[cfg(test)]

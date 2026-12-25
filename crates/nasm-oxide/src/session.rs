@@ -99,6 +99,7 @@ pub(crate) struct DebugState {
     pub(crate) macros: MacroTrace,
 }
 
+/// The whole state of a session, which the original keeps in global variables.
 pub(crate) struct Core<'h> {
     pub(crate) host: &'h mut (dyn Host + Send),
     pub(crate) cmd: CmdLine,
@@ -192,11 +193,16 @@ pub fn run_with(args: &[Vec<u8>], host: &mut (dyn Host + Send), budget: &Budget)
     if cfg!(target_family = "wasm") {
         return session(args, host, budget);
     }
-    std::thread::scope(|scope| {
+    let code = std::thread::scope(|scope| {
         std::thread::Builder::new()
             .stack_size(STACK_SIZE)
             .spawn_scoped(scope, || session(args, host, budget))
-            .map_or(EXIT_PANIC, |thread| thread.join().unwrap_or(EXIT_PANIC))
+            .map(|thread| thread.join().unwrap_or(EXIT_PANIC))
+    });
+    code.unwrap_or_else(|error| {
+        let text = format!("nasm: fatal: unable to start a thread: {error}\n");
+        host.stderr(text.as_bytes());
+        EXIT_PANIC
     })
 }
 

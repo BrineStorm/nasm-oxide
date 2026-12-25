@@ -111,6 +111,16 @@ fn errors_are_returned() {
 }
 
 #[test]
+fn sources_with_the_same_object() {
+    let mut build = Build::new();
+    // The same source twice is harmless.
+    build.files(["a/x.asm", "b/y.asm", "a/x.asm"]);
+    assert_eq!(build.check_names(), Ok(()));
+    let error = build.file("b/x.s").check_names().unwrap_err();
+    assert!(error.contains("a/x.asm and b/x.s"), "{error}");
+}
+
+#[test]
 fn included_files() {
     let dir = directory("included files");
     fs::write(dir.join("a.asm"), "%include 'b.inc'\nincbin 'd.bin'\n").unwrap();

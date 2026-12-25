@@ -23,6 +23,7 @@ mod error;
 mod eval;
 mod exprlib;
 mod floats;
+#[allow(dead_code)]
 mod generated;
 mod help;
 mod host;
@@ -45,6 +46,8 @@ mod token;
 mod x86;
 
 pub use budget::Budget;
+// Only for the program `ndisasm`. It may change at any time.
+#[doc(hidden)]
 pub use disasm::ndisasm;
 pub use host::{Host, StdHost, os_bytes};
 pub use session::{run, run_with};
