@@ -549,7 +549,7 @@ impl Core<'_> {
         let mut files = self.cmd.response_files.iter();
         let text = match files.find(|file| file.0 == name) {
             Some((_, text)) => Arc::clone(text),
-            None => match self.host.read(name) {
+            None => match self.read_file(name)? {
                 Ok(text) => text,
                 Err(error) => return Err(self.fatal_errno(msg, &error)),
             },
@@ -600,10 +600,12 @@ impl Core<'_> {
 
     /// Applies a file of argument strings, given as `@file`.
     fn process_response_file(&mut self, name: &[u8], pass: u8) -> Result<(), Halt> {
-        let text = match self.host.read(name) {
+        let text = match self.read_file(name)? {
             Ok(text) => text,
             Err(error) => {
-                self.host.stderr(&bfmt!(name, ": ", strerror(&error), "\n"));
+                let colon = if name.is_empty() { "" } else { ": " };
+                self.host
+                    .stderr(&bfmt!(name, colon, strerror(&error), "\n"));
                 return Err(Halt { code: 255 });
             }
         };

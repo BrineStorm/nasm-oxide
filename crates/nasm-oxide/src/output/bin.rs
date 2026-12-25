@@ -862,7 +862,10 @@ impl Bin {
             let Some(gap) = section.start.checked_sub(address) else {
                 return Err(cx.panic("assertion addr <= s->start failed"));
             };
-            cx.grow(out, gap)?;
+            // The number of zeros has a sign, and a negative one writes none.
+            if i64::try_from(gap).is_ok() {
+                cx.grow(out, gap)?;
+            }
             cx.append(out, &section.contents)?;
             address = section.start.wrapping_add(section.length);
         }
@@ -909,10 +912,11 @@ impl Bin {
         srecord(out, size, 0, end_kind, &[]);
     }
 
-    fn map_text(&self, cx: &mut Core) -> Vec<u8> {
+    /// Adds the map to `text`. A failed assertion leaves the part before it there.
+    fn map_text(&self, cx: &mut Core, text: &mut Vec<u8>) -> Result<(), Vec<u8>> {
         let source = cx.cmd.inname.clone().unwrap_or_default();
         let output = cx.cmd.outname.clone().unwrap_or_default();
-        let mut text = bfmt!("\n", heading(b"- NASM Map file", 63));
+        text.extend(bfmt!("\n", heading(b"- NASM Map file", 63)));
         text.extend(bfmt!(
             "Source file:  ",
             source,
@@ -942,26 +946,30 @@ impl Bin {
         if self.map_control & MAP_SECTIONS != 0 {
             text.extend(heading(b"-- Sections (detailed)", 56));
             for section in self.in_order() {
-                section.details(&mut text);
+                section.details(text);
             }
         }
         if self.map_control & MAP_SYMBOLS != 0 {
-            self.map_symbols(cx, &mut text);
+            self.map_symbols(cx, text)?;
         }
-        text
+        Ok(())
     }
 
-    fn map_symbols(&self, cx: &mut Core, text: &mut Vec<u8>) {
-        let mut offset = |label: &[u8]| {
-            let label = cx.lookup_label(label);
-            label.map_or(0, |(_, _, offset)| offset.cast_unsigned())
+    fn map_symbols(&self, cx: &mut Core, text: &mut Vec<u8>) -> Result<(), Vec<u8>> {
+        // The table has the labels with their prefixes, and the lists have them without.
+        let mut offset = |label: &[u8], line: u32| match cx.lookup_label(label) {
+            Some((_, _, offset)) => Ok(offset.cast_unsigned()),
+            None => Err(bfmt!(
+                "assertion found_label != LBL_none failed in bin_cleanup at output/outbin.c:",
+                line
+            )),
         };
         text.extend(heading(b"-- Symbols", 68));
         if !self.labels.is_empty() {
             text.extend(heading(b"---- No Section", 63));
             text.extend(b"Value     Name\n");
             for label in &self.labels {
-                let value = format!("{:08X}  ", offset(label));
+                let value = format!("{:08X}  ", offset(label, 630)?);
                 text.extend(bfmt!(value, label, "\n"));
             }
             text.extend(b"\n\n");
@@ -970,13 +978,14 @@ impl Bin {
             text.extend(section_heading(&section.name));
             text.extend(b"Real              Virtual           Name\n");
             for label in &section.labels {
-                let offset = offset(label);
+                let offset = offset(label, 643)?;
                 let start = section.start.wrapping_add(offset);
                 let vstart = section.vstart.wrapping_add(offset);
                 text.extend(bfmt!(format!("{start:16X}  {vstart:16X}  "), label, "\n"));
             }
             text.push(b'\n');
         }
+        Ok(())
     }
 
     fn check_segment(&self, cx: &mut Core, segment: i32) -> Result<i32, Halt> {
@@ -1363,7 +1372,8 @@ impl Backend for Bin {
         result?;
 
         if self.map_control != 0 {
-            let text = self.map_text(cx);
+            let mut text = Vec::new();
+            let result = self.map_text(cx, &mut text);
             match &self.map_file {
                 Some(MapFile::Stderr) => cx.host.stderr(&text),
                 Some(MapFile::Path(path)) => {
@@ -1372,6 +1382,7 @@ impl Backend for Bin {
                 }
                 _ => cx.host.stdout(&text),
             }
+            result.map_err(|msg| cx.panic(msg))?;
         }
         Ok(())
     }

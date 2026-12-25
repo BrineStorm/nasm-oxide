@@ -9,6 +9,11 @@ use std::sync::Arc;
 pub trait Host {
     /// The contents of a file.
     fn read(&mut self, path: &[u8]) -> io::Result<Arc<[u8]>>;
+    /// The contents of a file, or only its first `limit` bytes if it has more. Some files of the
+    /// system, such as `/dev/zero`, have no end. A host with such files must not read them whole.
+    fn read_limited(&mut self, path: &[u8], _limit: u64) -> io::Result<Arc<[u8]>> {
+        self.read(path)
+    }
     /// Whether a file or a directory is there and may be read.
     fn exists(&mut self, path: &[u8]) -> bool {
         match self.read(path) {
@@ -110,6 +115,16 @@ impl Host for StdHost {
 
     fn read(&mut self, path: &[u8]) -> io::Result<Arc<[u8]>> {
         std::fs::read(native(path)).map(Arc::from)
+    }
+
+    fn read_limited(&mut self, path: &[u8], limit: u64) -> io::Result<Arc<[u8]>> {
+        use std::io::Read;
+        let file = File::open(native(path))?;
+        let size = file.metadata().map_or(0, |data| data.len()).min(limit);
+        let mut contents = Vec::new();
+        contents.try_reserve_exact(usize::try_from(size).unwrap_or(usize::MAX))?;
+        file.take(limit).read_to_end(&mut contents)?;
+        Ok(contents.into())
     }
 
     fn exists(&mut self, path: &[u8]) -> bool {

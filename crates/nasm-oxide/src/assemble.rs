@@ -614,7 +614,7 @@ impl Core<'_> {
         }
         let Ok(size) = usize::try_from(len) else {
             // No buffer can have this size.
-            return Err(self.fatal("out of memory!"));
+            return Err(self.out_of_memory());
         };
         let Some(contents) = self.incbin_file(&name, total)? else {
             return self.nonfatal(bfmt!("`incbin': unable to open file `", name, "'"));

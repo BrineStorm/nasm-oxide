@@ -526,6 +526,13 @@ fn nested(open: &str, close: &str, depth: usize, options: &[&str]) -> (Option<i3
 }
 
 #[test]
+fn response_file_without_name() {
+    let (messages, code, _, _) = run_library(&["nasm", "@", "case.asm"], "");
+    let messages = String::from_utf8(messages).unwrap();
+    assert_eq!((messages.contains(": "), code), (false, 255), "{messages}");
+}
+
+#[test]
 fn nested_expressions() {
     assert_eq!(nested("(", ")", 1000, &[]), (Some(0), String::new()));
 }
@@ -580,6 +587,10 @@ fn deep_macros() {
         (
             "multi",
             format!("%macro m0 0\n db 1\n%endmacro\n{multi} m19999\n"),
+        ),
+        (
+            "raised",
+            format!("%pragma limit macro-levels 1000000\n%define a0 1\n{macros} db a19999\n"),
         ),
         ("eval", format!(" db {}\n", repeat("%eval(", ")", 2_000))),
         ("indirect", format!(" db {}\n", repeat("%[", "]", 12_000))),

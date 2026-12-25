@@ -29,6 +29,13 @@ pub(super) struct Deadman {
     triggered: bool,
 }
 
+/// How many macro calls may be expanded inside each other, so that the stack is always enough. It is
+/// also the default of `macro-levels`.
+const DEPTH_MAX: u32 = 10_000;
+
+const PANIC_PARAM: &str = "assertion !tup && param < nparam failed in expand_smacro_with_params \
+                           at asm/preproc.c:6171";
+
 const CONCAT_ID: u32 = 0x01;
 const CONCAT_LOCAL_MACRO: u32 = 0x02;
 const CONCAT_ENVIRON: u32 = 0x04;
@@ -1067,7 +1074,10 @@ impl Core<'_> {
                     self.tk.free_token(token);
                     made = None;
                     after = next;
-                    let param = params.get(smac_nparam(kind)).copied().flatten();
+                    let Some(&param) = params.get(smac_nparam(kind)) else {
+                        // `%map` leaves out an optional parameter.
+                        return Err(self.panic(PANIC_PARAM));
+                    };
                     next = self.tk.dup_reverse(param, None);
                     cond_comma = false;
                 }
@@ -1099,7 +1109,9 @@ impl Core<'_> {
         let deadman = &mut self.pp.smacro_deadman;
         deadman.total = deadman.total.wrapping_sub(1);
         deadman.levels = deadman.levels.wrapping_sub(1);
-        let expanded = if deadman.total < 0 || deadman.levels < 0 {
+        let too_deep = self.pp.smacro_depth >= DEPTH_MAX;
+        self.pp.smacro_depth = self.pp.smacro_depth.wrapping_add(1);
+        let expanded = if deadman.total < 0 || deadman.levels < 0 || too_deep {
             if !std::mem::replace(&mut deadman.triggered, true) {
                 self.nonfatal("interminable macro recursion")?;
             }
@@ -1110,6 +1122,7 @@ impl Core<'_> {
         if !expanded {
             *place = mstart;
         }
+        self.pp.smacro_depth = self.pp.smacro_depth.wrapping_sub(1);
         let deadman = &mut self.pp.smacro_deadman;
         deadman.levels = deadman.levels.wrapping_add(1);
         Ok(expanded)

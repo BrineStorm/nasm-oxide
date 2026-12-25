@@ -81,16 +81,27 @@ pub(crate) fn upto(text: &[u8], offset: usize) -> &[u8] {
     text.get(..offset).unwrap_or(text)
 }
 
-/// The space characters of the `C` locale.
-pub(crate) fn is_space(byte: u8) -> bool {
-    matches!(byte, b' ' | b'\t' | b'\n' | 0x0b | 0x0c | b'\r')
+/// The space characters of the `C` locale, which the functions of C skip before a number.
+pub(crate) fn is_c_space(byte: u8) -> bool {
+    is_space(byte) || byte == b'\n'
 }
 
-/// Skips the spaces that separate words. The end of a line is not one of them.
+/// The characters that separate words. The end of a line is not one of them.
+pub(crate) fn is_space(byte: u8) -> bool {
+    matches!(byte, b' ' | b'\t' | 0x0b | 0x0c | b'\r')
+}
+
+/// The value of a hexadecimal digit. `@` and the backquote count as a nine.
+pub(crate) fn hex_value(byte: u8) -> Option<u8> {
+    match byte {
+        b'@' | b'`' => Some(9),
+        _ => char::from(byte).to_digit(16).map(|digit| digit as u8),
+    }
+}
+
+/// Skips the spaces that separate words.
 pub(crate) fn skip_spaces(text: &[u8]) -> &[u8] {
-    let start = text
-        .iter()
-        .position(|&byte| !is_space(byte) || byte == b'\n');
+    let start = text.iter().position(|&byte| !is_space(byte));
     from(text, start.unwrap_or(text.len()))
 }
 
@@ -103,7 +114,7 @@ pub(crate) fn starts_with_nocase(text: &[u8], word: &str) -> bool {
 /// The decimal number at the start as `atoi` of Linux reads it. A number beyond 64 bits becomes
 /// the nearest one before the upper half is cut off.
 pub(crate) fn atoi(text: &[u8]) -> i32 {
-    let start = text.iter().take_while(|byte| is_space(**byte)).count();
+    let start = text.iter().take_while(|byte| is_c_space(**byte)).count();
     let negative = at(text, start) == b'-';
     let signed = negative || at(text, start) == b'+';
     let mut value = 0i64;
@@ -124,7 +135,7 @@ pub(crate) fn atoi(text: &[u8]) -> i32 {
 
 /// The decimal number at the start and the count of bytes read, as `strtoul` does it.
 pub(crate) fn strtoul(text: &[u8]) -> (u64, usize) {
-    let mut offset = text.iter().take_while(|byte| is_space(**byte)).count();
+    let mut offset = text.iter().take_while(|byte| is_c_space(**byte)).count();
     let negative = at(text, offset) == b'-';
     if negative || at(text, offset) == b'+' {
         offset = offset.wrapping_add(1);

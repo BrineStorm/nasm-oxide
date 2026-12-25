@@ -613,6 +613,10 @@ impl Core<'_> {
         }
     }
 
+    pub(crate) fn out_of_memory(&mut self) -> Halt {
+        self.critical(ERR_CRITICAL, b"out of memory!")
+    }
+
     /// An error in the assembler itself.
     pub(crate) fn panic<M: AsRef<[u8]>>(&mut self, msg: M) -> Halt {
         self.critical(ERR_PANIC, msg.as_ref())

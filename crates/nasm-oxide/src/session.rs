@@ -27,7 +27,13 @@ use std::collections::{HashMap, HashSet};
 use std::io;
 use std::sync::Arc;
 
-const STACK_SIZE: usize = 64 << 20;
+/// Enough for the deepest nesting that the limits allow, also without optimization. The system
+/// gives the memory only when it is used.
+const STACK_SIZE: usize = if cfg!(target_pointer_width = "64") {
+    128 << 20
+} else {
+    64 << 20
+};
 
 /// Exit code after an error in the assembler itself.
 const EXIT_PANIC: u8 = 4;

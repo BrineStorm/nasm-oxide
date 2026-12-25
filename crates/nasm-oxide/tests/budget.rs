@@ -1,6 +1,6 @@
 //! Sources that need too much memory or time end with an error. The budgets here are small.
 
-use nasm_oxide::{Budget, Host, run_with};
+use nasm_oxide::{Budget, Host, StdHost, run_with};
 use std::collections::HashMap;
 use std::io;
 use std::sync::Arc;
@@ -18,6 +18,13 @@ impl Host for MemoryHost {
     fn read(&mut self, path: &[u8]) -> io::Result<Arc<[u8]>> {
         let file = self.files.get(path);
         file.cloned().ok_or(io::ErrorKind::NotFound.into())
+    }
+
+    fn read_limited(&mut self, path: &[u8], limit: u64) -> io::Result<Arc<[u8]>> {
+        if path == b"endless" {
+            return Ok(vec![0; usize::try_from(limit).unwrap()].into());
+        }
+        self.read(path)
     }
 
     fn write(&mut self, path: &[u8], contents: &[u8]) -> io::Result<()> {
@@ -166,6 +173,11 @@ const SOURCES: &[(&str, &str, &str)] = &[
          i 1, 2, 3\n",
     ),
     ("-E", "memory", "%rep 100000\nmov eax, ebx\n%endrep\n"),
+    // Files without an end.
+    ("-f bin", "memory", "%include \"endless\"\n"),
+    ("-f bin -p endless", "memory", "db 1\n"),
+    ("-f bin @endless", "memory", "db 1\n"),
+    ("-f bin -@ endless", "memory", "db 1\n"),
     // Work without new tokens.
     ("-f bin", "steps", "times 1000000 db 'LONG'\n"),
     ("-f bin", "steps", "%define f(x) x\ndb NEST\n"),
@@ -234,4 +246,13 @@ fn sources() {
     let (code, last) = assemble("-f elf64", "global a\na: ret\n", &budget);
     assert_eq!((code, last.as_str()), (0, ""));
     assert_eq!(failures, 0);
+}
+
+#[test]
+fn part_of_a_file() {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml");
+    let whole = StdHost::default().read(path.as_bytes()).unwrap();
+    let read = |limit| StdHost::default().read_limited(path.as_bytes(), limit);
+    assert_eq!(read(5).unwrap()[..], whole[..5]);
+    assert_eq!(read(u64::MAX).unwrap(), whole);
 }

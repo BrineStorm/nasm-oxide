@@ -3,6 +3,8 @@
 use crate::error::Halt;
 use crate::session::Core;
 use std::cell::Cell;
+use std::io;
+use std::sync::Arc;
 
 /// How much one call of [`run_with`](crate::run_with) may use. Beyond that the session ends with a
 /// fatal error and the exit code 1.
@@ -94,15 +96,34 @@ impl Core<'_> {
         self.check_budget()
     }
 
-    /// Ends the session if it used too much.
-    pub(crate) fn check_budget(&mut self) -> Result<(), Halt> {
-        let meter = &self.meter;
-        let memory = meter
+    fn memory_used(&self) -> u64 {
+        self.meter
             .kept
-            .saturating_add(meter.pass)
+            .saturating_add(self.meter.pass)
             .saturating_add(self.tk.memory())
             .saturating_add(self.pp.memory())
-            .saturating_add(self.list.memory());
+            .saturating_add(self.list.memory())
+    }
+
+    /// Reads a file. The session ends if the file needs more memory than there is left. The
+    /// caller counts the memory of the contents that it keeps.
+    pub(crate) fn read_file(&mut self, name: &[u8]) -> Result<io::Result<Arc<[u8]>>, Halt> {
+        let left = self.meter.budget.memory.saturating_sub(self.memory_used());
+        let result = self.host.read_limited(name, left.saturating_add(1));
+        if let Ok(contents) = &result {
+            let size = contents.len() as u64;
+            self.meter.step((size >> 6) as usize);
+            self.meter.add(size);
+            self.check_budget()?;
+            self.meter.release(size);
+        }
+        Ok(result)
+    }
+
+    /// Ends the session if it used too much.
+    pub(crate) fn check_budget(&mut self) -> Result<(), Halt> {
+        let memory = self.memory_used();
+        let meter = &self.meter;
         let steps = meter.steps.get().saturating_add(self.tk.work());
         let budget = meter.budget;
         if (memory <= budget.memory && steps <= budget.steps) || meter.exceeded {

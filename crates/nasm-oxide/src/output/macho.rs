@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use super::rbtree::RbTree;
 use super::{Backend, Dfmt, DirResult, Pragma, Symbol, SymbolKind};
 use crate::assemble::{Legacy, LegacyKind};
-use crate::bytes::{at, bfmt, from, is_space, skip_spaces, starts_with_nocase, upto};
+use crate::bytes::{at, bfmt, from, is_c_space, is_space, skip_spaces, starts_with_nocase, upto};
 use crate::cmdline::{OPTIM_NO_JCC_RELAX, OPTIM_NO_JMP_RELAX};
 use crate::ctype::{is_idchar, is_idstart};
 use crate::error::Halt;
@@ -263,7 +263,7 @@ fn is_blank(byte: &u8) -> bool {
 /// The number at the start in the notation of C and the count of bytes read, as `strtoul` with
 /// any base does it.
 fn c_number(text: &[u8]) -> (u64, usize) {
-    let mut start = text.iter().take_while(|byte| is_space(**byte)).count();
+    let mut start = text.iter().take_while(|byte| is_c_space(**byte)).count();
     let negative = at(text, start) == b'-';
     if negative || at(text, start) == b'+' {
         start = start.wrapping_add(1);

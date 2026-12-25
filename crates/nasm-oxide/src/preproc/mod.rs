@@ -78,6 +78,8 @@ pub(crate) struct Preproc {
     /// Macros and files go into the trace of the format `dbg`.
     trace: bool,
     indirect_depth: u32,
+    /// How many macro calls are being expanded inside each other.
+    smacro_depth: u32,
     /// The options of the command line are still to be read.
     do_predef: bool,
     /// The macro or the repeated block that is being read.
@@ -131,7 +133,7 @@ impl Core<'_> {
         self.pp.deps = mode == PpMode::Deps;
         self.pp.do_predef = false;
 
-        let text = match self.read_source(file) {
+        let text = match self.read_source(file)? {
             Ok(text) => text,
             Err(error) => {
                 let error = strerror(&error);

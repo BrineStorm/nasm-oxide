@@ -222,18 +222,18 @@ type Text = Option<Arc<[u8]>>;
 
 impl Core<'_> {
     /// Reads a file. Linux opens a directory like a file and finds nothing in it.
-    pub(super) fn read_source(&mut self, name: &[u8]) -> io::Result<Arc<[u8]>> {
-        match self.host.read(name) {
+    pub(super) fn read_source(&mut self, name: &[u8]) -> Result<io::Result<Arc<[u8]>>, Halt> {
+        Ok(match self.read_file(name)? {
             Err(error) if error.kind() == io::ErrorKind::IsADirectory => Ok(Arc::from([])),
             result => result,
-        }
+        })
     }
 
-    fn try_source(&mut self, name: &[u8], probe: bool) -> Option<Text> {
+    fn try_source(&mut self, name: &[u8], probe: bool) -> Result<Option<Text>, Halt> {
         if probe {
-            return self.host.exists(name).then_some(None);
+            return Ok(self.host.exists(name).then_some(None));
         }
-        self.read_source(name).ok().map(Some)
+        Ok(self.read_source(name)?.ok().map(Some))
     }
 
     /// The contents of a file that the output format needs.
@@ -249,24 +249,24 @@ impl Core<'_> {
         file: &[u8],
         exact: bool,
         probe: bool,
-    ) -> Option<(Text, Vec<u8>, bool)> {
-        if let Some(text) = self.try_source(file, probe) {
-            return Some((text, file.to_vec(), true));
+    ) -> Result<Option<(Text, Vec<u8>, bool)>, Halt> {
+        if let Some(text) = self.try_source(file, probe)? {
+            return Ok(Some((text, file.to_vec(), true)));
         }
         if exact {
-            return None;
+            return Ok(None);
         }
         let windows = self.host.windows_paths();
         let mut number = 0usize;
         while let Some(dir) = self.cmd.include_path.get(number) {
             let is_empty = dir.is_empty();
             let path = catfile(dir, file, windows);
-            if let Some(text) = self.try_source(&path, probe) {
-                return Some((text, path, is_empty));
+            if let Some(text) = self.try_source(&path, probe)? {
+                return Ok(Some((text, path, is_empty)));
             }
             number = number.wrapping_add(1);
         }
-        None
+        Ok(None)
     }
 
     /// Opens a file or looks whether it exists.
@@ -301,7 +301,7 @@ impl Core<'_> {
             None => {
                 let probe = mode & INC_PROBE != 0;
                 if let Some((contents, name, exact)) =
-                    self.inc_fopen_search(file, mode & INC_EXACT != 0, probe)
+                    self.inc_fopen_search(file, mode & INC_EXACT != 0, probe)?
                 {
                     text = contents;
                     path = Some(name);
@@ -331,7 +331,7 @@ impl Core<'_> {
             skip_open |= mode & INC_REQUIRED != 0 && seen;
             if !skip_open {
                 if text.is_none() {
-                    match self.read_source(path) {
+                    match self.read_source(path)? {
                         Ok(contents) => text = Some(contents),
                         Err(reason) => error = reason,
                     }

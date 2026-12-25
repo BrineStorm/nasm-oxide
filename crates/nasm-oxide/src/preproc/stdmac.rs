@@ -6,7 +6,7 @@ use super::include::{INC_EXACT, INC_PROBE};
 use super::state::*;
 use super::tok::{List, TokId, tok_smac_param};
 use super::tokenize::c_str;
-use crate::bytes::bfmt;
+use crate::bytes::{bfmt, hex_value};
 use crate::error::Halt;
 use crate::exprlib::{is_simple, reloc_value};
 use crate::generated::warnings::WARN_PP_SEL_RANGE;
@@ -741,7 +741,7 @@ impl Core<'_> {
 fn hex_to_bytes(digits: &[u8], out: &mut Vec<u8>) {
     let mut half: Option<u8> = None;
     for &byte in digits {
-        let digit = char::from(byte).to_digit(16).map(|digit| digit as u8);
+        let digit = hex_value(byte);
         half = match (half, digit) {
             (Some(high), Some(low)) => {
                 out.push(high << 4 | low);

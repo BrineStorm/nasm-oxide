@@ -447,7 +447,7 @@ impl Core<'_> {
         let size = usize::try_from(size).ok();
         match size.filter(|&size| buffer.try_reserve(size).is_ok()) {
             Some(size) => Ok(buffer.len().wrapping_add(size)),
-            None => Err(self.fatal("out of memory!")),
+            None => Err(self.out_of_memory()),
         }
     }
 

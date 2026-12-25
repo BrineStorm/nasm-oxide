@@ -55,4 +55,7 @@ replacement builds an optimized program on its own, whatever the profile. The pr
 - The macros with the local date and time use UTC, because the standard library does not know the time zone
 - `ndisasm -e` with input from a pipe and `%pragma dbg maxdump` work like in the Linux build of the original on every system
 - Groups of data in parentheses can be nested 8192 deep
+- `-v` prints `an unknown date` where the original has the date of its build
+- `%[` can be nested 10,000 deep
+- Calls of single-line macros can be nested 10,000 deep, which is the default limit. A higher `macro-levels` has no effect
 - The message about `%clear` inside of several running macros may name another one of them

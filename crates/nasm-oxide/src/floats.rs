@@ -234,7 +234,7 @@ impl Mantissa {
 }
 
 fn hex_value(c: u8) -> Option<u32> {
-    char::from(c).to_digit(16)
+    crate::bytes::hex_value(c).map(u32::from)
 }
 
 impl Core<'_> {
