@@ -1108,6 +1108,7 @@ impl Backend for Macho {
         let special = symbol.special.as_deref();
         if symbol.kind == SymbolKind::Fixup {
             if special.is_some_and(|special| private_extern(special).1) {
+                cx.meter.step(self.symbols.len() >> 2);
                 let first = self.symbols.iter().find(|symbol| symbol.name == *name);
                 if first.is_some_and(|first| first.kind & N_PEXT != 0) {
                     return Ok(());

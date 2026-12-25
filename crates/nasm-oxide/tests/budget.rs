@@ -222,6 +222,75 @@ const SOURCES: &[(&str, &str, &str)] = &[
         "memory",
         "%assign i 0\n%rep 1000\n%assign i i+1\nsection LONG%[i]\n%endrep\n",
     ),
+    // Names that only directives keep.
+    (
+        "-f win64",
+        "memory",
+        "%assign i 0\n%rep 1000\n%assign i i+1\nexport LONG%[i]\n%endrep\n",
+    ),
+    (
+        "-f win64",
+        "memory",
+        "%assign i 0\n%rep 1000\n%assign i i+1\nsection s%[i] text comdat=2:LONG%[i]\n%endrep\n",
+    ),
+    (
+        "-f bin",
+        "memory",
+        "%assign i 0\n%rep 1000\n%assign i i+1\nsection s%[i] follows=LONG\n%endrep\n",
+    ),
+    (
+        "-f bin",
+        "memory",
+        "%assign i 0\n%rep 1000\n%assign i i+1\nsection s%[i] vfollows=LONG\n%endrep\n",
+    ),
+    (
+        "-f bin",
+        "memory",
+        "%assign i 0\n%rep 1000\n%assign i i+1\n%define d%[i](LONG) 1\n%endrep\n",
+    ),
+    (
+        "-f elf32",
+        "memory",
+        "%assign i 0\n%rep 1000\n%assign i i+1\nextern q%[i]:x\nglobal q%[i]:function LONG\n%endrep\n",
+    ),
+    (
+        "-f bin -MD a.d",
+        "memory",
+        "%assign i 0\n%rep 1000\n%assign i i+1\n%depend 'LONG%[i]'\n%endrep\n",
+    ),
+    // Work that grows with the number of names.
+    (
+        "-f bin",
+        "steps",
+        "%assign i 3000\n%rep 3000\n%assign j i-1\nsection s%[i] progbits follows=s%[j]\n%assign i j\n%endrep\nsection s0 progbits\n",
+    ),
+    (
+        "-f bin",
+        "steps",
+        "%assign i 3000\n%rep 3000\n%assign j i-1\nsection s%[i] progbits vfollows=s%[j]\n%assign i j\n%endrep\nsection s0 vstart=0\n",
+    ),
+    (
+        "-f bin",
+        "steps",
+        "%assign i 0\n%rep 3000\n%assign i i+1\nsection s%[i] progbits start=i*16\n%endrep\n",
+    ),
+    ("-f obj", "steps", "common foo 4:FAR\n"),
+    (
+        "-f bin",
+        "steps",
+        "%assign i 0\n%rep 2000\n%assign i i+1\n%macro m i\n%endmacro\n%endrep\n",
+    ),
+    (
+        "-f bin",
+        "steps",
+        "%assign i 0\n%rep 2000\n%assign i i+1\n%define d%[i]\n%endrep\n%rep 2000\n%clear define\n%endrep\n",
+    ),
+    (
+        "-f win32",
+        "steps",
+        "%assign i 0\n%rep 3000\n%assign i i+1\nn%[i]:\nsafeseh n%[i]\n%endrep\n",
+    ),
+    ("-f bin", "steps", "%rep 1\nCLEAR%endrep\n"),
 ];
 
 #[test]
@@ -235,6 +304,8 @@ fn sources() {
         };
         let text = source.replace("LONG", &"n".repeat(20_000));
         let text = text.replace("NEST", &"f(".repeat(5000));
+        let text = text.replace("FAR", &"1 ".repeat(20_000));
+        let text = text.replace("CLEAR", &"%clear\n".repeat(5000));
         let (code, last) = assemble(options, &text, &budget);
         let expected = match *reason {
             "memory" => format!("the source needs more than {MEMORY} bytes of memory"),

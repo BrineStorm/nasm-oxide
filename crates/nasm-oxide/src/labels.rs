@@ -1,5 +1,6 @@
 //! Labels.
 
+use crate::budget::Meter;
 use crate::bytes::{at, bfmt};
 use crate::error::{ERR_HERE, ERR_NO_SEVERITY, ERR_NONFATAL, ERR_UNDEAD, ERR_WARNING, Halt};
 use crate::exprlib::NO_SEG;
@@ -156,7 +157,7 @@ impl Labels {
 
 impl Label {
     /// The name in the output.
-    fn mangle(&mut self, mangle: &Mangle) -> &[u8] {
+    fn mangle(&mut self, mangle: &Mangle, meter: &mut Meter) -> &[u8] {
         let kind = self.kind;
         if self.mangled.as_ref().is_none_or(|(old, _)| *old != kind) {
             let (prefix, suffix) = match kind {
@@ -168,7 +169,12 @@ impl Label {
             };
             let prefix = prefix.as_deref().unwrap_or_default();
             let suffix = suffix.as_deref().unwrap_or_default();
-            self.mangled = Some((kind, bfmt!(prefix, self.name, suffix)));
+            let name = bfmt!(prefix, self.name, suffix);
+            // The output formats have copies of the name. Its own length is counted already.
+            let counted = self.name.len().max(self.mangled_name().len());
+            let added = name.len().saturating_sub(counted);
+            meter.keep(added.saturating_mul(6));
+            self.mangled = Some((kind, name));
         }
         self.mangled_name()
     }
@@ -238,15 +244,12 @@ impl Core<'_> {
             label.kind = LabelType::Required;
         }
         let symbol = Symbol {
-            name: label.mangle(mangle).to_vec(),
+            name: label.mangle(mangle, &mut self.meter).to_vec(),
             segment: label.segment,
             offset,
             kind,
             special: label.special.clone(),
         };
-        // The output formats have copies of the name. Its own length is counted already.
-        let added = symbol.name.len().saturating_sub(label.name.len());
-        self.meter.keep(added.saturating_mul(6));
         let place = label.offset;
         let hidden = matches!(label.kind, LabelType::Special | LabelType::Backend);
         be.symdef(self, &symbol)?;
@@ -350,6 +353,9 @@ impl Core<'_> {
             label.kind = kind;
             label.defined = 0;
             if let Some(special) = special {
+                let counted = label.special.as_ref().map_or(special.len(), Vec::len);
+                let added = special.len().saturating_sub(counted);
+                self.meter.keep(added.saturating_mul(2));
                 label.special = Some(special.to_vec());
             }
             return Ok(true);
@@ -401,7 +407,7 @@ impl Core<'_> {
         }
         let known = lastdef != 0 || label.kind == LabelType::Backend;
         if known {
-            label.mangle(mangle);
+            label.mangle(mangle, &mut self.meter);
         }
         if segment == 0 {
             segment = self.seg_alloc();

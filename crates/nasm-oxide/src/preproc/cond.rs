@@ -258,8 +258,9 @@ impl Core<'_> {
             self.expects(directive, "a parameter count or nothing")?;
             place = self.read_param_end(place, &mut spec, directive)?;
         }
-        let chain = self.pp.mmacros.get(&text).iter();
-        let found = chain.filter_map(|&number| self.pp.mmac.get(number));
+        let chain = self.pp.mmacros.get(&text);
+        self.meter.compare(chain.len(), text.len());
+        let found = chain.iter().filter_map(|&number| self.pp.mmac.get(number));
         let found = found
             .filter(|mmac| mmac.name.as_deref() == Some(&text[..]))
             .any(|mmac| mmac.overlaps(&spec));

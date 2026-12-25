@@ -586,6 +586,9 @@ impl Obj {
     ) -> Result<(), Halt> {
         let mut rest = special.to_vec();
         while !rest.is_empty() {
+            // Every part copies the rest of the text.
+            cx.meter.compare(1, rest.len());
+            cx.check_budget()?;
             let mut text = rest.as_slice();
             if starts_with_nocase(text, "wrt") {
                 let name;

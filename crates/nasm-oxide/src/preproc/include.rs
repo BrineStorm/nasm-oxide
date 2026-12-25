@@ -405,7 +405,8 @@ impl Core<'_> {
         if let Some(list) = &mut self.depend_list
             && self.depend_seen.insert(file.to_vec())
         {
-            self.meter.keep(file.len().saturating_mul(2));
+            self.meter
+                .keep(file.len().saturating_mul(2).saturating_add(150));
             list.push(file.to_vec());
         }
     }

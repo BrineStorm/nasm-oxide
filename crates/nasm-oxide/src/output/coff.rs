@@ -412,6 +412,7 @@ impl Coff {
                 if flags == 0 {
                     flags = self.default_flags(name);
                 }
+                cx.meter.keep(name.len().saturating_mul(4));
                 let (name, strpos) = self.section_name(name);
                 if let Some(section) = self.sections.get_mut(number) {
                     section.name = name;
@@ -454,6 +455,7 @@ impl Coff {
             let mut associated = 0;
             if let Some(comdat) = comdat {
                 flags |= LNK_COMDAT;
+                cx.meter.keep(comdat.len().saturating_mul(5));
                 if is_associative {
                     let mut sections = self.sections.iter();
                     let main = sections.position(|other| other.comdat.as_deref() == Some(comdat));
@@ -730,6 +732,8 @@ impl Coff {
         if let Some(last) = self.exports.names.last() {
             self.exports.seen.insert(last.clone());
         }
+        cx.meter
+            .keep(name.len().saturating_mul(7).saturating_add(200));
         self.exports.names.push(name.to_vec());
     }
 
@@ -749,6 +753,7 @@ impl Coff {
         if cx.pass != Pass::Final {
             return Ok(DirResult::Ok);
         }
+        cx.meter.step(self.symbols.len() >> 2);
         let position = self.symbols.iter().position(|symbol| symbol.name == name);
         let first = self.first_symbol();
         let Some(position) = position else {

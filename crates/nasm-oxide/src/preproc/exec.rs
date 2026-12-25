@@ -792,7 +792,9 @@ impl Core<'_> {
             .map(|istk| istk.place)
             .unwrap_or_default();
         let own = def.name.clone().unwrap_or_default();
-        let mut chain = self.pp.mmacros.get(&own).iter();
+        let chain = self.pp.mmacros.get(&own);
+        self.meter.compare(chain.len(), own.len());
+        let mut chain = chain.iter();
         let exists = chain.any(|&number| {
             let other = self.pp.mmac.get(number);
             other.is_some_and(|other| other.name == def.name && other.overlaps(&def))
@@ -813,6 +815,7 @@ impl Core<'_> {
         let own = spec.name.as_deref().unwrap_or_default();
         let all = &self.pp.mmac;
         if let Some(chain) = self.pp.mmacros.get_mut(own) {
+            self.meter.compare(chain.len(), own.len());
             chain.retain(|&number| {
                 !all.get(number).is_some_and(|mmac| {
                     mmac.casesense == casesense

@@ -382,6 +382,7 @@ impl Core<'_> {
                     None => (None, name),
                 };
                 let rest = self.smac_chain(context, &name).to_vec();
+                self.meter.compare(rest.len(), name.len());
                 levels.push(Level {
                     alias,
                     context,
@@ -425,9 +426,13 @@ impl Core<'_> {
                 let directive = if alias { "%undefalias" } else { "%undef" };
                 self.list_smacro_def(directive, context, number)?;
             }
+            let mut length = 0;
             if let Some(chain) = self.smac_table(context).get_mut(&name) {
+                length = chain.len();
                 chain.retain(|other| *other != number);
             }
+            self.meter.step(length >> 2);
+            self.check_budget()?;
             self.pp.smac.remove(&mut self.tk, number);
         }
     }
@@ -441,7 +446,9 @@ impl Core<'_> {
             Some(context) => &mut context.localmac,
             None => &mut pp.smacros,
         };
+        let mut steps = 1usize;
         for chain in table.chains() {
+            steps = steps.saturating_add(chain.len()).saturating_add(1);
             let matches = |number: &usize| {
                 let alias = pp.smac.get(*number).is_some_and(|smac| smac.alias);
                 what & if alias { CLEAR_DEFALIAS } else { CLEAR_DEFINE } != 0
@@ -450,6 +457,7 @@ impl Core<'_> {
                 gone.extend(chain.drain(oldest..));
             }
         }
+        self.meter.step(steps);
         for number in gone {
             pp.smac.remove(&mut self.tk, number);
         }
@@ -477,6 +485,11 @@ impl Core<'_> {
 
     /// Fails when a macro that `%clear` frees is being expanded. The outermost one comes first.
     fn check_running(&mut self) -> Result<(), Halt> {
+        if self.pp.mmacros.is_empty() {
+            return Ok(());
+        }
+        let lines = self.pp.istk.iter().map(|level| level.expansion.len());
+        self.meter.step(lines.fold(0, usize::saturating_add) >> 2);
         let levels = self.pp.istk.iter();
         let lines = levels.flat_map(|level| level.expansion.iter().rev());
         let running: Vec<usize> = lines.filter_map(|line| line.finishes).collect();

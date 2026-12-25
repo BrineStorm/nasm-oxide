@@ -52,7 +52,9 @@ pub(super) struct SMacro {
 impl SMacro {
     /// The memory for the name, which a table has as well, and for the parameters.
     fn extra(&self) -> u64 {
-        let params = self.params.len().saturating_mul(size_of::<SmacParam>());
+        let params = self.params.iter();
+        let params = params.map(|param| param.name.len().saturating_add(size_of::<SmacParam>()));
+        let params = params.fold(0, usize::saturating_add);
         self.name.len().saturating_mul(2).saturating_add(params) as u64
     }
 }
@@ -125,6 +127,10 @@ impl Table {
     /// If the table contains the macro with this number.
     pub(super) fn contains(&self, number: usize) -> bool {
         self.chains.values().any(|chain| chain.contains(&number))
+    }
+
+    pub(super) fn is_empty(&self) -> bool {
+        self.chains.is_empty()
     }
 
     pub(super) fn clear(&mut self) {

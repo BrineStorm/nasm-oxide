@@ -77,6 +77,11 @@ impl Meter {
             .set(self.steps.get().saturating_add(count as u64));
     }
 
+    /// Counts the comparison of `count` texts with a text of this length.
+    pub(crate) fn compare(&self, count: usize, length: usize) {
+        self.step(count.saturating_mul((length >> 6).saturating_add(1)));
+    }
+
     pub(crate) fn keep(&mut self, bytes: usize) {
         self.kept = self.kept.saturating_add(bytes as u64);
     }

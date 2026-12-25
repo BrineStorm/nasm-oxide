@@ -183,7 +183,7 @@ impl Eval<'_, '_> {
             None
         };
         // This removes the segments with fixed addresses.
-        let expr = self.scalar_mult(expr, 1, false);
+        let expr = self.scalar_mult(expr, 1, false)?;
         let Some(wrt) = wrt else {
             return Ok(Some(expr));
         };
@@ -202,7 +202,7 @@ impl Eval<'_, '_> {
             }
             vec![term(EXPR_WRT, segment)]
         };
-        Ok(Some(self.add_vectors(&expr, &base)))
+        Ok(Some(self.add_vectors(&expr, &base)?))
     }
 
     fn scan(&mut self) -> Result<(), Halt> {
@@ -224,8 +224,18 @@ impl Eval<'_, '_> {
         Ok(true)
     }
 
+    /// Counts the steps for sums with this many terms.
+    fn count(&mut self, terms: usize) -> Result<(), Halt> {
+        self.cx.meter.step(terms >> 2);
+        if terms > 64 {
+            self.cx.check_budget()?;
+        }
+        Ok(())
+    }
+
     /// Adds two sums. Segments with fixed addresses stay only if the other side is a number.
-    fn add_vectors(&mut self, left: &[ExprTerm], right: &[ExprTerm]) -> Expr {
+    fn add_vectors(&mut self, left: &[ExprTerm], right: &[ExprTerm]) -> Result<Expr, Halt> {
+        self.count(left.len().saturating_add(right.len()))?;
         let preserve = is_really_simple(left) || is_really_simple(right);
         let near = |term: &ExprTerm| term.kind < EXPR_SEGABS;
         let mut out = Vec::with_capacity(left.len().saturating_add(right.len()));
@@ -250,18 +260,24 @@ impl Eval<'_, '_> {
                 q = right.next();
             }
             if a.kind.min(b.kind) == EXPR_UNKNOWN {
-                return out;
+                return Ok(out);
             }
         }
         let keep = |term: &ExprTerm| preserve || near(term);
         out.extend(p.into_iter().chain(left).take_while(keep));
         out.extend(q.into_iter().chain(right).take_while(keep));
-        out
+        Ok(out)
     }
 
     /// Multiplies a sum and removes the segments with fixed addresses. With `affect_hints`, a
     /// register that is multiplied stops being the likely base.
-    fn scalar_mult(&mut self, mut expr: Expr, scalar: i64, affect_hints: bool) -> Expr {
+    fn scalar_mult(
+        &mut self,
+        mut expr: Expr,
+        scalar: i64,
+        affect_hints: bool,
+    ) -> Result<Expr, Halt> {
+        self.count(expr.len())?;
         let near = expr.iter().take_while(|term| term.kind < EXPR_SEGABS);
         expr.truncate(near.count());
         for term in &mut expr {
@@ -274,7 +290,7 @@ impl Eval<'_, '_> {
                 hint.kind = Hint::NotBase;
             }
         }
-        expr
+        Ok(expr)
     }
 
     /// The operator `SEG`.
@@ -362,10 +378,10 @@ impl Eval<'_, '_> {
 
     fn apply(&mut self, operator: i32, left: Expr, right: Expr) -> Value {
         match operator {
-            TOKEN_PLUS => return Ok(Some(self.add_vectors(&left, &right))),
+            TOKEN_PLUS => return Ok(Some(self.add_vectors(&left, &right)?)),
             TOKEN_MINUS => {
-                let right = self.scalar_mult(right, -1, false);
-                return Ok(Some(self.add_vectors(&left, &right)));
+                let right = self.scalar_mult(right, -1, false)?;
+                return Ok(Some(self.add_vectors(&left, &right)?));
             }
             TOKEN_EQ | TOKEN_NE | TOKEN_LE | TOKEN_LT | TOKEN_GE | TOKEN_GT | TOKEN_LEG => {
                 return self.compare(operator, &left, right);
@@ -428,8 +444,8 @@ impl Eval<'_, '_> {
     }
 
     fn compare(&mut self, operator: i32, left: &[ExprTerm], right: Expr) -> Value {
-        let right = self.scalar_mult(right, -1, false);
-        let difference = self.add_vectors(left, &right);
+        let right = self.scalar_mult(right, -1, false)?;
+        let difference = self.add_vectors(left, &right)?;
         let simple = is_really_simple(&difference);
         let value = reloc_value(&difference);
         let equality = matches!(operator, TOKEN_EQ | TOKEN_NE);
@@ -462,10 +478,10 @@ impl Eval<'_, '_> {
     fn multiply(&mut self, left: Expr, right: Expr) -> Value {
         if is_simple(&left) {
             let scalar = reloc_value(&left);
-            Ok(Some(self.scalar_mult(right, scalar, true)))
+            Ok(Some(self.scalar_mult(right, scalar, true)?))
         } else if is_simple(&right) {
             let scalar = reloc_value(&right);
-            Ok(Some(self.scalar_mult(left, scalar, true)))
+            Ok(Some(self.scalar_mult(left, scalar, true)?))
         } else if is_just_unknown(&left) && is_just_unknown(&right) {
             Ok(Some(unknown_expr()))
         } else {
@@ -499,7 +515,7 @@ impl Eval<'_, '_> {
             TOKEN_MINUS => {
                 self.scan()?;
                 let expr = value!(self.expr6());
-                Ok(Some(self.scalar_mult(expr, -1, false)))
+                Ok(Some(self.scalar_mult(expr, -1, false)?))
             }
             TOKEN_PLUS => {
                 self.scan()?;

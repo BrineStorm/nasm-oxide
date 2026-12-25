@@ -650,6 +650,8 @@ impl Core<'_> {
             (*first, *len) = self.trim_param(*first, !plus || i < params.count);
         }
 
+        self.meter.step(params.count);
+
         let unique = self.pp.unique;
         self.pp.unique = unique.wrapping_add(1);
         let Some(istk) = self.pp.istk.last_mut() else {

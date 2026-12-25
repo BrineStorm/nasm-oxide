@@ -554,9 +554,15 @@ impl Bin {
         // The number of moves has a limit.
         let count = self.sections.len();
         let mut moves = count.saturating_mul(count).saturating_add(16);
+        // A move looks at the names of all sections.
+        let names = self.sections.iter();
+        let names = names.map(|section| section.name.len().saturating_add(section.follows.len()));
+        let work = count.saturating_add(names.fold(0, usize::saturating_add) >> 6);
         let mut group_link = Link::Head;
         let mut scan = self.head;
         while let Some(mut group) = scan {
+            cx.meter.step(work);
+            cx.check_budget()?;
             if !self
                 .sections
                 .get(group)
@@ -633,7 +639,7 @@ impl Bin {
     }
 
     /// Sorts groups of sections by the addresses that the source gives them.
-    fn sort_starts(&mut self) {
+    fn sort_starts(&mut self, cx: &mut Core) -> Result<(), Halt> {
         let start = |bin: &Bin, number: usize| {
             let section = bin.sections.get(number)?;
             section.has(START_DEFINED).then_some(section.start)
@@ -642,7 +648,9 @@ impl Bin {
         while let Some(group) = scan {
             let address = self.sections.get(group).map_or(0, |section| section.start);
             let mut link = Link::Head;
+            let mut steps = 1usize;
             while let Some(number) = self.get(link) {
+                steps = steps.wrapping_add(1);
                 if start(self, number).is_some_and(|start| address < start) {
                     break;
                 }
@@ -659,7 +667,10 @@ impl Bin {
             scan = self.next(last);
             self.set(link, Some(group));
             self.set(Link::After(last), target);
+            cx.meter.step(steps);
+            cx.check_budget()?;
         }
+        Ok(())
     }
 
     /// Gives a start to the first section.
@@ -699,7 +710,7 @@ impl Bin {
             .map_or(0, |s| s.start);
         // The next section with an address of its own, by its place in the order.
         let mut fixed = Some(0);
-        let mut last_name = Vec::new();
+        let mut last = None;
         for (place, &number) in order.iter().enumerate() {
             if fixed == Some(place) {
                 let mut later = order.iter().enumerate().skip(place.wrapping_add(1));
@@ -710,8 +721,8 @@ impl Bin {
                     })
                     .map(|(place, _)| place);
             }
-            let next = fixed.and_then(|place| self.sections.get(*order.get(place)?));
-            let next = next.map(|section| (section.name.clone(), section.start));
+            let next = fixed.and_then(|place| order.get(place).copied());
+            let next = next.and_then(|next| Some((next, self.sections.get(next)?.start)));
             let Some(section) = self.sections.get_mut(number) else {
                 continue;
             };
@@ -734,13 +745,17 @@ impl Bin {
                 continue;
             }
             end = section.start.wrapping_add(section.length);
-            if let Some((name, start)) = next {
+            let begin = section.start;
+            let own = self.sections.get(number).map_or(&[][..], |s| &s.name);
+            if let Some((next, start)) = next {
+                let name = self.sections.get(next).map_or(&[][..], |s| &s.name);
                 if start < origin {
                     let msg = bfmt!("section ", name, " beings before program origin");
                     return Err(cx.fatal(msg));
                 }
-                let own = &section.name;
-                if section.start > start {
+                if begin > start {
+                    let last = last.and_then(|last| self.sections.get(last));
+                    let last_name = last.map_or(&[][..], |s: &Section| &s.name);
                     return Err(cx.fatal(bfmt!(
                         "sections ",
                         last_name,
@@ -756,7 +771,7 @@ impl Bin {
                     return Err(cx.fatal(msg));
                 }
             }
-            last_name.clone_from(&section.name);
+            last = Some(number);
         }
         Ok(())
     }
@@ -776,6 +791,7 @@ impl Bin {
                 let Some(section) = self.sections.get(number) else {
                     continue;
                 };
+                cx.meter.compare(1, section.vfollows.len());
                 if section.has(VSTART_DEFINED) {
                     continue;
                 }
@@ -823,6 +839,7 @@ impl Bin {
                 }
                 return Err(cx.fatal("circular vfollows path detected"));
             }
+            cx.check_budget()?;
             waiting = left;
         }
     }
@@ -1061,6 +1078,12 @@ fn section_name<'a>(line: &mut &'a [u8], tail: &mut &'a [u8]) -> Vec<u8> {
     name
 }
 
+/// Counts the memory of a name that takes the place of another one.
+fn keep_longer(cx: &mut Core, old: &[u8], new: &[u8]) {
+    let added = new.len().saturating_sub(old.len());
+    cx.meter.keep(added.saturating_mul(2));
+}
+
 /// Gives an attribute to a section.
 fn assign<'a>(
     cx: &mut Core,
@@ -1150,7 +1173,9 @@ fn assign<'a>(
             if blank_end(line) == 0 {
                 return cx.nonfatal("expecting section name for `follows' attribute");
             }
-            section.follows = section_name(line, tail);
+            let name = section_name(line, tail);
+            keep_longer(cx, &section.follows, &name);
+            section.follows = name;
             if section.has(START_DEFINED) {
                 cx.nonfatal("cannot combine `start' and `follows' section attributes")?;
             }
@@ -1163,7 +1188,9 @@ fn assign<'a>(
             if blank_end(line) == 0 {
                 return cx.nonfatal("expecting section name for `vfollows' attribute");
             }
-            section.vfollows = section_name(line, tail);
+            let name = section_name(line, tail);
+            keep_longer(cx, &section.vfollows, &name);
+            section.vfollows = name;
             section.flags |= VFOLLOWS_DEFINED;
         }
     }
@@ -1345,7 +1372,7 @@ impl Backend for Bin {
     fn cleanup(&mut self, cx: &mut Core) -> Result<(), Halt> {
         let nobits = self.split_nobits(cx)?;
         self.sort_follows(cx)?;
-        self.sort_starts();
+        self.sort_starts(cx)?;
         self.compute_starts(cx)?;
         self.compute_vstarts(cx, &nobits)?;
         self.apply_relocs();
