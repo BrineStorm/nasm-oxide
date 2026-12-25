@@ -128,6 +128,8 @@ pub(crate) struct Core<'h> {
     offsets: HashMap<i32, i64>,
     /// Labels that moved in this pass.
     pub(crate) global_offset_changed: u64,
+    /// The text after the bracket of the directive.
+    pub(crate) directive_tail: Vec<u8>,
     /// The contents of the output file while it is open.
     pub(crate) out: Option<Vec<u8>>,
     pub(crate) depend_list: Option<Vec<Vec<u8>>>,
@@ -225,6 +227,7 @@ fn session(args: &[Vec<u8>], host: &mut (dyn Host + Send), budget: &Budget) -> u
         absolute: Location::default(),
         offsets: HashMap::new(),
         global_offset_changed: 0,
+        directive_tail: Vec::new(),
         out: None,
         depend_list: None,
         depend_seen: HashSet::new(),

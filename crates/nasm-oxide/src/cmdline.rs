@@ -382,7 +382,7 @@ impl Core<'_> {
             TextOption::Mangle(how) => self.labels.set_mangle(how, value),
             // The name is the next argument, even after `=`.
             TextOption::Include => {
-                let name = next.unwrap_or(value).to_vec();
+                let name = next.unwrap_or_default().to_vec();
                 self.pp.predef.push(Predef::Include(name));
             }
             TextOption::Pragma => {

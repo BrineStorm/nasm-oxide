@@ -122,6 +122,11 @@ impl Table {
         self.chains.values_mut()
     }
 
+    /// If the table contains the macro with this number.
+    pub(super) fn contains(&self, number: usize) -> bool {
+        self.chains.values().any(|chain| chain.contains(&number))
+    }
+
     pub(super) fn clear(&mut self) {
         self.chains.clear();
         self.bytes = 0;

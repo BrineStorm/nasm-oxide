@@ -106,6 +106,14 @@ impl SrcFile {
         self.stack.last().map(|level| level.source)
     }
 
+    /// How many calls of this macro are being read.
+    pub(crate) fn macro_count(&self, source: usize) -> usize {
+        self.stack
+            .iter()
+            .filter(|level| level.source == source)
+            .count()
+    }
+
     pub(crate) fn macro_pop(&mut self) {
         self.stack.pop();
     }

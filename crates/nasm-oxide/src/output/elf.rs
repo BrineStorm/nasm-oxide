@@ -427,9 +427,16 @@ impl Elf {
             return Ok(result);
         }
 
+        let tail = std::mem::take(&mut cx.directive_tail);
+        let mut tail = tail.as_slice();
         let mut rest = text;
-        while let Some((name, value, next)) = opt_val(rest) {
+        while let Some((name, mut value, next)) = opt_val(rest) {
+            // After a final word like `align=` the value is what follows the bracket.
+            let open = skip_blanks(rest).strip_suffix(b"=") == Some(name);
             rest = next;
+            if open {
+                (value, rest) = get_word(std::mem::take(&mut tail));
+            }
             if name.eq_ignore_ascii_case(b"align") {
                 let Some(value) = value else {
                     cx.nonfatal("section align without value specified")?;

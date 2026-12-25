@@ -1,5 +1,6 @@
 //! Definitions and calls of single-line macros.
 
+use super::mmacro::Mstk;
 use super::state::*;
 use super::tok::{List, TokId, is_smac_param, smac_nparam, tok_smac_param};
 use super::tokenize::c_str;
@@ -447,7 +448,7 @@ impl Core<'_> {
         }
     }
 
-    pub(super) fn do_clear(&mut self, what: u32, context: bool) {
+    pub(super) fn do_clear(&mut self, what: u32, context: bool) -> Result<(), Halt> {
         if context {
             if what & CLEAR_ALLDEFINE != 0 {
                 for context in 0..self.pp.contexts.len() {
@@ -459,10 +460,45 @@ impl Core<'_> {
                 self.clear_smacro_table(None, what);
             }
             if what & CLEAR_MMACRO != 0 {
+                self.check_running()?;
                 self.meter.release(self.pp.mmacros.memory());
                 self.pp.mmacros.clear();
             }
         }
+        Ok(())
+    }
+
+    /// Fails when a macro that `%clear` frees is being expanded. The outermost one comes first.
+    fn check_running(&mut self) -> Result<(), Halt> {
+        let levels = self.pp.istk.iter();
+        let lines = levels.flat_map(|level| level.expansion.iter().rev());
+        let running: Vec<usize> = lines.filter_map(|line| line.finishes).collect();
+        let mut outermost = running.iter().rev().copied();
+        let Some(number) = outermost.find(|number| self.pp.mmacros.contains(*number)) else {
+            return Ok(());
+        };
+        let uses = |mstk: Mstk| {
+            usize::from(mstk.mstk == Some(number))
+                .saturating_add(usize::from(mstk.mmac == Some(number)))
+        };
+        let ends = running.iter().filter(|other| **other == number).count();
+        let levels = self.pp.istk.iter().map(|level| uses(level.mstk));
+        let inner = running.iter().filter_map(|other| self.pp.mmac.get(*other));
+        let count = levels
+            .chain(inner.map(|mmac| uses(mmac.mstk)))
+            .fold(ends, usize::saturating_add)
+            .saturating_add(self.src.macro_count(number));
+        let name = self.mmacro(number).and_then(|mmac| mmac.name.clone());
+        let name = name.unwrap_or_default();
+        self.nonfatal(bfmt!(
+            "macro ",
+            name,
+            ": refcnt ",
+            count,
+            " on free, should be 0\n"
+        ))?;
+        let msg = "assertion m->refcnt == 0 failed in free_mmacro at asm/preproc.c:1159";
+        Err(self.panic(msg))
     }
 
     /// Frees the macros of a context that is gone.

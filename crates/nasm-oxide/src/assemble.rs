@@ -52,8 +52,8 @@ pub(crate) struct OutData {
     pub(crate) kind: OutKind,
     pub(crate) flags: u32,
     /// The length of the instruction, and how much of it is out already.
-    pub(crate) inslen: i64,
-    pub(crate) insoffs: i64,
+    pub(crate) inslen: i32,
+    pub(crate) insoffs: i32,
     pub(crate) bits: u8,
     pub(crate) size: u64,
     pub(crate) toffset: i64,
@@ -183,7 +183,7 @@ fn incbin_name(insn: &Insn) -> Vec<u8> {
         Some(ExtOp {
             value: ExtValue::Text(name),
             ..
-        }) => name.clone(),
+        }) => name.split(|&c| c == 0).next().unwrap_or_default().to_vec(),
         _ => Vec::new(),
     }
 }
@@ -209,7 +209,7 @@ impl OutData {
 
     fn advance(&mut self, size: u64) {
         self.loc.offset = self.loc.offset.wrapping_add(size.cast_signed());
-        self.insoffs = self.insoffs.wrapping_add(size.cast_signed());
+        self.insoffs = self.insoffs.wrapping_add(size as i32);
     }
 
     pub(crate) fn legacy<'a>(&self, bytes: &'a [u8]) -> Legacy<'a> {
@@ -530,7 +530,7 @@ impl Core<'_> {
                 ExtValue::Number(number) => {
                     for _ in 0..eop.dup {
                         data.insoffs = 0;
-                        data.inslen = i64::from(eop.elem);
+                        data.inslen = eop.elem;
                         data.size = elem;
                         data.tsegment = number.segment;
                         data.toffset = number.offset;
@@ -556,16 +556,17 @@ impl Core<'_> {
                     }
                     for _ in 0..eop.dup {
                         data.insoffs = 0;
-                        data.inslen = text.len().wrapping_add(pad) as i64;
+                        data.inslen = text.len().wrapping_add(pad) as i32;
                         self.out_raw(be, data, text)?;
                         self.out_raw(be, data, zeros)?;
                     }
                 }
                 ExtValue::Reserve => {
-                    let size = eop.dup.wrapping_mul(elem);
+                    // The size has 32 bits here.
+                    let size = eop.dup.wrapping_mul(elem) as i32;
                     data.insoffs = 0;
-                    data.inslen = size.cast_signed();
-                    self.out_reserve(be, data, size)?;
+                    data.inslen = size;
+                    self.out_reserve(be, data, i64::from(size).cast_unsigned())?;
                 }
             }
         }
@@ -666,7 +667,7 @@ impl Core<'_> {
         self.warn(class, msg)
     }
 
-    /// Writes an instruction of the processor or a `RESB`. Returns false when it has no bytes.
+    /// Writes an instruction of the processor, a `RESB` or the prefixes of an `EQU`. Returns false when it has no bytes.
     fn out_insn(
         &mut self,
         be: &mut dyn Backend,
@@ -691,11 +692,12 @@ impl Core<'_> {
         if temp.flags.has(IF_OBSOLETE) {
             self.warn_obsolete(&temp)?;
         }
-        data.inslen = self.calcsize(insn, &temp)?;
+        let start = data.loc.offset;
+        data.inslen = self.calcsize(insn, &temp)? as i32;
         if data.inslen <= 0 {
             return Ok(false);
         }
-        data.inslen = merge_resb(insn, data.inslen);
+        data.inslen = merge_resb(insn, i64::from(data.inslen)) as i32;
         data.insoffs = 0;
         data.template = Some((insn.opcode.name(), insn.itempindex, temp.operands));
         self.gencode(be, data, insn, &temp)?;
@@ -703,6 +705,12 @@ impl Core<'_> {
             let (is, was) = (data.insoffs as u32, data.inslen as u32);
             let msg = "instruction length changed during code generation";
             self.nonfatal(format!("{msg} ({is} -> {was})"))?;
+        }
+        if data.loc.offset.wrapping_sub(start) != i64::from(data.inslen) {
+            return Err(self.panic(
+                "assertion data.loc.offset - start == data.inslen failed in assemble \
+                 at asm/assemble.c:1088",
+            ));
         }
         Ok(true)
     }
@@ -717,7 +725,7 @@ impl Core<'_> {
             self.out_eops(be, &mut data, &insn.eops)?;
         } else if insn.opcode == I_INCBIN {
             self.out_incbin(be, &mut data, insn)?;
-        } else if insn.opcode != I_EQU && !self.out_insn(be, &mut data, insn)? {
+        } else if !self.out_insn(be, &mut data, insn)? {
             return Ok(0);
         }
         Ok(data.loc.offset.wrapping_sub(start))
@@ -778,7 +786,7 @@ impl Core<'_> {
         } else if insn.opcode.is_db() {
             let size = self.eops_size(&insn.eops)?;
             if self.debug.on {
-                let count = (insn.operands as u32).wrapping_shl(8);
+                let count = u32::from(insn.operands as u8).wrapping_shl(8);
                 be.debug_typevalue(self, count | eops_type(&insn.eops));
             }
             Ok(size)
@@ -817,6 +825,10 @@ impl Core<'_> {
         self.list.output(&data, None);
     }
 
+    fn negative_size(&mut self, place: &str) -> Halt {
+        self.panic(format!("assertion l >= 0 failed in {place}"))
+    }
+
     fn process_times(&mut self, be: &mut dyn Backend, insn: &Insn) -> Result<(), Halt> {
         let start = self.location.offset;
         let last = self.pass == Pass::Final;
@@ -836,6 +848,13 @@ impl Core<'_> {
                 self.insn_size(be, &mut copy)?
             };
             if size < 0 {
+                if last {
+                    return Err(self.negative_size(if first {
+                        "process_times_insn at asm/assemble.c:4132"
+                    } else {
+                        "process_times_insn at asm/assemble.c:4146"
+                    }));
+                }
                 break;
             }
             self.increment_offset(size);
@@ -865,6 +884,9 @@ impl Core<'_> {
                 let start = insn.loc.offset;
                 if self.pass == Pass::Final {
                     let size = self.assemble(be, &mut insn)?;
+                    if size < 0 {
+                        return Err(self.negative_size("process_one_insn at asm/assemble.c:4087"));
+                    }
                     self.increment_offset(size);
                 } else {
                     let size = self.insn_size(be, &mut insn)?;

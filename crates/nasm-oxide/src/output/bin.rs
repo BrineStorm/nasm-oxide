@@ -392,12 +392,10 @@ impl Bin {
         }))
     }
 
-    fn assign_attributes(
-        &mut self,
-        cx: &mut Core,
-        number: usize,
-        mut line: &[u8],
-    ) -> Result<(), Halt> {
+    fn assign_attributes(&mut self, cx: &mut Core, number: usize, text: &[u8]) -> Result<(), Halt> {
+        let tail = std::mem::take(&mut cx.directive_tail);
+        let mut tail = tail.as_slice();
+        let mut line = text;
         loop {
             let attribute = match self.read_attribute(cx, &mut line)? {
                 Read::Attribute(attribute) => attribute,
@@ -413,7 +411,7 @@ impl Bin {
                 }
             };
             if let Some(section) = self.sections.get_mut(number) {
-                assign(cx, section, &attribute, &mut line)?;
+                assign(cx, section, &attribute, &mut line, &mut tail)?;
             }
         }
     }
@@ -1042,19 +1040,25 @@ impl Section {
 }
 
 /// Takes the name of a section after `follows=`.
-fn section_name(line: &mut &[u8]) -> Vec<u8> {
+fn section_name<'a>(line: &mut &'a [u8], tail: &mut &'a [u8]) -> Vec<u8> {
     let end = blank_end(line);
     let name = upto(line, end).to_vec();
-    *line = from(line, end.wrapping_add(1));
+    *line = if end == line.len() {
+        // The rest is what follows the bracket.
+        std::mem::take(tail)
+    } else {
+        from(line, end.wrapping_add(1))
+    };
     name
 }
 
 /// Gives an attribute to a section.
-fn assign(
+fn assign<'a>(
     cx: &mut Core,
     section: &mut Section,
     attribute: &Attribute,
-    line: &mut &[u8],
+    line: &mut &'a [u8],
+    tail: &mut &'a [u8],
 ) -> Result<(), Halt> {
     match *attribute {
         Attribute::Nobits => {
@@ -1137,7 +1141,7 @@ fn assign(
             if blank_end(line) == 0 {
                 return cx.nonfatal("expecting section name for `follows' attribute");
             }
-            section.follows = section_name(line);
+            section.follows = section_name(line, tail);
             if section.has(START_DEFINED) {
                 cx.nonfatal("cannot combine `start' and `follows' section attributes")?;
             }
@@ -1150,7 +1154,7 @@ fn assign(
             if blank_end(line) == 0 {
                 return cx.nonfatal("expecting section name for `vfollows' attribute");
             }
-            section.vfollows = section_name(line);
+            section.vfollows = section_name(line, tail);
             section.flags |= VFOLLOWS_DEFINED;
         }
     }

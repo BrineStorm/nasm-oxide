@@ -169,8 +169,13 @@ fn parse_rex(rex: &mut Rex, data: &[u8], start: usize) -> usize {
 /// Reads all prefixes and returns their length. `None` means that they fit no instruction.
 pub(super) fn parse(data: &[u8], mode: i32) -> Option<(Prefixes, usize)> {
     let mut found = Prefixes {
-        asize: mode,
-        osize: if mode == 64 { 32 } else { mode },
+        // These two have 8 bits.
+        asize: i32::from(mode as u8),
+        osize: if mode == 64 {
+            32
+        } else {
+            i32::from(mode as u8)
+        },
         ..Prefixes::default()
     };
     let mut at = 0usize;

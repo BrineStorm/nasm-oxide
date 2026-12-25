@@ -225,7 +225,7 @@ impl Ieee {
         for (number, segment) in segments() {
             if segment.align >= SEG_ABS {
                 to.name(cx, &format!("ST{number:X},A,"), &segment.name)?;
-                let address = i64::from(segment.align.wrapping_sub(SEG_ABS)).wrapping_mul(16);
+                let address = segment.align.wrapping_sub(SEG_ABS).wrapping_mul(16);
                 to.line(cx, format!("ASL{number:X},{address:X}.\n").as_bytes())?;
                 continue;
             }

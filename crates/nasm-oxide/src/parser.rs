@@ -804,10 +804,7 @@ impl Core<'_> {
                 continue;
             }
 
-            if let Some(done) = parsed!(self.parse_operand(be, tv, insn, op, opnum, critical)) {
-                opnum = done;
-            }
-            opnum = opnum.wrapping_add(1);
+            opnum = parsed!(self.parse_operand(be, tv, insn, op, opnum, critical));
         }
         insn.operands = opnum;
         Ok(Ok(()))
@@ -941,8 +938,8 @@ impl Core<'_> {
         Ok(Ok(()))
     }
 
-    /// Reads an operand. A rounding decorator belongs to the operand before it, and then the
-    /// number of that operand comes back.
+    /// Reads an operand and returns the number of the next one. A rounding decorator belongs to
+    /// the operand before it and has no number.
     fn parse_operand(
         &mut self,
         be: &mut dyn Backend,
@@ -951,7 +948,7 @@ impl Core<'_> {
         mut op: Operand,
         opnum: usize,
         critical: bool,
-    ) -> Parsed<Option<usize>> {
+    ) -> Parsed<usize> {
         let mut mref = false;
         let mut bracket = 0i32;
         let mut brace_flags = 0u16;
@@ -1005,7 +1002,7 @@ impl Core<'_> {
         op.decoflags |= brace_flags;
 
         let mut number = opnum;
-        let mut moved = None;
+        let mut next = opnum.wrapping_add(1);
         if mref {
             if !mib {
                 parsed!(self.parse_mref(&mut op, &value));
@@ -1020,15 +1017,15 @@ impl Core<'_> {
                 self.immediate(insn, &mut op, opnum, &value, class)?;
             } else if first_term(&value).0 == EXPR_RDSAE {
                 insn.set_operand(opnum, op);
+                let decorator = first_term(&value).1;
                 // There may be no operand before.
                 let Some(previous) = opnum.checked_sub(1) else {
-                    self.nonfatal("invalid decorator")?;
-                    return Ok(Err(Failed));
+                    insn.evex_rm = decorator;
+                    return Ok(Ok(opnum));
                 };
                 number = previous;
-                moved = Some(previous);
+                next = opnum;
                 op = insn.operand(previous);
-                let decorator = first_term(&value).1;
                 match i32::try_from(decorator).unwrap_or(0) {
                     BRC_SAE => op.decoflags |= SAE,
                     BRC_RN | BRC_RU | BRC_RD | BRC_RZ => op.decoflags |= ER,
@@ -1049,7 +1046,7 @@ impl Core<'_> {
             op.xsize = op.kind & SIZE_MASK;
         }
         insn.set_operand(number, op);
-        Ok(Ok(moved))
+        Ok(Ok(next))
     }
 
     /// Checks what follows an operand and skips the rest after an error.

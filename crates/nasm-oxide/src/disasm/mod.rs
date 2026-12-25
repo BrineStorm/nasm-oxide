@@ -153,7 +153,7 @@ impl Options {
                             Some(rest)
                         };
                         let error = match value {
-                            Some(value) => options.set(option, value, messages),
+                            Some(value) => options.set(option, value),
                             None => Err(bfmt!("`-", &[option][..], "' requires an argument")),
                         };
                         if let Err(text) = error {
@@ -181,15 +181,9 @@ impl Options {
     }
 
     /// Sets an option that has a value. An error is the text of the message.
-    fn set(&mut self, option: u8, value: &[u8], messages: &mut Vec<u8>) -> Result<(), Vec<u8>> {
-        let mut number = |text: &[u8]| {
-            let (value, fits) = numstr::parse(text, true)?;
-            if !fits {
-                let warning = bfmt!("numeric constant ", text, " does not fit in 64 bits");
-                messages.extend(warning);
-            }
-            Some(value)
-        };
+    fn set(&mut self, option: u8, value: &[u8]) -> Result<(), Vec<u8>> {
+        // Numbers that do not fit in 64 bits give no warning here.
+        let number = |text: &[u8]| numstr::parse(text, true).map(|(value, _)| value);
         match option {
             b'b' => {
                 let value = number(value);
@@ -376,7 +370,8 @@ fn disassemble(options: Options, mut input: Reader, out: &mut dyn Write) -> io::
 
         while end > start && (end.saturating_sub(start) >= INSN_MAX || count == 0) {
             let data = from(&buffer, start);
-            let places = autosync.then_some(&mut sync);
+            // Without a next place nothing looks at the list again.
+            let places = (autosync && next != (0, 0)).then_some(&mut sync);
             let found = decode::disassemble(data, settings, offset, places);
             let (text, length) = found
                 .filter(|(_, length)| {

@@ -13,6 +13,8 @@ publish = false
 unsafe_code = "forbid"
 
 [profile.dev]
+# The tests assemble thousands of sources.
+opt-level = 1
 debug = "line-tables-only"
 
 [profile.release]

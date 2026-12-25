@@ -541,7 +541,7 @@ impl Backend for Dbg {
         };
         let (segment, offset) = (data.loc.segment, data.loc.offset);
         let (bits, flags) = (data.bits, flag_names(data.flags));
-        let (insoffs, inslen, size) = (data.insoffs as i32, data.inslen as i32, data.size);
+        let (insoffs, inslen, size) = (data.insoffs, data.inslen, data.size);
         let mut text = format!(
             "out to {segment:x}:{offset:x} {kind}({flags}) bits {bits} insoffs {insoffs}/{inslen} \
              size {size}"

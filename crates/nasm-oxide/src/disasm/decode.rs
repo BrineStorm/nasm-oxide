@@ -917,7 +917,9 @@ pub(super) fn disassemble(
     let mut best: Option<(Opcode, Template, Found, usize)> = None;
     let mut rank = (usize::MAX, [u32::MAX; IF_FIELD_COUNT]);
     for (opcode, template) in disasm_templates(prefix.rex.xmap, byte(rest, 0)) {
-        let Some((found, length)) = matches(rest, &prefix, &template, bits) else {
+        // The mode has 8 bits here.
+        let mode = i32::from(bits as u8);
+        let Some((found, length)) = matches(rest, &prefix, &template, mode) else {
             continue;
         };
         if length == 0 || length > most || !types_fit(&found, &template) {

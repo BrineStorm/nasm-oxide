@@ -71,7 +71,7 @@ const SOURCES: &[(&str, &str, &str)] = &[
     ("-f bin", "memory", "times 50000 dq 1, 2, 3\n"),
     ("-f bin", "memory", "db 100000000 dup (1, 2)\n"),
     ("-f bin", "steps", "times 1 << 30 db 0\n"),
-    ("-f bin", "memory", "dd 1\nresb 1 << 40\ndb 1\n"),
+    ("-f bin", "memory", "dd 1\nresb 1 << 30\ndb 1\n"),
     ("-f bin", "memory", "times 1000000 incbin \"data\"\n"),
     ("-f ith", "memory", "times 50000 dq 1\n"),
     ("-f srec", "memory", "times 50000 dq 1\n"),

@@ -141,7 +141,7 @@ impl Core<'_> {
         if op.opflags & OPFLAG_RELATIVE != 0 {
             self.nonfatal("invalid use of self-relative expression")?;
         }
-        let rest = data.inslen.wrapping_sub(data.insoffs);
+        let rest = i64::from(data.inslen.wrapping_sub(data.insoffs));
         data.kind = OutKind::Relative;
         data.flags = OUT_SIGNED;
         data.toffset = op.offset;
@@ -245,7 +245,7 @@ impl Core<'_> {
             0o44..=0o47 => self.out_imm(be, data, &op, insn.addr_size >> 3, OUT_WRAP),
             0o50..=0o53 => {
                 if op.segment == data.loc.segment {
-                    let rest = data.inslen.wrapping_sub(data.insoffs);
+                    let rest = i64::from(data.inslen.wrapping_sub(data.insoffs));
                     let delta = op.offset.wrapping_sub(data.loc.offset).wrapping_sub(rest);
                     let delta = sext(delta, u32::from(insn.op_size));
                     if sext(delta, 8) != delta {

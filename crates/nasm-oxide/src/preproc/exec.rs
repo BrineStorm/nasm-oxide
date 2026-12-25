@@ -513,7 +513,7 @@ impl Core<'_> {
         let mut place = self.tk.skip_white(list);
         let mut context = false;
         if place.is_none() {
-            self.do_clear(CLEAR_DEFINE | CLEAR_MMACRO, false);
+            self.do_clear(CLEAR_DEFINE | CLEAR_MMACRO, false)?;
         }
         while self.tk.is(place, TOKEN_ID) {
             let word = self.tk.text(place).to_vec();
@@ -542,7 +542,7 @@ impl Core<'_> {
                     break;
                 }
             };
-            self.do_clear(what, context);
+            self.do_clear(what, context)?;
         }
         self.no_garbage(place, name)?;
         self.tk.free_list(list);

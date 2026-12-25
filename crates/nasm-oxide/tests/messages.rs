@@ -12,6 +12,7 @@
 //!
 //! - `MESSAGES_NASM=path` checks another program, such as the original.
 //! - `MESSAGES_UPDATE=1` writes the expected messages. Only the original may do it.
+//! - `MESSAGES_FILES=pp1,pp2` limits `tests/cases` to these files.
 
 use nasm_oxide::Host;
 use std::collections::HashMap;
@@ -126,8 +127,30 @@ fn messages() {
     assert_eq!(failures, 0);
 }
 
-/// Assembles one source and shows all that came out of it.
-fn run_case(program: &str, dir: &Path, trivial: bool, options: &str, source: &str) -> String {
+/// Assembles one source and shows all that came out of it. Without a program the library does it
+/// in memory, because thousands of processes take minutes.
+fn run_case(
+    program: Option<&str>,
+    dir: &Path,
+    trivial: bool,
+    options: &str,
+    source: &str,
+) -> String {
+    let Some(program) = program else {
+        let mut args = vec!["nasm", "-o", "case.bin", "-l", "case.lst"];
+        args.extend(trivial.then_some("-a"));
+        args.extend(options.split_whitespace());
+        args.push("case.asm");
+        let (messages, code, listing, output) = run_library(&args, source);
+        return show_case(
+            options,
+            &messages,
+            code,
+            listing.as_deref(),
+            output.as_deref(),
+            64,
+        );
+    };
     for name in ["case.bin", "case.lst"] {
         let _ = fs::remove_file(dir.join(name));
     }
@@ -182,8 +205,35 @@ fn show_case(
         && options.split(' ').any(|option| option == "-E")
     {
         text.push_str(&readable(output));
+    } else if let Some(output) = output
+        && ["-f dbg", "-f ieee"]
+            .iter()
+            .any(|format| options.contains(format))
+    {
+        // These formats are text. The date and the first checksum depend on the time.
+        let mut checksum = true;
+        let output = readable(output);
+        let lines = output.lines().map(|line| {
+            if line.starts_with("DT") {
+                "DT\n".to_string()
+            } else if line.starts_with("CS") && std::mem::take(&mut checksum) {
+                "CS\n".to_string()
+            } else {
+                without_time(line)
+            }
+        });
+        let lines: Vec<_> = lines.collect();
+        if lines.len() > limit {
+            let hash = fnv(lines.concat().as_bytes());
+            text.push_str(&format!("{} lines\nhash {hash:016x}\n", lines.len()));
+        }
+        text.extend(lines.into_iter().take(limit));
     } else if let Some(output) = output {
         text.push_str(&format!("{} bytes\n", output.len()));
+        if output.len() > limit.saturating_mul(32) {
+            // Only the first lines are shown.
+            text.push_str(&format!("hash {:016x}\n", fnv(output)));
+        }
         let zeros = |line: &[u8]| limit == usize::MAX && line.iter().all(|byte| *byte == 0);
         let lines: Vec<_> = output.chunks(32).take(limit).collect();
         for part in lines.chunk_by(|a, b| zeros(a) && zeros(b)) {
@@ -195,18 +245,27 @@ fn show_case(
             text.push_str(&format!("{}\n", line.concat()));
         }
     }
-    let lines = text.lines().map(|line| {
-        // The digits of the current time become zeros.
-        let time = line.contains("%define __?") && (line.contains("DATE") || line.contains("TIME"));
-        let digit = |c: char| if c.is_ascii_digit() { '0' } else { c };
-        if let Some(start) = line.find("?__ ").filter(|_| time) {
-            let (name, value) = line.split_at(start);
-            format!("{name}{}\n", value.chars().map(digit).collect::<String>())
-        } else {
-            format!("{line}\n")
-        }
-    });
-    lines.collect()
+    text.lines().map(without_time).collect()
+}
+
+/// The line with zeros for the digits of the current time.
+fn without_time(line: &str) -> String {
+    let define = line.contains("%define __?") || line.contains("define  [__?");
+    let time = define && (line.contains("DATE") || line.contains("TIME"));
+    let digit = |c: char| if c.is_ascii_digit() { '0' } else { c };
+    if let Some(start) = line.find("?__ ").filter(|_| time) {
+        let (name, value) = line.split_at(start);
+        format!("{name}{}\n", value.chars().map(digit).collect::<String>())
+    } else {
+        format!("{line}\n")
+    }
+}
+
+/// FNV-1a over all bytes.
+fn fnv(bytes: &[u8]) -> u64 {
+    bytes.iter().fold(0xcbf2_9ce4_8422_2325, |hash, &byte| {
+        (hash ^ u64::from(byte)).wrapping_mul(0x100_0000_01b3)
+    })
 }
 
 /// Files in memory with the paths of Linux. The current directory is `DEBUG_DIR`.
@@ -272,6 +331,26 @@ impl Host for MemoryHost {
     fn windows_paths(&self) -> bool {
         false
     }
+
+    fn now(&mut self) -> Option<(i64, i64)> {
+        Some((1_700_000_000, 0))
+    }
+}
+
+type Results = (Vec<u8>, i32, Option<Arc<[u8]>>, Option<Arc<[u8]>>);
+
+/// The messages, the exit code, the listing and the output of the library.
+fn run_library(args: &[&str], source: &str) -> Results {
+    let mut host = MemoryHost::default();
+    let source = format!("case.asm\n{source}");
+    for file in source.split("\n;;;+ ") {
+        let (name, text) = file.split_once('\n').unwrap();
+        host.write(name.as_bytes(), &raw(text)).unwrap();
+    }
+    let args: Vec<_> = args.iter().map(|arg| arg.as_bytes().to_vec()).collect();
+    let code = nasm_oxide::run(&args, &mut host);
+    let [listing, output] = [b"case.lst", b"case.bin"].map(|name| host.read(name).ok());
+    (host.messages, code.into(), listing, output)
 }
 
 /// Assembles one source with debug information, by the original or by the library.
@@ -279,11 +358,11 @@ fn run_debug_case(original: Option<&str>, options: &str, source: &str) -> String
     let mut args = vec!["nasm", "-o", "case.bin"];
     args.extend(options.split_whitespace());
     args.push("case.asm");
-    let source = format!("case.asm\n{source}");
-    let files = source
-        .split("\n;;;+ ")
-        .map(|file| file.split_once('\n').unwrap());
     if let Some(original) = original {
+        let source = format!("case.asm\n{source}");
+        let files = source
+            .split("\n;;;+ ")
+            .map(|file| file.split_once('\n').unwrap());
         let dir = Path::new(DEBUG_DIR);
         let _ = fs::remove_dir_all(dir);
         for (name, text) in files {
@@ -309,17 +388,11 @@ fn run_debug_case(original: Option<&str>, options: &str, source: &str) -> String
             usize::MAX,
         );
     }
-    let mut host = MemoryHost::default();
-    for (name, text) in files {
-        host.write(name.as_bytes(), &raw(text)).unwrap();
-    }
-    let args: Vec<_> = args.iter().map(|arg| arg.as_bytes().to_vec()).collect();
-    let code = nasm_oxide::run(&args, &mut host);
-    let output = host.read(b"case.bin").ok();
+    let (messages, code, _, output) = run_library(&args, source);
     show_case(
         options,
-        &host.messages,
-        code.into(),
+        &messages,
+        code,
         None,
         output.as_deref(),
         usize::MAX,
@@ -332,8 +405,6 @@ fn cases() {
     let other = std::env::var("MESSAGES_NASM").ok();
     let update = std::env::var_os("MESSAGES_UPDATE").is_some();
     assert!(!update || other.is_some(), "the original has to write them");
-    let program = other.as_deref().unwrap_or(env!("CARGO_BIN_EXE_nasm"));
-
     let original = other.as_deref();
     let run = |source: &Path| {
         let name = source.file_stem().unwrap();
@@ -360,7 +431,13 @@ fn cases() {
                             let text = format!("{text}\n");
                             return run_debug_case(original, options.trim(), &text);
                         }
-                        run_case(program, &dir, trivial, options.trim(), &format!("{text}\n"))
+                        run_case(
+                            original,
+                            &dir,
+                            trivial,
+                            options.trim(),
+                            &format!("{text}\n"),
+                        )
                     };
                     scope.spawn(move || part.iter().map(run).collect::<Vec<_>>())
                 })
@@ -404,7 +481,14 @@ fn cases() {
         let sources = fs::read_dir(&dir)
             .unwrap()
             .map(|entry| entry.unwrap().path());
+        let only = std::env::var("MESSAGES_FILES").ok();
+        let chosen = |path: &Path| {
+            let name = path.file_stem().unwrap().to_str().unwrap();
+            only.as_ref()
+                .is_none_or(|only| only.split(',').any(|file| file == name))
+        };
         let sources = sources.filter(|path| path.extension().is_some_and(|e| e == "asm"));
+        let sources = sources.filter(|path| chosen(path));
         let threads: Vec<_> = sources
             .map(|path| scope.spawn(move || run(&path)))
             .collect();

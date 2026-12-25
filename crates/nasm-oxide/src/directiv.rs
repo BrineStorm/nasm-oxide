@@ -156,6 +156,8 @@ pub(crate) fn directive_find(name: &[u8]) -> Directive {
 struct Line<'a> {
     name: &'a [u8],
     value: &'a [u8],
+    /// The text after the bracket, empty if there are spaces before the bracket.
+    tail: &'a [u8],
     garbage: bool,
 }
 
@@ -207,6 +209,11 @@ fn parse_directive_line(line: &[u8]) -> Parsed<'_> {
     Parsed::Directive(Line {
         name,
         value,
+        tail: if inside.last().is_some_and(|byte| is_space(*byte)) {
+            &[]
+        } else {
+            rest
+        },
         garbage,
     })
 }
@@ -271,6 +278,7 @@ impl Core<'_> {
             let msg = "garbage found on line after directive";
             self.warn(WARN_DIRECTIVE_GARBAGE_EOL, msg)?;
         }
+        self.directive_tail = line.tail.to_vec();
         if !self.run_directive(be, line.name, line.value)? {
             let msg = bfmt!("invalid parameter to [", line.name, "] directive");
             self.nonfatal(msg)?;
