@@ -54,6 +54,12 @@ pub trait Host {
     fn modified(&mut self, _path: &[u8]) -> Option<(i64, i64)> {
         None
     }
+    /// Whether the session has to end now, with a fatal error and the exit code 1. The assembler
+    /// asks many times in a second. The answer may come from an `AtomicBool` that another thread
+    /// sets.
+    fn cancelled(&self) -> bool {
+        false
+    }
     /// Whether paths follow the rules of Windows.
     fn windows_paths(&self) -> bool;
 }

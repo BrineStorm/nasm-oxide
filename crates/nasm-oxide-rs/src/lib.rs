@@ -14,10 +14,12 @@
 )]
 
 mod archive;
+mod depend;
 mod object;
 
 use archive::Member;
 use nasm_oxide::{StdHost, os_bytes};
+use std::collections::BTreeSet;
 use std::env;
 use std::ffi::OsString;
 use std::fs;
@@ -83,6 +85,9 @@ pub fn compile_library_args<P: AsRef<Path>>(
     build.compile(output)
 }
 
+/// An object and the files that went into it, if they were asked for.
+type Object = (PathBuf, Vec<String>);
+
 /// The sources and the options of one library.
 pub struct Build {
     files: Vec<PathBuf>,
@@ -94,6 +99,7 @@ pub struct Build {
     nasm: Option<PathBuf>,
     debug: bool,
     min_version: (usize, usize, usize),
+    rerun_if_changed: bool,
 }
 
 impl Default for Build {
@@ -114,6 +120,7 @@ impl Build {
             nasm: env::var("NASM").ok().map(PathBuf::from),
             debug: env::var("DEBUG").is_ok_and(|debug| debug != "false"),
             min_version: (1, 0, 0),
+            rerun_if_changed: false,
         }
     }
 
@@ -202,6 +209,17 @@ impl Build {
         self
     }
 
+    /// Makes Cargo run the build script again after a change of a source or of any file that it
+    /// includes. `nasm-rs` does not have this method.
+    ///
+    /// By default the crate prints no such lines. Without them Cargo watches every file of the
+    /// package, and with a single one it watches only the files that are named. A build script that
+    /// calls this method therefore has to name its other files itself.
+    pub fn rerun_if_changed(&mut self, enable: bool) -> &mut Self {
+        self.rerun_if_changed = enable;
+        self
+    }
+
     /// Assembles the files and writes a static library.
     ///
     /// The name is that of the library, without an extension and without `lib` at the start. The
@@ -235,14 +253,23 @@ impl Build {
         let src = env::var_os("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR must be set");
         let src = PathBuf::from(src);
         let dst = self.get_out_dir();
-        self.compile_all(|file| self.compile_file(file, &args, &src, &dst))
+        let objects = self.compile_all(|file| self.compile_file(file, &args, &src, &dst))?;
+        if self.rerun_if_changed {
+            println!("cargo:rerun-if-env-changed=NASM");
+            println!("cargo:rerun-if-env-changed=NASMENV");
+            let files: BTreeSet<_> = objects.iter().flat_map(|(_, files)| files).collect();
+            for file in files {
+                println!("cargo:rerun-if-changed={file}");
+            }
+        }
+        Ok(objects.into_iter().map(|(object, _)| object).collect())
     }
 
     #[cfg(not(feature = "parallel"))]
     fn compile_all(
         &self,
-        compile: impl Fn(&Path) -> Result<PathBuf, String>,
-    ) -> Result<Vec<PathBuf>, String> {
+        compile: impl Fn(&Path) -> Result<Object, String>,
+    ) -> Result<Vec<Object>, String> {
         self.files.iter().map(|file| compile(file)).collect()
     }
 
@@ -250,8 +277,8 @@ impl Build {
     #[cfg(feature = "parallel")]
     fn compile_all(
         &self,
-        compile: impl Fn(&Path) -> Result<PathBuf, String> + Sync,
-    ) -> Result<Vec<PathBuf>, String> {
+        compile: impl Fn(&Path) -> Result<Object, String> + Sync,
+    ) -> Result<Vec<Object>, String> {
         use std::sync::atomic::{AtomicUsize, Ordering};
         let jobs = env::var("NUM_JOBS").ok().and_then(|jobs| jobs.parse().ok());
         let jobs = jobs.unwrap_or(1).clamp(1, self.files.len().max(1));
@@ -295,19 +322,31 @@ impl Build {
         flags: &[&str],
         src: &Path,
         dst: &Path,
-    ) -> Result<PathBuf, String> {
+    ) -> Result<Object, String> {
         let name = file.file_name();
         let name = name.ok_or_else(|| format!("{} is not a file", file.display()))?;
         let object = dst.join(name).with_extension("o");
         fs::create_dir_all(dst).map_err(|e| format!("{}: {e}", dst.display()))?;
 
         let mut args: Vec<OsString> = flags.iter().map(OsString::from).collect();
+        let list = object.with_extension("d");
+        if self.rerun_if_changed {
+            args.extend(["-MD", "-MF"].map(OsString::from));
+            args.push(list.clone().into());
+        }
+        let files = || -> Result<Vec<String>, String> {
+            if !self.rerun_if_changed {
+                return Ok(Vec::new());
+            }
+            let text = fs::read(&list).map_err(|e| format!("{}: {e}", list.display()))?;
+            Ok(depend::files(&text))
+        };
         args.push(src.join(file).into());
         args.push("-o".into());
         args.push(object.clone().into());
         if let Some(nasm) = &self.nasm {
             run(Command::new(nasm).args(args))?;
-            return Ok(object);
+            return Ok((object, files()?));
         }
         // The optimized program, or the library if the program is absent or cannot start.
         let program = nasm_oxide::PROGRAM.map(|program| Command::new(program).args(&args).status());
@@ -329,7 +368,7 @@ impl Build {
             }
         };
         match result {
-            Ok(()) => Ok(object),
+            Ok(()) => Ok((object, files()?)),
             Err(error) => Err(format!("{}: nasm failed with {error}", file.display())),
         }
     }

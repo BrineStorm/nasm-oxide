@@ -27,6 +27,13 @@ parallel = ["nasm-oxide-rs/parallel"]
 nasm-oxide-rs = "0.1"
 ```
 
+## Included files
+
+`Build::rerun_if_changed(true)` tells Cargo about each source and every file that it includes.
+`nasm-rs` does not have this method, and it is off by default. Cargo then watches only the files
+that are named, so the build script names its other files itself. The method uses the options `-MD`
+and `-MF`, so the build script cannot use them for a file of its own.
+
 ## Speed
 
 Cargo builds build scripts and their dependencies without optimization, even with `--release`. The

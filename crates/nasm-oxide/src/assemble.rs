@@ -147,7 +147,7 @@ fn pad_bytes(len: usize, elem: i32) -> usize {
 }
 
 /// The offset and the length that the parameters of `INCBIN` select in a file.
-fn incbin_part(insn: &Insn, size: usize) -> (i64, i64) {
+fn incbin_part(insn: &Insn, size: u64) -> (i64, i64) {
     let number = |index: usize| match insn.eops.get(index) {
         Some(ExtOp {
             value: ExtValue::Number(ExtNum { offset, .. }),
@@ -607,7 +607,7 @@ impl Core<'_> {
         let Ok(total) = self.host.size(&name) else {
             return self.nonfatal(bfmt!("`incbin': unable to open file `", name, "'"));
         };
-        let (base, len) = incbin_part(insn, total as usize);
+        let (base, len) = incbin_part(insn, total);
         self.list.set_offset(data.loc.offset.cast_unsigned());
         if len == 0 {
             return Ok(());
@@ -797,7 +797,7 @@ impl Core<'_> {
                 self.nonfatal(msg)?;
                 return Ok(0);
             };
-            let (_, len) = incbin_part(insn, size as usize);
+            let (_, len) = incbin_part(insn, size);
             let times = std::mem::replace(&mut insn.times, 1);
             Ok(len.wrapping_mul(i64::from(times)))
         } else {

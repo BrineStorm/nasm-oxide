@@ -141,6 +141,7 @@ enum TextOption {
     Info,
     Reproducible,
     Bits,
+    MaxErrors,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -151,7 +152,7 @@ enum NeedArg {
     Maybe,
 }
 
-const TEXT_OPTIONS: [(&str, TextOption, NeedArg); 24] = {
+const TEXT_OPTIONS: [(&str, TextOption, NeedArg); 25] = {
     use Directive as D;
     use NeedArg::{Maybe, No, Yes};
     use TextOption as O;
@@ -179,6 +180,8 @@ const TEXT_OPTIONS: [(&str, TextOption, NeedArg); 24] = {
         ("verbose", O::Info, Maybe),
         ("debug", O::Debug, Maybe),
         ("reproducible", O::Reproducible, No),
+        // Not in the original.
+        ("max-errors", O::MaxErrors, Yes),
         ("bits", O::Bits, Yes),
     ]
 };
@@ -378,6 +381,13 @@ impl Core<'_> {
             TextOption::Info if pass == 1 => {
                 self.err.verbose_info = level(self.err.verbose_info);
             }
+            TextOption::MaxErrors if pass == 1 => {
+                let number = std::str::from_utf8(value).ok();
+                match number.and_then(|number| number.parse().ok()) {
+                    Some(number) => self.err.max_errors = number,
+                    None => self.usage_error(bfmt!("invalid number of errors `", value, "'"))?,
+                }
+            }
             _ if pass == 1 => {}
             TextOption::Mangle(how) => self.labels.set_mangle(how, value),
             // The name is the next argument, even after `=`.
@@ -397,7 +407,7 @@ impl Core<'_> {
                 let command = Predef::Command(None, value.to_vec());
                 self.add_predef(command)?;
             }
-            TextOption::Limit | TextOption::Debug | TextOption::Info => {}
+            TextOption::Limit | TextOption::Debug | TextOption::Info | TextOption::MaxErrors => {}
         }
         Ok(advance)
     }

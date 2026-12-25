@@ -4,6 +4,8 @@ use nasm_oxide::{Budget, Host, StdHost, run_with};
 use std::collections::HashMap;
 use std::io;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::{Duration, Instant};
 
 const MEMORY: u64 = 1 << 20;
 const STEPS: u64 = 1_000_000;
@@ -12,6 +14,7 @@ const STEPS: u64 = 1_000_000;
 struct MemoryHost {
     files: HashMap<Vec<u8>, Arc<[u8]>>,
     messages: Vec<u8>,
+    cancel: Arc<AtomicBool>,
 }
 
 impl Host for MemoryHost {
@@ -55,6 +58,10 @@ impl Host for MemoryHost {
 
     fn windows_paths(&self) -> bool {
         false
+    }
+
+    fn cancelled(&self) -> bool {
+        self.cancel.load(Ordering::Relaxed)
     }
 }
 
@@ -215,6 +222,7 @@ fn sources() {
     let budget = Budget {
         memory: MEMORY,
         steps: STEPS,
+        time: None,
     };
     let mut failures = 0;
     for (options, reason, source) in SOURCES {
@@ -248,6 +256,41 @@ fn sources() {
     assert_eq!(failures, 0);
 }
 
+const ENDLESS: &str = "%pragma limit rep 1000000000\n%rep 1000000000\n%endrep\n";
+
+#[test]
+fn time() {
+    let budget = Budget {
+        time: Some(Duration::from_millis(50)),
+        ..Budget::UNLIMITED
+    };
+    let start = Instant::now();
+    let (code, last) = assemble("-f bin", ENDLESS, &budget);
+    assert_eq!(code, 1);
+    assert!(last.ends_with("the source needs more than 50ms"), "{last}");
+    assert!(start.elapsed() < Duration::from_secs(20));
+}
+
+#[test]
+fn cancelled() {
+    let mut host = MemoryHost::default();
+    host.write(b"a.asm", ENDLESS.as_bytes()).unwrap();
+    let args = ["nasm", "a.asm"].map(|arg| arg.as_bytes().to_vec());
+    let cancel = Arc::clone(&host.cancel);
+    let stop = move || {
+        std::thread::sleep(Duration::from_millis(50));
+        cancel.store(true, Ordering::Relaxed);
+    };
+    if cfg!(target_family = "wasm") {
+        stop();
+    } else {
+        std::thread::spawn(stop);
+    }
+    assert_eq!(run_with(&args, &mut host, &Budget::UNLIMITED), 1);
+    let messages = String::from_utf8_lossy(&host.messages);
+    assert!(messages.contains("the session was cancelled"), "{messages}");
+}
+
 #[test]
 fn part_of_a_file() {
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml");
@@ -255,4 +298,59 @@ fn part_of_a_file() {
     let read = |limit| StdHost::default().read_limited(path.as_bytes(), limit);
     assert_eq!(read(5).unwrap()[..], whole[..5]);
     assert_eq!(read(u64::MAX).unwrap(), whole);
+}
+
+/// The exit code and all messages of a run with these options.
+fn messages(options: &str, source: &str) -> (u8, String) {
+    let mut host = MemoryHost::default();
+    host.write(b"a.asm", source.as_bytes()).unwrap();
+    let args = ["nasm", "-o", "a.out"].into_iter();
+    let args = args.chain(options.split_whitespace()).chain(["a.asm"]);
+    let args: Vec<_> = args.map(|arg| arg.as_bytes().to_vec()).collect();
+    let code = run_with(&args, &mut host, &Budget::default());
+    (code, String::from_utf8(host.messages).unwrap())
+}
+
+#[test]
+fn json() {
+    let source = "%macro m 1\n%error %1\n%endmacro\n%warning 'one \"\\\t'\nm 'two'\n";
+    let (code, text) = messages("-X json", source);
+    let expected = r#"{"file":"a.asm","line":4,"severity":"warning","message":"one \"\\\u0009","warning":"user"}
+{"file":"a.asm","line":5,"severity":"error","message":"two"}
+{"file":"a.asm","line":2,"severity":"note","message":"... from macro `m' defined here"}
+"#;
+    assert_eq!((code, text.as_str()), (1, expected));
+    let (_, text) = messages("-X json -w+error=user", "%warning 'one'\n");
+    let expected = r#"{"file":"a.asm","line":1,"severity":"error","message":"one","warning":"user"}
+"#;
+    assert_eq!(text, expected);
+    // The text about the usage is no JSON, so it is left out.
+    let (code, text) = messages("-X json -f none", "");
+    assert_eq!((code, text.lines().count()), (1, 1), "{text}");
+    assert!(
+        text.starts_with(r#"{"file":null,"line":0,"severity":"fatal","#),
+        "{text}"
+    );
+}
+
+#[test]
+fn max_errors() {
+    let source = "bogus 1\nbogus 2\nbogus 3\n";
+    let errors = |options| {
+        let (code, text) = messages(options, source);
+        assert_eq!(code, 1);
+        let last = text.lines().next_back().unwrap_or_default().to_owned();
+        (text.matches("error: ").count(), last)
+    };
+    let all = errors("");
+    assert_eq!(all.0, 3);
+    assert_eq!(errors("--max-errors=3"), all);
+    assert_eq!(errors("--max-errors 0"), all);
+    let (count, last) = errors("--max-errors=2");
+    assert_eq!(
+        (count, last.as_str()),
+        (2, "a.asm:3: fatal: more than 2 errors")
+    );
+    let (_, text) = messages("--max-errors=x", source);
+    assert!(text.contains("invalid number of errors `x'"), "{text}");
 }

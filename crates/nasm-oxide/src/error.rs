@@ -65,6 +65,15 @@ pub(crate) enum ErrFile {
     File,
 }
 
+/// The form of the messages, from the option `-X`.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum ErrFormat {
+    Gnu,
+    Msvc,
+    /// One object on a line. The original does not have it.
+    Json,
+}
+
 struct ErrText {
     msg: Vec<u8>,
     place: Place,
@@ -90,7 +99,10 @@ pub(crate) struct ErrState {
     pub(crate) never: u32,
     pub(crate) verbose_info: u32,
     pub(crate) debug_nasm: u32,
-    msvc: bool,
+    format: ErrFormat,
+    /// The session ends at the first error after this many. Zero means no limit.
+    pub(crate) max_errors: u64,
+    errors: u64,
     pub(crate) warnings: WarningState,
     /// The first entry is the state after the command line and never goes away.
     warning_stack: Vec<WarningState>,
@@ -110,7 +122,9 @@ impl Default for ErrState {
             never: 0,
             verbose_info: 0,
             debug_nasm: 0,
-            msvc: false,
+            format: ErrFormat::Gnu,
+            max_errors: 0,
+            errors: 0,
             warnings: WARNING_DEFAULT,
             warning_stack: Vec::new(),
             warn_list: None,
@@ -118,6 +132,42 @@ impl Default for ErrState {
             quiet: false,
         }
     }
+}
+
+/// A message as a JSON object, with the class of a warning.
+fn json(place: &Place, severity: u32, msg: &[u8], class: &str) -> Vec<u8> {
+    let name = place.filename.as_deref();
+    let name = name.map_or(b"null".to_vec(), json_string);
+    let kind = error_pfx(severity).trim_end_matches([':', ' ']);
+    let mut line = bfmt!(
+        "{\"file\":",
+        name,
+        ",\"line\":",
+        place.lineno,
+        ",\"severity\":\"",
+        kind,
+        "\",\"message\":",
+        json_string(msg)
+    );
+    if !class.is_empty() {
+        line.extend(bfmt!(",\"warning\":\"", class, "\""));
+    }
+    line.push(b'}');
+    line
+}
+
+/// JSON is always UTF-8, so other bytes become U+FFFD.
+fn json_string(text: &[u8]) -> Vec<u8> {
+    let mut out = String::from("\"");
+    for letter in String::from_utf8_lossy(text).trim_end_matches('\n').chars() {
+        match letter {
+            '"' | '\\' => out.extend(['\\', letter]),
+            '\0'..='\x1f' => out.push_str(&format!("\\u{:04x}", u32::from(letter))),
+            _ => out.push(letter),
+        }
+    }
+    out.push('"');
+    out.into_bytes()
 }
 
 fn error_pfx(severity: u32) -> &'static str {
@@ -187,23 +237,28 @@ impl ErrState {
     /// Returns whether the name of the format is known.
     pub(crate) fn set_format(&mut self, name: &[u8]) -> bool {
         match name.to_ascii_lowercase().as_slice() {
-            b"vc" | b"msvc" | b"ms" => self.msvc = true,
-            b"gnu" | b"gcc" => self.msvc = false,
+            b"vc" | b"msvc" | b"ms" => self.format = ErrFormat::Msvc,
+            b"gnu" | b"gcc" => self.format = ErrFormat::Gnu,
+            b"json" => self.format = ErrFormat::Json,
             _ => return false,
         }
         true
     }
 
     fn line(&self, lineno: i32) -> Vec<u8> {
-        match (lineno, self.msvc) {
+        match (lineno, self.format) {
             (0, _) => Vec::new(),
-            (_, false) => bfmt!(":", lineno),
-            (_, true) => bfmt!("(", lineno, ")"),
+            (_, ErrFormat::Msvc) => bfmt!("(", lineno, ")"),
+            _ => bfmt!(":", lineno),
         }
     }
 
     fn before_msg(&self) -> &'static str {
-        if self.msvc { " : " } else { ": " }
+        if self.format == ErrFormat::Msvc {
+            " : "
+        } else {
+            ": "
+        }
     }
 }
 
@@ -376,7 +431,7 @@ impl Core<'_> {
             self.list_abandon();
         }
         self.close_output(true);
-        if severity & ERR_USAGE != 0 {
+        if severity & ERR_USAGE != 0 && self.err.format != ErrFormat::Json {
             let name = &self.cmd.progname;
             let text = bfmt!(
                 "Usage: ",
@@ -398,14 +453,18 @@ impl Core<'_> {
         let true_type = severity & ERR_MASK;
         self.err.worst = true_type;
         let place = self.error_where(severity);
-        let text = bfmt!(
-            error_pfx(severity),
-            place.filename.as_deref().unwrap_or(b"nasm"),
-            self.err.line(place.lineno),
-            self.err.before_msg(),
-            msg,
-            "\n"
-        );
+        let mut text = if self.err.format == ErrFormat::Json {
+            json(&place, severity, msg, "")
+        } else {
+            bfmt!(
+                error_pfx(severity),
+                place.filename.as_deref().unwrap_or(b"nasm"),
+                self.err.line(place.lineno),
+                self.err.before_msg(),
+                msg
+            )
+        };
+        text.push(b'\n');
         self.put_error(&text);
         self.die_hard(true_type, severity)
     }
@@ -482,6 +541,7 @@ impl Core<'_> {
             error_pfx(true_type)
         };
         let mut suffix = Vec::new();
+        let mut class = "";
         let mut cause = Vec::new();
         if severity & (ERR_HERE | ERR_PP_LISTMACRO) == 0 {
             match severity & ERR_MASK {
@@ -496,6 +556,7 @@ impl Core<'_> {
                         ""
                     };
                     suffix = bfmt!(" [-w+", error, name, "]");
+                    class = name;
                 }
                 ERR_DEBUG => suffix = bfmt!(" [--debug=", self.err.debug_nasm, "]"),
                 ERR_INFO => suffix = bfmt!(" [--info=", self.err.verbose_info, "]"),
@@ -506,22 +567,38 @@ impl Core<'_> {
             }
         }
         let skip = self.skip_this_pass(severity);
+        if !skip && true_type == ERR_NONFATAL && !buffer {
+            let most = self.err.max_errors;
+            if most != 0 && self.err.errors >= most {
+                return Err(self.fatal(format!("more than {most} errors")));
+            }
+            self.err.errors = self.err.errors.saturating_add(1);
+        }
         if !skip {
             let here = match (severity & ERR_HERE != 0, &place.filename) {
                 (false, _) => "",
                 (true, Some(_)) => " here",
                 (true, None) => " in an unknown location",
             };
-            let mut line = bfmt!(
-                place.filename.as_deref().unwrap_or(b"nasm"),
-                self.err.line(place.lineno),
-                self.err.before_msg(),
-                pfx,
-                msg,
-                cause,
-                here,
-                suffix
-            );
+            let kind = if severity & ERR_PP_LISTMACRO != 0 {
+                ERR_NOTE
+            } else {
+                true_type
+            };
+            let mut line = if self.err.format == ErrFormat::Json {
+                json(&place, kind, &bfmt!(msg, cause, here), class)
+            } else {
+                bfmt!(
+                    place.filename.as_deref().unwrap_or(b"nasm"),
+                    self.err.line(place.lineno),
+                    self.err.before_msg(),
+                    pfx,
+                    msg,
+                    cause,
+                    here,
+                    suffix
+                )
+            };
             match &mut self.err.warn_list {
                 Some(list) if buffer => {
                     self.meter.add((line.len() as u64).saturating_add(24));

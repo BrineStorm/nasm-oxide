@@ -27,7 +27,9 @@ All 301 tests pass.
 
 CI builds rav1e and rav1d with the replacement on Linux, Windows and macOS without NASM and runs the
 tests of the rav1e assembly. The optimized port needs about the time of the original. The
-replacement builds an optimized program on its own, whatever the profile. The program in `tests/link` links and calls a small library.
+replacement builds an optimized program on its own when the profile does not optimize the package
+`nasm-oxide`. Its method `rerun_if_changed` names all included files to Cargo. The program in
+`tests/link` links and calls a small library.
 
 ## Done
 
@@ -49,6 +51,9 @@ replacement builds an optimized program on its own, whatever the profile. The pr
 - Limits on memory and steps in the library, 1 GiB and 10 billion by default. The program `nasm` has none
 - Disassembler `ndisasm`
 - Replacement of `nasm-rs` with its own writer of static libraries
+
+- Own options `-X json` and `--max-errors`, a limit on the time and a way to stop a session from another thread
+- WebAssembly. The `travis` tests and the test `messages` pass with the program under Node
 
 ## Differences
 

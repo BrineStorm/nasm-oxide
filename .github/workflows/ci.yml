@@ -82,7 +82,6 @@ jobs:
           cd /tmp/rav1e && ONLY=debug sh maint/assemble-rav1e.sh ./nasm out elf64 win64 macho64
           cd out && sha256sum --quiet -c "$GITHUB_WORKSPACE/tests/rav1e-debug.sha256"
 
-  # The replacement of nasm-rs, with the linker of each system and without NASM.
   # The oldest Rust that `Cargo.toml` names.
   msrv:
     runs-on: ubuntu-latest
@@ -93,6 +92,35 @@ jobs:
       - run: cargo test --locked -p nasm-oxide
       - run: cargo test --locked -p nasm-oxide-rs --all-features
 
+  # The tests start the program through a script, because they need processes.
+  wasm:
+    runs-on: ubuntu-latest
+    env:
+      CARGO_TARGET_WASM32_WASIP1_RUNNER: node --no-warnings --stack-size=900 ${{ github.workspace }}/tests/wasm/run.mjs
+      CARGO_TARGET_WASM32_WASIP1_RUSTFLAGS: -Clink-arg=-zstack-size=134217728
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh maint/fetch-upstream.sh
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-wasip1, wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: cargo test --target wasm32-wasip1 -p nasm-oxide --lib --test budget --test ndisasm
+      - run: cargo build --target wasm32-unknown-unknown -p nasm-oxide --lib
+      - run: cargo build --target wasm32-wasip1 -p nasm-oxide
+      - name: The program passes the tests of the original
+        run: |
+          printf '#!/bin/sh\nexec %s %s "$@"\n' "$CARGO_TARGET_WASM32_WASIP1_RUNNER" \
+            "$PWD/target/wasm32-wasip1/debug/nasm.wasm" > target/nasm-wasm
+          chmod +x target/nasm-wasm
+          export TRAVIS_NASM="$PWD/target/nasm-wasm" MESSAGES_NASM="$PWD/target/nasm-wasm"
+          cargo test -p nasm-oxide --test main travis
+          cargo test -p nasm-oxide --test messages messages
+
+  # The replacement of nasm-rs, with the linker of each system and without NASM.
   replacement:
     strategy:
       fail-fast: false

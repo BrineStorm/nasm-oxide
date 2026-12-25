@@ -184,7 +184,14 @@ pub fn run(args: &[Vec<u8>], host: &mut (dyn Host + Send)) -> u8 {
 }
 
 /// The same as [`run`] with other limits.
+///
+/// The session has a thread of its own with a large stack. WebAssembly has no threads, so the
+/// session uses the stack of the caller there, and deep nesting needs a larger one than the
+/// default. The linker option `-zstack-size` sets it.
 pub fn run_with(args: &[Vec<u8>], host: &mut (dyn Host + Send), budget: &Budget) -> u8 {
+    if cfg!(target_family = "wasm") {
+        return session(args, host, budget);
+    }
     std::thread::scope(|scope| {
         std::thread::Builder::new()
             .stack_size(STACK_SIZE)

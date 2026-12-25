@@ -1,5 +1,4 @@
-//! The Netwide Assembler for x86, ported to Rust.
-
+#![doc = include_str!("../README.md")]
 #![forbid(unsafe_code)]
 #![cfg_attr(
     not(test),

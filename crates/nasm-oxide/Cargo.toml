@@ -2,6 +2,7 @@
 name = "nasm-oxide"
 description = "The Netwide Assembler for x86, ported to Rust"
 license = "BSD-2-Clause"
+readme = "README.md"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

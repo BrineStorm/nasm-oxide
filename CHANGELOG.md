@@ -1,0 +1,10 @@
+# Changelog
+
+## 0.1.0
+
+- A port of NASM 3.02 to pure Rust that passes its 301 `travis` tests and writes the same object files
+- The programs `nasm` and `ndisasm` with the options and messages of the original
+- `nasm-oxide-rs` replaces the crate `nasm-rs` in build scripts, without an installed NASM
+- The library can limit memory, steps and time and keep all files in memory
+- `-X json` prints messages as JSON, and `--max-errors` stops after a number of errors
+- The library and the programs run in WebAssembly

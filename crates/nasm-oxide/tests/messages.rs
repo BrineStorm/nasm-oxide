@@ -16,7 +16,7 @@
 
 use nasm_oxide::Host;
 use std::collections::HashMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::Arc;
 use std::{fs, io};
@@ -66,7 +66,8 @@ fn messages() {
     let update = std::env::var_os("MESSAGES_UPDATE").is_some();
     assert!(!update || other.is_some(), "the original has to write them");
     let program = other.as_deref().unwrap_or(env!("CARGO_BIN_EXE_nasm"));
-    let out = Path::new(env!("CARGO_TARGET_TMPDIR")).join("messages.bin");
+    // WASI finds the folder only before a slash.
+    let out = PathBuf::from(concat!(env!("CARGO_TARGET_TMPDIR"), "/messages.bin"));
 
     let mut sources: Vec<_> = fs::read_dir(&dir)
         .unwrap()

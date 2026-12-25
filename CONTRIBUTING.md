@@ -1,0 +1,36 @@
+# Contributing
+
+## Building and testing
+
+The tests read the test files of the original, which a script downloads into `upstream/`.
+
+```sh
+sh maint/fetch-upstream.sh
+cargo test --workspace
+```
+
+`tests/PASSING.txt` lists the `travis` tests that pass, and the list only grows. A listed test that
+fails makes the run fail. Tests marked as heavy need a lot of memory and run in CI.
+
+A change passes these checks before it is merged.
+
+```sh
+cargo fmt --all --check
+cargo clippy --workspace --all-targets --all-features -- -D warnings
+cargo test --workspace
+cargo test -p nasm-oxide-rs --all-features
+```
+
+## Code
+
+- The output follows NASM 3.02 byte for byte, including its messages. Expected results come from
+  the original and are never written from the output of the port.
+- New behavior needs an option or a method that the original does not have.
+- The library never panics on any source, and its loops count their steps for `Budget`.
+- There is no `unsafe` code and no dependency.
+- `crates/nasm-oxide/src/generated` comes from `maint/gen_tables.py` and is never edited by hand.
+
+## The original
+
+`maint/build-original.sh` builds NASM 3.02. `MESSAGES_NASM` and `TRAVIS_NASM` run the tests with
+another program, and `MESSAGES_UPDATE=1` writes the expected results with it.

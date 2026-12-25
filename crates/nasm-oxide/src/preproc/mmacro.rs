@@ -229,10 +229,10 @@ impl Core<'_> {
 
     pub(super) fn read_param_count(&mut self, text: &[u8]) -> Result<usize, Halt> {
         let value = self.readnum(text)?.unwrap_or(-1);
-        let Ok(count) = usize::try_from(value) else {
+        if value < 0 {
             self.nonfatal(bfmt!("unable to parse parameter count `", text, "'"))?;
             return Ok(0);
-        };
+        }
         let limit = self.limit(LIMIT_PARAMS);
         if value > limit {
             #[rustfmt::skip]
@@ -240,7 +240,7 @@ impl Core<'_> {
             self.nonfatal(msg)?;
             return Ok(0);
         }
-        Ok(count)
+        Ok(usize::try_from(value).unwrap_or(usize::MAX))
     }
 
     /// Reads the number of parameters after a name, like `1`, `1-2`, `1-*` or `1+`. Returns the

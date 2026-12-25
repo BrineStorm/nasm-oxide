@@ -5,6 +5,7 @@ use crate::session::Core;
 use std::cell::Cell;
 use std::io;
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 /// How much one call of [`run_with`](crate::run_with) may use. Beyond that the session ends with a
 /// fatal error and the exit code 1.
@@ -16,6 +17,9 @@ pub struct Budget {
     /// Steps such as reading a line, making a token or writing the bytes of an instruction. An
     /// optimized build does about 20 million of them in a second.
     pub steps: u64,
+    /// The time of the session on the clock. Unlike the steps it depends on the load of the system.
+    /// `wasm32-unknown-unknown` has no clock and panics with such a limit.
+    pub time: Option<Duration>,
 }
 
 impl Budget {
@@ -23,16 +27,18 @@ impl Budget {
     pub const UNLIMITED: Budget = Budget {
         memory: u64::MAX,
         steps: u64::MAX,
+        time: None,
     };
 }
 
 impl Default for Budget {
     /// 1 GiB of memory and 10 billion steps, which take some minutes. The largest files of
-    /// `rav1e` need 13 MiB and 190 million steps.
+    /// `rav1e` need 13 MiB and 190 million steps. The time has no limit.
     fn default() -> Budget {
         Budget {
             memory: 1 << 30,
             steps: 10_000_000_000,
+            time: None,
         }
     }
 }
@@ -41,6 +47,8 @@ impl Default for Budget {
 #[derive(Default)]
 pub(crate) struct Meter {
     budget: Budget,
+    /// The start, if the budget limits the time.
+    start: Option<Instant>,
     /// Memory that lives until the end.
     kept: u64,
     /// Memory that the next pass does not need.
@@ -57,6 +65,7 @@ impl Meter {
     pub(crate) fn new(budget: Budget) -> Meter {
         Meter {
             budget,
+            start: budget.time.map(|_| Instant::now()),
             ..Meter::default()
         }
     }
@@ -126,17 +135,28 @@ impl Core<'_> {
         let meter = &self.meter;
         let steps = meter.steps.get().saturating_add(self.tk.work());
         let budget = meter.budget;
-        if (memory <= budget.memory && steps <= budget.steps) || meter.exceeded {
+        let late = match (meter.start, budget.time) {
+            (Some(start), Some(time)) => start.elapsed() > time,
+            _ => false,
+        };
+        let cancelled = self.host.cancelled();
+        let within = memory <= budget.memory && steps <= budget.steps && !late && !cancelled;
+        if within || meter.exceeded {
             return Ok(());
         }
         self.meter.exceeded = true;
-        let msg = if memory > budget.memory {
+        let msg = if cancelled {
+            "the session was cancelled".to_owned()
+        } else if memory > budget.memory {
             format!(
                 "the source needs more than {} bytes of memory",
                 budget.memory
             )
-        } else {
+        } else if steps > budget.steps {
             format!("the source needs more than {} steps", budget.steps)
+        } else {
+            let time = budget.time.unwrap_or_default();
+            format!("the source needs more than {time:?}")
         };
         Err(self.fatal(msg))
     }

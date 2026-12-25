@@ -110,6 +110,37 @@ fn errors_are_returned() {
     );
 }
 
+#[test]
+fn included_files() {
+    let dir = directory("included files");
+    fs::write(dir.join("a.asm"), "%include 'b.inc'\nincbin 'd.bin'\n").unwrap();
+    fs::write(dir.join("b.inc"), "%include 'c $#.inc'\n").unwrap();
+    fs::write(dir.join("c $#.inc"), "nop\n").unwrap();
+    fs::write(dir.join("d.bin"), "data").unwrap();
+    let object = |rerun| {
+        let mut build = Build::new();
+        build.target("x86_64-unknown-linux-gnu").out_dir(&dir);
+        build.include(&dir).rerun_if_changed(rerun);
+        let args = build.get_args("x86_64-unknown-linux-gnu");
+        let object = build.compile_file(&dir.join("a.asm"), &args, &dir, &dir);
+        let (path, files) = object.unwrap();
+        (fs::read(path).unwrap(), files)
+    };
+    let (plain, none) = object(false);
+    assert!(none.is_empty());
+    let (same, files) = object(true);
+    assert_eq!(plain, same);
+    assert!(
+        files.iter().all(|file| Path::new(file).exists()),
+        "{files:?}"
+    );
+    let names = ["a.asm", "b.inc", "c $#.inc", "d.bin"];
+    assert_eq!(files.len(), names.len(), "{files:?}");
+    for (file, name) in files.iter().zip(names) {
+        assert!(file.ends_with(name), "{file}");
+    }
+}
+
 /// The index has to give the place of the header of the right member.
 #[test]
 fn places_in_the_index() {
