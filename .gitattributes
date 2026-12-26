@@ -1,1 +1,4 @@
 * -text
+# These are inputs of the tests, so the language statistics leave them out.
+*.asm linguist-detectable=false
+*.inc linguist-detectable=false
