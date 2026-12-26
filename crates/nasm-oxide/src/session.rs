@@ -179,7 +179,7 @@ pub(crate) fn date_and_time(time: i64) -> ([i64; 3], [i64; 3]) {
 }
 
 /// Runs the assembler like the program `nasm` and returns its exit code. The first argument is
-/// the name of the program. The memory and the time have the limits of [`Budget::default`].
+/// the name of the program. The memory and the steps have the limits of [`Budget::default`].
 pub fn run(args: &[Vec<u8>], host: &mut (dyn Host + Send)) -> u8 {
     run_with(args, host, &Budget::default())
 }

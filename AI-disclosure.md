@@ -4,14 +4,14 @@ This document describes the use of AI tools in the development of this project.
 
 ## What this project contains
 
-This is a port of NASM to Rust. It consists of **source code** for the library, the programs
-`nasm` and `ndisasm` and a replacement of the crate `nasm-rs`, plus **tests**, **maintenance
-scripts** and **documentation**. The library calls no AI model and ships no AI-generated data.
+This is a port of NASM to Rust. It consists of source code for the library, the programs
+`nasm` and `ndisasm` and a replacement for the crate `nasm-rs`, plus tests, maintenance
+scripts and documentation. The library calls no AI model.
 Its instruction tables come from the data files of NASM through a script.
 
 ## AI tool usage by asset type
 
-| Asset type | AI used | Contribution and Scope | AI Tools used |
+| Asset type | AI used | Contribution and scope | AI tools used |
 |------------|---------|------------------------|---------------|
 | Library code | Yes | Ported by AI from the C sources of NASM 3.02. The developer set the scope and the rules | Claude Opus 5.6, Claude Fable 5.2 |
 | Tests and tools | Yes | The test drivers, the small test sources and the scripts that compare the port with the original were written by AI | Claude Opus 5.6, Claude Fable 5.2 |
@@ -21,7 +21,7 @@ Its instruction tables come from the data files of NASM through a script.
 
 ## How the result is checked
 
-AI output is only as good as its checks, so every claim of correctness rests on the original.
+The port is checked against NASM 3.02 itself.
 
 - All 301 `travis` tests of NASM 3.02 pass.
 - The expected results of more than 9000 small sources were written by NASM 3.02 itself.

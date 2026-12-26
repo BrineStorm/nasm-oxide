@@ -45,19 +45,19 @@ pub trait Host {
     fn canonical(&mut self, path: &[u8]) -> Vec<u8> {
         path.to_vec()
     }
-    /// Seconds from 1970 to now, and those to add for the local time. Without them the macros
+    /// Seconds since the Unix epoch, and the offset of the local time in seconds. Without them the macros
     /// with the time are not defined.
     fn now(&mut self) -> Option<(i64, i64)> {
         None
     }
-    /// Seconds from 1970 to the last change of a file, and those to add for the local time.
+    /// The last change of a file, in the form of [`Host::now`].
     /// Object files in the `obj` format list the sources that have it.
     fn modified(&mut self, path: &[u8]) -> Option<(i64, i64)> {
         let _ = path;
         None
     }
     /// Whether the session has to end now, with a fatal error and the exit code 1. The assembler
-    /// asks many times in a second. The answer may come from an `AtomicBool` that another thread
+    /// asks many times per second. The answer may come from an `AtomicBool` that another thread
     /// sets.
     fn cancelled(&self) -> bool {
         false

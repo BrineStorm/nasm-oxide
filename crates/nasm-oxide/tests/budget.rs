@@ -332,7 +332,10 @@ fn time() {
     let start = Instant::now();
     let (code, last) = assemble("-f bin", ENDLESS, &budget);
     assert_eq!(code, 1);
-    assert!(last.ends_with("the source needs more than 50ms"), "{last}");
+    assert!(
+        last.ends_with("the source needs more than 50ms of time"),
+        "{last}"
+    );
     assert!(start.elapsed() < Duration::from_secs(20));
 }
 

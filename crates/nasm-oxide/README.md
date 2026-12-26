@@ -4,7 +4,9 @@ The Netwide Assembler 3.02 for x86, ported to Rust. The library has no dependenc
 code, and it writes the same object files as the original. The package also contains the programs
 `nasm` and `ndisasm`.
 
-Build scripts use the crate `nasm-oxide-rs`, which has the API of `nasm-rs`.
+For build scripts there is the crate `nasm-oxide-rs`, which has the same API as `nasm-rs`.
+
+`cargo install nasm-oxide` installs both programs.
 
 ## Example
 
@@ -58,25 +60,25 @@ assert_eq!(run(&args, &mut host), 0);
 assert_eq!(host.files[&b"a.bin"[..]][..], [0xb8, 1, 0, 0, 0, 0xc3]);
 ```
 
-## Sources from strangers
+## Untrusted sources
 
 `run` ends with an error after 1 GiB of memory or 10 billion steps. `run_with` takes other limits,
-also one on the time, and `Host::cancelled` can stop a session from another thread. The `Host` decides
+including one on the time, and `Host::cancelled` can stop a session from another thread. The `Host` decides
 which files a source can include.
 
 ## Options that NASM does not have
 
 - `-X json` prints each message as a JSON object on a line of its own, with the keys `file`, `line`,
   `severity` and `message`. Warnings also have their name in `warning`.
-- `--max-errors=N` ends the session at the first error after `N`. 0 means no limit.
+- `--max-errors=N` stops at the first error after `N`. 0 means no limit.
 
 ## WebAssembly
 
 The programs run under WASI. On `wasm32-unknown-unknown` the library needs a `Host` of your own, as
-in the example. There are no threads there, so deeply nested sources need a larger stack. The linker
-option `-zstack-size` sets the one in the memory of the module, and the engine has another one with
-its own option, such as `--stack-size` of Node. When a stack is too small, the engine stops the
-program with an exception.
+in the example. WebAssembly has no threads, so deeply nested sources need a larger stack. The linker
+option `-zstack-size` sets the stack inside the memory of the module. The engine has a stack of its
+own with its own option, such as `--stack-size` in Node. When either stack is too small, the engine
+traps.
 
 ## License
 

@@ -1,7 +1,4 @@
-//! Assembles NASM sources during a Cargo build, without an installed NASM.
-//!
-//! The API is that of `nasm-rs` 0.3.2. The file `README.md` lists the differences.
-
+#![doc = include_str!("../README.md")]
 #![forbid(unsafe_code)]
 #![cfg_attr(
     not(test),
@@ -184,20 +181,20 @@ impl Build {
         self
     }
 
-    /// Makes this program write the library. By default the crate does it itself.
+    /// Sets an archiver program that writes the library. By default the crate does it itself.
     pub fn archiver<P: AsRef<Path>>(&mut self, archiver: P) -> &mut Self {
         self.archiver = Some(archiver.as_ref().to_owned());
         self
     }
 
-    /// Whether the program from `archiver` has the options of the one of MSVC.
+    /// Whether the archiver takes the options of `lib.exe` of MSVC.
     pub fn archiver_is_msvc(&mut self, is_msvc: bool) -> &mut Self {
         self.archiver_is_msvc = Some(is_msvc);
         self
     }
 
-    /// Makes this program assemble the files instead of the built-in assembler. The variable
-    /// `NASM` does the same.
+    /// Sets a NASM program that assembles the files in place of the built-in assembler. The
+    /// variable `NASM` does the same.
     pub fn nasm<P: AsRef<Path>>(&mut self, nasm: P) -> &mut Self {
         self.nasm = Some(nasm.as_ref().to_owned());
         self
@@ -212,9 +209,8 @@ impl Build {
     /// Makes Cargo run the build script again after a change of a source or of any file that it
     /// includes. `nasm-rs` does not have this method.
     ///
-    /// By default the crate prints no such lines. Without them Cargo watches every file of the
-    /// package, and with a single one it watches only the files that are named. A build script that
-    /// calls this method therefore has to name its other files itself.
+    /// It is off by default, and Cargo then watches every file of the package. Once it is on, Cargo
+    /// watches only the named files, so the build script has to name its other files itself.
     pub fn rerun_if_changed(&mut self, enable: bool) -> &mut Self {
         self.rerun_if_changed = enable;
         self

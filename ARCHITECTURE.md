@@ -1,9 +1,9 @@
 # Architecture
 
 `crates/nasm-oxide` contains the library and the programs `nasm` and `ndisasm`. `crates/nasm-oxide-rs`
-assembles sources in build scripts and writes static libraries. Neither has outside dependencies.
+assembles sources in build scripts and writes static libraries. Neither has external dependencies.
 
-## The way of a source
+## From source to object file
 
 1. `cmdline.rs` reads the options, response files and `NASMENV`.
 2. `session.rs` runs the passes. They repeat until no label moves, then the last one writes the output.
@@ -18,7 +18,7 @@ assembles sources in build scripts and writes static libraries. Neither has outs
 `error.rs` prints and counts messages, `listing.rs` writes the listing and `labels.rs` keeps the symbols.
 `disasm/` is the disassembler and uses the same tables.
 
-## Rules of the design
+## Design rules
 
 - One structure, `Core`, contains the whole state of a session. There is no global state, so sessions can
   run side by side.

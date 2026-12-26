@@ -17,9 +17,9 @@ pub struct Budget {
     /// a short time.
     pub memory: u64,
     /// Steps such as reading a line, making a token or writing the bytes of an instruction. An
-    /// optimized build does about 20 million of them in a second.
+    /// optimized build does about 20 million of them per second.
     pub steps: u64,
-    /// The time of the session on the clock. Unlike the steps it depends on the load of the system.
+    /// The wall-clock time of the session. Unlike the steps it depends on the load of the system.
     /// `wasm32-unknown-unknown` has no clock and panics with such a limit.
     pub time: Option<Duration>,
 }
@@ -34,7 +34,7 @@ impl Budget {
 }
 
 impl Default for Budget {
-    /// 1 GiB of memory and 10 billion steps, which take some minutes. The largest files of
+    /// 1 GiB of memory and 10 billion steps, which take several minutes. The largest files of
     /// `rav1e` need 13 MiB and 190 million steps. The time has no limit.
     fn default() -> Budget {
         Budget {
@@ -163,7 +163,7 @@ impl Core<'_> {
             format!("the source needs more than {} steps", budget.steps)
         } else {
             let time = budget.time.unwrap_or_default();
-            format!("the source needs more than {time:?}")
+            format!("the source needs more than {time:?} of time")
         };
         Err(self.fatal(msg))
     }

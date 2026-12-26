@@ -1223,8 +1223,8 @@ impl Core<'_> {
         if nparam != 0 {
             let specs = Rc::clone(&smac.params);
             self.meter.step(specs.len());
-            // A macro of the same name without parameters fits any call. Its call has
-            // parameters all the same.
+            // A macro of the same name without parameters fits any call. Its call still
+            // has parameters.
             (params, end) = self.parse_smacro_args(end, nparam, &specs);
         }
         let rest = end.and_then(|end| self.tk.cut(end));

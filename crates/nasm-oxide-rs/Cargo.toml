@@ -1,10 +1,10 @@
 [package]
 name = "nasm-oxide-rs"
-description = "Assembles NASM sources in build scripts without an installed NASM, with the API of nasm-rs"
+description = "Assembles NASM sources in build scripts without NASM installed. A drop-in replacement for nasm-rs"
 license = "MIT OR Apache-2.0"
 readme = "README.md"
 repository.workspace = true
-keywords = ["nasm", "assembler", "x86", "build-script", "simd"]
+keywords = ["nasm", "assembler", "x86", "build-script", "nasm-rs"]
 categories = ["development-tools::build-utils"]
 version.workspace = true
 edition.workspace = true
