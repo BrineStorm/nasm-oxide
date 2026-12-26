@@ -37,7 +37,7 @@ of the rav1e assembly. The program in `tests/link` links and calls a small libra
 - Output formats `elf32`, `elf64` and `elfx32` with DWARF and stabs
 - Output formats `coff`, `win32` and `win64` with CodeView
 - Output formats `macho32` and `macho64` with DWARF
-- Output formats `obj` and `obj2` with Borland debug records.
+- Output formats `obj` and `obj2` with Borland debug records
 - Output formats `aout` and `aoutb`
 - Output format `ieee` with LADsoft debug information. A source needs a segment and `..start`
 - Output format `as86` and the trace format `dbg`
