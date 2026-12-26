@@ -13,6 +13,7 @@ rav1e and rav1d build without NASM installed · All 301 tests of NASM 3.02 pass 
 
 [Architecture](ARCHITECTURE.md) ·
 [Status](STATUS.md) ·
+[Performance](PERFORMANCE.md) ·
 [Changelog](CHANGELOG.md) ·
 [AI disclosure](AI-disclosure.md)
 
@@ -70,6 +71,11 @@ Without the new options the output matches NASM 3.02. [STATUS.md](STATUS.md) lis
 - The 39 assembly files of rav1e assemble to the same objects for `elf64`, `win64` and `macho64`.
 - The assembly of dav1d, x264, FFmpeg, libjpeg-turbo, SVT-AV1, libvpx and four more projects was assembled
   once with both programs, and the `win64` and `elf64` objects were the same. [STATUS.md](STATUS.md) has the details.
+
+## Speed
+
+The optimized port assembles the files of rav1e in 0.86 of the time of NASM 3.02 for Windows.
+[PERFORMANCE.md](PERFORMANCE.md) has the numbers.
 
 ## Other projects
 
