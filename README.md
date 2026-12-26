@@ -14,6 +14,7 @@ rav1e and rav1d build without NASM installed · All 301 tests of NASM 3.02 pass 
 [Architecture](ARCHITECTURE.md) ·
 [Status](STATUS.md) ·
 [Performance](PERFORMANCE.md) ·
+[Improvements](IMPROVEMENTS.md) ·
 [Changelog](CHANGELOG.md) ·
 [AI disclosure](AI-disclosure.md)
 
@@ -54,14 +55,11 @@ Every output format of NASM is supported, with its debug information.
 
 ## What the port adds
 
-- Limits on the memory, the steps and the time of a session, and a way to stop it from another
-  thread. They are meant for untrusted sources.
-- A `Host` of your own can keep all files and messages in memory.
-- `-X json` prints each message as a line of JSON.
-- `--max-errors=N` stops at the first error after `N`.
-- The build script can tell Cargo about every included file.
-- The library and both programs run in WebAssembly.
+- Limits on the memory, the steps and the time of a session, for untrusted sources.
+- Messages as JSON and a limit on the number of errors.
+- Files in memory, and builds for WebAssembly.
 
+[IMPROVEMENTS.md](IMPROVEMENTS.md) has the full list.
 Without the new options the output matches NASM 3.02. [STATUS.md](STATUS.md) lists the known differences.
 
 ## How the port is checked

@@ -17,8 +17,8 @@ python maint/bench.py path/to/nasm.exe target/release/nasm.exe --core 0 --rounds
 
 The original is the 64-bit build for Windows from [nasm.us](https://www.nasm.us/). The port was
 built in this repository with Rust 1.101, and its release profile has link-time optimization. Both
-ran on one performance core of the same x86-64 computer, on mains power. Other
-builds of NASM and other systems can give different ratios.
+ran on one performance core of the same x86-64 computer, on mains power. Other builds of NASM and
+other systems can give different ratios.
 
 ## Results
 
