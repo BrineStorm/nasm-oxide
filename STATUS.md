@@ -20,6 +20,8 @@ and assembles the 39 files of rav1e for `elf64`, `win64` and `macho64`. `tests/r
 sums of the preprocessed files and the objects, `tests/rav1e-debug.sha256` those of the objects with
 debug information, and CI checks that the port writes the same ones.
 
+The workflow `Fuzz` compares the port with NASM 3.02 on random cases for three hours every six hours.
+
 All 301 `travis` tests pass.
 
 CI builds rav1e and rav1d with `nasm-oxide-rs` on Linux, Windows and macOS without NASM and runs the tests

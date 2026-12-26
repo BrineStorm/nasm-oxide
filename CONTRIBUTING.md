@@ -35,3 +35,7 @@ cargo test -p nasm-oxide-rs --all-features
 
 `maint/build-original.sh` builds NASM 3.02. `MESSAGES_NASM` and `TRAVIS_NASM` run the tests with
 another program, and `MESSAGES_UPDATE=1` writes the expected results with it.
+
+`python3 -I maint/fuzz.py --port target/release` compares the release build with it on Linux for a
+minute. The cases are damaged sources, random instructions and random bytes for `ndisasm`, and each
+of them runs again by its number.
