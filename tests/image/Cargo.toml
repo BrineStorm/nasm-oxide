@@ -1,0 +1,12 @@
+# Encodes an AVIF picture with the crate `image`. Its feature `nasm` makes rav1e call the program `nasm`
+# from `PATH`, and the build fails without that program.
+[package]
+name = "avif"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+image = { version = "0.25", default-features = false, features = ["avif", "nasm", "rayon"] }

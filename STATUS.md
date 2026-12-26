@@ -26,6 +26,7 @@ All 301 `travis` tests pass.
 
 CI builds rav1e and rav1d with `nasm-oxide-rs` on Linux, Windows and macOS without NASM and runs the tests
 of the rav1e assembly. The program in `tests/link` links and calls a small library.
+The program in `tests/image` encodes an AVIF picture with the crate `image` and the `nasm` of the port.
 [PERFORMANCE.md](PERFORMANCE.md) compares the time and the memory with those of the original.
 
 ## Supported

@@ -183,3 +183,8 @@ jobs:
           cat ../../tests/patch/append.toml >> Cargo.toml
           cargo update nasm-rs
           cargo test --release --lib
+      - name: The crate image encodes AVIF with the program nasm of the port
+        run: |
+          cargo install --locked --path crates/nasm-oxide
+          nasm -v
+          cargo run --locked --release --manifest-path tests/image/Cargo.toml
