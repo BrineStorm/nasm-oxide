@@ -18,8 +18,8 @@ flowchart LR
     o5["Preprocessor tokens linked by pointers"]
     o6["Perl scripts write the tables as C source"]
     o7["Direct calls for files, date and environment"]
-    o8["nasm-rs starts an installed nasm"]
   end
+  o8["The crate nasm-rs starts an installed nasm"]
   subgraph R["Port, Rust"]
     p1["The same passes in the same order"]
     p2["The same templates, tried in the same order"]
@@ -73,8 +73,8 @@ flowchart LR
 | Options, response files, `NASMENV` | parse_cmdline() in nasm.c | cmdline.rs |
 | The loop over the passes | assemble_file() in nasm.c | session.rs |
 | Tokens of the preprocessor | tokenize(), detoken() in preproc.c | preproc/tokenize.rs, tok.rs |
-| Macros of one line | expand_smacro() in preproc.c | preproc/smacro.rs |
-| Macros of many lines, `%rep` | expand_mmacro() in preproc.c | preproc/mmacro.rs |
+| Single-line macros | expand_smacro() in preproc.c | preproc/smacro.rs |
+| Multi-line macros, `%rep` | expand_mmacro() in preproc.c | preproc/mmacro.rs |
 | Directives of the preprocessor | do_directive() in preproc.c | preproc/exec.rs, cond.rs, include.rs |
 | Directives of the assembler | process_directives() in directiv.c | directiv.rs, pragma.rs |
 | A line becomes an instruction | parse_line() in parser.c | parser.rs, with stdscan.rs and eval.rs |

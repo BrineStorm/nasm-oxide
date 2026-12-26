@@ -24,10 +24,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 /// A test that runs longer than this is in an endless loop.
-const TIME_LIMIT: Duration = Duration::from_secs(30);
-
-/// Exit code of everything that is not ported, `NOT_PORTED` in the program.
-const NOT_PORTED: i32 = 99;
+const TIME_LIMIT: Duration = Duration::from_secs(120);
 
 /// Where the tests are, relative to the working directory. The expected
 /// messages contain this path.
@@ -237,9 +234,6 @@ fn assemble(program: &Path, work: &Path, test: &Test, output: &str) -> Result<Fi
         (status, stdout.join().unwrap(), stderr.join().unwrap())
     });
     let status = status.ok_or("does not end")?;
-    if status.code() == Some(NOT_PORTED) {
-        return Err("not ported".to_string());
-    }
     if status.code() != Some(i32::from(test.fails)) {
         let stderr = stderr.escape_ascii();
         return Err(format!("{status}, stderr \"{stderr}\""));

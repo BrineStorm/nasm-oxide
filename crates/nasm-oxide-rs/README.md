@@ -71,7 +71,7 @@ when the profile already optimizes the package `nasm-oxide`, and the build scrip
 - With the feature `parallel` an error in a source is returned. `nasm-rs` only logs it.
 - With the feature `parallel` the number of threads comes from `NUM_JOBS`, without the jobserver of Cargo.
 - A source that needs more than 1 GiB of memory or 10 billion steps ends with an error. The largest
-  files of rav1e need 13 MiB and 190 million steps. The memory is an estimate, and the real use can
+  files of rav1e need 17 MiB and 360 million steps. The memory is an estimate, and the real use can
   be a few times as high for a short time.
 - Two different sources whose objects have the same name, such as `a/x.asm` and `b/x.asm`, end with an error.
 - The crate does not use `log`.

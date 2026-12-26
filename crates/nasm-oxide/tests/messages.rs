@@ -13,6 +13,7 @@
 //! - `MESSAGES_NASM=path` checks another program, such as the original.
 //! - `MESSAGES_UPDATE=1` writes the expected messages. Only the original may do it.
 //! - `MESSAGES_FILES=pp1,pp2` limits `tests/cases` to these files.
+//! - `MESSAGES_CASES=directory` replaces `tests/cases`.
 
 use nasm_oxide::Host;
 use std::collections::HashMap;
@@ -402,7 +403,8 @@ fn run_debug_case(original: Option<&str>, options: &str, source: &str) -> String
 
 #[test]
 fn cases() {
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/cases");
+    let usual = || Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/cases");
+    let dir = std::env::var_os("MESSAGES_CASES").map_or_else(usual, PathBuf::from);
     let other = std::env::var("MESSAGES_NASM").ok();
     let update = std::env::var_os("MESSAGES_UPDATE").is_some();
     assert!(!update || other.is_some(), "the original has to write them");

@@ -35,7 +35,7 @@ impl Budget {
 
 impl Default for Budget {
     /// 1 GiB of memory and 10 billion steps, which take several minutes. The largest files of
-    /// `rav1e` need 13 MiB and 190 million steps. The time has no limit.
+    /// `rav1e` need 17 MiB and 360 million steps. The time has no limit.
     fn default() -> Budget {
         Budget {
             memory: 1 << 30,

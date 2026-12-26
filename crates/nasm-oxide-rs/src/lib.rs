@@ -374,7 +374,11 @@ impl Build {
     fn check_names(&self) -> Result<(), String> {
         let mut objects = HashMap::new();
         for file in &self.files {
-            let object = file.file_stem();
+            let mut object = file.file_stem().unwrap_or_default().to_owned();
+            // The file systems of these two ignore the case of letters.
+            if cfg!(any(windows, target_os = "macos")) {
+                object.make_ascii_lowercase();
+            }
             if let Some(other) = objects.insert(object, file)
                 && other != file
             {

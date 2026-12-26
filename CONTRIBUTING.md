@@ -28,7 +28,8 @@ cargo test -p nasm-oxide-rs --all-features
 - New behavior is opt-in, behind an option or a method that the original does not have.
 - Library code must not panic on any source, and its loops count their steps for `Budget`.
 - There is no `unsafe` code and no dependency.
-- `crates/nasm-oxide/src/generated` comes from `maint/gen_tables.py` and is never edited by hand.
+- `maint/gen_tables.py` writes the tables in `crates/nasm-oxide/src/generated`. Only `mod.rs` there is
+  edited by hand.
 
 ## The original
 

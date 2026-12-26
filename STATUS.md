@@ -58,5 +58,6 @@ of the rav1e assembly. The program in `tests/link` links and calls a small libra
 ## Limits of the port
 
 - Groups of data in parentheses can be nested 8192 deep
+- Expressions can be nested 8191 deep, which is the default limit. A higher `eval` has no effect
 - `%[` can be nested 10,000 deep
 - Calls of single-line macros can be nested 10,000 deep, which is the default limit. A higher `macro-levels` has no effect

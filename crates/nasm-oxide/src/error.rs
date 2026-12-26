@@ -584,7 +584,8 @@ impl Core<'_> {
         if !skip && true_type == ERR_NONFATAL && !buffer && counts {
             let most = self.err.max_errors;
             if most != 0 && self.err.errors >= most {
-                return Err(self.fatal(format!("more than {most} errors")));
+                let plural = if most == 1 { "" } else { "s" };
+                return Err(self.fatal(format!("more than {most} error{plural}")));
             }
             self.err.errors = self.err.errors.saturating_add(1);
         }

@@ -69,7 +69,8 @@ which files a source can include.
 ## Options that NASM does not have
 
 - `-X json` prints each message as a JSON object on a line of its own, with the keys `file`, `line`,
-  `severity` and `message`. Warnings also have their name in `warning`.
+  `severity` and `message`. Warnings also have their name in `warning`. As the first option it also
+  applies to errors in the options after it.
 - `--max-errors=N` stops at the first error after `N`. 0 means no limit.
 
 ## WebAssembly

@@ -877,7 +877,9 @@ impl Bin {
         let mut address = self.origin;
         for section in self.written() {
             let Some(gap) = section.start.checked_sub(address) else {
-                return Err(cx.panic("assertion addr <= s->start failed"));
+                let msg =
+                    "assertion addr <= s->start failed in do_output_bin at output/outbin.c:1378";
+                return Err(cx.panic(msg));
             };
             // The number of zeros has a sign, and a negative one writes none.
             if i64::try_from(gap).is_ok() {
