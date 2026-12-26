@@ -236,9 +236,17 @@ impl Core<'_> {
         Ok(self.read_source(name)?.ok().map(Some))
     }
 
-    /// The contents of a file that the output format needs.
+    /// The contents of a file that the output format needs. A directory has none.
     pub(crate) fn pp_input(&mut self, file: &[u8]) -> Result<Option<Arc<[u8]>>, Halt> {
-        Ok(self.inc_fopen(file, false, 0)?.text)
+        let Found { text, path, .. } = self.inc_fopen(file, false, 0)?;
+        if text.as_ref().is_some_and(|text| text.is_empty())
+            && let Some(path) = path
+            && let Err(error) = self.host.size(&path)
+            && error.kind() == io::ErrorKind::IsADirectory
+        {
+            return Ok(None);
+        }
+        Ok(text)
     }
 
     /// Looks for a file, also in the include path. Returns the contents, the path and whether

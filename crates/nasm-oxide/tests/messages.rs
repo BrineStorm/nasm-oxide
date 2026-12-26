@@ -292,10 +292,22 @@ fn full_path(path: &[u8]) -> String {
     format!("/{}", parts.join("/"))
 }
 
+impl MemoryHost {
+    /// Whether some file is below this full path.
+    fn is_dir(&self, full: &str) -> bool {
+        let dir = format!("{}/", full.trim_end_matches('/'));
+        self.files.keys().any(|name| name.starts_with(&dir))
+    }
+}
+
 impl Host for MemoryHost {
     fn read(&mut self, path: &[u8]) -> io::Result<Arc<[u8]>> {
-        let file = self.files.get(&full_path(path));
-        file.cloned().ok_or(io::ErrorKind::NotFound.into())
+        let full = full_path(path);
+        match self.files.get(&full) {
+            Some(file) => Ok(file.clone()),
+            None if self.is_dir(&full) => Err(io::ErrorKind::IsADirectory.into()),
+            None => Err(io::ErrorKind::NotFound.into()),
+        }
     }
 
     fn write(&mut self, path: &[u8], contents: &[u8]) -> io::Result<()> {
@@ -322,8 +334,7 @@ impl Host for MemoryHost {
 
     fn canonical(&mut self, path: &[u8]) -> Vec<u8> {
         let full = full_path(path);
-        let dir = format!("{}/", full.trim_end_matches('/'));
-        if self.files.contains_key(&full) || self.files.keys().any(|name| name.starts_with(&dir)) {
+        if self.files.contains_key(&full) || self.is_dir(&full) {
             full.into_bytes()
         } else {
             path.to_vec()

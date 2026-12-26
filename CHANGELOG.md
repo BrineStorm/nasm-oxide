@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- With `-g`, a `%line` that names a directory ends with an error in the formats `win32` and `win64`
+
 ## 0.1.0
 
 - A port of NASM 3.02 to pure Rust that passes its 301 `travis` tests and writes the same object files
