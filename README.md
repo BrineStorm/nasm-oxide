@@ -41,6 +41,8 @@ Its [README](crates/nasm-oxide-rs/README.md) lists the differences and shows how
 `cargo install nasm-oxide` installs `nasm` and `ndisasm`, which take the options of NASM 3.02. They
 have the names of the original programs, so the one that comes first in `PATH` runs.
 
+The [releases](https://github.com/BrineStorm/nasm-oxide/releases) have both programs for Windows, Linux and macOS.
+
 ```sh
 nasm -f elf64 hello.asm -o hello.o
 ```

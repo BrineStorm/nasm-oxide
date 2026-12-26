@@ -1,0 +1,108 @@
+name: Binaries
+
+# Builds the archives of a release with `nasm` and `ndisasm` and runs the programs
+# from each archive. The sources are those of the tag.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The tag to build, such as v0.1.0
+        required: true
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_PROFILE_RELEASE_STRIP: symbols
+
+jobs:
+  archive:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The programs for Linux are static and run with any C library.
+          - target: x86_64-unknown-linux-musl
+            os: ubuntu-latest
+          - target: aarch64-unknown-linux-musl
+            os: ubuntu-24.04-arm
+          # This one needs no runtime of Visual C++.
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+            flags: -C target-feature=+crt-static
+          - target: aarch64-apple-darwin
+            os: macos-latest
+          - target: x86_64-apple-darwin
+            os: macos-latest
+    name: ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      TARGET: ${{ matrix.target }}
+      TAG: ${{ inputs.tag || github.ref_name }}
+      RUSTFLAGS: ${{ matrix.flags }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ inputs.tag || github.ref_name }}
+          persist-credentials: false
+      - name: The tag matches the version
+        run: grep -qxF "version = \"${TAG#v}\"" Cargo.toml
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - run: cargo build --release --locked -p nasm-oxide --bins --target "$TARGET"
+      - name: Pack
+        run: |
+          name="nasm-oxide-${TAG#v}-$TARGET"
+          mkdir -p "archives/$name"
+          exe=; case "$TARGET" in *windows*) exe=.exe ;; esac
+          for program in nasm ndisasm; do
+            cp "target/$TARGET/release/$program$exe" "archives/$name/"
+          done
+          cp LICENSE AUTHORS README.md CHANGELOG.md "archives/$name/"
+          cd archives
+          case "$TARGET" in
+            *windows*) file="$name.zip"; 7z a "$file" "$name" > /dev/null ;;
+            *) file="$name.tar.gz"; tar -czf "$file" "$name" ;;
+          esac
+          if command -v sha256sum > /dev/null; then sum="sha256sum"; else sum="shasum -a 256"; fi
+          $sum "$file" | tr -d '*' > "$file.sha256"
+          cat "$file.sha256"
+      - name: Check the archive
+        run: |
+          mkdir check && cd check
+          case "$TARGET" in
+            *windows*) 7z x ../archives/*.zip > /dev/null ;;
+            *) tar -xzf ../archives/*.tar.gz ;;
+          esac
+          cd nasm-oxide-*
+          ls -l
+          ./nasm -v | grep -F 'NASM version 3.02'
+          printf 'bits 64\nmov eax, 42\nvpaddd ymm1, ymm2, [rdi+32]\nret\n' > a.asm
+          ./nasm -f bin a.asm -o a.bin
+          test "$(od -An -v -tx1 a.bin | tr -d ' \n')" = b82a000000c5edfe4f20c3
+          ./ndisasm -b 64 a.bin | tr -d '\r' | grep -F 'mov eax,0x2a'
+          for format in elf64 win64 macho64; do
+            ./nasm -f "$format" a.asm -o "a.$format"
+            test -s "a.$format"
+          done
+      - name: The programs for Linux are static
+        if: contains(matrix.target, 'linux')
+        run: |
+          file check/nasm-oxide-*/nasm check/nasm-oxide-*/ndisasm
+          ! readelf -l check/nasm-oxide-*/nasm | grep INTERP
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.target }}
+          path: |
+            archives/*.tar.gz
+            archives/*.zip
+            archives/*.sha256
+          if-no-files-found: error
