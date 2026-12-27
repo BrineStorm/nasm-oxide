@@ -4,7 +4,7 @@ members = ["crates/nasm-oxide", "crates/nasm-oxide-rs"]
 exclude = ["tests/image", "tests/link", "tests/patch"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.88"
 repository = "https://github.com/BrineStorm/nasm-oxide"
