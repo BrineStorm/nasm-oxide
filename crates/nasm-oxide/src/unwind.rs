@@ -497,6 +497,8 @@ struct Flow<'a> {
     inner: BTreeSet<i64>,
     /// The registers that the caller does not get back at the ends of the code after a point.
     lost: BTreeMap<usize, u16>,
+    /// The points that got the states of a jump to an unknown place, with the place of the jump.
+    guessed: Vec<(i64, usize)>,
 }
 
 impl Flow<'_> {
@@ -681,20 +683,29 @@ impl Flow<'_> {
             }
             self.apply(&mut state, step);
         }
+        let next = index.saturating_add(1);
+        if self.falls(index) {
+            self.give_back(index, Some(next), &state);
+        }
         if self.goes_on(index) {
-            let next = index.saturating_add(1);
             let entry = self.points.get(next).filter(|point| point.entry);
             if state.uses_stack() {
                 self.inner.extend(entry.map(|point| point.offset));
             }
-            self.give_back(index, Some(next), &state);
             self.arrive(next, &state);
         }
         Ok(())
     }
 
-    /// Whether the code after a point goes on to the next one without a jump.
+    /// Whether the code after a point goes on to the next one in the same function without a jump.
     fn goes_on(&self, index: usize) -> bool {
+        let next = self.points.get(index.saturating_add(1));
+        let apart = next.is_some_and(|next| next.entry && self.code.may_end(next.offset));
+        !apart && self.falls(index)
+    }
+
+    /// Whether the code after a point may run into the next one, in the same function or not.
+    fn falls(&self, index: usize) -> bool {
         let Some(point) = self.points.get(index) else {
             return false;
         };
@@ -702,15 +713,16 @@ impl Flow<'_> {
         let steps = self.code.block(point.offset, end);
         let next = self.points.get(index.saturating_add(1));
         // Something else than instructions may stand between two functions.
-        let apart = next.is_some_and(|point| point.entry)
-            && (self.code.may_end(end) || self.code.run(end.saturating_sub(1)).is_none());
+        let apart =
+            next.is_some_and(|point| point.entry) && self.code.run(end.saturating_sub(1)).is_none();
         !apart && !steps.last().is_some_and(|step| step.op.ends())
     }
 
     /// Notes the registers that are different where a function ends or where another one starts.
+    /// With an unknown stack this may be such a place.
     fn give_back(&mut self, index: usize, next: Option<usize>, state: &State) {
         let next = next.and_then(|next| self.points.get(next));
-        if next.is_none_or(|next| next.entry) && !state.may_use_stack() {
+        if next.is_none_or(|next| next.entry) && !state.uses_stack() {
             *self.lost.entry(index).or_insert(0) |= state.lost();
         }
     }
@@ -763,15 +775,24 @@ impl Flow<'_> {
                     }
                     Op::Call(_) | Op::Outside { .. } => changes |= VOLATILE,
                     Op::Release => changes |= bit(RSP),
+                    // Nobody knows what these bytes do.
+                    Op::Data => changes |= KEPT,
                     _ => {}
                 }
             }
             changes |= self.lost.get(&index).copied().unwrap_or(0);
-            if self.goes_on(index) {
+            if self.falls(index) {
                 others.push((index.saturating_add(1), false));
             }
             cx.meter.keep(others.len().saturating_mul(16));
             nodes.push((changes, others));
+        }
+        for (place, label) in &self.guessed {
+            let from = self.points.partition_point(|point| point.offset <= *place);
+            let node = from.checked_sub(1).and_then(|from| nodes.get_mut(from));
+            if let Some((_, others)) = node {
+                others.push((*label, false));
+            }
         }
         // Every round adds a register somewhere, so there is an end.
         loop {
@@ -810,9 +831,10 @@ impl Flow<'_> {
     /// is in a table or goes through another function. The jump to it is in the same function, or
     /// the function goes on in another one that has it.
     fn guess(
-        &self,
+        &mut self,
         cx: &mut Core,
         function: std::ops::Range<i64>,
+        index: usize,
         offset: i64,
     ) -> Result<Vec<State>, Halt> {
         let mut count = 16_usize;
@@ -830,13 +852,18 @@ impl Flow<'_> {
             .leaving
             .range((offset, 0)..(function.end.max(offset), 0));
         let found = before.or_else(|| after.into_iter().find(|(place, _)| far(&place.0)));
+        let found = found.map(|((place, _), _)| *place);
         let states = found.map_or_else(
             || vec![State::entry()],
-            |((place, _), _)| {
-                let states = self.leaving.range((*place, 0)..=(*place, usize::MAX));
+            |place| {
+                let states = self.leaving.range((place, 0)..=(place, usize::MAX));
                 states.map(|(_, state)| state.clone()).collect()
             },
         );
+        if let Some(place) = found {
+            cx.meter.keep(32);
+            self.guessed.push((place, index));
+        }
         cx.meter.step(count);
         cx.check_budget()?;
         Ok(states)
@@ -867,6 +894,7 @@ fn find_states<'a>(
         outside: BTreeSet::new(),
         inner: BTreeSet::new(),
         lost: BTreeMap::new(),
+        guessed: Vec::new(),
     };
     flow.spread(cx)?;
     let mut globals = labels
@@ -885,7 +913,7 @@ fn find_states<'a>(
         }
         if point.states.is_empty() && code.run(offset).is_some() {
             let end = globals.peek().copied().unwrap_or_else(|| code.end());
-            for state in flow.guess(cx, start..end, offset)? {
+            for state in flow.guess(cx, start..end, index, offset)? {
                 flow.arrive(index, &state);
             }
             flow.spread(cx)?;

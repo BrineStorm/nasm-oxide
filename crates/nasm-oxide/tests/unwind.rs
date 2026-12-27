@@ -593,3 +593,36 @@ fn registers_after_a_call() {
     ];
     check(source, &lines);
 }
+
+/// A function may go on in the next one after a call.
+#[test]
+fn call_before_the_next_function() {
+    let source = "f:\nmov r11, rsp\nlea r8, [rsp+8]\nsub rsp, 40\nand rsp, -32\ncall first\n\
+        xor eax, eax\nmov rsp, r11\nret\n\
+        first:\ncall nothing\ng:\nadd r8, 16\nret\nnothing:\nret\n";
+    let lines = [
+        "0..12, first",
+        "12..16, add 40, after 0",
+        "16..21, frame r8-16, add 8, after 0",
+        "21..26, frame r11-0, after 0",
+        "27..32, first",
+    ];
+    check(source, &lines);
+}
+
+/// The way out of a helper may be behind a table of jumps or have an unknown stack.
+#[test]
+fn registers_after_an_unclear_helper() {
+    let function = "global f\nextern other\nf:\npush rbx\nsub rsp, 48\nlea rbx, [rsp+32]\n\
+        call helper\nmov eax, 64\nsub rsp, rax\ncall other\nmov rsp, rbx\npop rbx\nret\n";
+    let helpers = [
+        "helper:\nlea rax, [rel .table]\nmovsxd rdx, dword [rax+rcx*4]\nadd rax, rdx\njmp rax\n\
+            .table:\ndd .one - .table\n.one:\nadd rbx, 16\nret\n",
+        "helper:\nmov r11, rsp\nsub rsp, rcx\nadd rbx, 16\nadd rsp, rcx\nret\n",
+    ];
+    for helper in helpers {
+        assert_eq!(not_clear(&format!("{function}{helper}")), ["f"], "{helper}");
+        let same = helper.replace("add rbx, 16", "add rcx, 16");
+        assert!(not_clear(&format!("{function}{same}")).is_empty(), "{same}");
+    }
+}

@@ -587,6 +587,30 @@ function a_helper_with_the_same_register
     pop rbp
     ret
 
+; The first helper goes on in the second one after a call, and both write to r8.
+function a_helper_that_goes_on
+    push rbx
+    sub rsp, 32
+    clobber rbx
+    call rdx
+    add rsp, 32
+    mov r11, rsp
+    lea r8, [rsp+8]
+    sub rsp, 32
+    and rsp, -64
+    call .first
+    call .second
+    mov rsp, r11
+    pop rbx
+    ret
+.first:
+    call .nothing
+.second:
+    add r8, 16
+    ret
+.nothing:
+    ret
+
 extern a_jump_to_a_part
 section .rdata
     dq a_jump_to_a_part
