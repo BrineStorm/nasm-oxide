@@ -28,6 +28,49 @@ fn unwind_tables_only_for_windows() {
 }
 
 #[test]
+fn names_of_sources() {
+    let current = std::env::current_dir().unwrap();
+    let mut build = Build::new();
+    let path = current.join("src/a.asm");
+    assert_eq!(build.source(path.clone()), path);
+    build.reproducible(true);
+    assert_eq!(build.source(path), Path::new("src/a.asm"));
+    let dash = build.source(current.join("-a.asm"));
+    assert_eq!(dash.to_str().unwrap().replace('\\', "/"), "./-a.asm");
+    let other = current.with_file_name("other").join("a.asm");
+    assert_eq!(build.source(other.clone()), other);
+}
+
+#[test]
+fn objects_without_the_directory() {
+    let dir = directory("reproducible");
+    fs::write(dir.join("one.asm"), SOURCE).unwrap();
+    let current = std::env::current_dir().unwrap();
+    let current = current.to_str().unwrap().as_bytes();
+    let object = |target, reproducible| {
+        let mut build = Build::new();
+        build.file(dir.join("one.asm")).target(target).debug(false);
+        build.out_dir(dir.join(target)).reproducible(reproducible);
+        fs::read(&build.compile_objects().unwrap()[0]).unwrap()
+    };
+    let named = |data: &[u8]| data.windows(current.len()).any(|part| part == current);
+    assert!(named(&object("x86_64-unknown-linux-gnu", false)));
+    for target in [
+        "i686-unknown-linux-gnu",
+        "x86_64-unknown-linux-gnu",
+        "i686-pc-windows-msvc",
+        "x86_64-pc-windows-msvc",
+        "x86_64-apple-darwin",
+    ] {
+        let data = object(target, true);
+        assert!(!named(&data), "{target}");
+        if target.contains("windows") {
+            assert_eq!(data[4..8], [0; 4], "the time in {target}");
+        }
+    }
+}
+
+#[test]
 fn versions() {
     for (text, version) in [
         ("NASM version 2.14.02 compiled on Jan 22 2019", (2, 14, 2)),

@@ -3,6 +3,7 @@
 ## 0.1.2
 
 - `Assembler` in the library turns a source in memory into bytes, with the messages as a list
+- `Build::reproducible` in `nasm-oxide-rs` makes the objects the same in every directory
 - `TIMES` with a huge count finishes sooner
 
 ## 0.1.1

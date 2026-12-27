@@ -31,6 +31,7 @@ The port writes the same files as NASM 3.02. This page lists what it has beyond 
 - It writes the static library itself, so the build needs no archiver.
 - `Build::rerun_if_changed(true)` tells Cargo about each source and every file that it includes.
 - `Build::unwind(true)` adds the unwind tables on 64-bit Windows.
+- `Build::reproducible(true)` makes the objects the same in every directory.
 
 ## Speed
 

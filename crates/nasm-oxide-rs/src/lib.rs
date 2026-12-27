@@ -98,6 +98,7 @@ pub struct Build {
     min_version: (usize, usize, usize),
     rerun_if_changed: bool,
     unwind: bool,
+    reproducible: bool,
 }
 
 impl Default for Build {
@@ -120,6 +121,7 @@ impl Build {
             min_version: (1, 0, 0),
             rerun_if_changed: false,
             unwind: false,
+            reproducible: false,
         }
     }
 
@@ -228,6 +230,17 @@ impl Build {
         self
     }
 
+    /// Makes the objects the same in every directory and at any time. `nasm-rs` does not have this
+    /// method.
+    ///
+    /// It adds the option `--reproducible` and names the sources relative to the current directory.
+    /// A program from [`Build::nasm`] needs the version 2.15.05 for it. It is off by default. Debug
+    /// information still has the directory of the build.
+    pub fn reproducible(&mut self, enable: bool) -> &mut Self {
+        self.reproducible = enable;
+        self
+    }
+
     /// Assembles the files and writes a static library.
     ///
     /// The name is that of the library, without an extension and without `lib` at the start. The
@@ -323,6 +336,7 @@ impl Build {
         args.extend(self.debug.then_some(debug));
         let unwind = self.unwind && self.nasm.is_none() && format == "-fwin64";
         args.extend(unwind.then_some("--unwind"));
+        args.extend(self.reproducible.then_some("--reproducible"));
         args.extend(self.flags.iter().map(String::as_str));
         args
     }
@@ -352,7 +366,7 @@ impl Build {
             let text = fs::read(&list).map_err(|e| format!("{}: {e}", list.display()))?;
             Ok(depend::files(&text))
         };
-        args.push(src.join(file).into());
+        args.push(self.source(src.join(file)).into());
         args.push("-o".into());
         args.push(object.clone().into());
         if let Some(nasm) = &self.nasm {
@@ -381,6 +395,24 @@ impl Build {
         match result {
             Ok(()) => Ok((object, files()?)),
             Err(error) => Err(format!("{}: nasm failed with {error}", file.display())),
+        }
+    }
+
+    /// The name of a source for the assembler, which writes it into many objects.
+    fn source(&self, path: PathBuf) -> PathBuf {
+        if !self.reproducible {
+            return path;
+        }
+        let Ok(current) = env::current_dir() else {
+            return path;
+        };
+        match path.strip_prefix(current) {
+            // Such a name would be an option.
+            Ok(name) if name.as_os_str().as_encoded_bytes().starts_with(b"-") => {
+                Path::new(".").join(name)
+            }
+            Ok(name) => name.to_owned(),
+            Err(_) => path,
         }
     }
 
