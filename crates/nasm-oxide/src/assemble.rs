@@ -179,6 +179,17 @@ fn eops_cost(eops: &[ExtOp]) -> usize {
     })
 }
 
+/// Whether the size of the data takes no warning about a number.
+fn eops_fit(eops: &[ExtOp]) -> bool {
+    eops.iter().all(|eop| match &eop.value {
+        ExtValue::Group(group) => eops_fit(group),
+        ExtValue::Number(number) => {
+            !overflow_general(number.offset, u64::try_from(eop.elem).unwrap_or(0))
+        }
+        _ => true,
+    })
+}
+
 fn incbin_name(insn: &Insn) -> Vec<u8> {
     match insn.eops.first() {
         Some(ExtOp {
@@ -839,6 +850,17 @@ impl Core<'_> {
         let mut first = true;
         // Every repetition copies the instruction.
         let steps = eops_cost(&insn.eops).saturating_add(1);
+        // Before the last pass, data has the same size each time.
+        if !last && times > 0 && insn.opcode.is_db() && !self.debug.on && eops_fit(&insn.eops) {
+            let count = usize::try_from(times).unwrap_or(usize::MAX);
+            self.meter.step(steps.saturating_mul(count));
+            self.check_budget()?;
+            let size = self.eops_size(&insn.eops)?;
+            if size >= 0 {
+                self.increment_offset(size.wrapping_mul(i64::from(times)));
+            }
+            times = 0;
+        }
         while times > 0 {
             self.meter.step(steps);
             self.check_budget()?;
@@ -865,6 +887,10 @@ impl Core<'_> {
             if last && first && times > 0 {
                 self.list.uplevel(ListType::Times, i64::from(copy.times));
                 first = false;
+            }
+            if insn.opcode == I_NONE {
+                // There is nothing to repeat.
+                break;
             }
         }
         if !first {

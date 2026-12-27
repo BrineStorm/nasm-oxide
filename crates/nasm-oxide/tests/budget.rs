@@ -96,6 +96,13 @@ fn version() {
     assert_eq!(printed, (0, expected));
 }
 
+#[test]
+fn repeated_nothing() {
+    let source = "times 0x7fffffff\nx: times 0x7fffffff\n";
+    let (code, _) = assemble("-f bin", source, &budget(MEMORY, STEPS));
+    assert_eq!(code, 0);
+}
+
 const SOURCES: &[(&str, &str, &str)] = &[
     // Output.
     ("-f bin", "memory", "times 150000 dq 1\n"),
