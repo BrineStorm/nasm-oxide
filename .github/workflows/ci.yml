@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: The list of passing tests only grows
@@ -40,7 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: sh maint/fetch-upstream.sh
       - run: python3 maint/gen_tables.py
       - run: git diff --exit-code && test -z "$(git status --porcelain)"
@@ -56,7 +56,7 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: sh maint/fetch-upstream.sh
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
@@ -71,7 +71,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: sh maint/fetch-upstream.sh
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
@@ -92,7 +92,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: sh maint/fetch-upstream.sh
       - uses: dtolnay/rust-toolchain@1.85
       - uses: Swatinem/rust-cache@v2
@@ -107,13 +107,13 @@ jobs:
       CARGO_TARGET_WASM32_WASIP1_RUNNER: node --no-warnings --stack-size=900 ${{ github.workspace }}/tests/wasm/run.mjs
       CARGO_TARGET_WASM32_WASIP1_RUSTFLAGS: -Clink-arg=-zstack-size=134217728
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: sh maint/fetch-upstream.sh
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-wasip1, wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@v2
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
       - run: cargo test --target wasm32-wasip1 -p nasm-oxide --lib --test budget --test ndisasm
@@ -148,7 +148,7 @@ jobs:
     env:
       CARGO_BUILD_TARGET: ${{ matrix.target }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: sh maint/fetch-upstream.sh
       - uses: dtolnay/rust-toolchain@stable
         with:

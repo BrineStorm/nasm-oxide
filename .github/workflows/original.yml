@@ -13,11 +13,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: sh maint/fetch-upstream.sh
       - name: Cache of the original
         id: original
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: target/original/nasm
           key: original-24.04-${{ hashFiles('maint/fetch-upstream.sh', 'maint/build-original.sh') }}
@@ -37,15 +37,15 @@ jobs:
       matrix:
         format: [elf64, win64, macho64]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: sh maint/fetch-upstream.sh
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v6
         with:
           path: target/original/nasm
           key: original-24.04-${{ hashFiles('maint/fetch-upstream.sh', 'maint/build-original.sh') }}
           fail-on-cache-miss: true
       - run: sh maint/assemble-rav1e.sh target/original/nasm target/rav1e-original ${{ matrix.format }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: rav1e-${{ matrix.format }}
           path: target/rav1e-original
@@ -54,7 +54,7 @@ jobs:
           mkdir -p /tmp/rav1e && cp -r maint upstream /tmp/rav1e && cp target/original/nasm /tmp/rav1e
           cd /tmp/rav1e && ONLY=debug sh maint/assemble-rav1e.sh ./nasm out ${{ matrix.format }}
           cd out && sha256sum */*.o > debug-${{ matrix.format }}.sha256
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: rav1e-debug-${{ matrix.format }}
           path: |
@@ -66,9 +66,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: sh maint/fetch-upstream.sh
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v6
         with:
           path: target/original/nasm
           key: original-24.04-${{ hashFiles('maint/fetch-upstream.sh', 'maint/build-original.sh') }}
@@ -85,9 +85,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: sh maint/fetch-upstream.sh
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v6
         with:
           path: target/original/nasm
           key: original-24.04-${{ hashFiles('maint/fetch-upstream.sh', 'maint/build-original.sh') }}
@@ -103,7 +103,7 @@ jobs:
         env:
           MESSAGES_NASM: ${{ github.workspace }}/target/limited/nasm
           MESSAGES_UPDATE: "1"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: messages
           path: |
