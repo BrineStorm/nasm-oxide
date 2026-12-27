@@ -625,6 +625,7 @@ impl Obj {
                             )?;
                         }
                     }
+                    cx.keep_scanned(text);
                     // At least one character is skipped.
                     let after = cx.scan.text(cx.scan.tell().max(1)).to_vec();
                     rest = after;

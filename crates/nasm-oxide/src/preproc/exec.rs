@@ -564,7 +564,8 @@ impl Core<'_> {
             return Ok(());
         };
         self.tk.free_token(token);
-        if self.pp.istk.len() >= INCLUDE_DEPTH {
+        let too_deep = self.pp.istk.len() >= INCLUDE_DEPTH;
+        if too_deep && !self.pp.deps {
             #[rustfmt::skip]
             let msg = bfmt!("unable to open include file `", file, "': Too many open files");
             return self.nonfatal(msg);
@@ -577,7 +578,7 @@ impl Core<'_> {
             INC_NEEDED
         };
         let found = self.inc_fopen(&file, true, mode)?;
-        let Some(text) = found.text else {
+        let Some(text) = found.text.filter(|_| !too_deep) else {
             return Ok(());
         };
         let Some(parent) = self.pp.istk.last() else {

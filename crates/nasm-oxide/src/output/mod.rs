@@ -464,6 +464,14 @@ impl Core<'_> {
         Ok(())
     }
 
+    /// Keeps the special text of a symbol as the scanner has left it.
+    fn keep_scanned(&mut self, text: &[u8]) {
+        let after = self.scan.text(0);
+        if self.scanned.is_none() && after != text {
+            self.scanned = Some((text.len(), after.to_vec()));
+        }
+    }
+
     /// Evaluates the size of a symbol. The flag tells that it depends on later labels.
     fn symbol_size(
         &mut self,
@@ -475,6 +483,7 @@ impl Core<'_> {
         let mut tv = TokenVal::invalid();
         self.scan.reset(text);
         let value = self.evaluate(be, &mut tv, &mut forward, critical, None)?;
+        self.keep_scanned(text);
         if forward != 0 && !critical {
             return Ok((None, true));
         }

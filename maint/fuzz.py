@@ -71,6 +71,8 @@ SIZE = re.compile(r'(?i)(byte|word|dword|qword|tword|oword|yword|zword|near|far|
 NUMBER = re.compile(r'\d')
 # The output of such a line can be too large to compare.
 LARGE = re.compile(r'(?i)times|res[bwdqtoyz]|align|%rep|dup|incbin|org|absolute')
+# crates/nasm-oxide/tests/cases/ppmacho.asm covers this pragma.
+COVERED = re.compile(r'(?i)no_dead_strip')
 LARGE_NUMBER = re.compile(r'(?i)\d{7}|<<\s*[2-6]\d|0x[0-9a-f]{6}|times.*times')
 LEAD = (0x62, 0xc4, 0xc5, 0xd5, 0x8f, 0x0f, 0x66, 0xf3, 0xf2, 0x48, 0x67, 0x83)
 
@@ -211,7 +213,8 @@ def assembler_case(rng, corpus):
                 text.insert(at, text[rng.randrange(len(text))].removeprefix(';;;+'))
             elif len(text) > 1:
                 del text[at]
-    if any(LARGE.search(line) and LARGE_NUMBER.search(line) for line in text):
+    if any(LARGE.search(line) and LARGE_NUMBER.search(line) or COVERED.search(line)
+           for line in text):
         return None
     first, *others = '\n'.join(text).split('\n;;;+ ')
     files = {'case.asm': raw(first)}
@@ -302,6 +305,12 @@ def finished(result):
             and not re.search(rb'out of memory|unable to allocate', result.stderr))
 
 
+def too_deep(result):
+    """Whether a source included itself until the limit, which is another number of files
+    on every machine."""
+    return b'Too many open files' in result.stderr
+
+
 def panicked(result):
     return result.code == 101 or b'panicked at' in result.stderr
 
@@ -323,7 +332,7 @@ class Fuzzer:
             return 'panic', orig, port
         if orig == port:
             return 'same' if finished(orig) else 'unfinished', orig, port
-        if not finished(orig):
+        if not finished(orig) or too_deep(orig) and too_deep(port):
             return 'unfinished', orig, port
         # A busy machine can be slow for a moment.
         runs = [self.both(case, fill, 3 * TIMEOUT) for fill in (None, 0, 1, 32, 255)]

@@ -111,6 +111,9 @@ pub(crate) struct Core<'h> {
     pub(crate) parser: ParserState,
     pub(crate) float: FloatState,
     pub(crate) labels: Labels,
+    /// The end of the special text of a symbol, when the scanner has changed the strings in it.
+    /// The number is the length that it had before.
+    pub(crate) scanned: Option<(usize, Vec<u8>)>,
     pub(crate) pp: Preproc,
     pub(crate) tk: Tokens,
     pub(crate) meter: Meter,
@@ -228,6 +231,7 @@ fn session(args: &[Vec<u8>], host: &mut (dyn Host + Send), budget: &Budget) -> u
         parser: ParserState::default(),
         float: FloatState::default(),
         labels: Labels::default(),
+        scanned: None,
         pp: Preproc::default(),
         tk: Tokens::default(),
         meter: Meter::new(*budget),

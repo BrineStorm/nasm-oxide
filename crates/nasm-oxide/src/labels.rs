@@ -205,6 +205,16 @@ impl Core<'_> {
         Some((label.kind, label.segment, label.offset))
     }
 
+    /// Changes the special text of a label as the scanner did. The next declaration is compared
+    /// with this text. Returns the text if it is another one.
+    fn update_special(&mut self, number: usize) -> Option<Vec<u8>> {
+        let (length, end) = self.scanned.take()?;
+        let special = self.labels.list.get_mut(number)?.special.as_mut()?;
+        special.truncate(special.len().saturating_sub(length));
+        special.extend_from_slice(&end);
+        Some(special.clone())
+    }
+
     /// Tells the output format about a label.
     fn out_symdef(&mut self, be: &mut dyn Backend, number: usize) -> Result<(), Halt> {
         let pass_count = self.pass_count();
@@ -226,6 +236,7 @@ impl Core<'_> {
                     special: label.special.clone(),
                 };
                 be.symdef(self, &symbol)?;
+                self.update_special(number);
             }
             return Ok(());
         }
@@ -253,9 +264,11 @@ impl Core<'_> {
         let place = label.offset;
         let hidden = matches!(label.kind, LabelType::Special | LabelType::Backend);
         be.symdef(self, &symbol)?;
+        let changed = self.update_special(number);
         if self.debug.on && !hidden {
             let symbol = Symbol {
                 offset: place,
+                special: changed.or(symbol.special),
                 ..symbol
             };
             be.debug_deflabel(self, &symbol)?;

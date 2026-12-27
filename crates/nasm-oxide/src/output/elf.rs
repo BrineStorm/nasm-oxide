@@ -747,7 +747,11 @@ impl Elf {
         }
         let value = data.address.wrapping_sub(distance);
         if segment == data.segto {
-            return Err(cx.panic("intra-segment OUT_REL4ADR"));
+            return Err(cx.panic(if data.size == 4 {
+                "intra-segment OUT_REL4ADR"
+            } else {
+                "assertion segment != segto failed in elf32_out at output/outelf.c:1233"
+            }));
         }
         if segment != NO_SEG && segment & 1 != 0 {
             cx.nonfatal(NO_SEGMENT_BASE)?;
