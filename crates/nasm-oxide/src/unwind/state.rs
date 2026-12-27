@@ -169,6 +169,11 @@ pub(super) struct State {
     vectors: u16,
     /// The oldest one is the first.
     slots: Vec<Slot>,
+    /// The registers that a call may have changed although the calling convention keeps them. The
+    /// function still saves them as if they were the ones of the caller.
+    doubt: u16,
+    /// The registers whose value went somewhere else while it was in doubt.
+    passed: u16,
 }
 
 /// The table for a range without a prologue.
@@ -250,6 +255,8 @@ impl State {
             registers,
             vectors: u16::MAX,
             slots: Vec::new(),
+            doubt: 0,
+            passed: 0,
         }
     }
 
@@ -259,6 +266,8 @@ impl State {
             registers: [Value::Unknown; 16],
             vectors: 0,
             slots: Vec::new(),
+            doubt: 0,
+            passed: 0,
         }
     }
 
@@ -273,7 +282,8 @@ impl State {
     pub(super) fn lost(&self) -> u16 {
         let lost = |(number, value): &(u8, &Value)| **value != Value::Kept(*number);
         let values = (0..).zip(&self.registers).filter(lost);
-        values.fold(0, |all, (number, _)| all | bit(number)) & KEPT
+        let doubt = self.doubt | self.passed;
+        values.fold(doubt, |all, (number, _)| all | bit(number)) & KEPT
     }
 
     /// Whether the top of the stack is at the same place in both states.
@@ -290,6 +300,7 @@ impl State {
         if let Some(old) = self.registers.get_mut(usize::from(register)) {
             *old = value;
         }
+        self.doubt &= !bit(register);
         if register == RSP {
             self.drop_free();
         }
@@ -372,6 +383,13 @@ impl State {
         let vectors = self.vectors & other.vectors;
         changed |= vectors != self.vectors;
         self.vectors = vectors;
+        for (mask, other) in [
+            (&mut self.doubt, other.doubt),
+            (&mut self.passed, other.passed),
+        ] {
+            changed |= other & !*mask != 0;
+            *mask |= other;
+        }
         let count = self.slots.len();
         self.slots.retain(|slot| other.slots.contains(slot));
         changed | (count != self.slots.len())
@@ -457,6 +475,13 @@ impl State {
             let base = state.address(place.base);
             base.map(|base| base.plus(place.offset))
         };
+        let copied = match op {
+            Op::Push(Some(from), _) | Op::Store(from, _) | Op::Move { from, .. } => bit(from),
+            Op::Swap(one, two) => bit(one) | bit(two),
+            Op::Enter(_) => bit(RBP),
+            _ => 0,
+        };
+        self.passed |= self.doubt & copied;
         match op {
             Op::Push(register, size) => {
                 let value = register.filter(|_| size == 8);
@@ -546,7 +571,20 @@ impl State {
         }
     }
 
-    pub(super) fn change(&mut self, registers: u16) {
+    /// Goes over a call that may change these registers.
+    pub(super) fn call(&mut self, registers: u16) {
+        let mut doubt = 0;
+        for (number, value) in (0..).zip(&self.registers) {
+            if *value == Value::Kept(number) {
+                doubt |= bit(number);
+            }
+        }
+        doubt &= registers & KEPT;
+        self.change(registers & !doubt);
+        self.doubt |= doubt;
+    }
+
+    fn change(&mut self, registers: u16) {
         for (number, value) in self.registers.iter_mut().enumerate() {
             if registers >> number & 1 != 0 {
                 *value = Value::Unknown;

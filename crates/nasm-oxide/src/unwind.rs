@@ -572,7 +572,7 @@ impl Flow<'_> {
     /// Goes over an instruction.
     fn apply(&self, state: &mut State, step: &Step) {
         if let Op::Call(target) = step.op {
-            state.change(self.call(target, state));
+            state.call(self.call(target, state));
         }
         state.apply(step.op, step.end);
     }

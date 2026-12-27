@@ -87,7 +87,8 @@ before it goes on to with something on the stack belongs to the same function. T
   stack, an unknown value in `rsp` while no other register has the address of the frame, and bytes that
   the source writes as data, apart from the usual padding.
 - When only a table or another file has the address of a label, the label gets the stack of the nearest
-  jump to an unknown place in the same function. Without such a jump it counts as the start of a function.
+  jump in the same function that goes to an unknown place or to another function. Without such a jump
+  it counts as the start of a function.
 - Code after a `call` or an `int3`, with or without padding between them, counts as a new function if it
   has a global label or if something calls it.
 - A `jmp` to a function in another file or to code without tables looks like the end of the function to

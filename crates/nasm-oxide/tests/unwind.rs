@@ -648,3 +648,21 @@ fn label_after_a_helper_of_shared_code() {
     ];
     check(&source, &lines);
 }
+
+/// A function still saves a register for its caller after a helper with an unknown stack.
+#[test]
+fn push_after_an_unclear_helper() {
+    let source = "f:\ncall helper\npush rbx\nsub rsp, 32\nmov ebx, 1\ncall other\nadd rsp, 32\n\
+        pop rbx\nret\n\
+        helper:\nmov r11, rsp\npush rbx\nsub rsp, rcx\nadd rsp, rcx\npop rbx\nret\n";
+    let lines = [
+        "0..6, first",
+        "6..10, pop rbx, after 0",
+        "10..24, add 32, pop rbx, after 0",
+        "24..25, pop rbx, after 0",
+        "26..30, first",
+        "30..33, pop rbx, after 26",
+        "33..38, frame r11-16, add 8, pop rbx, after 26",
+    ];
+    check(source, &lines);
+}
