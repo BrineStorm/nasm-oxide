@@ -6,7 +6,8 @@
 # The objects and the preprocessed sources go into DIRECTORY/elf64, DIRECTORY/win64 and
 # DIRECTORY/macho64. With ONLY=preprocess there are no objects, and with ONLY=debug there are
 # only objects with debug information, which contains the paths. Run it with the original and
-# with the port, then compare the directories.
+# with the port, then compare the directories. RAV1E names another directory with the sources of
+# rav1e.
 set -eu
 program=$(realpath "$1")
 mkdir -p "$2"
@@ -15,7 +16,7 @@ shift 2
 [ $# -gt 0 ] || set -- elf64 win64 macho64
 export program out
 jobs=${JOBS:-$(getconf _NPROCESSORS_ONLN)}
-cd "$(dirname "$0")/../upstream/rav1e"
+cd "${RAV1E:-$(dirname "$0")/../upstream/rav1e}"
 
 files=$(sed -n 's/^ *"\(src\/x86\/.*\.asm\)",$/\1/p' build.rs)
 [ "$(echo "$files" | wc -l)" -eq 39 ]
