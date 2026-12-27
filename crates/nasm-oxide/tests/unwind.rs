@@ -534,6 +534,29 @@ fn label_only_after_an_int3() {
     check(source, &lines);
 }
 
+/// Only the code after a table of jumps leads to the label after the `int3`.
+#[test]
+fn label_after_an_int3_from_a_table_of_jumps() {
+    let source = "f:\nsub rsp, 40\nmov [rsp+32], r12\ntest ecx, ecx\njz .bad\n\
+        lea rax, [.table]\nmovsxd rcx, dword [rax+rcx*4]\nadd rax, rcx\njmp rax\n\
+        .table:\ndd .one-.table\n\
+        .one:\nsub rsp, 64\ntest eax, eax\njs .far\n\
+        .back:\nxor r12d, r12d\nadd rsp, 64\ndec eax\njnz .one\n\
+        mov r12, [rsp+32]\nadd rsp, 40\nret\n\
+        .bad:\nint3\n.far:\njmp .back\n";
+    let lines = [
+        "0..4, first",
+        "4..9, add 40, after 0",
+        "9..29, add 32, pop r12, after 0",
+        "33..37, add 32, pop r12, after 0",
+        "37..48, add 96, pop r12, after 0",
+        "48..61, add 32, pop r12, after 0",
+        "62..63, add 32, pop r12, after 0",
+        "63..65, add 96, pop r12, after 0",
+    ];
+    check(source, &lines);
+}
+
 /// The function starts with a `nop`, and the one before it ends with a call that never returns.
 #[test]
 fn nop_at_the_start() {

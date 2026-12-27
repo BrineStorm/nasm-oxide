@@ -547,7 +547,10 @@ impl Flow<'_> {
     fn arrive(&mut self, index: usize, state: &State) {
         if self.resumed.contains(&index) {
             let point = self.points.get(index);
-            let point = point.filter(|point| point.states.iter().any(|one| one.excludes(state)));
+            // Another way to get to a label after an `int3` is enough to make that one an end.
+            let ends = |point: &Point| state.stop.is_none() && self.code.stops(point.offset);
+            let point = point
+                .filter(|point| ends(point) || point.states.iter().any(|one| one.excludes(state)));
             self.ended.extend(point.map(|point| point.offset));
         }
         let Some(point) = self.points.get_mut(index) else {
@@ -770,9 +773,13 @@ impl Flow<'_> {
     }
 
     /// Goes on after an `int3` or a call to the label that follows. If something else leads there,
-    /// an `int3` is an end, and so is a call that does not fit.
-    fn resume(&mut self, cx: &mut Core) -> Result<(), Halt> {
+    /// an `int3` is an end, and so is a call that does not fit. The labels with a later turn than
+    /// `last` still wait.
+    fn resume(&mut self, cx: &mut Core, last: u8) -> Result<(), Halt> {
         while let Some((&(turn, next, _), _)) = self.stopped.first_key_value() {
+            if turn > last {
+                break;
+            }
             let mut states = Vec::new();
             while let Some(entry) = self.stopped.first_entry() {
                 if (entry.key().0, entry.key().1) != (turn, next) {
@@ -1030,6 +1037,45 @@ impl Flow<'_> {
         cx.check_budget()?;
         Ok(states)
     }
+
+    /// Guesses the states of all labels that nothing leads to, apart from those that still wait for
+    /// a turn after `last`.
+    fn guess_all(&mut self, cx: &mut Core, labels: &[Label], last: u8) -> Result<(), Halt> {
+        let (code, entries) = (self.code, self.entries);
+        let mut globals = labels
+            .iter()
+            .filter(|label| label.global && !entries.inner.contains(&label.offset))
+            .map(|label| label.offset)
+            .peekable();
+        let mut start = 0;
+        for index in 0..self.points.len() {
+            let Some(point) = self.points.get(index) else {
+                continue;
+            };
+            let offset = point.offset;
+            while let Some(global) = globals.next_if(|global| *global <= offset) {
+                start = global;
+            }
+            if !point.states.is_empty() || code.run(offset).is_none() {
+                continue;
+            }
+            let turn = self.turn(offset);
+            let mut waiting = self
+                .stopped
+                .range((turn, index, 0)..=(turn, index, usize::MAX));
+            if turn > last && waiting.next().is_some() {
+                continue;
+            }
+            let end = globals.peek().copied().unwrap_or_else(|| code.end());
+            for mut state in self.guess(cx, start..end, index, offset)? {
+                state.guess = Some(index);
+                self.arrive(index, &state);
+            }
+            self.spread(cx)?;
+            self.resume(cx, last)?;
+        }
+        Ok(())
+    }
 }
 
 /// Finds the state at every point.
@@ -1066,30 +1112,11 @@ fn find_states<'a>(
         joined: BTreeSet::new(),
     };
     flow.spread(cx)?;
-    flow.resume(cx)?;
-    let mut globals = labels
-        .iter()
-        .filter(|label| label.global && !entries.inner.contains(&label.offset))
-        .map(|label| label.offset)
-        .peekable();
-    let mut start = 0;
-    for index in 0..flow.points.len() {
-        let Some(point) = flow.points.get(index) else {
-            continue;
-        };
-        let offset = point.offset;
-        while let Some(global) = globals.next_if(|global| *global <= offset) {
-            start = global;
-        }
-        if point.states.is_empty() && code.run(offset).is_some() {
-            let end = globals.peek().copied().unwrap_or_else(|| code.end());
-            for mut state in flow.guess(cx, start..end, index, offset)? {
-                state.guess = Some(index);
-                flow.arrive(index, &state);
-            }
-            flow.spread(cx)?;
-            flow.resume(cx)?;
-        }
+    // A table may lead to a label after an `int3` or a call, so those that something else led to in
+    // the round before wait for the guesses.
+    for last in [1, 2] {
+        flow.resume(cx, last)?;
+        flow.guess_all(cx, labels, last)?;
     }
     flow.find_ends();
     flow.drop_wrong(cx)?;
