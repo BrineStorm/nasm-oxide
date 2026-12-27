@@ -1,6 +1,7 @@
-use super::{Build, archive, object, parse_nasm_version, parse_triple};
+use super::{Build, archive, get_output, object, parse_nasm_version, parse_triple};
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::process::Command;
 
 #[test]
 fn arguments() {
@@ -30,6 +31,17 @@ fn versions() {
     let build = |major, minor| Build::new().min_version(major, minor, 0).check_version();
     assert!(build(3, 2).is_ok());
     assert!(build(3, 3).is_err());
+}
+
+/// The build script compiles this program itself, so it has to know the version of the package too.
+#[test]
+fn version_of_the_program() {
+    if let Some(program) = nasm_oxide::PROGRAM {
+        let version = get_output(Command::new(program).arg("-v")).unwrap();
+        assert_eq!(parse_nasm_version(&version).unwrap(), (3, 2, 0));
+        let port = concat!("(nasm-oxide ", env!("CARGO_PKG_VERSION"), ")");
+        assert!(version.trim_end().ends_with(port), "{version}");
+    }
 }
 
 #[test]

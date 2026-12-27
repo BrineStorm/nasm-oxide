@@ -86,6 +86,16 @@ fn assemble(options: &str, source: &str, budget: &Budget) -> (u8, String) {
     (code, last)
 }
 
+#[test]
+fn version() {
+    let port = env!("CARGO_PKG_VERSION");
+    let version = nasm_oxide::NASM_VERSION;
+    let expected =
+        format!("NASM version {version} compiled on an unknown date (nasm-oxide {port})");
+    let printed = assemble("-v", "", &Budget::default());
+    assert_eq!(printed, (0, expected));
+}
+
 const SOURCES: &[(&str, &str, &str)] = &[
     // Output.
     ("-f bin", "memory", "times 150000 dq 1\n"),

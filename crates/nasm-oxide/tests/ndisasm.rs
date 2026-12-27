@@ -32,6 +32,18 @@ fn lines() {
 }
 
 #[test]
+fn version() {
+    let (code, out, messages) = run("version", b"", &["-v"]);
+    let expected = concat!(
+        "NDISASM version 3.02 compiled on an unknown date (nasm-oxide ",
+        env!("CARGO_PKG_VERSION"),
+        ")\n"
+    );
+    let printed = [out, messages].concat();
+    assert_eq!((code, printed.as_str()), (0, expected));
+}
+
+#[test]
 fn long_instructions_continue() {
     let data = b"\x90\x48\xb8\x11\x22\x33\x44\x55\x66\x77\x88";
     let (_, out, _) = run("long", data, &["-l", "-e", "1", "-o0x100", "-"]);

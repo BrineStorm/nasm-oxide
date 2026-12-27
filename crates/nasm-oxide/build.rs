@@ -67,6 +67,7 @@ fn rustc(command: &mut Command) -> Result<(), String> {
         flag.push(linker);
         command.arg(flag);
     }
+    command.env("CARGO_PKG_VERSION", env!("CARGO_PKG_VERSION"));
     command.args(["--edition=2024", "--cap-lints=allow", "-Copt-level=3"]);
     let output = command.output().map_err(|e| format!("rustc: {e}"))?;
     if output.status.success() {

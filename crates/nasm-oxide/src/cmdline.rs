@@ -28,8 +28,13 @@ const OPTIM_LEVEL_1: u32 = OPTIM_STRICT_INSTR
     | OPTIM_NO_JMP_RELAX
     | OPTIM_DISABLE_FWREF;
 
-/// The original shows the date of its build here.
-pub(crate) const NASM_DATE: &str = "an unknown date";
+/// The original shows the date of its build here. The name of the port comes last, because build
+/// systems read the third word or the first number of the line.
+pub(crate) const NASM_BUILD: &str = concat!(
+    "an unknown date (nasm-oxide ",
+    env!("CARGO_PKG_VERSION"),
+    ")"
+);
 
 /// How many response files may be inside each other.
 const MAX_RESPONSE_FILES: usize = 1000;
@@ -215,7 +220,7 @@ impl Core<'_> {
             "NASM version ",
             crate::NASM_VERSION,
             " compiled on ",
-            NASM_DATE,
+            NASM_BUILD,
             "\n"
         );
         self.answer(&text)

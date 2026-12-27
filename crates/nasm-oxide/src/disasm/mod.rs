@@ -5,7 +5,7 @@ mod prefix;
 mod sync;
 
 use crate::bytes::{at, bfmt, from};
-use crate::cmdline::NASM_DATE;
+use crate::cmdline::NASM_BUILD;
 use crate::generated::iflags::{IF_3DNOW, IF_AMD, IF_CYRIX};
 use crate::host::{native, strerror};
 use crate::numstr;
@@ -138,7 +138,7 @@ impl Options {
                     b'r' | b'v' => {
                         let version = crate::NASM_VERSION;
                         messages.extend(
-                            format!("NDISASM version {version} compiled on {NASM_DATE}\n").bytes(),
+                            format!("NDISASM version {version} compiled on {NASM_BUILD}\n").bytes(),
                         );
                         return Err(0);
                     }

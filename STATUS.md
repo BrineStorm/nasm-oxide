@@ -57,6 +57,7 @@ It also does so without `nasm`, with `nasm-oxide-rs` in place of `nasm-rs`.
 - The macros with the local date and time use UTC, because the standard library does not know the time zone. The times of the sources in `obj` files are in UTC too
 - `ndisasm -e` with input from a pipe and `%pragma dbg maxdump` work like in the Linux build of the original on every system
 - `-v` prints `an unknown date` where the original has the date of its build
+- `nasm -v` and `ndisasm -v` end with the name and the version of the port
 - The message about `%clear` inside of several running macros may name another one of them
 
 ## Limits of the port
