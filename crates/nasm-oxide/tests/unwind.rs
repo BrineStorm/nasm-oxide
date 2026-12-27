@@ -626,3 +626,25 @@ fn registers_after_an_unclear_helper() {
         assert!(not_clear(&format!("{function}{same}")).is_empty(), "{same}");
     }
 }
+
+/// Shared code calls a helper and goes on at an address in a register. The label after the helper
+/// has nothing to do with it.
+#[test]
+fn label_after_a_helper_of_shared_code() {
+    let start = |name| format!("{name}:\npush rdi\nlea rax, [step]\nlea r10, [{name}.after]\n");
+    let (f, g, h) = (start("f"), start("g"), start("h"));
+    let source = format!(
+        "global h, last\n{f}jmp h.shared\n.after:\nxor eax, eax\nret\n\
+        {g}jmp h.shared\nstep:\njmp last\ng.after:\ninc r10\nret\n\
+        {h}.shared:\ncall rax\npop rdi\njmp r10\n.after:\nxor eax, eax\nret\nlast:\nret\n"
+    );
+    let lines = [
+        "0..1, first",
+        "1..17, pop rdi, after 0",
+        "20..21, after 0",
+        "21..37, pop rdi, after 0",
+        "43..44, after 0",
+        "44..61, pop rdi, after 0",
+    ];
+    check(&source, &lines);
+}

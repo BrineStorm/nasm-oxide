@@ -742,7 +742,9 @@ impl Flow<'_> {
     /// The general registers that a call of each entry may change. With `rsp` the function takes
     /// arguments from the stack.
     fn find_changes(&self, cx: &mut Core) -> Result<BTreeMap<i64, u16>, Halt> {
-        // The points that follow, and whether each of them is a call.
+        // The points that follow, and which of their changes count here. What a call does to the
+        // registers that are not volatile is in the states already.
+        let mask = |call| if call { VOLATILE } else { u16::MAX };
         let mut nodes = Vec::with_capacity(self.points.len());
         for (index, point) in self.points.iter().enumerate() {
             let steps = self.code.block(point.offset, self.next(index));
@@ -755,7 +757,7 @@ impl Flow<'_> {
                 match step.op {
                     Op::Jump { target, .. } | Op::Call(Target::Place(target)) => {
                         match self.find(target) {
-                            Some(other) => others.push((other, call)),
+                            Some(other) => others.push((other, mask(call))),
                             None => changes |= VOLATILE,
                         }
                     }
@@ -767,7 +769,7 @@ impl Flow<'_> {
                             };
                             for target in self.members(cx, labels)? {
                                 match self.find(target) {
-                                    Some(other) => others.push((other, call)),
+                                    Some(other) => others.push((other, mask(call))),
                                     None => changes |= VOLATILE,
                                 }
                             }
@@ -782,16 +784,18 @@ impl Flow<'_> {
             }
             changes |= self.lost.get(&index).copied().unwrap_or(0);
             if self.falls(index) {
-                others.push((index.saturating_add(1), false));
+                others.push((index.saturating_add(1), u16::MAX));
             }
             cx.meter.keep(others.len().saturating_mul(16));
             nodes.push((changes, others));
         }
+        // A jump to an unknown place changes the volatile registers anyway. Any other jump may have
+        // nothing to do with the label.
         for (place, label) in &self.guessed {
             let from = self.points.partition_point(|point| point.offset <= *place);
             let node = from.checked_sub(1).and_then(|from| nodes.get_mut(from));
             if let Some((_, others)) = node {
-                others.push((*label, false));
+                others.push((*label, !VOLATILE));
             }
         }
         // Every round adds a register somewhere, so there is an end.
@@ -803,11 +807,9 @@ impl Flow<'_> {
                 };
                 cx.meter.step(others.len().saturating_add(1));
                 cx.check_budget()?;
-                let others = others.iter().filter_map(|(other, call)| {
-                    // What a call does to the others is in the states already.
-                    let mask = if *call { VOLATILE } else { u16::MAX };
-                    nodes.get(*other).map(|node| node.0 & mask)
-                });
+                let others = others
+                    .iter()
+                    .filter_map(|(other, mask)| nodes.get(*other).map(|node| node.0 & mask));
                 let new = others.fold(*old, |all, other| all | other);
                 if new != *old {
                     changed = true;
