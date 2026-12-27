@@ -175,6 +175,7 @@ budget.rs, host.rs, bytes.rs, sign.rs and unwind.rs with unwind/ exist only in t
 | The tests of NASM | tests/PASSING.txt lists those that pass, and the list only grows |
 | Messages and small sources | crates/nasm-oxide/tests/messages and cases, with results from NASM 3.02 |
 | The tables from `--unwind` | tests/unwind runs functions step by step while Windows unwinds the stack, and maint/fuzz_unwind.py makes random functions for it |
+| Tokens of the preprocessor | crates/nasm-oxide/tests/tokens.rs, where debug assertions stop at a token that is used after it was freed |
 | The assembly of rav1e | tests/rav1e.sha256 has the checksums of what NASM 3.02 writes |
 | Real projects | CI builds rav1e and rav1d with `nasm-oxide-rs` on Linux, Windows and macOS |
 | The expected results | The workflow `Original` builds NASM 3.02 and checks them |

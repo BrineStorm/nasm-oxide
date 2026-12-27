@@ -3,6 +3,7 @@
 use crate::bytes::from;
 use crate::token::*;
 use std::cell::Cell;
+use std::collections::VecDeque;
 use std::num::NonZeroU32;
 
 /// The number of a token in the arena.
@@ -17,6 +18,10 @@ const MAX_TEXT: usize = (i32::MAX >> 2) as usize;
 
 /// The type of tokens that are free.
 const FREE: i32 = i32::MIN;
+
+/// With debug assertions a token that was freed gets no new contents until so many others are free
+/// too. A use of it is a panic until then.
+const WAITING: usize = 4096;
 
 const SHORT: usize = 22;
 
@@ -75,6 +80,8 @@ pub(crate) struct Tokens {
     /// The first one is never used.
     all: Vec<Token>,
     free: List,
+    /// The tokens that were freed last, with debug assertions only.
+    waiting: VecDeque<TokId>,
     /// Set by a text that is longer than the limit.
     pub(crate) too_long: bool,
     /// The bytes of the long texts.
@@ -101,11 +108,13 @@ impl Tokens {
     pub(crate) fn clear(&mut self) {
         self.all.clear();
         self.free = None;
+        self.waiting.clear();
         self.long = 0;
     }
 
     pub(crate) fn memory(&self) -> u64 {
-        let tokens = self.all.len().saturating_mul(size_of::<Token>());
+        let tokens = self.all.len().saturating_sub(self.waiting.len());
+        let tokens = tokens.saturating_mul(size_of::<Token>());
         self.long.saturating_add(tokens as u64)
     }
 
@@ -129,18 +138,22 @@ impl Tokens {
 
     fn get(&self, token: impl Into<List>) -> &Token {
         let index = token.into().map_or(0, |token| token.0.get() as usize);
-        self.all.get(index).unwrap_or(&NOTHING)
+        let token = self.all.get(index).unwrap_or(&NOTHING);
+        debug_assert!(token.kind != FREE, "a token is read after its end");
+        token
     }
 
     fn get_mut(&mut self, token: impl Into<List>) -> Option<&mut Token> {
         let index = token.into()?.0.get() as usize;
-        self.all.get_mut(index)
+        let token = self.all.get_mut(index)?;
+        debug_assert!(token.kind != FREE, "a token is changed after its end");
+        Some(token)
     }
 
     fn insert(&mut self, token: Token) -> TokId {
         self.count_text(&token.text);
         if let Some(id) = self.free {
-            if let Some(place) = self.get_mut(id) {
+            if let Some(place) = self.all.get_mut(id.0.get() as usize) {
                 let next = place.next;
                 *place = token;
                 self.free = next;
@@ -194,7 +207,6 @@ impl Tokens {
 
     /// Frees a token and returns the next one.
     pub(crate) fn free_token(&mut self, token: TokId) -> List {
-        let free = self.free;
         let place = self.get_mut(token)?;
         if place.kind == FREE {
             return None;
@@ -202,12 +214,23 @@ impl Tokens {
         let next = place.next;
         let size = place.text.memory();
         *place = Token {
-            next: free,
             kind: FREE,
             ..NOTHING.clone()
         };
         self.long = self.long.saturating_sub(size);
-        self.free = Some(token);
+        let ready = if cfg!(debug_assertions) {
+            self.waiting.push_back(token);
+            let full = self.waiting.len() > WAITING;
+            full.then(|| self.waiting.pop_front()).flatten()
+        } else {
+            Some(token)
+        };
+        if let Some(ready) = ready {
+            if let Some(place) = self.all.get_mut(ready.0.get() as usize) {
+                place.next = self.free;
+                self.free = Some(ready);
+            }
+        }
         next
     }
 
