@@ -172,6 +172,23 @@ function vectors_after_a_large_stack
     pop r14
     ret
 
+; The addresses of these vectors are not multiples of 16.
+function misaligned_vector
+    sub rsp, 32
+    movdqu [rsp], xmm6
+    pxor xmm6, xmm6
+    movdqu xmm6, [rsp]
+    add rsp, 32
+    ret
+
+function misaligned_vector_far
+    sub rsp, 40
+    movdqu [rsp+8], xmm6
+    pxor xmm6, xmm6
+    movdqu xmm6, [rsp+8]
+    add rsp, 40
+    ret
+
 function huge_stack
     push r14
     xor eax, eax

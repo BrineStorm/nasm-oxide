@@ -311,10 +311,12 @@ def too_deep(result):
     return b'Too many open files' in result.stderr
 
 
-def repeated(orig, port):
+def repeated(case, orig, port):
     """Whether the results differ only in how often a message repeats. With `-M`, a source that
     includes itself repeats its messages until the limit."""
-    if (orig.code, orig.output) != (port.code, port.output):
+    if case[0] != 'nasm' or not any(arg.startswith('-M') for arg in case[1]):
+        return False
+    if (orig.code, orig.listing, orig.output) != (port.code, port.listing, port.output):
         return False
     pairs = [(one.split(b'\n'), two.split(b'\n'))
              for one, two in ((orig.stdout, port.stdout), (orig.stderr, port.stderr))]
@@ -378,14 +380,15 @@ class Fuzzer:
         runs = [self.both(case, fill, 3 * TIMEOUT) for fill in (None, 0, 1, 32, 255)]
         if any(orig == port for orig, port in runs):
             return 'same', orig, port
-        if any(run != runs[0] for run in runs[1:]):
+        # Changing results of the port are a finding.
+        if any(run[0] != runs[0][0] for run in runs[1:]):
             return 'changing', orig, port
         orig, port = runs[0]
         if panicked(port):
             return 'panic', orig, port
         if not finished(orig):
             return 'unfinished', orig, port
-        if finished(port) and (repeated(orig, port) or other_places(case, orig, port)):
+        if finished(port) and (repeated(case, orig, port) or other_places(case, orig, port)):
             return 'unfinished', orig, port
         return 'different' if finished(port) else 'limit', orig, port
 
@@ -427,7 +430,8 @@ def report(seed, number, outcome, case, orig, port):
                     text += [f'-- {part}', f'   nasm: {shown(one, 300)}',
                              f'   port: {shown(two, 300)}']
                     if not count:
-                        signature.append(re.sub(rb'[`\'"].*?[`\'"]|\d+|0x\w+', b'#', two)[:80])
+                        signature += [re.sub(rb'[`\'"].*?[`\'"]|\d+|0x\w+', b'#', line)[:80]
+                                      for line in (one, two)]
                     count += 1
                     if count == 5:
                         break
@@ -542,6 +546,7 @@ def main():
                 break
             if what == 'finding':
                 signature, text = value
+                print(f'seed {options.seed} case {number}: {signature}', file=log, flush=True)
                 signatures[signature] += 1
                 if signatures[signature] <= SAME and signatures.total() <= TOTAL:
                     print(text, end='', file=findings, flush=True)

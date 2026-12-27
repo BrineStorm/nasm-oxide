@@ -58,6 +58,8 @@ Every output format of NASM is supported, with its debug information.
 
 ## What the port adds
 
+- Unwind tables for assembly on 64-bit Windows, so that debuggers, profilers and crash reports see its
+  callers.
 - Limits on the memory, the steps and the time of a session, for untrusted sources.
 - Messages as JSON and a limit on the number of errors.
 - Files in memory, and builds for WebAssembly.

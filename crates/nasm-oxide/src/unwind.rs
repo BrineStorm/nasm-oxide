@@ -26,6 +26,8 @@ use crate::output::{Backend, Dfmt, DirResult, Pragma, Symbol, SymbolKind};
 use crate::session::Core;
 use crate::sign::Sign;
 use crate::srcfile::FileName;
+use crate::x86::opflags::IMMEDIATE;
+use crate::x86::tables::Template;
 use bytes::Bytes;
 use decode::{Op, RSP, Target, VOLATILE, bit, decode};
 use state::{Groups, Info, KEPT, Labels, State};
@@ -499,6 +501,10 @@ struct Flow<'a> {
     lost: BTreeMap<usize, u16>,
     /// The points that got the states of a jump to an unknown place, with the place of the jump.
     guessed: Vec<(i64, usize)>,
+    /// Guesses that lead to a `ret` without the return address at the top of the stack.
+    wrong: BTreeSet<usize>,
+    /// Pairs of guesses that lead to the same place with the same stack.
+    joined: BTreeSet<(usize, usize)>,
 }
 
 impl Flow<'_> {
@@ -536,6 +542,12 @@ impl Flow<'_> {
             None => count.saturating_sub(1),
         };
         let known = point.states.get_mut(number);
+        let guesses = known.as_ref().map(|known| (known.guess, state.guess));
+        if let Some((Some(one), Some(two))) = guesses {
+            if one != two && self.joined.insert((one, two)) {
+                self.groups.bytes = self.groups.bytes.saturating_add(32);
+            }
+        }
         if known.is_some_and(|known| known.merge(state, &mut self.groups)) {
             self.work.push((index, number));
         }
@@ -647,7 +659,13 @@ impl Flow<'_> {
                         self.leave(cx, place, &state);
                     }
                 }
-                Op::End | Op::Release => self.give_back(index, None, &state),
+                Op::Return | Op::Release => {
+                    if state.uses_stack() {
+                        self.wrong.extend(state.guess);
+                    }
+                    self.give_back(index, None, &state);
+                }
+                Op::End => self.give_back(index, None, &state),
                 Op::Indirect(register) => {
                     let labels = state.label(register);
                     self.taken.insert(place, labels);
@@ -691,6 +709,10 @@ impl Flow<'_> {
             let entry = self.points.get(next).filter(|point| point.entry);
             if state.uses_stack() {
                 self.inner.extend(entry.map(|point| point.offset));
+            }
+            // The call may never return, and then the next label has nothing to do with it.
+            if matches!(steps.last(), Some(step) if matches!(step.op, Op::Call(_))) {
+                state.guess.get_or_insert(next);
             }
             self.arrive(next, &state);
         }
@@ -829,6 +851,31 @@ impl Flow<'_> {
             .collect())
     }
 
+    /// Makes the stack unknown after every guess that turned out to be wrong.
+    fn drop_wrong(&mut self, cx: &mut Core) -> Result<(), Halt> {
+        let mut wrong = std::mem::take(&mut self.wrong);
+        if wrong.is_empty() {
+            return Ok(());
+        }
+        loop {
+            cx.meter.step(self.joined.len().saturating_add(8));
+            cx.check_budget()?;
+            let count = wrong.len();
+            for (one, two) in &self.joined {
+                if wrong.contains(one) || wrong.contains(two) {
+                    wrong.extend([*one, *two]);
+                }
+            }
+            if wrong.len() == count {
+                break;
+            }
+        }
+        for index in wrong {
+            self.arrive(index, &State::unknown());
+        }
+        self.spread(cx)
+    }
+
     /// The states for a label that no jump and no instruction leads to. The address of the label
     /// is in a table or goes through another function. The jump to it is in the same function, or
     /// the function goes on in another one that has it.
@@ -840,21 +887,26 @@ impl Flow<'_> {
         offset: i64,
     ) -> Result<Vec<State>, Halt> {
         let mut count = 16_usize;
-        let mut far = |place: &i64| {
+        let mut far = |place: i64| {
             count = count.saturating_add(1);
-            let step = self.code.steps.partition_point(|step| step.start < *place);
+            let step = self.code.steps.partition_point(|step| step.start < place);
             let step = self.code.steps.get(step);
             !step.is_some_and(
                 |step| matches!(step.op, Op::Jump { target, .. } if function.contains(&target)),
             )
         };
-        let before = self.leaving.range((function.start, 0)..(offset, 0));
-        let before = before.rev().find(|(place, _)| far(&place.0));
-        let after = self
-            .leaving
-            .range((offset, 0)..(function.end.max(offset), 0));
-        let found = before.or_else(|| after.into_iter().find(|(place, _)| far(&place.0)));
-        let found = found.map(|((place, _), _)| *place);
+        // A jump with nothing on the stack may be the end of the function, so another one is better.
+        let mut nearest = |any: bool| {
+            let mut fits = |((place, _), state): &(&(i64, usize), &State)| {
+                (any || state.may_use_stack()) && far(*place)
+            };
+            let before = self.leaving.range((function.start, 0)..(offset, 0));
+            let before = before.rev().find(&mut fits);
+            let after = (offset, 0)..(function.end.max(offset), 0);
+            let found = before.or_else(|| self.leaving.range(after).find(&mut fits));
+            found.map(|((place, _), _)| *place)
+        };
+        let found = nearest(false).or_else(|| nearest(true));
         let states = found.map_or_else(
             || vec![State::entry()],
             |place| {
@@ -897,6 +949,8 @@ fn find_states<'a>(
         inner: BTreeSet::new(),
         lost: BTreeMap::new(),
         guessed: Vec::new(),
+        wrong: BTreeSet::new(),
+        joined: BTreeSet::new(),
     };
     flow.spread(cx)?;
     let mut globals = labels
@@ -915,12 +969,14 @@ fn find_states<'a>(
         }
         if point.states.is_empty() && code.run(offset).is_some() {
             let end = globals.peek().copied().unwrap_or_else(|| code.end());
-            for state in flow.guess(cx, start..end, index, offset)? {
+            for mut state in flow.guess(cx, start..end, index, offset)? {
+                state.guess = Some(index);
                 flow.arrive(index, &state);
             }
             flow.spread(cx)?;
         }
     }
+    flow.drop_wrong(cx)?;
     Ok(flow)
 }
 
@@ -1232,7 +1288,15 @@ impl Backend for Unwind {
         self.inner.symdef(cx, symbol)
     }
 
-    fn insn(&mut self, cx: &mut Core, insn: &Insn, segment: i32, start: i64, end: i64) {
+    fn insn(
+        &mut self,
+        cx: &mut Core,
+        insn: &Insn,
+        temp: &Template,
+        segment: i32,
+        range: std::ops::Range<i64>,
+    ) {
+        let (start, end) = (range.start, range.end);
         // The bytes of these arrive in `output_data`.
         if insn.opcode >= I_RESB && insn.opcode <= I_RESZ {
             return;
@@ -1245,11 +1309,15 @@ impl Backend for Unwind {
         }
         code.add_run(start, end);
         let name = insn.opcode.name();
-        let stop = matches!(name, b"int3" | b"int03");
+        // Windows ends the program at 0x29, and 3 is a longer `int3`.
+        let number = insn.operand(0);
+        let known = number.kind & IMMEDIATE != 0 && number.segment == NO_SEG;
+        let stop = matches!(name, b"int3" | b"int03")
+            || name == b"int" && known && matches!(number.offset, 3 | 0x29);
         if stop || name == b"nop" {
             code.add_space(cx, start, end, stop);
         }
-        if let Some(op) = decode(insn, segment, end) {
+        if let Some(op) = decode(insn, temp, segment, end) {
             code.add_step(cx, start, end, op);
         }
     }

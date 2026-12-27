@@ -429,16 +429,13 @@ impl Core<'_> {
                 Some(self.tk.new_token(None, TOKEN_NUM, value.as_bytes()))
             }
             Magic::Map => self.magic_map(&name, params)?,
-            Magic::Pathsearch => self.pp_do_pathsearch(first, &name)?,
-            Magic::Depend => self.pp_do_depend(first, &name)?,
-            Magic::Realpath => {
-                let Some((file, original)) = self.tlist_filename(first, &name)? else {
-                    return Ok(None);
-                };
-                let found = self.inc_fopen(&file, false, INC_PROBE | INC_EXACT)?;
-                match found.entry.and_then(|entry| self.canonical_path(entry)) {
-                    Some(path) => self.quoted(&path),
-                    None => Some(self.tk.dup_token(None, original)),
+            // These use up the list, so the caller must not free it again.
+            Magic::Pathsearch | Magic::Depend | Magic::Realpath => {
+                let list = params.first_mut().and_then(Option::take);
+                match magic {
+                    Magic::Pathsearch => self.pp_do_pathsearch(list, &name)?,
+                    Magic::Depend => self.pp_do_depend(list, &name)?,
+                    _ => self.pp_realpath(list, &name)?,
                 }
             }
             Magic::Find(casesense) => {
@@ -715,25 +712,42 @@ impl Core<'_> {
 
     // Directives and functions that work with files.
 
-    /// The path where a file was found, or the name as it was written.
+    /// The path where a file was found, or the name as it was written. Frees the list.
     pub(super) fn pp_do_pathsearch(&mut self, list: List, name: &[u8]) -> Result<List, Halt> {
         let Some((file, original)) = self.tlist_filename(list, name)? else {
             return Ok(None);
         };
         let found = self.inc_fopen(&file, false, INC_PROBE)?;
-        Ok(match found.path {
-            Some(path) => self.quoted(&path),
-            None => Some(self.tk.dup_token(None, original)),
-        })
+        Ok(self.path_or(found.path.as_deref(), original))
     }
 
-    /// Adds a file to the list of dependencies. The result is the name as it was written.
+    /// The full path of a file, or the name as it was written. Frees the list.
+    fn pp_realpath(&mut self, list: List, name: &[u8]) -> Result<List, Halt> {
+        let Some((file, original)) = self.tlist_filename(list, name)? else {
+            return Ok(None);
+        };
+        let found = self.inc_fopen(&file, false, INC_PROBE | INC_EXACT)?;
+        let path = found.entry.and_then(|entry| self.canonical_path(entry));
+        Ok(self.path_or(path.as_deref(), original))
+    }
+
+    /// A path in quotes, or this token.
+    fn path_or(&mut self, path: Option<&[u8]>, original: TokId) -> List {
+        let Some(path) = path else {
+            return Some(original);
+        };
+        self.tk.free_token(original);
+        self.quoted(path)
+    }
+
+    /// Adds a file to the list of dependencies. The result is the name as it was written. Frees
+    /// the list.
     pub(super) fn pp_do_depend(&mut self, list: List, name: &[u8]) -> Result<List, Halt> {
         let Some((file, original)) = self.tlist_filename(list, name)? else {
             return Ok(None);
         };
         self.add_dependency(&file);
-        Ok(Some(self.tk.dup_token(None, original)))
+        Ok(Some(original))
     }
 }
 

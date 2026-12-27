@@ -218,8 +218,8 @@ impl Build {
         self
     }
 
-    /// Adds unwind tables for the functions on 64-bit Windows, so that debuggers, profilers and
-    /// crash reports see the callers of assembly. `nasm-rs` does not have this method.
+    /// Adds unwind tables for the functions on 64-bit Windows and UEFI, so that debuggers,
+    /// profilers and crash reports see the callers of assembly. `nasm-rs` does not have this method.
     ///
     /// It is the option `--unwind` of the built-in assembler. It is off by default, and it changes
     /// nothing for other targets or with a program from [`Build::nasm`].

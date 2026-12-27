@@ -615,3 +615,30 @@ case.asm:8: error: label `xy' inconsistently redefined
 case.asm:4: ... from macro `cc' defined here
 case.asm:8: info: label `xy' originally defined here
 exit code 1
+;;;; 
+exit code 0
+     1                                  %define e
+     2                                  %define q(x) x
+     3 00000000 6162                    db %depend(e "ab")
+     4 00000002 6162                    db %pathsearch(e "ab")
+     5 00000004 6162                    db %realpath(e "ab")
+     6 00000006 6162                    db %depend(%null() "ab")
+     7 00000008 616207                  db %depend(q() "ab"), 7
+     8 0000000B 6162636408              db %pathsearch(e "ab"), %realpath( "cd"), 8
+     9 00000010 61626162616209          db %depend("ab"), %pathsearch("ab"), %realpath("ab"), 9
+23 bytes
+6162616261626162616207616263640861626162616209
+;;;; 
+case.asm:1: error: `%pathsearch' expects a file name
+exit code 1
+;;;; 
+case.asm:2: error: `%depend' expects a file name
+case.asm:2: error: expression syntax error
+case.asm:3: error: `%pathsearch' expects a file name
+case.asm:3: error: expression syntax error
+case.asm:4: error: `%realpath' expects a file name
+case.asm:4: error: expression syntax error
+case.asm:5: warning: trailing garbage after `%depend' ignored [-w+pp-trailing]
+case.asm:6: error: `%pathsearch' expects a file name
+case.asm:6: error: `incbin': unable to get length of file `a.bin'
+exit code 1

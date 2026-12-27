@@ -174,6 +174,8 @@ pub(super) struct State {
     doubt: u16,
     /// The registers whose value went somewhere else while it was in doubt.
     passed: u16,
+    /// The point where this state started as a guess. Nothing if there is another way to get here.
+    pub(super) guess: Option<usize>,
 }
 
 /// The table for a range without a prologue.
@@ -257,6 +259,7 @@ impl State {
             slots: Vec::new(),
             doubt: 0,
             passed: 0,
+            guess: None,
         }
     }
 
@@ -268,6 +271,7 @@ impl State {
             slots: Vec::new(),
             doubt: 0,
             passed: 0,
+            guess: None,
         }
     }
 
@@ -389,6 +393,9 @@ impl State {
         ] {
             changed |= other & !*mask != 0;
             *mask |= other;
+        }
+        if other.guess.is_none() {
+            changed |= self.guess.take().is_some();
         }
         let count = self.slots.len();
         self.slots.retain(|slot| other.slots.contains(slot));
@@ -545,8 +552,19 @@ impl State {
                 let value = kept.then_some(Saved::Vector(from));
                 self.store(at(self, place), i64::from(size), value);
             }
-            Op::Write(place, size, general) => {
+            Op::Write(place, Some(size), general) => {
                 self.store(at(self, place), i64::from(size), None);
+                self.change(general);
+            }
+            Op::Write(place, None, general) => {
+                let address = at(self, place);
+                let reached = |slot: &Slot| {
+                    let distance = address.and_then(|address| slot.address.from(address));
+                    distance.is_some_and(|distance| distance.saturating_add(slot.size) > 0)
+                };
+                if self.slots.iter().any(reached) {
+                    *self = State::unknown();
+                }
                 self.change(general);
             }
             Op::Change { general, vector } => {
@@ -567,7 +585,12 @@ impl State {
             Op::Data => {
                 *self = State::unknown();
             }
-            Op::Call(_) | Op::Outside { .. } | Op::Indirect(_) | Op::End | Op::Release => {}
+            Op::Call(_)
+            | Op::Outside { .. }
+            | Op::Indirect(_)
+            | Op::End
+            | Op::Return
+            | Op::Release => {}
         }
     }
 

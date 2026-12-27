@@ -70,4 +70,5 @@ each one with the tables from `--unwind`. CI does the same with the functions of
 - Groups of data in parentheses can be nested 8192 deep
 - Expressions can be nested 8191 deep, which is the default limit. A higher `eval` has no effect
 - `%[` can be nested 10,000 deep
+- Files can include each other 1000 deep
 - Calls of single-line macros can be nested 10,000 deep, which is the default limit. A higher `macro-levels` has no effect

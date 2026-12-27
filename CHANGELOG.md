@@ -13,6 +13,7 @@
 - With `-M`, files that include each other several times finish quickly
 - Fixed messages about quoted strings in the attributes of symbols
 - Output format `ieee` accepts more sources with relative relocations
+- `%depend`, `%pathsearch` and `%realpath` keep their result after a macro without a value
 
 ## 0.1.0
 

@@ -54,9 +54,10 @@ and `-MF`, so the build script cannot use them for a file of its own.
 
 ## Unwind tables
 
-`Build::unwind(true)` adds unwind tables on 64-bit Windows, so that debuggers, profilers and crash
-reports see the callers of assembly. It is the option `--unwind` of the built-in assembler, whose README
-describes it. Other targets stay the same, and it is off by default. `nasm-rs` does not have this method.
+`Build::unwind(true)` adds unwind tables on 64-bit Windows and UEFI, so that debuggers, profilers and
+crash reports see the callers of assembly. It is the option `--unwind` of the built-in assembler, whose
+README describes it. Other targets stay the same, and it is off by default. `nasm-rs` does not have this
+method.
 
 ## Speed
 

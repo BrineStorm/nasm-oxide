@@ -666,3 +666,106 @@ fn push_after_an_unclear_helper() {
     ];
     check(source, &lines);
 }
+
+/// A value next to a saved register, in instructions whose memory has no size in the source.
+#[test]
+fn sizes_of_values() {
+    let writes = [
+        "movss [rsp+44], xmm0",
+        "movd [rsp+44], xmm0",
+        "movd [rsp+44], mm0",
+        "movq [rsp+40], xmm0",
+        "vmovss [rsp+44], xmm0",
+        "pextrb [rsp+47], xmm0, 1",
+        "pextrw [rsp+46], xmm0, 1",
+        "pextrd [rsp+44], xmm0, 1",
+        "extractps [rsp+44], xmm0, 1",
+        "kmovw [rsp+46], k1",
+        "setc [rsp+47]",
+        "stmxcsr [rsp+44]",
+        "fnstcw [rsp+46]",
+        "fstp tword [rsp+38]",
+        "fnstenv [rsp+20]",
+        "movntdq [rsp+32], xmm0",
+    ];
+    for write in writes {
+        let source = format!("f:\npush rbx\nsub rsp, 48\n{write}\nalign 32, nop\ncall other\n");
+        let lines = [
+            "0..1, first",
+            "1..5, pop rbx, after 0",
+            "5..37, add 48, pop rbx, after 0",
+        ];
+        check(&source, &lines);
+    }
+    // Nobody knows how much of the stack this one writes.
+    let source = "global f\nextern other\nf:\npush rbx\nsub rsp, 48\nxsave [rsp]\ncall other\n\
+        add rsp, 48\npop rbx\nret\n";
+    assert_eq!(not_clear(source), ["f"]);
+    let source = "f:\npush rbx\nxsave [rcx]\ncall other\npop rbx\nret\n";
+    check(source, &["0..1, first", "1..10, pop rbx, after 0"]);
+}
+
+/// Two registers in one `push` or `pop`.
+#[test]
+fn pairs_of_registers() {
+    let source = "global f, g\nextern other\n\
+        f:\npush rbx, rsi\nsub rsp, 40\ncall other\nadd rsp, 40\npop rsi, rbx\nret\n\
+        g:\npush rbx\ncall other\npop rsi, rbx\ncall other\nret\n";
+    assert_eq!(not_clear(source), ["f", "g"]);
+}
+
+/// A segment register takes 8 bytes of the stack.
+#[test]
+fn segment_registers() {
+    let source =
+        "f:\npush fs\npush gs\nsub rsp, 40\ncall other\nadd rsp, 40\npop gs\npop fs\nret\n";
+    let lines = [
+        "0..2, first",
+        "2..4, add 8, after 0",
+        "4..8, add 16, after 0",
+        "8..17, add 56, after 0",
+        "17..19, add 16, after 0",
+        "19..21, add 8, after 0",
+    ];
+    check(source, &lines);
+}
+
+/// A jump to another function after the end of the stack tells nothing about the labels of a table.
+#[test]
+fn table_of_jumps_and_a_last_jump() {
+    let source = "f:\nsub rsp, 40\nlea rax, [.table]\nmovsxd rcx, dword [rax+rcx*4]\n\
+        add rax, rcx\njmp rax\n.one:\ncall other\nadd rsp, 40\njmp g\n\
+        .two:\ncall other\nadd rsp, 40\nret\n\
+        .table:\ndd .one-.table, .two-.table\ng:\nret\n";
+    let lines = [
+        "0..4, first",
+        "4..29, add 40, after 0",
+        "31..40, add 40, after 0",
+    ];
+    check(source, &lines);
+}
+
+/// The stack of the code before a label is not always the one of the label.
+#[test]
+fn function_without_a_way_to_it() {
+    let source = "global f\nextern other, exit\nf:\nsub rsp, 40\nlea rcx, [rel handler]\n\
+        call other\ncall exit\nhandler:\nsub rsp, 40\ncall other\nadd rsp, 40\nret\n";
+    assert_eq!(not_clear(source), ["f"]);
+}
+
+/// Windows ends the program in these interrupts, so a function may end there.
+#[test]
+fn interrupts_at_the_end() {
+    for number in ["3", "0x29"] {
+        let source = format!(
+            "f:\nsub rsp, 40\nmov ecx, 7\nint {number}\ng:\nsub rsp, 40\ncall other\nadd rsp, 40\nret\n"
+        );
+        let lines = [
+            "0..4, first",
+            "4..11, add 40, after 0",
+            "11..15, first",
+            "15..24, add 40, after 11",
+        ];
+        check(&source, &lines);
+    }
+}

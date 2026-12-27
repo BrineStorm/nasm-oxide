@@ -9,6 +9,7 @@ use crate::labels::LabelType;
 use crate::session::Core;
 use crate::srcfile::FileName;
 use crate::stdscan::TokenVal;
+use crate::x86::tables::Template;
 use aout::{Aout, AoutKind};
 use as86::As86;
 use bin::{Bin, BinKind};
@@ -18,6 +19,7 @@ use elf::{Elf, ElfKind};
 use ieee::Ieee;
 use macho::{Macho, MachoKind};
 use obj::{Obj, ObjKind};
+use std::ops::Range;
 
 mod aout;
 mod as86;
@@ -134,7 +136,15 @@ pub(crate) trait Backend {
     fn symdef(&mut self, cx: &mut Core, symbol: &Symbol) -> Result<(), Halt>;
 
     /// Runs in the last pass after the bytes of an instruction, for the option `--unwind`.
-    fn insn(&mut self, _cx: &mut Core, _insn: &Insn, _segment: i32, _start: i64, _end: i64) {}
+    fn insn(
+        &mut self,
+        _cx: &mut Core,
+        _insn: &Insn,
+        _temp: &Template,
+        _segment: i32,
+        _range: Range<i64>,
+    ) {
+    }
 
     /// Takes data together with where it comes from.
     fn output_data(&mut self, cx: &mut Core, data: &OutData, bytes: &[u8]) -> Result<(), Halt> {

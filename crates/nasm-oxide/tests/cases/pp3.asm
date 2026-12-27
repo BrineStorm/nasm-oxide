@@ -69,3 +69,22 @@ bits 64
 %endmacro
  cc cxz
  cc zz
+;;;;
+%define e
+%define q(x) x
+db %depend(e "ab")
+db %pathsearch(e "ab")
+db %realpath(e "ab")
+db %depend(%null() "ab")
+db %depend(q() "ab"), 7
+db %pathsearch(e "ab"), %realpath( "cd"), 8
+db %depend("ab"), %pathsearch("ab"), %realpath("ab"), 9
+;;;;
+db %depend(%pathsearch() "ab")
+;;;;
+%define e
+db %depend(), 1
+db %pathsearch(e), 2
+db %realpath(e x), 3
+db %depend(e "ab" c), 4
+incbin ) "a.bin"
