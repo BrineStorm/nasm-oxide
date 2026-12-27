@@ -535,5 +535,59 @@ function a_pop_into_a_saved_slot
     add rsp, 56
     ret
 
+; The call in it never returns, so the next function starts with a stack of its own.
+align 16
+global never_called
+never_called:
+    sub rsp, 40
+    call rdx
+    int3
+
+function after_a_call_without_a_return
+    push rbx
+    sub rsp, 32
+    clobber rbx
+    call rdx
+    add rsp, 32
+    pop rbx
+    ret
+
+function a_helper_that_takes_arguments
+    push rbp
+    mov rbp, rsp
+    push rbx
+    sub rsp, 32
+    clobber rbx
+    push rcx
+    push rdx
+    call .take
+    call rdx
+    lea rsp, [rbp-8]
+    pop rbx
+    pop rbp
+    ret
+.take:
+    push rsi
+    clobber rsi
+    pop rsi
+    ret 16
+
+function a_helper_with_the_same_register
+    push rbp
+    mov rbp, rsp
+    mov eax, 64
+    sub rsp, rax
+    call .helper
+    call rdx
+    leave
+    ret
+.helper:
+    push rbp
+    clobber rbp
+    pop rbp
+    ret
+
+extern a_jump_to_a_part
 section .rdata
+    dq a_jump_to_a_part
     dq 0

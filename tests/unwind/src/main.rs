@@ -45,5 +45,5 @@ fn main() {
     println!("{report:?}");
     assert!(report.seen >= starts.len());
     assert_eq!(report.wrong, 0);
-    assert_eq!((report.vectors, report.bare), (0, 0));
+    assert_eq!((report.vectors, report.bare, report.leaves), (0, 0, 0));
 }

@@ -8,7 +8,7 @@ pub(super) struct Bytes {
     rest: Vec<u8>,
     /// There is something else than instructions without an effect.
     other: bool,
-    /// All of them are `int3`, the usual space after a function.
+    /// One of them is `int3`, the usual space after a function.
     pub(super) stop: bool,
 }
 
@@ -30,26 +30,33 @@ impl Bytes {
             end: start,
             rest: Vec::new(),
             other: false,
-            stop: true,
+            stop: false,
         }
     }
 
     /// Adds bytes up to a place. They are not known if they depend on an address.
     pub(super) fn add(&mut self, end: i64, bytes: Option<&[u8]>) {
         self.end = end;
-        self.stop &= bytes.is_some_and(|bytes| bytes.iter().all(|byte| *byte == 0xCC));
         for byte in bytes.unwrap_or_default() {
             if self.other {
                 return;
             }
             self.rest.push(*byte);
             match first(&self.rest) {
-                First::Nothing => self.rest.clear(),
+                First::Nothing => {
+                    self.stop |= self.rest == [0xCC];
+                    self.rest.clear();
+                }
                 First::Incomplete if self.rest.len() < MOST => {}
                 _ => self.other = true,
             }
         }
         self.other |= bytes.is_none();
+    }
+
+    /// Whether the last instruction is complete.
+    pub(super) fn are_whole(&self) -> bool {
+        self.rest.is_empty()
     }
 
     /// Whether these are instructions without an effect, or prefixes of the one at `next`.
@@ -65,7 +72,7 @@ impl Bytes {
     }
 }
 
-/// Looks for `nop` in all its forms, `pause` and `endbr64`.
+/// Looks for `nop` in all its forms, `int3`, `pause` and `endbr64`.
 fn first(bytes: &[u8]) -> First {
     let prefixes = bytes.iter().take_while(|byte| matches!(byte, 0x66 | 0x2E));
     let start = prefixes.count();
@@ -79,7 +86,7 @@ fn first(bytes: &[u8]) -> First {
     };
     match bytes.get(start..).unwrap_or_default() {
         [] | [0x0F] => First::Incomplete,
-        [0x90, ..] => end(1),
+        [0x90 | 0xCC, ..] => end(1),
         [0xF3, 0x90, ..] => end(2),
         [0xF3, rest @ ..] if [0x0F, 0x1E, 0xFA].starts_with(rest) => {
             if rest.len() < 3 {

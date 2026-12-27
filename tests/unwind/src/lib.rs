@@ -443,7 +443,7 @@ unsafe fn check(context: &Context) {
     } else {
         return;
     };
-    let kind = if unsafe { leaves(context.rip) } {
+    let kind = if kind != Problem::Vector && unsafe { leaves(context.rip) } {
         Problem::Leaves
     } else {
         kind

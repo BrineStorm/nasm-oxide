@@ -78,19 +78,23 @@ which files a source can include.
 ### Unwind tables
 
 The assembler follows the stack pointer and the saved registers through every function, so the source
-needs no macros for it. A function starts at a global label or at the target of a `call`, and it follows
-the calling convention of 64-bit Windows. The code stays the same.
+needs no macros for it. A function starts at a global label, at the target of a `call` or at the start
+of a section, and it follows the calling convention of 64-bit Windows. A global label that the code
+before it goes on to with something on the stack belongs to the same function. The code stays the same.
 
 - A part of a function has no tables when its stack is not clear there, and a warning names the
-  function. That is the case when jumps from several places reach the same code with a different
-  stack, when `rsp` gets an unknown value and no other register has the address of the frame, and after
-  bytes that the source writes as data, apart from the usual padding.
-- A `jmp` to a function in another file looks like the end of the function to Windows. The caller is
-  only visible there if the stack is as it was at the start.
+  function. The usual causes are jumps from several places that reach the same code with a different
+  stack, an unknown value in `rsp` while no other register has the address of the frame, and bytes that
+  the source writes as data, apart from the usual padding.
+- When only a table or another file has the address of a label, the label gets the stack of the nearest
+  jump to an unknown place in the same function. Without such a jump it counts as the start of a function.
+- Code right after a `call` or an `int3` counts as a new function if it has a global label.
+- A `jmp` to a function in another file or to code without tables looks like the end of the function to
+  Windows. The caller is only visible there if the stack is as it was at the start.
 - A file that has `.pdata` or `.xdata` itself, functions in COMDAT sections and other formats stay as
   they are, also with a warning.
-- In a function that aligns the stack, `xmm6` to `xmm15` can have a wrong value in the
-  callers that a debugger shows if they are saved relative to the old stack.
+- In a function that aligns the stack or needs another register for the address of the frame, `xmm6` to
+  `xmm15` can have a wrong value in the callers that a debugger shows.
 
 ## WebAssembly
 

@@ -1,11 +1,11 @@
 //! What is known about the stack at one place, and the table that tells it to Windows.
 
-use super::decode::{Op, RAX, RBP, RSP, VOLATILE};
+use super::decode::{Op, RAX, RBP, RSP, VOLATILE, bit};
 use std::collections::HashMap;
 use std::rc::Rc;
 
 /// The general registers that a function has to keep.
-const KEPT: u16 = 0b1111_0000_1110_1000;
+pub(super) const KEPT: u16 = 0b1111_0000_1110_1000;
 /// The registers for the address of the frame, the best ones first. The number 0 means that there
 /// is none, so `rax` can not be one.
 const FRAMES: [u8; 14] = [RBP, 3, 6, 7, 12, 13, 14, 15, 1, 2, 8, 9, 10, 11];
@@ -260,6 +260,20 @@ impl State {
             vectors: 0,
             slots: Vec::new(),
         }
+    }
+
+    /// The memory that it takes.
+    pub(super) fn size(&self) -> usize {
+        let slots = self.slots.capacity();
+        let slots = slots.saturating_mul(std::mem::size_of::<Slot>());
+        slots.saturating_add(std::mem::size_of::<State>())
+    }
+
+    /// The registers that the caller has to find as they were, and that may be different now.
+    pub(super) fn lost(&self) -> u16 {
+        let lost = |(number, value): &(u8, &Value)| **value != Value::Kept(*number);
+        let values = (0..).zip(&self.registers).filter(lost);
+        values.fold(0, |all, (number, _)| all | bit(number)) & KEPT
     }
 
     /// Whether the top of the stack is at the same place in both states.
@@ -528,7 +542,7 @@ impl State {
             Op::Data => {
                 *self = State::unknown();
             }
-            Op::Call(_) | Op::Outside { .. } | Op::Indirect(_) | Op::End => {}
+            Op::Call(_) | Op::Outside { .. } | Op::Indirect(_) | Op::End | Op::Release => {}
         }
     }
 

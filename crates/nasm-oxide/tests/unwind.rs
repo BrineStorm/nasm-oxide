@@ -484,3 +484,112 @@ fn label_inside_an_instruction() {
     ];
     check(source, &lines);
 }
+
+/// The code before a function ends with a call that never returns.
+#[test]
+fn function_after_a_call_without_a_return() {
+    let next = "g:\npush rbx\nsub rsp, 32\ncall other\nadd rsp, 32\npop rbx\nret\n";
+    let lines = [
+        "0..4, first",
+        "4..16, add 40, after 0",
+        "16..17, first",
+        "17..21, pop rbx, after 16",
+        "21..30, add 32, pop rbx, after 16",
+        "30..31, pop rbx, after 16",
+    ];
+    for space in ["int3\nalign 16", "nop\nalign 16", "align 16, db 0xCC"] {
+        let source = format!("f:\nsub rsp, 40\ncall other\n{space}\n{next}");
+        check(&source, &lines);
+    }
+}
+
+/// An aligned label in the middle of a function.
+#[test]
+fn aligned_global_label_inside() {
+    let source = "f:\npush rbx\nsub rsp, 32\nxor eax, eax\nalign 16\n\
+        g:\ncall other\nadd rsp, 32\npop rbx\nret\n";
+    let lines = [
+        "0..1, first",
+        "1..5, pop rbx, after 0",
+        "5..25, add 32, pop rbx, after 0",
+        "25..26, pop rbx, after 0",
+    ];
+    check(source, &lines);
+}
+
+/// The first table of a function is not at its start. The entry at the end of the chain has no
+/// codes, as Windows undoes those of the whole chain.
+#[test]
+fn first_table_after_the_start() {
+    let source = "global f, g\nextern other\nf:\ndb 0x48, 0x89, 0xC8\nret\n\
+        .tail:\nadd rsp, 32\nnop\npop rbx\nret\n\
+        g:\npush rbx\nsub rsp, 32\ncall other\njmp f.tail\n";
+    assert_eq!(not_clear(source), ["f"]);
+    let (object, _) = assemble("-f win64 --unwind", source);
+    let lines = [
+        "4..8, add 32, pop rbx, after 0",
+        "8..10, pop rbx, after 0",
+        "11..12, after 0",
+        "12..16, pop rbx, after 0",
+        "16..23, add 32, pop rbx, after 0",
+    ];
+    assert_eq!(tables(&object), lines);
+}
+
+/// A label in a table gets every stack of the jump to it.
+#[test]
+fn table_of_jumps_with_two_stacks() {
+    let source = "global f\nextern other\nf:\npush rbx\ntest ecx, ecx\njz .go\npush rsi\n\
+        .go:\njmp rdx\n.next:\ncall other\npop rbx\nret\n";
+    assert_eq!(not_clear(source), ["f"]);
+    let (object, _) = assemble("-f win64 --unwind", source);
+    assert_eq!(tables(&object), ["0..1, first", "1..6, pop rbx, after 0"]);
+}
+
+/// Code in another file gets the address of the place where the function goes on.
+#[test]
+fn way_back_from_another_file() {
+    let source = "f:\npush rbx\nsub rsp, 32\nlea r10, [.back]\njmp other\n\
+        .back:\nadd rsp, 32\npop rbx\nret\n";
+    let lines = [
+        "0..1, first",
+        "1..5, pop rbx, after 0",
+        "5..21, add 32, pop rbx, after 0",
+        "21..22, pop rbx, after 0",
+    ];
+    check(source, &lines);
+}
+
+/// A function may take its arguments from the stack.
+#[test]
+fn call_that_takes_arguments() {
+    let source = "f:\npush rbp\nmov rbp, rsp\npush rcx\ncall .take\ncall other\nleave\nret\n\
+        .take:\nret 8\n";
+    let lines = [
+        "0..1, first",
+        "1..5, pop rbp, after 0",
+        "5..10, add 8, pop rbp, after 0",
+        "10..16, frame rbp-0, pop rbp, after 0",
+    ];
+    check(source, &lines);
+    let source = "global f\nf:\npush rcx\ncall .take\nret\n.take:\njmp .end\n.end:\nret 8\n";
+    assert_eq!(not_clear(source), ["f"]);
+}
+
+/// A helper may give back other values in the registers that a function has to keep.
+#[test]
+fn registers_after_a_call() {
+    let source = "global f\nf:\npush rbx\nsub rsp, 48\nlea rbx, [rsp+32]\ncall .move\n\
+        mov rsp, rbx\npop rbx\nret\n.move:\nadd rbx, 16\nret\n";
+    assert_eq!(not_clear(source), ["f"]);
+    let source = "f:\npush rbp\nmov rbp, rsp\nsub rsp, rax\ncall .leaf\nleave\nret\n\
+        .leaf:\npush rbp\nxor ebp, ebp\npop rbp\nret\n";
+    let lines = [
+        "0..1, first",
+        "1..7, pop rbp, after 0",
+        "7..13, frame rbp-0, pop rbp, after 0",
+        "14..15, first",
+        "15..18, pop rbp, after 14",
+    ];
+    check(source, &lines);
+}

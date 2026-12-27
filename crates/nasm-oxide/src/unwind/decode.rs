@@ -103,6 +103,8 @@ pub(super) enum Op {
     Indirect(Option<u8>),
     /// The end of a path, such as `ret`.
     End,
+    /// A `ret` that also takes arguments from the stack.
+    Release,
     /// Bytes that the source writes as data.
     Data,
 }
@@ -113,6 +115,7 @@ impl Op {
         matches!(
             self,
             Op::End
+                | Op::Release
                 | Op::Indirect(_)
                 | Op::Jump { always: true, .. }
                 | Op::Outside { always: true, .. }
@@ -152,7 +155,7 @@ impl Op {
     }
 }
 
-fn bit(register: u8) -> u16 {
+pub(super) fn bit(register: u8) -> u16 {
     1u16.checked_shl(u32::from(register)).unwrap_or(0)
 }
 
@@ -444,6 +447,9 @@ pub(super) fn decode(insn: &Insn, segment: i32, end: i64) -> Option<Op> {
             if let (Some(one), Some(two)) = (whole(&first), whole(&second)) {
                 return Some(Op::Swap(one, two));
             }
+        }
+        _ if name.starts_with(b"ret") && immediate(&first).is_some_and(|size| size != 0) => {
+            return Some(Op::Release);
         }
         _ if name.starts_with(b"ret") || name.starts_with(b"iret") => return Some(Op::End),
         _ if name.starts_with(b"j") || name.starts_with(b"loop") || name == b"xbegin" => {
