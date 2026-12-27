@@ -98,7 +98,7 @@ jobs:
           cd target
           curl -sSfL -o rav1e.crate https://static.crates.io/crates/rav1e/rav1e-0.8.1.crate
           echo "43b6dd56e85d9483277cde964fd1bdb0428de4fec5ebba7540995639a21cb32b  rav1e.crate" | sha256sum -c
-          mkdir rav1e-crate && tar -xzf rav1e.crate -C rav1e-crate --strip-components=1
+          mkdir -p rav1e-crate && tar -xzf rav1e.crate -C rav1e-crate --strip-components=1
           RAV1E=$PWD/rav1e-crate sh ../maint/assemble-rav1e.sh release/nasm rav1e-objects elf64 win64 macho64
           cd rav1e-objects
           sha256sum --quiet -c ../../tests/rav1e.sha256

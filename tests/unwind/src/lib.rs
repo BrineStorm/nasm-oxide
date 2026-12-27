@@ -477,11 +477,9 @@ unsafe fn check(context: &Context) {
                 now.general[RSP] += 8;
             } else {
                 left |= leaves(now.rip);
-                if !has_frame(
-                    &now,
-                    &caller,
-                    (base + u64::from((*entry).info)) as *const u8,
-                ) {
+                let info = (base + u64::from((*entry).info)) as *const u8;
+                // Windows knows where the code of a compiler sets its frame and gives it back.
+                if is_ours(now.rip) && !has_frame(&now, &caller, info) {
                     now.rip = 0;
                     break;
                 }
