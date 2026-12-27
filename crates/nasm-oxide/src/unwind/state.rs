@@ -1,6 +1,8 @@
 //! What is known about the stack at one place, and the table that tells it to Windows.
 
-use super::decode::{Op, RAX, RBP, RSP};
+use super::decode::{Op, RAX, RBP, RSP, VOLATILE};
+use std::collections::HashMap;
+use std::rc::Rc;
 
 /// The general registers that a function has to keep.
 const KEPT: u16 = 0b1111_0000_1110_1000;
@@ -9,6 +11,8 @@ const KEPT: u16 = 0b1111_0000_1110_1000;
 const FRAMES: [u8; 14] = [RBP, 3, 6, 7, 12, 13, 14, 15, 1, 2, 8, 9, 10, 11];
 /// The most values on the stack to remember.
 const MOST_SLOTS: usize = 40;
+/// The most addresses of labels to remember for a register.
+const MOST_LABELS: usize = 512;
 
 const UWOP_PUSH_NONVOL: u8 = 0;
 const UWOP_ALLOC_LARGE: u8 = 1;
@@ -53,6 +57,94 @@ enum Value {
     /// The value that this register had at the start of the function.
     Kept(u8),
     Address(Address),
+    /// The address of a place in the code.
+    Label(Labels),
+}
+
+impl Value {
+    /// Joins the addresses of labels, and returns whether the value is another one. Returns
+    /// nothing for other values.
+    ///
+    /// Nobody saves a register that a call may change, so its first value only matters as the
+    /// address of a label from the caller.
+    fn join(&mut self, other: Value, groups: &mut Groups) -> Option<bool> {
+        let free = |value| matches!(value, Value::Kept(number) if VOLATILE >> number & 1 != 0);
+        match (*self, other) {
+            (Value::Label(one), Value::Label(two)) => {
+                let all = groups.join(one, two);
+                *self = all.map_or(Value::Unknown, Value::Label);
+                return Some(all != Some(one));
+            }
+            (Value::Label(_), other) if free(other) => {}
+            (old, Value::Label(_)) if free(old) => {
+                *self = other;
+                return Some(true);
+            }
+            _ => return None,
+        }
+        Some(false)
+    }
+}
+
+/// The places in the code whose address a register may have.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Labels {
+    One(i64),
+    /// The number of a list in [`Groups`].
+    Many(usize),
+}
+
+/// The lists of places for registers with one of several addresses.
+#[derive(Default)]
+pub(super) struct Groups {
+    lists: Vec<Rc<[i64]>>,
+    numbers: HashMap<Rc<[i64]>, usize>,
+    /// The steps that nobody has counted yet.
+    pub(super) steps: usize,
+    /// The bytes that nobody has counted yet.
+    pub(super) bytes: usize,
+}
+
+impl Groups {
+    /// The places of both, or nothing if there are too many.
+    fn join(&mut self, one: Labels, two: Labels) -> Option<Labels> {
+        if one == two {
+            return Some(one);
+        }
+        let mut places = self.members(one);
+        let count = places.len();
+        places.extend(self.members(two));
+        self.steps = self.steps.saturating_add(places.len());
+        places.sort_unstable();
+        places.dedup();
+        if places.len() == count {
+            return Some(one);
+        }
+        if places.len() > MOST_LABELS {
+            return None;
+        }
+        if let Some(number) = self.numbers.get(places.as_slice()) {
+            return Some(Labels::Many(*number));
+        }
+        let number = self.lists.len();
+        let size = places.len().saturating_mul(8).saturating_add(64);
+        self.bytes = self.bytes.saturating_add(size);
+        let list: Rc<[i64]> = places.into();
+        self.lists.push(Rc::clone(&list));
+        self.numbers.insert(list, number);
+        Some(Labels::Many(number))
+    }
+
+    /// The places in order.
+    pub(super) fn members(&self, labels: Labels) -> Vec<i64> {
+        match labels {
+            Labels::One(place) => vec![place],
+            Labels::Many(number) => {
+                let list = self.lists.get(number);
+                list.map_or_else(Vec::new, |list| list.to_vec())
+            }
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -161,6 +253,20 @@ impl State {
         }
     }
 
+    /// The state at a place that code in another section comes to with something on the stack.
+    pub(super) fn unknown() -> State {
+        State {
+            registers: [Value::Unknown; 16],
+            vectors: 0,
+            slots: Vec::new(),
+        }
+    }
+
+    /// Whether the top of the stack is at the same place in both states.
+    pub(super) fn same_top(&self, other: &State) -> bool {
+        self.get(RSP) == other.get(RSP)
+    }
+
     fn get(&self, register: u8) -> Value {
         let value = self.registers.get(usize::from(register));
         value.copied().unwrap_or(Value::Unknown)
@@ -203,6 +309,31 @@ impl State {
         })
     }
 
+    /// The places in the code whose address this register may have.
+    pub(super) fn label(&self, register: Option<u8>) -> Option<Labels> {
+        match self.get(register?) {
+            Value::Label(labels) => Some(labels),
+            _ => None,
+        }
+    }
+
+    /// Whether the top of the stack is not at the return address, or nobody knows where it is.
+    pub(super) fn may_use_stack(&self) -> bool {
+        self.uses_stack() || self.address(RSP).is_none()
+    }
+
+    /// Adds the addresses of labels that a function gets in registers from this state. Returns
+    /// whether there is a new one.
+    pub(super) fn receive(&mut self, other: &State, groups: &mut Groups) -> bool {
+        let mut changed = false;
+        for (value, other) in self.registers.iter_mut().zip(&other.registers) {
+            if let Value::Label(_) = other {
+                changed |= value.join(*other, groups).unwrap_or(false);
+            }
+        }
+        changed
+    }
+
     /// Whether one of these registers contains an address in the stack.
     pub(super) fn has_address(&self, registers: u16) -> bool {
         let mut values = self.registers.iter().enumerate();
@@ -213,13 +344,16 @@ impl State {
     }
 
     /// Keeps only what is true in both states. Returns whether something is gone.
-    pub(super) fn merge(&mut self, other: &State) -> bool {
+    pub(super) fn merge(&mut self, other: &State, groups: &mut Groups) -> bool {
         let mut changed = false;
         for (value, other) in self.registers.iter_mut().zip(&other.registers) {
-            if *value != *other && *value != Value::Unknown {
-                *value = Value::Unknown;
-                changed = true;
-            }
+            changed |= value.join(*other, groups).unwrap_or_else(|| {
+                let differs = *value != *other && *value != Value::Unknown;
+                if differs {
+                    *value = Value::Unknown;
+                }
+                differs
+            });
         }
         let vectors = self.vectors & other.vectors;
         changed |= vectors != self.vectors;
@@ -255,10 +389,7 @@ impl State {
         let Some(slot) = slot else {
             return;
         };
-        // The first copy of a register is the one from the prologue.
-        let again = !matches!(slot.value, Saved::Address(_))
-            && self.slots.iter().any(|old| old.value == slot.value);
-        if !again && self.slots.len() < MOST_SLOTS {
+        if self.slots.len() < MOST_SLOTS {
             self.slots.push(slot);
         }
     }
@@ -319,6 +450,10 @@ impl State {
                 self.push(value, i64::from(size));
             }
             Op::Pop(register, size) => self.pop(register, i64::from(size)),
+            Op::PopTo(place, size) => {
+                self.pop(None, i64::from(size));
+                self.store(at(self, place), i64::from(size), None);
+            }
             Op::Move { to, from } => self.set(to, self.get(from)),
             Op::Swap(one, two) => {
                 let (first, second) = (self.get(one), self.get(two));
@@ -348,6 +483,7 @@ impl State {
                 let value = at(self, place).map_or(Value::Unknown, Value::Address);
                 self.set(to, value);
             }
+            Op::Label(to, target) => self.set(to, Value::Label(Labels::One(target))),
             Op::Load(to, place) => self.set(to, self.load(at(self, place))),
             Op::Store(from, place) => {
                 self.store(at(self, place), 8, self.saved(from));
@@ -370,14 +506,16 @@ impl State {
                 let value = kept.then_some(Saved::Vector(from));
                 self.store(at(self, place), i64::from(size), value);
             }
-            Op::Write(place, size) => self.store(at(self, place), i64::from(size), None),
+            Op::Write(place, size, general) => {
+                self.store(at(self, place), i64::from(size), None);
+                self.change(general);
+            }
             Op::Change { general, vector } => {
                 self.vectors &= !vector;
                 self.change(general);
             }
-            Op::Call(_) => {
-                self.change(op.changes().unwrap_or(0));
-            }
+            // The changes of a call are in `Flow::apply`.
+            Op::Jump { .. } => self.change(op.changes().unwrap_or(0)),
             Op::Enter(size) => {
                 self.push(self.saved(RBP), 8);
                 self.set(RBP, self.get(RSP));
@@ -387,11 +525,14 @@ impl State {
                 self.set(RSP, self.get(RBP));
                 self.pop(Some(RBP), 8);
             }
-            Op::Jump { .. } | Op::Indirect | Op::End => {}
+            Op::Data => {
+                *self = State::unknown();
+            }
+            Op::Call(_) | Op::Outside { .. } | Op::Indirect(_) | Op::End => {}
         }
     }
 
-    fn change(&mut self, registers: u16) {
+    pub(super) fn change(&mut self, registers: u16) {
         for (number, value) in self.registers.iter_mut().enumerate() {
             if registers >> number & 1 != 0 {
                 *value = Value::Unknown;
@@ -459,7 +600,12 @@ impl State {
             Vec::new()
         };
         let mut pushed = Vec::new();
+        // The first copy of a register is the one from the prologue. Another one is as good.
+        let mut done = Vec::new();
         for slot in &self.slots {
+            if done.contains(&slot.value) {
+                continue;
+            }
             let distance = slot.address.from(frame);
             let distance = distance.and_then(|distance| u32::try_from(distance).ok());
             let offset = slot.address.offset;
@@ -467,19 +613,30 @@ impl State {
                 Saved::Address(_) => {}
                 // Only a filter of exceptions sees that this one is missing.
                 Saved::Vector(register) => {
-                    if let Some(distance) = distance {
-                        info.save(UWOP_SAVE_XMM128, 16, register, distance);
-                    }
+                    let Some(distance) = distance else {
+                        continue;
+                    };
+                    info.save(UWOP_SAVE_XMM128, 16, register, distance);
                 }
                 Saved::General(register) => {
                     let above = slot.address.base == Base::Entry && (top..0).contains(&offset);
                     if above && offset % 8 == 0 {
                         pushed.push((offset, register));
                     } else {
-                        info.save(UWOP_SAVE_NONVOL, 8, register, distance?);
+                        let Some(distance) = distance else {
+                            continue;
+                        };
+                        info.save(UWOP_SAVE_NONVOL, 8, register, distance);
                     }
                 }
             }
+            done.push(slot.value);
+        }
+        // Every saved register needs a copy within reach.
+        let general = |slot: &&Slot| matches!(slot.value, Saved::General(_));
+        let mut general = self.slots.iter().filter(general);
+        if !general.all(|slot| done.contains(&slot.value)) {
+            return None;
         }
         info.codes.extend(first);
         pushed.sort_unstable();

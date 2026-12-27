@@ -234,6 +234,113 @@ function table_of_jumps
     call rdx
     jmp .second
 
+function table_of_jumps_after_a_helper
+    push rsi
+    push r12
+    sub rsp, 40
+    lea rax, [.table]
+    movsxd r12, dword [rax]
+    add rax, r12
+    clobber rsi
+    call .helper
+    jmp rax
+.table:
+    dd .first - .table
+.helper:
+    clobber r12
+    ret
+.first:
+    clobber rsi, r12
+    call rdx
+    add rsp, 40
+    pop r12
+    pop rsi
+    ret
+
+function through_a_shared_body
+    push rsi
+    push r12
+    sub rsp, 40
+    push r13
+    push r14
+    clobber r13, r14
+    lea r13, [.after]
+    jmp shared
+.after:
+    clobber rsi, r12, r13
+    pop r14
+    pop r13
+    add rsp, 40
+    pop r12
+    pop rsi
+    ret
+
+function through_a_shared_body_again
+    push rsi
+    push r12
+    sub rsp, 40
+    push r13
+    push r14
+    clobber r12, r14
+    lea r13, [.after]
+    jmp shared
+.after:
+    clobber rsi, r13
+    pop r14
+    pop r13
+    add rsp, 40
+    pop r12
+    pop rsi
+    ret
+align 16
+shared:
+    clobber rsi, r12
+    sub rsp, 8
+    nop
+    add rsp, 8
+    jmp r13
+
+function call_of_a_label
+    push rbx
+    push rdi
+    sub rsp, 40
+    lea rax, [.one]
+    cmp byte [rcx], 200
+    ja .go
+    lea rax, [.two]
+.go:
+    clobber rbx, rdi
+    call rax
+    clobber rbx, rdi
+    add rsp, 40
+    pop rdi
+    pop rbx
+    ret
+.one:
+    push rsi
+    clobber rsi
+    pop rsi
+    ret
+.two:
+    push r14
+    push r15
+    clobber r14, r15
+    pop r15
+    pop r14
+    ret
+
+function global_label_inside
+    push rbx
+    sub rsp, 32
+    clobber rbx
+global a_label_in_the_middle
+a_label_in_the_middle:
+    call rdx
+    clobber rbx
+    add rsp, 32
+    pop rbx
+    ret
+
 function a_way_out_of_another_function
     push rsi
     push r12
@@ -342,6 +449,90 @@ function a_register_in_another_one
     mov rdi, [rsp+48]
     add rsp, 32
     pop rbx
+    ret
+
+function an_address_for_a_helper
+    push rbx
+    sub rsp, 32
+    clobber rbx
+    lea r10, [.after]
+    call .helper
+    add rsp, 32
+    pop rbx
+    ret
+.helper:
+    push rsi
+    push rdi
+    clobber rsi, rdi
+    call .leaf
+    pop rdi
+    pop rsi
+    jmp r10
+.leaf:
+    xor eax, eax
+    ret
+.after:
+    push r12
+    sub rsp, 32
+    clobber r12
+    call rdx
+    add rsp, 32
+    pop r12
+    ret
+
+function a_frame_during_a_call
+    mov r11, rsp
+    push rbx
+    sub rsp, 200
+    and rsp, -64
+    clobber rbx
+    call .leaf
+    lea rsp, [r11-8]
+    pop rbx
+    ret
+.leaf:
+    push rsi
+    clobber rsi
+    pop rsi
+    ret
+
+function bytes_without_an_effect
+    db 0xF3, 0x0F, 0x1E, 0xFA
+    push rbx
+    db 0x66, 0x90
+    sub rsp, 32
+    clobber rbx
+    db 0x0F, 0x1F, 0x44, 0, 0
+    call rdx
+    add rsp, 32
+    pop rbx
+    db 0xF3
+    ret
+
+function a_register_through_xchg
+    push rbp
+    push rbx
+    mov rbp, rsp
+    mov rbx, rcx
+    sub rsp, 40
+    xchg [rbx], rbp
+    call rdx
+    xchg [rbx], rbp
+    add rsp, 40
+    pop rbx
+    pop rbp
+    ret
+
+function a_pop_into_a_saved_slot
+    sub rsp, 56
+    mov [rsp+48], rsi
+    mov [rsp+40], rsi
+    clobber rsi
+    push rcx
+    pop qword [rsp+48]
+    call rdx
+    mov rsi, [rsp+40]
+    add rsp, 56
     ret
 
 section .rdata

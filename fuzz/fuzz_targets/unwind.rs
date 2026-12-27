@@ -36,6 +36,10 @@ fn code(object: &[u8]) -> Vec<(u32, &[u8])> {
 
 fuzz_target!(|input: &[u8]| {
     let files = files("a.asm", input);
+    // With options of its own the output may be something else than an object.
+    if files.contains_key(&b"NASMENV"[..]) {
+        return;
+    }
     let plain = check(&words("nasm -f win64 -o a.obj a.asm"), &files);
     let tables = check(&words("nasm -f win64 --unwind -o a.obj a.asm"), &files);
     if plain.code != 0 {

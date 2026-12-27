@@ -4,14 +4,16 @@
 //! the instructions that matter for the stack and adds `.pdata` and `.xdata` at the end.
 //!
 //! A function starts at a global label or at the target of a `call`. The state at its start is
-//! known, and it follows the instructions and the jumps. Every range of a function with the same
-//! state becomes one entry without a prologue. All of them are chained to the first entry, so
-//! that Windows does not take a `jmp` between two ranges for the end of the function.
+//! known, and it follows the instructions, the jumps and the addresses of labels in registers.
+//! Every range of a function with the same state becomes one entry without a prologue. All of them
+//! are chained to the first entry, so that Windows does not take a `jmp` between two ranges for
+//! the end of the function.
 
+mod bytes;
 mod decode;
 mod state;
 
-use crate::assemble::{Legacy, LegacyKind, OutData};
+use crate::assemble::{Legacy, LegacyKind, OutData, OutKind};
 use crate::bytes::bfmt;
 use crate::error::Halt;
 use crate::exprlib::NO_SEG;
@@ -22,9 +24,11 @@ use crate::insn::Insn;
 use crate::labels::LabelType;
 use crate::output::{Backend, Dfmt, DirResult, Pragma, Symbol, SymbolKind};
 use crate::session::Core;
+use crate::sign::Sign;
 use crate::srcfile::FileName;
-use decode::{Op, decode};
-use state::{Info, State};
+use bytes::Bytes;
+use decode::{Op, Target, VOLATILE, decode};
+use state::{Groups, Info, Labels, State};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 /// Version 1 with the flag of a chained entry.
@@ -43,6 +47,8 @@ struct Code {
     steps: Vec<Step>,
     /// The parts of the section that consist of instructions.
     runs: Vec<(i64, i64)>,
+    /// Bytes that the source writes as data, up to the next instruction.
+    bytes: Option<Bytes>,
 }
 
 impl Code {
@@ -53,13 +59,36 @@ impl Code {
         (offset < run.1).then_some(*run)
     }
 
+    /// Whether an instruction starts at this place.
+    fn is_code(&self, offset: i64) -> bool {
+        let step = self.steps.partition_point(|step| step.end <= offset);
+        let inside = |step: &Step| step.start < offset;
+        self.run(offset).is_some() && !self.steps.get(step).is_some_and(inside)
+    }
+
+    fn is_data(&self, offset: i64) -> bool {
+        let step = self.steps.partition_point(|step| step.end <= offset);
+        let step = self.steps.get(step);
+        step.is_some_and(|step| step.start <= offset && matches!(step.op, Op::Data))
+    }
+
+    /// Whether something else than data stands between two places.
+    fn has_steps(&self, start: i64, end: i64) -> bool {
+        let first = self.steps.partition_point(|step| step.end <= start);
+        let steps = self.steps.get(first..).unwrap_or_default().iter();
+        // Data is in one piece, so the search ends soon.
+        let mut steps = steps.take_while(|step| step.start < end);
+        steps.any(|step| !matches!(step.op, Op::Data))
+    }
+
     fn end(&self) -> i64 {
-        self.runs.last().map_or(0, |run| run.1)
+        let run = self.runs.last().map_or(0, |run| run.1);
+        self.steps.last().map_or(run, |step| step.end.max(run))
     }
 
     /// The steps from one place to another, up to the first one that never goes on.
     fn block(&self, start: i64, end: i64) -> &[Step] {
-        let first = self.steps.partition_point(|step| step.start < start);
+        let first = self.steps.partition_point(|step| step.end <= start);
         let rest = self.steps.get(first..).unwrap_or_default();
         let rest = rest
             .get(..rest.partition_point(|step| step.start < end))
@@ -67,6 +96,36 @@ impl Code {
         match rest.iter().position(|step| step.op.ends()) {
             Some(last) => rest.get(..=last).unwrap_or_default(),
             None => rest,
+        }
+    }
+
+    fn add_run(&mut self, start: i64, end: i64) {
+        match self.runs.last_mut() {
+            Some(run) if run.1 == start => run.1 = end,
+            _ => self.runs.push((start, end)),
+        }
+    }
+
+    fn add_step(&mut self, cx: &mut Core, start: i64, end: i64, op: Op) {
+        if let (Op::Data, Some(last)) = (op, self.steps.last_mut()) {
+            if matches!(last.op, Op::Data) && last.end == start {
+                last.end = end;
+                return;
+            }
+        }
+        cx.meter.keep(std::mem::size_of::<Step>());
+        self.steps.push(Step { start, end, op });
+    }
+
+    /// Decides what the last bytes are. An instruction may follow at `next`.
+    fn end_bytes(&mut self, cx: &mut Core, next: Option<i64>) {
+        if let Some(bytes) = self.bytes.take() {
+            if bytes.are_code(next) {
+                self.add_run(bytes.start, bytes.end);
+            } else {
+                let op = if bytes.stop { Op::End } else { Op::Data };
+                self.add_step(cx, bytes.start, bytes.end, op);
+            }
         }
     }
 }
@@ -83,9 +142,8 @@ struct Point {
     offset: i64,
     /// A function starts here.
     entry: bool,
-    /// Another function comes here with something on the stack.
-    conflict: bool,
-    state: Option<Box<State>>,
+    /// There are several when the code comes here with different tops of the stack.
+    states: Vec<State>,
 }
 
 /// A part of a function with the same state.
@@ -137,6 +195,39 @@ impl Unwind {
         }
     }
 
+    /// Finds the functions of every section, with the texts of warnings.
+    fn functions(&self, cx: &mut Core) -> Result<Vec<Found>, Halt> {
+        let mut outside = Outside::default();
+        for code in self.code.values() {
+            cx.meter.step(code.steps.len());
+            cx.check_budget()?;
+            for step in &code.steps {
+                if let Op::Call(Target::Outside(segment, target)) = step.op {
+                    outside.called.insert((segment, target));
+                }
+            }
+        }
+        loop {
+            let count = outside.len();
+            let mut found = Vec::new();
+            for (segment, code) in &self.code {
+                if self.comdat.contains(segment) {
+                    continue;
+                }
+                let start = |segment| self.labels.partition_point(|label| label.segment < segment);
+                let labels = start(*segment)..start(segment.saturating_add(1));
+                let labels = self.labels.get(labels).unwrap_or_default();
+                let mut warnings = Vec::new();
+                let functions = analyse(cx, code, *segment, labels, &mut outside, &mut warnings)?;
+                found.push((*segment, functions, warnings));
+            }
+            // A jump from one section to another may change what is known about the other one.
+            if count == outside.len() {
+                return Ok(found);
+            }
+        }
+    }
+
     fn write_tables(&mut self, cx: &mut Core) -> Result<(), Halt> {
         if self.foreign {
             let msg = "`--unwind' adds nothing to a file that has `.pdata' or `.xdata'";
@@ -144,21 +235,23 @@ impl Unwind {
         }
         self.labels
             .sort_by_key(|label| (label.segment, label.offset, !label.global));
+        for code in self.code.values_mut() {
+            code.end_bytes(cx, None);
+        }
+        let comdat = |segment| {
+            let code = self.code.get(segment);
+            code.is_some_and(|code| !code.runs.is_empty())
+        };
+        for _ in self.comdat.iter().filter(|segment| comdat(segment)) {
+            let msg = "`--unwind' adds nothing for the functions in a COMDAT section";
+            cx.warn(WARN_OTHER, msg)?;
+        }
         let mut tables = Tables::default();
-        for (segment, code) in &self.code {
-            let first = self
-                .labels
-                .partition_point(|label| label.segment < *segment);
-            let labels = self.labels.get(first..).unwrap_or_default();
-            let count = labels.partition_point(|label| label.segment == *segment);
-            let labels = labels.get(..count).unwrap_or_default();
-            if self.comdat.contains(segment) {
-                let msg = "`--unwind' adds nothing for the functions in a COMDAT section";
-                cx.warn(WARN_OTHER, msg)?;
-                continue;
+        for (segment, functions, warnings) in self.functions(cx)? {
+            for warning in warnings {
+                cx.warn(WARN_OTHER, warning)?;
             }
-            let functions = analyse(cx, code, labels)?;
-            tables.add(cx, *segment, &functions)?;
+            tables.add(cx, segment, &functions)?;
         }
         if tables.entries.is_empty() {
             return Ok(());
@@ -265,29 +358,83 @@ impl Tables {
     }
 }
 
+/// The most states to follow from one place.
+const MOST_STATES: usize = 16;
+/// The most times to start again with better entries.
+const MOST_ROUNDS: usize = 8;
+
+/// The functions of a section, with the texts of warnings.
+type Found = (i32, Vec<Function>, Vec<Vec<u8>>);
+
+/// Places that code in other sections goes to.
+#[derive(Default)]
+struct Outside {
+    called: BTreeSet<(i32, i64)>,
+    /// There is a jump to these places with something on the stack.
+    unclear: BTreeSet<(i32, i64)>,
+}
+
+impl Outside {
+    fn len(&self) -> usize {
+        self.called.len().saturating_add(self.unclear.len())
+    }
+}
+
+/// What is known about the places where functions start.
+#[derive(Default)]
+struct Entries {
+    /// There is a `call` to these places.
+    called: BTreeSet<i64>,
+    /// These global labels are in the middle of a function.
+    inner: BTreeSet<i64>,
+    /// A function in another section comes here with something on the stack.
+    unclear: BTreeSet<i64>,
+    /// The general registers that a call of a place may change.
+    changes: BTreeMap<i64, u16>,
+}
+
 /// The places where a state may arrive, in order.
-fn find_points(code: &Code, labels: &[Label]) -> Vec<Point> {
+fn find_points(code: &Code, labels: &[Label], entries: &Entries) -> Vec<Point> {
     let mut places = BTreeMap::new();
-    for label in labels {
-        if code.run(label.offset).is_some() {
-            *places.entry(label.offset).or_insert(false) |= label.global;
+    let mut first = code.runs.first().map(|run| run.0);
+    for (index, label) in labels.iter().enumerate() {
+        let offset = label.offset;
+        let is_code = code.is_code(offset);
+        // A function may start with an instruction that the source writes as data. A table has
+        // nothing else than data up to the next label.
+        let starts = |end| code.is_data(offset) && code.has_steps(offset, end);
+        let next = || {
+            let mut rest = labels.get(index..).unwrap_or_default().iter();
+            let next = rest.find(|other| other.offset > offset);
+            next.map_or_else(|| code.end(), |label| label.offset)
+        };
+        if is_code || label.global && starts(next()) {
+            let entry = label.global && !entries.inner.contains(&offset);
+            *places.entry(offset).or_insert(false) |= entry;
+            // The code at the start of a section has a caller, even without a global label.
+            first = first.filter(|first| !entry || offset > *first);
         }
     }
-    for step in &code.steps {
-        let (target, entry) = match step.op {
-            Op::Call(Some(target)) => (target, true),
-            Op::Jump { target, .. } => (target, false),
-            _ => continue,
-        };
-        if code.run(target).is_some() {
-            *places.entry(target).or_insert(false) |= entry;
-        }
+    let target_of = |step: &Step| match step.op {
+        Op::Jump { target, .. } => Some(target),
+        _ => None,
+    };
+    let is_place = |place: &i64| code.is_code(*place) || code.is_data(*place);
+    for target in code.steps.iter().filter_map(target_of).filter(is_place) {
+        places.entry(target).or_insert(false);
+    }
+    let called = entries.called.iter().chain(&entries.unclear);
+    for place in called.copied().filter(is_place).chain(first) {
+        places.insert(place, true);
     }
     let point = |(offset, entry)| Point {
         offset,
         entry,
-        conflict: false,
-        state: entry.then(|| Box::new(State::entry())),
+        states: match (entry, entries.unclear.contains(&offset)) {
+            (false, _) => Vec::new(),
+            (true, false) => vec![State::entry()],
+            (true, true) => vec![State::entry(), State::unknown()],
+        },
     };
     places.into_iter().map(point).collect()
 }
@@ -295,14 +442,30 @@ fn find_points(code: &Code, labels: &[Label]) -> Vec<Point> {
 /// The states of a section while they spread.
 struct Flow<'a> {
     code: &'a Code,
+    /// The general registers that a call of a place may change.
+    changes: &'a BTreeMap<i64, u16>,
     points: Vec<Point>,
-    /// The points to look at.
-    work: Vec<usize>,
-    /// The states at jumps to places that only the program knows.
-    indirect: BTreeMap<i64, Box<State>>,
+    /// The points to look at, with the numbers of their states.
+    work: Vec<(usize, usize)>,
+    groups: Groups,
+    /// The labels that a jump or a `call` takes from a register, for every such place and state.
+    taken: BTreeMap<(i64, usize), Option<Labels>>,
+    /// The states at jumps to places that only the program knows, and at jumps to other functions.
+    leaving: BTreeMap<(i64, usize), State>,
+    /// The places in other sections that jumps go to, and whether something is on the stack.
+    outside: BTreeSet<(i32, i64, bool)>,
+    /// Global labels that the instruction before them goes on to with something on the stack.
+    inner: BTreeSet<i64>,
 }
 
 impl Flow<'_> {
+    fn find(&self, offset: i64) -> Option<usize> {
+        let found = self
+            .points
+            .binary_search_by_key(&offset, |point| point.offset);
+        found.ok()
+    }
+
     /// The place of the next point, or the end of the section.
     fn next(&self, index: usize) -> i64 {
         let next = self.points.get(index.saturating_add(1));
@@ -313,98 +476,408 @@ impl Flow<'_> {
         let Some(point) = self.points.get_mut(index) else {
             return;
         };
-        if point.entry {
-            point.conflict |= state.uses_stack();
+        if point.entry && !state.may_use_stack() {
+            self.enter(index, state);
             return;
         }
-        let changed = match &mut point.state {
-            Some(known) => known.merge(state),
-            None => {
-                point.state = Some(Box::new(state.clone()));
-                true
+        let same = point.states.iter().position(|known| known.same_top(state));
+        let count = point.states.len();
+        let number = match same {
+            Some(number) => number,
+            None if count < MOST_STATES => {
+                self.groups.bytes = self
+                    .groups
+                    .bytes
+                    .saturating_add(std::mem::size_of::<State>());
+                point.states.push(state.clone());
+                self.work.push((index, count));
+                return;
             }
+            None => count.saturating_sub(1),
         };
-        if changed {
-            self.work.push(index);
+        let known = point.states.get_mut(number);
+        if known.is_some_and(|known| known.merge(state, &mut self.groups)) {
+            self.work.push((index, number));
         }
+    }
+
+    /// A function gets the addresses of labels in registers from its caller.
+    fn enter(&mut self, index: usize, state: &State) {
+        let point = self.points.get_mut(index).filter(|point| point.entry);
+        let known = point.and_then(|point| point.states.first_mut());
+        if known.is_some_and(|known| known.receive(state, &mut self.groups)) {
+            self.work.push((index, 0));
+        }
+    }
+
+    /// The general registers that a call may change.
+    fn call(&self, target: Target, state: &State) -> u16 {
+        let one = |place| self.changes.get(&place).copied().unwrap_or(VOLATILE);
+        match target {
+            Target::Place(place) => one(place),
+            Target::Register(register) => {
+                let label = state.label(Some(register));
+                let members = label.map(|label| self.groups.members(label));
+                let changes = members.map(|places| places.into_iter().map(one));
+                changes.map_or(VOLATILE, |changes| changes.fold(0, |all, one| all | one))
+            }
+            Target::Outside(..) | Target::Unknown => VOLATILE,
+        }
+    }
+
+    /// Goes over an instruction.
+    fn apply(&self, state: &mut State, step: &Step) {
+        if let Op::Call(target) = step.op {
+            state.change(self.call(target, state));
+        }
+        state.apply(step.op, step.end);
     }
 
     /// Follows the states until nothing changes.
     fn spread(&mut self, cx: &mut Core) -> Result<(), Halt> {
-        let code = self.code;
-        while let Some(index) = self.work.pop() {
-            let end = self.next(index);
-            let Some(point) = self.points.get(index) else {
-                continue;
-            };
-            let (start, Some(state)) = (point.offset, &point.state) else {
-                continue;
-            };
-            let mut state = state.as_ref().clone();
-            let steps = code.block(start, end);
-            cx.meter
-                .step(steps.len().saturating_mul(4).saturating_add(8));
-            cx.check_budget()?;
-            for step in steps {
-                match step.op {
-                    Op::Jump { target, .. } => {
-                        let found = self
-                            .points
-                            .binary_search_by_key(&target, |point| point.offset);
-                        if let Ok(found) = found {
-                            self.arrive(found, &state);
-                        }
-                    }
-                    Op::Indirect => {
-                        self.indirect.insert(step.start, Box::new(state.clone()));
-                    }
-                    _ => {}
-                }
-                state.apply(step.op, step.end);
-            }
-            let last = steps.last();
-            // Bytes that are not instructions may stand between two functions, and so may a call
-            // that never returns.
-            let falls = !last.is_some_and(|step| step.op.ends());
-            let entry = self.points.get(index.saturating_add(1));
-            let apart = entry.is_some_and(|point| point.entry)
-                && (last.is_some_and(|step| step.end == end && matches!(step.op, Op::Call(_)))
-                    || code.run(end.saturating_sub(1)).is_none());
-            if falls && !apart {
-                self.arrive(index.saturating_add(1), &state);
-            }
+        while let Some((index, number)) = self.work.pop() {
+            self.follow(cx, index, number)?;
+            cx.meter.step(std::mem::take(&mut self.groups.steps));
+            cx.meter.keep(std::mem::take(&mut self.groups.bytes));
         }
         Ok(())
     }
 
+    /// Arrives at every one of these labels. Returns false if there is no code at any of them.
+    fn arrive_group(&mut self, cx: &mut Core, label: Labels, state: &State) -> Result<bool, Halt> {
+        let mut found = false;
+        for target in self.members(cx, label)? {
+            if let Some(index) = self.find(target) {
+                self.arrive(index, state);
+                found = true;
+            }
+        }
+        Ok(found)
+    }
+
+    fn members(&self, cx: &mut Core, label: Labels) -> Result<Vec<i64>, Halt> {
+        let members = self.groups.members(label);
+        cx.meter.step(members.len().saturating_add(8));
+        cx.check_budget()?;
+        Ok(members)
+    }
+
+    /// Goes from a point to the next one with one of its states.
+    fn follow(&mut self, cx: &mut Core, index: usize, number: usize) -> Result<(), Halt> {
+        let code = self.code;
+        let end = self.next(index);
+        let Some(point) = self.points.get(index) else {
+            return Ok(());
+        };
+        let (start, Some(state)) = (point.offset, point.states.get(number)) else {
+            return Ok(());
+        };
+        let mut state = state.clone();
+        let steps = code.block(start, end);
+        cx.meter
+            .step(steps.len().saturating_mul(4).saturating_add(8));
+        cx.check_budget()?;
+        for step in steps {
+            let place = (step.start, number);
+            match step.op {
+                Op::Jump { target, always, .. } => {
+                    state.apply(step.op, step.end);
+                    if let Some(found) = self.find(target) {
+                        self.arrive(found, &state);
+                    }
+                    if always {
+                        self.leave(cx, place, &state);
+                    }
+                }
+                Op::Outside {
+                    segment, target, ..
+                } => {
+                    let used = state.may_use_stack();
+                    self.outside.insert((segment, target, used));
+                }
+                Op::Indirect(register) => {
+                    let labels = state.label(register);
+                    self.taken.insert(place, labels);
+                    // The register may have the address of a table instead of a label.
+                    let found = match labels {
+                        Some(labels) => self.arrive_group(cx, labels, &state)?,
+                        None => false,
+                    };
+                    if found {
+                        self.leaving.remove(&place);
+                    } else {
+                        self.leave(cx, place, &state);
+                    }
+                }
+                Op::Call(Target::Place(target)) => {
+                    if let Some(found) = self.find(target) {
+                        self.enter(found, &state);
+                    }
+                }
+                Op::Call(Target::Register(register)) => {
+                    let labels = state.label(Some(register));
+                    self.taken.insert(place, labels);
+                    if let Some(labels) = labels {
+                        for target in self.members(cx, labels)? {
+                            if let Some(found) = self.find(target) {
+                                self.enter(found, &state);
+                            }
+                        }
+                    }
+                }
+                _ => {}
+            }
+            self.apply(&mut state, step);
+        }
+        let last = steps.last();
+        // Bytes that are not instructions may stand between two functions, and so may a call
+        // that never returns.
+        let falls = !last.is_some_and(|step| step.op.ends());
+        let next = self.points.get(index.saturating_add(1));
+        let entry = next.filter(|point| point.entry).map(|point| point.offset);
+        let apart = entry.is_some()
+            && (last.is_some_and(|step| step.end == end && matches!(step.op, Op::Call(_)))
+                || code.run(end.saturating_sub(1)).is_none());
+        if falls && !apart {
+            if state.uses_stack() {
+                self.inner.extend(entry);
+            }
+            self.arrive(index.saturating_add(1), &state);
+        }
+        Ok(())
+    }
+
+    fn leave(&mut self, cx: &mut Core, place: (i64, usize), state: &State) {
+        if self.leaving.insert(place, state.clone()).is_none() {
+            cx.meter.keep(std::mem::size_of::<State>());
+        }
+    }
+
+    /// The labels that an instruction takes from a register in every state.
+    fn taken(&self, place: i64) -> impl Iterator<Item = Option<Labels>> + '_ {
+        let taken = self.taken.range((place, 0)..=(place, usize::MAX));
+        taken.map(|(_, labels)| *labels)
+    }
+
+    /// The general registers that a call of each entry may change.
+    fn find_changes(&self, cx: &mut Core) -> Result<BTreeMap<i64, u16>, Halt> {
+        let mut nodes = Vec::with_capacity(self.points.len());
+        for (index, point) in self.points.iter().enumerate() {
+            let steps = self.code.block(point.offset, self.next(index));
+            cx.meter.step(steps.len().saturating_add(1));
+            let mut changes = 0;
+            let mut others = Vec::new();
+            for step in steps {
+                changes |= step.op.writes();
+                match step.op {
+                    Op::Jump { target, .. } | Op::Call(Target::Place(target)) => {
+                        match self.find(target) {
+                            Some(other) => others.push(other),
+                            None => changes |= VOLATILE,
+                        }
+                    }
+                    Op::Indirect(_) | Op::Call(Target::Register(_)) => {
+                        for labels in self.taken(step.start) {
+                            let Some(labels) = labels else {
+                                changes |= VOLATILE;
+                                continue;
+                            };
+                            for target in self.members(cx, labels)? {
+                                match self.find(target) {
+                                    Some(other) => others.push(other),
+                                    None => changes |= VOLATILE,
+                                }
+                            }
+                        }
+                    }
+                    Op::Call(_) | Op::Outside { .. } => changes |= VOLATILE,
+                    _ => {}
+                }
+            }
+            if !steps.last().is_some_and(|step| step.op.ends()) {
+                others.push(index.saturating_add(1));
+            }
+            cx.meter.keep(others.len().saturating_mul(8));
+            nodes.push((changes, others));
+        }
+        // Every round adds a register somewhere, so there is an end.
+        loop {
+            let mut changed = false;
+            for index in (0..nodes.len()).rev() {
+                let Some((old, others)) = nodes.get(index) else {
+                    continue;
+                };
+                cx.meter.step(others.len().saturating_add(1));
+                cx.check_budget()?;
+                let others = others.iter().filter_map(|other| nodes.get(*other));
+                let new = others.fold(*old, |all, other| all | other.0);
+                if new != *old {
+                    changed = true;
+                    if let Some(node) = nodes.get_mut(index) {
+                        node.0 = new;
+                    }
+                }
+            }
+            if !changed {
+                break;
+            }
+        }
+        let entries = self.points.iter().zip(&nodes);
+        let entries = entries.filter(|(point, _)| point.entry);
+        // The other registers have their old values again after a call.
+        let changes = entries.map(|(point, node)| (point.offset, node.0 & VOLATILE));
+        Ok(changes.collect())
+    }
+
     /// The state for a label that no jump and no instruction leads to. The address of the label
-    /// went into a register, so an indirect jump of the same function comes here.
-    fn guess(&self, function: i64, offset: i64, end: i64) -> Box<State> {
-        let before = self.indirect.range(function..offset).next_back();
-        let found = before.or_else(|| self.indirect.range(offset..end.max(offset)).next());
-        found.map_or_else(|| Box::new(State::entry()), |(_, state)| state.clone())
+    /// is in a table or goes through another function. The jump to it is in the same function, or
+    /// the function goes on in another one that has it.
+    fn guess(
+        &self,
+        cx: &mut Core,
+        function: std::ops::Range<i64>,
+        offset: i64,
+    ) -> Result<State, Halt> {
+        let mut count = 16_usize;
+        let mut far = |place: &i64| {
+            count = count.saturating_add(1);
+            let step = self.code.steps.partition_point(|step| step.start < *place);
+            let step = self.code.steps.get(step);
+            !step.is_some_and(
+                |step| matches!(step.op, Op::Jump { target, .. } if function.contains(&target)),
+            )
+        };
+        let before = self.leaving.range((function.start, 0)..(offset, 0));
+        let before = before.rev().find(|(place, _)| far(&place.0));
+        let after = self
+            .leaving
+            .range((offset, 0)..(function.end.max(offset), 0));
+        let found = before.or_else(|| after.into_iter().find(|(place, _)| far(&place.0)));
+        let state = found.map_or_else(State::entry, |(_, state)| state.clone());
+        cx.meter.step(count);
+        cx.check_budget()?;
+        Ok(state)
     }
 }
 
-/// Finds the functions that need tables, and warns about those with a stack that is not clear.
-fn analyse(cx: &mut Core, code: &Code, labels: &[Label]) -> Result<Vec<Function>, Halt> {
-    let points = find_points(code, labels);
+/// Finds the state at every point.
+fn find_states<'a>(
+    cx: &mut Core,
+    code: &'a Code,
+    labels: &[Label],
+    entries: &'a Entries,
+) -> Result<Flow<'a>, Halt> {
+    let points = find_points(code, labels, entries);
     let size = std::mem::size_of::<State>().saturating_add(64);
     cx.meter.keep(points.len().saturating_mul(size));
     cx.check_budget()?;
-    let entries: Vec<usize> = points
+    let work = points.iter().enumerate().rev();
+    let work = work.flat_map(|(index, point)| (0..point.states.len()).map(move |one| (index, one)));
+    let mut flow = Flow {
+        code,
+        changes: &entries.changes,
+        work: work.collect(),
+        points,
+        groups: Groups::default(),
+        taken: BTreeMap::new(),
+        leaving: BTreeMap::new(),
+        outside: BTreeSet::new(),
+        inner: BTreeSet::new(),
+    };
+    flow.spread(cx)?;
+    let mut globals = labels
+        .iter()
+        .filter(|label| label.global && !entries.inner.contains(&label.offset))
+        .map(|label| label.offset)
+        .peekable();
+    let mut start = 0;
+    for index in 0..flow.points.len() {
+        let Some(point) = flow.points.get(index) else {
+            continue;
+        };
+        let offset = point.offset;
+        while let Some(global) = globals.next_if(|global| *global <= offset) {
+            start = global;
+        }
+        if point.states.is_empty() && code.run(offset).is_some() {
+            let end = globals.peek().copied().unwrap_or_else(|| code.end());
+            let state = flow.guess(cx, start..end, offset)?;
+            if let Some(point) = flow.points.get_mut(index) {
+                point.states.push(state);
+            }
+            flow.work.push((index, 0));
+            flow.spread(cx)?;
+        }
+    }
+    Ok(flow)
+}
+
+/// Finds the functions that need tables, and warns about those with a stack that is not clear.
+fn analyse(
+    cx: &mut Core,
+    code: &Code,
+    segment: i32,
+    labels: &[Label],
+    outside: &mut Outside,
+    warnings: &mut Vec<Vec<u8>>,
+) -> Result<Vec<Function>, Halt> {
+    let calls = code.steps.iter().filter_map(|step| match step.op {
+        Op::Call(Target::Place(target)) => Some(target),
+        _ => None,
+    });
+    let here = |places: &BTreeSet<(i32, i64)>| {
+        let places = places.range((segment, i64::MIN)..=(segment, i64::MAX));
+        places.map(|place| place.1).collect::<Vec<i64>>()
+    };
+    let mut known = Entries {
+        called: calls.chain(here(&outside.called)).collect(),
+        unclear: here(&outside.unclear).into_iter().collect(),
+        ..Entries::default()
+    };
+    let mut rounds = 0;
+    let flow = loop {
+        let flow = find_states(cx, code, labels, &known)?;
+        let mut called = known.called.clone();
+        let through = |step: &&Step| matches!(step.op, Op::Call(Target::Register(_)));
+        for step in code.steps.iter().filter(through) {
+            for labels in flow.taken(step.start).flatten() {
+                let members = flow.members(cx, labels)?.into_iter();
+                called.extend(members.filter(|place| flow.find(*place).is_some()));
+            }
+        }
+        let inner = flow.inner.iter().filter(|place| !called.contains(place));
+        let inner = known.inner.iter().chain(inner).copied().collect();
+        let changes = flow.find_changes(cx)?;
+        let same = (&called, &inner, &changes) == (&known.called, &known.inner, &known.changes);
+        // Without a list a call changes everything that it may, which is always right.
+        if same || rounds > MOST_ROUNDS {
+            break flow;
+        }
+        rounds = rounds.saturating_add(1);
+        known.called = called;
+        known.inner = inner;
+        known.changes = if rounds > MOST_ROUNDS {
+            BTreeMap::new()
+        } else {
+            changes
+        };
+    };
+    for (segment, target, used) in &flow.outside {
+        let places = if *used {
+            &mut outside.unclear
+        } else {
+            &mut outside.called
+        };
+        places.insert((*segment, *target));
+    }
+
+    let entries: Vec<usize> = flow
+        .points
         .iter()
         .enumerate()
         .filter(|(_, point)| point.entry)
         .map(|(index, _)| index)
         .collect();
-    let mut flow = Flow {
-        code,
-        points,
-        work: entries.iter().rev().copied().collect(),
-        indirect: BTreeMap::new(),
-    };
-    flow.spread(cx)?;
     let count = flow.points.len();
     // Each function with the points before the next one.
     let bounds = |number: usize| {
@@ -416,28 +889,6 @@ fn analyse(cx: &mut Core, code: &Code, labels: &[Label]) -> Result<Vec<Function>
         let next = flow.points.get(points.end);
         next.map_or_else(|| code.end(), |point| point.offset)
     };
-    for number in 0..entries.len() {
-        let points = bounds(number);
-        let end = end_of(&flow, &points);
-        let start = flow
-            .points
-            .get(points.start)
-            .map_or(0, |point| point.offset);
-        for index in points {
-            let Some(point) = flow.points.get(index) else {
-                continue;
-            };
-            if point.state.is_none() {
-                let state = flow.guess(start, point.offset, end);
-                if let Some(point) = flow.points.get_mut(index) {
-                    point.state = Some(state);
-                }
-                flow.work.push(index);
-                flow.spread(cx)?;
-            }
-        }
-    }
-
     let mut functions: Vec<Function> = Vec::new();
     let mut jumps = Vec::new();
     for number in 0..entries.len() {
@@ -447,23 +898,26 @@ fn analyse(cx: &mut Core, code: &Code, labels: &[Label]) -> Result<Vec<Function>
             continue;
         };
         let start = first.offset;
-        let ranges = if first.conflict {
-            None
-        } else {
-            find_ranges(cx, &flow, points)?
-        };
-        let Some(ranges) = ranges else {
+        let (ranges, clear) = find_ranges(cx, &flow, points)?;
+        if !clear {
             let found = labels.partition_point(|label| label.offset < start);
             let label = labels.get(found).filter(|label| label.offset == start);
             let name = label.map_or(b"?".as_slice(), |label| &label.name);
+            let part: &[u8] = if ranges.is_empty() {
+                b""
+            } else {
+                b"a part of "
+            };
             let msg = bfmt!(
-                "no unwind information for `",
+                "no unwind information for ",
+                part,
+                "`",
                 name,
                 "', its stack is not clear"
             );
-            cx.warn(WARN_OTHER, msg)?;
-            continue;
-        };
+            cx.meter.keep(msg.len());
+            warnings.push(msg);
+        }
         let (first, last) = (
             code.steps.partition_point(|step| step.start < start),
             code.steps.partition_point(|step| step.start < end),
@@ -473,7 +927,7 @@ fn analyse(cx: &mut Core, code: &Code, labels: &[Label]) -> Result<Vec<Function>
         }
         let root = functions.len();
         for step in code.steps.get(first..last).unwrap_or_default() {
-            if let Op::Jump { target, always } = step.op {
+            if let Op::Jump { target, always, .. } = step.op {
                 if always && !(start..end).contains(&target) {
                     jumps.push((root, target));
                 }
@@ -527,60 +981,74 @@ fn join_chains(functions: &mut [Function], jumps: &[(usize, i64)]) {
 }
 
 /// Splits a function into ranges with the same state. The list is empty for a function that needs
-/// no tables. There is no list when the state is not clear somewhere.
+/// no tables. The second value tells whether the state is clear everywhere, and the parts where it
+/// is not are missing in the list.
 fn find_ranges(
     cx: &mut Core,
     flow: &Flow,
     points: std::ops::Range<usize>,
-) -> Result<Option<Vec<Range>>, Halt> {
+) -> Result<(Vec<Range>, bool), Halt> {
     let mut ranges: Vec<Range> = Vec::new();
+    let mut clear = true;
     for index in points {
         let Some(point) = flow.points.get(index) else {
             continue;
         };
-        let Some(state) = &point.state else {
+        let mut states = point.states.clone();
+        if states.is_empty() {
             continue;
-        };
-        let mut state = state.as_ref().clone();
+        }
         let end = flow.next(index);
         let steps = flow.code.block(point.offset, end);
-        cx.meter
-            .step(steps.len().saturating_mul(4).saturating_add(8));
+        let count = steps.len().saturating_mul(4).saturating_add(8);
+        cx.meter.step(count.saturating_mul(states.len()));
         cx.check_budget()?;
         let mut place = point.offset;
         let mut call = false;
+        let mut add = |start, end, info, call| match info {
+            Some(info) => add_range(&mut ranges, start, end, info, call),
+            None => clear = false,
+        };
         for step in steps {
             call |= matches!(step.op, Op::Call(_));
-            let last = step.op.ends();
-            if !last && !step.op.moves(&state) {
-                state.apply(step.op, step.end);
-                continue;
+            let data = matches!(step.op, Op::Data);
+            if data || step.op.ends() || states.iter().any(|state| step.op.moves(state)) {
+                add(place, step.end, describe(&states).filter(|_| !data), call);
+                (place, call) = (step.end, false);
             }
-            let Some(info) = state.describe() else {
-                return Ok(None);
-            };
-            add_range(&mut ranges, place, step.end, info, call);
-            state.apply(step.op, step.end);
-            (place, call) = (step.end, false);
+            for state in &mut states {
+                flow.apply(state, step);
+            }
         }
         if !steps.last().is_some_and(|step| step.op.ends()) && place < end {
-            let Some(info) = state.describe() else {
-                return Ok(None);
-            };
-            add_range(&mut ranges, place, end, info, call);
+            add(place, end, describe(&states), call);
         }
     }
-    if ranges
-        .iter()
-        .all(|range| range.info.is_empty() && !range.call)
-    {
-        return Ok(Some(Vec::new()));
+    let empty = |range: &Range| range.info.is_empty() && !range.call;
+    if ranges.iter().all(empty) {
+        return Ok((Vec::new(), clear));
     }
     // The first entry is the end of the chain, and the others need something to say.
     let mut first = true;
-    ranges.retain(|range| std::mem::take(&mut first) || range.call || !range.info.is_empty());
+    ranges.retain(|range| std::mem::take(&mut first) || !empty(range));
     cx.meter.keep(ranges.len().saturating_mul(64));
-    Ok(Some(ranges))
+    Ok((ranges, clear))
+}
+
+/// The table that is right for all of these states.
+fn describe(states: &[State]) -> Option<Info> {
+    let mut tables = states.iter().map(State::describe);
+    let first = tables.next()??;
+    if tables.all(|table| table.as_ref() == Some(&first)) {
+        return Some(first);
+    }
+    // A register may still have the address of the frame in all of them.
+    let (common, others) = states.split_first()?;
+    let mut common = common.clone();
+    for other in others {
+        common.merge(other, &mut Groups::default());
+    }
+    common.describe()
 }
 
 fn add_range(ranges: &mut Vec<Range>, start: i64, end: i64, info: Info, call: bool) {
@@ -647,21 +1115,38 @@ impl Backend for Unwind {
     }
 
     fn insn(&mut self, cx: &mut Core, insn: &Insn, segment: i32, start: i64, end: i64) {
-        if insn.bits != 64 || (insn.opcode >= I_RESB && insn.opcode <= I_RESZ) {
+        // The bytes of these arrive in `output_data`.
+        if insn.opcode >= I_RESB && insn.opcode <= I_RESZ {
             return;
         }
         let code = self.code.entry(segment).or_default();
-        match code.runs.last_mut() {
-            Some(run) if run.1 == start => run.1 = end,
-            _ => code.runs.push((start, end)),
+        code.end_bytes(cx, Some(start));
+        if insn.bits != 64 {
+            code.add_step(cx, start, end, Op::Data);
+            return;
         }
+        code.add_run(start, end);
         if let Some(op) = decode(insn, segment, end) {
-            cx.meter.keep(std::mem::size_of::<Step>());
-            code.steps.push(Step { start, end, op });
+            code.add_step(cx, start, end, op);
         }
     }
 
     fn output_data(&mut self, cx: &mut Core, data: &OutData, bytes: &[u8]) -> Result<(), Halt> {
+        // Prefixes alone are a `resb` of nothing.
+        if data
+            .template
+            .is_none_or(|template| template.0.starts_with(b"res"))
+        {
+            let start = data.loc.offset;
+            let end = start.wrapping_add(data.size.signed());
+            let known = data.kind == OutKind::Raw && data.bits == 64;
+            let code = self.code.entry(data.loc.segment).or_default();
+            if code.bytes.as_ref().is_some_and(|bytes| bytes.end != start) {
+                code.end_bytes(cx, None);
+            }
+            let all = code.bytes.get_or_insert_with(|| Bytes::new(start));
+            all.add(end, known.then_some(bytes));
+        }
         self.inner.output_data(cx, data, bytes)
     }
 

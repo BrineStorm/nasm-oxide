@@ -81,6 +81,13 @@ jobs:
           sh maint/assemble-rav1e.sh target/release/nasm target/rav1e elf64 win64 macho64
           cd target/rav1e
           sha256sum --quiet -c ../../tests/rav1e.sha256
+      - name: The unwind tables change nothing else in the objects
+        run: |
+          NASMENV=--unwind sh maint/assemble-rav1e.sh target/release/nasm target/rav1e-unwind win64 2> target/unwind.txt
+          python3 maint/compare_unwind.py target/rav1e/win64 target/rav1e-unwind/win64
+          # The functions with a part that has no table. The number may only go down.
+          test "$(grep -c 'no unwind information for a part of' target/unwind.txt)" -le 26
+          ! grep -v 'no unwind information for a part of' target/unwind.txt
       # Its assembly is the same as in upstream/rav1e, so the sums of the original are valid here.
       - name: The same for the crate rav1e from crates.io
         run: |
@@ -153,6 +160,7 @@ jobs:
       - name: The functions of rav1e
         env:
           NASMENV: --unwind
+          CARGO_PROFILE_RELEASE_DEBUG: line-tables-only
         run: |
           mkdir -p target && cp -r upstream/rav1e target/rav1e-unwind
           cd target/rav1e-unwind
@@ -161,7 +169,16 @@ jobs:
           cargo add --dev --path ../../tests/unwind --features start unwind-judge
           printf '\n#[cfg(test)]\nextern crate unwind_judge;\n' >> src/lib.rs
           cargo test --release --lib -- asm --test-threads=1 2>&1 | tee ../unwind.txt
-          grep '^unwind: Report' ../unwind.txt
+          report=$(grep '^unwind: Report' ../unwind.txt)
+          count() { sed "s/.*[{,] $1: \([0-9]*\).*/\1/" <<< "$report"; }
+          # The number of functions that run depends on the processor.
+          [ "$(count functions)" -ge 639 ]
+          [ "$(count seen)" -ge 300 ]
+          [ "$(count checks)" -ge 500000 ]
+          [ "$(count wrong)" -eq 0 ]
+          [ "$(count vectors)" -le 35 ]
+          [ "$(count bare)" -le 35 ]
+          [ "$(count leaves)" -le 6 ]
 
   # The replacement for nasm-rs, with the linker of each system and without NASM.
   replacement:

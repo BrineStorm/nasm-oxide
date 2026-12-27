@@ -40,9 +40,10 @@ fn main() {
     unsafe { unwind_judge::start(&starts) };
     let thread = std::thread::Builder::new().stack_size(16 << 20);
     thread.spawn(run).unwrap().join().unwrap();
+    unwind_judge::explain();
     let report = unwind_judge::report();
     println!("{report:?}");
     assert!(report.seen >= starts.len());
     assert_eq!(report.wrong, 0);
-    assert_eq!(report.vectors, 0);
+    assert_eq!((report.vectors, report.bare), (0, 0));
 }

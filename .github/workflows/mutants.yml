@@ -34,7 +34,7 @@ jobs:
           PARTS: ${{ inputs.parts }}
           SHARDS: ${{ inputs.shards }}
         run: |
-          case $PARTS in '' | *[!0-9]* | 0) echo "parts is not a count"; exit 1 ;; esac
+          case $PARTS in '' | *[!0-9]* | 0*) echo "parts is not a count"; exit 1 ;; esac
           [ -n "$SHARDS" ] || SHARDS=$(seq 0 $((PARTS - 1)))
           list=
           for shard in $SHARDS; do

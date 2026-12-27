@@ -54,6 +54,8 @@ jobs:
           MINUTES: ${{ inputs.minutes || '105' }}
           TARGETS: ${{ inputs.targets }}
         run: |
+          case $MINUTES in '' | *[!0-9]* | 0* | ????*) echo "minutes is not a number from 1 to 270"; exit 1 ;; esac
+          [ "$MINUTES" -le 270 ] || { echo "minutes is above 270"; exit 1; }
           mkdir -p "$LOGS" fuzz/artifacts
           test -n "$TARGETS" || TARGETS=$(cargo fuzz list)
           read -ra targets <<< "$(echo $TARGETS)"

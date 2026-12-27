@@ -211,10 +211,17 @@ pub(crate) fn strerror(error: &io::Error) -> String {
         ErrorKind::NotADirectory => "Not a directory",
         ErrorKind::ReadOnlyFilesystem => "Read-only file system",
         ErrorKind::StorageFull => "No space left on device",
-        ErrorKind::InvalidFilename if !cfg!(windows) => "File name too long",
-        ErrorKind::InvalidInput | ErrorKind::InvalidFilename => "Invalid argument",
+        ErrorKind::InvalidInput => "Invalid argument",
         ErrorKind::OutOfMemory => "Cannot allocate memory",
         ErrorKind::BrokenPipe => "Broken pipe",
+        // Rust 1.85 reports this kind, and code can name it since Rust 1.87.
+        kind if format!("{kind:?}") == "InvalidFilename" => {
+            if cfg!(windows) {
+                "Invalid argument"
+            } else {
+                "File name too long"
+            }
+        }
         _ => {
             let text = error.to_string();
             let end = text.find(" (os error ").unwrap_or(text.len());
@@ -226,8 +233,19 @@ pub(crate) fn strerror(error: &io::Error) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{Host, StdHost};
+    use super::{Host, StdHost, strerror};
     use std::fs;
+
+    #[test]
+    fn a_long_name_has_its_own_error() {
+        let error = fs::File::open("a".repeat(5000)).unwrap_err();
+        let expected = if cfg!(windows) {
+            "Invalid argument"
+        } else {
+            "File name too long"
+        };
+        assert_eq!(strerror(&error), expected);
+    }
 
     #[test]
     fn a_file_is_opened_once() {

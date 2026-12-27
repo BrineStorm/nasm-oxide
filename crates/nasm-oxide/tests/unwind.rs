@@ -191,6 +191,102 @@ fn jump_into_another_function() {
     check(source, &lines);
 }
 
+/// The addresses of the labels are in a table, and a function of its own stands before them.
+#[test]
+fn table_of_jumps_after_a_helper() {
+    let source = "f:\npush rbx\nlea rax, [.table]\ncall .helper\njmp rax\n.helper:\nret\n\
+        .one:\ncall other\npop rbx\nret\n.table:\ndd .one - .table\n";
+    let lines = [
+        "0..1, first",
+        "1..15, pop rbx, after 0",
+        "15..16, first",
+        "16..22, pop rbx, after 15",
+    ];
+    check(source, &lines);
+}
+
+/// Two functions go through the same code and go on at an address in a register.
+#[test]
+fn shared_body() {
+    let source = "f:\npush rbx\nlea rax, [.after]\njmp g.body\n.after:\ncall other\npop rbx\nret\n\
+        g:\npush rbx\nlea rax, [.after]\n.body:\nxor ebx, ebx\njmp rax\n\
+        .after:\nnop\npop rbx\nret\n";
+    let lines = [
+        "0..1, first",
+        "1..16, pop rbx, after 0",
+        "17..18, after 0",
+        "18..31, pop rbx, after 0",
+    ];
+    check(source, &lines);
+}
+
+/// The shared code has a table where it is the same for both stacks. Every function goes on at
+/// its own label.
+#[test]
+fn shared_code_with_two_stacks() {
+    let body = "f:\npush rbx\nlea r10, [.after]\n.shared:\nxor eax, eax\njmp r10\n\
+        .after:\npop rbx\nret\n\
+        g:\npush rbx\npush rsi\nlea r10, [.after]\njmp f.shared\n\
+        .after:\npop rsi\npop rbx\nret\n";
+    let source = format!("default rel\nglobal f, g\n{body}");
+    let (object, messages) = assemble("-f win64 --unwind", &source);
+    let text = "no unwind information for a part of `f', its stack is not clear [-w+other]\n";
+    assert!(messages.ends_with(text), "{messages}");
+    assert_eq!(messages.lines().count(), 1, "{messages}");
+    let lines = [
+        "0..1, first",
+        "1..8, pop rbx, after 0",
+        "13..14, pop rbx, after 0",
+        "15..16, after 0",
+        "16..17, pop rbx, after 0",
+        "17..27, pop rsi, pop rbx, after 0",
+        "27..28, pop rbx, after 0",
+    ];
+    assert_eq!(tables(&object), lines);
+}
+
+/// The place of the top of the stack differs between the rounds, and `rbp` has the frame.
+#[test]
+fn stack_that_grows_in_a_loop() {
+    let source = "f:\npush rbp\nmov rbp, rsp\n.next:\npush rax\ncall other\ndec ebx\n\
+        jg .next\nleave\nret\n";
+    let lines = [
+        "0..1, first",
+        "1..4, pop rbp, after 0",
+        "4..15, frame rbp-0, pop rbp, after 0",
+    ];
+    check(source, &lines);
+}
+
+/// A `call` of an address in a register starts a function there.
+#[test]
+fn call_of_a_label() {
+    let source = "f:\npush rbx\nlea rax, [.one]\ntest ecx, ecx\njz .go\nlea rax, [.two]\n\
+        .go:\ncall rax\npop rbx\nret\n\
+        .one:\npush rsi\ncall other\npop rsi\nret\n.two:\npush rdi\ncall other\npop rdi\nret\n";
+    let lines = [
+        "0..1, first",
+        "1..22, pop rbx, after 0",
+        "23..24, first",
+        "24..30, pop rsi, after 23",
+        "31..32, first",
+        "32..38, pop rdi, after 31",
+    ];
+    check(source, &lines);
+}
+
+#[test]
+fn global_label_inside() {
+    let source = "f:\npush rbx\nsub rsp, 32\ng:\ncall other\nadd rsp, 32\npop rbx\nret\n";
+    let lines = [
+        "0..1, first",
+        "1..5, pop rbx, after 0",
+        "5..14, add 32, pop rbx, after 0",
+        "14..15, pop rbx, after 0",
+    ];
+    check(source, &lines);
+}
+
 #[test]
 fn no_tables() {
     // A function that leaves the stack alone needs none.
@@ -223,4 +319,168 @@ fn sources_with_nothing_to_add() {
     warning("-f win64 --unwind", &comdat, text);
     let text = "`--unwind' has no effect on formats other than `win64'";
     warning("-f elf64 --unwind", &format!("global f\n{function}"), text);
+}
+
+/// The names in the warnings about functions without tables.
+fn not_clear(source: &str) -> Vec<String> {
+    let (_, messages) = assemble("-f win64 --unwind", source);
+    let names = messages.lines().map(|line| {
+        let name = line.split_once('`').unwrap().1;
+        let (name, rest) = name.split_once('\'').unwrap();
+        assert_eq!(rest, ", its stack is not clear [-w+other]");
+        name.to_string()
+    });
+    names.collect()
+}
+
+/// A function gets the address of the place where it goes on in a register.
+#[test]
+fn label_for_a_helper() {
+    let source = "f:\nlea r10, [.after]\ncall .helper\nret\n\
+        .helper:\npush rdi\ncall .leaf\npop rdi\njmp r10\n\
+        .leaf:\nxor eax, eax\nret\n.after:\npush rsi\ncall other\npop rsi\nret\n";
+    let lines = [
+        "0..13, first",
+        "13..14, first",
+        "14..20, pop rdi, after 13",
+        // The place is after the last function without a name.
+        "23..27, first",
+        "27..33, pop rsi, after 23",
+    ];
+    check(source, &lines);
+}
+
+/// A register keeps an address during the call of a function that does not change it.
+#[test]
+fn address_during_a_call() {
+    let source = "f:\nmov r11, rsp\nsub rsp, 40\nand rsp, -32\ncall .leaf\nmov rsp, r11\nret\n\
+        .leaf:\nxor eax, eax\nret\n";
+    check(
+        source,
+        &[
+            "0..7, first",
+            "7..11, add 40, after 0",
+            "11..19, frame r11-0, after 0",
+        ],
+    );
+    let source = "global f\nf:\nmov r11, rsp\nsub rsp, 40\nand rsp, -32\ncall .leaf\n\
+        mov rsp, r11\nret\n.leaf:\nxor r11d, r11d\nret\n";
+    assert_eq!(not_clear(source), ["f"]);
+}
+
+/// Instructions without an effect may be data in the source.
+#[test]
+fn bytes_without_an_effect() {
+    let source = "f:\ndb 0xF3, 0x0F, 0x1E, 0xFA\npush rbx\ndb 0x66, 0x90\n\
+        db 0x0F, 0x1F, 0x84, 0, 0, 0, 0, 0\ncall other\npop rbx\ndb 0xF3\nret\n\
+        times 5 db 0xCC\ng:\npush rbx\npop rbx\nret\n";
+    let lines = [
+        "0..5, first",
+        "5..21, pop rbx, after 0",
+        "28..29, first",
+        "29..30, pop rbx, after 28",
+    ];
+    check(source, &lines);
+}
+
+#[test]
+fn prefixes_on_a_line() {
+    check(
+        "f:\npush rbx\nfs\nadd [rcx], eax\npop rbx\nret\n",
+        &["0..1, first", "1..5, pop rbx, after 0"],
+    );
+}
+
+/// Nobody knows what other bytes do.
+#[test]
+fn bytes_with_an_effect() {
+    let source = "global f, g, h, table\nextern other\n\
+        f:\npush rbx\ndb 0x48, 0x83, 0xEC, 0x20\ncall other\nadd rsp, 32\npop rbx\nret\n\
+        g:\nsub rsp, 40\ncall other\ndb 0x48, 0x83, 0xC4, 0x28, 0xC3\n\
+        h:\ndb 0x53\ncall other\npop rbx\nret\n\
+        table:\ndd 1, 2, 3\ndq f\n";
+    assert_eq!(not_clear(source), ["f", "g", "h"]);
+}
+
+/// A table between two functions is not a part of the first one.
+#[test]
+fn data_after_a_function() {
+    check(
+        "f:\npush rbx\npop rbx\nret\n.table:\ndd 1, 2\ng:\npush rsi\npop rsi\nret\n",
+        &[
+            "0..1, first",
+            "1..2, pop rbx, after 0",
+            "11..12, first",
+            "12..13, pop rsi, after 11",
+        ],
+    );
+}
+
+/// The other operand of an instruction and the memory that it writes.
+#[test]
+fn second_operands() {
+    let source = "global f, g, h\nextern other\n\
+        f:\npush rbp\nmov rbp, rsp\nsub rsp, rax\nxchg [rdi], rbp\ncall other\n\
+        xchg [rdi], rbp\nleave\nret\n\
+        g:\npush rbp\nmov rbp, rsp\nsub rsp, rax\nlock xadd [rdi], rbp\ncall other\n\
+        mov rbp, [rdi]\nleave\nret\n\
+        h:\npush rbp\npush rbx\nmov rbp, rsp\nsub rsp, 32\ncall other\nadd rsp, 32\n\
+        pop2 rbp, rbx\nret\n";
+    assert_eq!(not_clear(source), ["f", "g", "h"]);
+    // The memory of a saved register gets another value, and there is a second copy.
+    let source = "f:\nsub rsp, 56\nmov [rsp+48], rsi\nmov [rsp+40], rsi\nxor esi, esi\n\
+        push rcx\npop qword [rsp+48]\ncall other\nmov rsi, [rsp+40]\nadd rsp, 56\nret\n";
+    check(
+        source,
+        &[
+            "0..4, first",
+            "4..9, add 56, after 0",
+            "9..17, add 48, pop rsi, after 0",
+            "17..21, add 56, pop rsi, after 0",
+            "21..35, add 40, pop rsi, add 8, after 0",
+        ],
+    );
+}
+
+#[test]
+fn jump_to_another_section() {
+    let source = "global f\nextern other\nsection .text\n\
+        f:\nsub rsp, 40\ncall other\njmp cold\n\
+        section .text$b code\ncold:\ncall other\nadd rsp, 40\nret\n";
+    assert_eq!(not_clear(source), ["cold"]);
+    let source = "global f\nextern other\nsection .text\n\
+        f:\nsub rsp, 40\ncall other\nadd rsp, 40\njmp cold\n\
+        section .text$b code\nnop\ncold:\nsub rsp, 40\ncall other\nadd rsp, 40\nret\n";
+    let (object, messages) = assemble("-f win64 --unwind", source);
+    assert_eq!(messages, "");
+    let lines = [
+        "0..4, first",
+        "4..13, add 40, after 0",
+        "1..5, first",
+        "5..14, add 40, after 1",
+    ];
+    assert_eq!(tables(&object), lines);
+}
+
+/// The code at the start of a section has a caller, even without a global label.
+#[test]
+fn code_before_the_first_function() {
+    check(
+        "start:\npush rbx\ncall other\npop rbx\nret\nf:\nret\n",
+        &["0..1, first", "1..7, pop rbx, after 0"],
+    );
+}
+
+/// A label in the middle of an instruction does not split it.
+#[test]
+fn label_inside_an_instruction() {
+    let source = "f:\npush rbx\nsub rsp, 32\n.inside equ $-1\ncall other\nadd rsp, 32\npop rbx\nret\n\
+        global .inside\n";
+    let lines = [
+        "0..1, first",
+        "1..5, pop rbx, after 0",
+        "5..14, add 32, pop rbx, after 0",
+        "14..15, pop rbx, after 0",
+    ];
+    check(source, &lines);
 }

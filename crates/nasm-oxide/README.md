@@ -81,8 +81,12 @@ The assembler follows the stack pointer and the saved registers through every fu
 needs no macros for it. A function starts at a global label or at the target of a `call`, and it follows
 the calling convention of 64-bit Windows. The code stays the same.
 
-- A function gets a warning and no tables when its stack is not clear. That is the case when jumps
-  from several places reach it with a different stack.
+- A part of a function has no tables when its stack is not clear there, and a warning names the
+  function. That is the case when jumps from several places reach the same code with a different
+  stack, when `rsp` gets an unknown value and no other register has the address of the frame, and after
+  bytes that the source writes as data, apart from the usual padding.
+- A `jmp` to a function in another file looks like the end of the function to Windows. The caller is
+  only visible there if the stack is as it was at the start.
 - A file that has `.pdata` or `.xdata` itself, functions in COMDAT sections and other formats stay as
   they are, also with a warning.
 - In a function that aligns the stack, `xmm6` to `xmm15` can have a wrong value in the
