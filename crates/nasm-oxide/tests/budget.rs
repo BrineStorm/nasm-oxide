@@ -266,7 +266,7 @@ const SOURCES: &[(&str, &str, &str)] = &[
     (
         "-f bin -MD a.d",
         "memory",
-        "%assign i 0\n%rep 1000\n%assign i i+1\n%depend 'LONG%[i]'\n%endrep\n",
+        "%assign i 0\n%rep 1000\n%assign i i+1\n%depend %str(LONG%[i])\n%endrep\n",
     ),
     // Work that grows with the number of names.
     (

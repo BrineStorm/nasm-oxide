@@ -887,18 +887,17 @@ impl Flow<'_> {
         offset: i64,
     ) -> Result<Vec<State>, Halt> {
         let mut count = 16_usize;
-        let mut far = |place: i64| {
-            count = count.saturating_add(1);
-            let step = self.code.steps.partition_point(|step| step.start < place);
-            let step = self.code.steps.get(step);
-            !step.is_some_and(
-                |step| matches!(step.op, Op::Jump { target, .. } if function.contains(&target)),
-            )
-        };
-        // A jump with nothing on the stack may be the end of the function, so another one is better.
+        // A jump to another function with nothing on the stack may be the end of this one, so any
+        // other jump is better.
         let mut nearest = |any: bool| {
             let mut fits = |((place, _), state): &(&(i64, usize), &State)| {
-                (any || state.may_use_stack()) && far(*place)
+                count = count.saturating_add(1);
+                let step = self.code.steps.partition_point(|step| step.start < *place);
+                match self.code.steps.get(step).map(|step| step.op) {
+                    Some(Op::Jump { target, .. }) if function.contains(&target) => false,
+                    Some(Op::Indirect(_)) => true,
+                    _ => any || state.may_use_stack(),
+                }
             };
             let before = self.leaving.range((function.start, 0)..(offset, 0));
             let before = before.rev().find(&mut fits);

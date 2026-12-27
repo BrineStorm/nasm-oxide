@@ -745,6 +745,15 @@ fn table_of_jumps_and_a_last_jump() {
     check(source, &lines);
 }
 
+/// The nearest jump through a register leads to a label, with or without something on the stack.
+#[test]
+fn tables_of_jumps_with_different_stacks() {
+    let source = "global f\nextern other\nf:\ntest ecx, ecx\njz .more\n\
+        movaps [rsp+8], xmm6\njmp rax\n.one:\nxorps xmm6, xmm6\nmovaps xmm6, [rsp+8]\nret\n\
+        .more:\nsub rsp, 40\njmp rax\n.two:\ncall other\nadd rsp, 40\nret\n";
+    assert_eq!(not_clear(source), Vec::<String>::new());
+}
+
 /// The stack of the code before a label is not always the one of the label.
 #[test]
 fn function_without_a_way_to_it() {
