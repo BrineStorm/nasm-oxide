@@ -1,7 +1,7 @@
 [workspace]
 resolver = "3"
 members = ["crates/nasm-oxide", "crates/nasm-oxide-rs"]
-exclude = ["tests/image", "tests/link", "tests/patch"]
+exclude = ["fuzz", "tests/image", "tests/link", "tests/patch"]
 
 [workspace.package]
 version = "0.1.1"

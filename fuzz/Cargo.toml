@@ -1,0 +1,71 @@
+[package]
+name = "nasm-oxide-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "BSD-2-Clause"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+nasm-oxide = { path = "../crates/nasm-oxide" }
+
+# A workspace of its own keeps libFuzzer out of the main one.
+[workspace]
+members = ["."]
+
+[profile.release]
+debug = "line-tables-only"
+debug-assertions = true
+overflow-checks = true
+
+[[bin]]
+name = "arguments"
+path = "fuzz_targets/arguments.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "bin"
+path = "fuzz_targets/bin.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "budget"
+path = "fuzz_targets/budget.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "ndisasm"
+path = "fuzz_targets/ndisasm.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "objects"
+path = "fuzz_targets/objects.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "preproc"
+path = "fuzz_targets/preproc.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "unwind"
+path = "fuzz_targets/unwind.rs"
+test = false
+doc = false
+bench = false

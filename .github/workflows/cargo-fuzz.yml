@@ -1,0 +1,98 @@
+name: Fuzz the library
+
+# Runs the targets in fuzz/ with libFuzzer once a day, while fuzz.yml rests.
+on:
+  schedule:
+    - cron: "5 11 * * *"
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: Minutes of fuzzing for all targets together, at most 270
+        default: "105"
+      targets:
+        description: The targets, or nothing for all of them
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cargo-fuzz-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  LOGS: target/cargo-fuzz
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      # Actions are pinned to a commit, so a changed tag cannot change the job.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # cargo-fuzz needs flags of the nightly compiler.
+      - run: |
+          rustup toolchain install nightly --profile minimal
+          rustup default nightly
+      - run: cargo install cargo-fuzz --version 0.13.2 --locked
+      # The library is safe Rust, so the targets run without a sanitizer.
+      - run: cargo fuzz build --sanitizer none
+      # The inputs of earlier runs. The ones that failed are only in the encrypted results.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: fuzz/corpus
+          key: cargo-fuzz-corpus-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: cargo-fuzz-corpus-
+      - run: python3 -I fuzz/seeds.py fuzz/corpus
+      # The output can show an input that fails, so it goes only into the encrypted results.
+      - name: Fuzz
+        id: fuzz
+        env:
+          MINUTES: ${{ inputs.minutes || '105' }}
+          TARGETS: ${{ inputs.targets }}
+        run: |
+          mkdir -p "$LOGS" fuzz/artifacts
+          test -n "$TARGETS" || TARGETS=$(cargo fuzz list)
+          read -ra targets <<< "$(echo $TARGETS)"
+          seconds=$((MINUTES * 60 / ${#targets[@]}))
+          for target in "${targets[@]}"; do
+            log=$LOGS/$target.txt
+            status=0
+            cargo fuzz run --sanitizer none "$target" -- -fork="$(nproc)" \
+              -max_total_time="$seconds" -max_len=4000 -timeout=30 -rss_limit_mb=2048 \
+              -ignore_timeouts=0 -ignore_ooms=0 > "$log" 2>&1 || status=$?
+            [ "$status" -eq 0 ] || echo "$target ended with status $status" >> "$LOGS/findings.txt"
+            echo "$target: $(grep -ao 'cov: [0-9]*' "$log" | tail -n 1)"
+            # Without the inputs that add nothing the next run starts faster.
+            timeout 5m cargo fuzz cmin --sanitizer none "$target" > "$LOGS/$target-cmin.txt" 2>&1 ||
+              echo "$target: the corpus stays as it is"
+          done
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: always() && steps.fuzz.outcome != 'skipped'
+        with:
+          path: fuzz/corpus
+          key: cargo-fuzz-corpus-${{ github.run_id }}-${{ github.run_attempt }}
+      # As in fuzz.yml. maint/fuzz-open.sh opens the results with the private key.
+      - name: Encrypt the results
+        if: always() && steps.fuzz.outcome != 'skipped'
+        run: |
+          mkdir -p results
+          RUN_KEY=$(openssl rand -hex 32)
+          export RUN_KEY
+          tar czf - "$LOGS" fuzz/artifacts |
+            openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:RUN_KEY -out results/fuzz.tar.gz.enc
+          printf '%s' "$RUN_KEY" |
+            openssl pkeyutl -encrypt -pubin -inkey maint/fuzz-public.pem \
+              -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -out results/key.enc
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && steps.fuzz.outcome != 'skipped'
+        with:
+          name: fuzz-${{ github.run_id }}
+          path: results
+          if-no-files-found: ignore
+      # A finding fails the run, so that GitHub sends a mail about it.
+      - name: No findings
+        run: test ! -s "$LOGS/findings.txt"

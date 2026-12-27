@@ -28,6 +28,7 @@ CI builds rav1e and rav1d with `nasm-oxide-rs` on Linux, Windows and macOS witho
 of the rav1e assembly. The program in `tests/link` links and calls a small library.
 The program in `tests/image` encodes an AVIF picture with the crate `image` and the `nasm` of the port.
 It also does so without `nasm`, with `nasm-oxide-rs` in place of `nasm-rs`.
+The targets in `fuzz` run every day.
 [PERFORMANCE.md](PERFORMANCE.md) compares the time and the memory with those of the original.
 
 ## Supported

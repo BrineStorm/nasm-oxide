@@ -1,6 +1,6 @@
 #!/bin/sh
-# Opens the results of a run of fuzz.yml. Its artifact has key.enc, the key of the run encrypted
-# with maint/fuzz-public.pem, and fuzz.tar.gz.enc, the results encrypted with that key.
+# Opens the results of a run of fuzz.yml or cargo-fuzz.yml. Its artifact has key.enc, the key of the
+# run encrypted with maint/fuzz-public.pem, and fuzz.tar.gz.enc, the results encrypted with that key.
 #
 #   gh run download RUN -D target/fuzz-runs
 #   sh maint/fuzz-open.sh PRIVATE-KEY target/fuzz-runs/fuzz-RUN

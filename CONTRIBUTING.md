@@ -40,3 +40,14 @@ another program, and `MESSAGES_UPDATE=1` writes the expected results with it.
 `python3 -I maint/fuzz.py --port target/release` compares the release build with it on Linux for a
 minute. The cases are damaged sources, random instructions and random bytes for `ndisasm`, and each
 of them runs again by its number.
+
+## Fuzzing the library
+
+The folder `fuzz` has targets for `cargo-fuzz`. They check that the library does not panic, that
+sessions stay within their `Budget` and that a second session gives the same files and messages.
+`fuzz/seeds.py` makes the first inputs from the sources of the tests.
+
+```sh
+python3 -I fuzz/seeds.py fuzz/corpus
+cargo +nightly fuzz run --sanitizer none bin -- -max_len=4000
+```
