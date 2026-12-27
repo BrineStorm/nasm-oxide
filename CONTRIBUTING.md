@@ -51,3 +51,8 @@ sessions stay within their `Budget` and that a second session gives the same fil
 python3 -I fuzz/seeds.py fuzz/corpus
 cargo +nightly fuzz run --sanitizer none bin -- -max_len=4000
 ```
+
+## Tests of the tests
+
+The workflow `Mutants` changes the code in one place at a time and lists the changes that no test
+notices. It starts by hand.

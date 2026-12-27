@@ -1,0 +1,90 @@
+name: Mutants
+
+# Changes the code of the assembler in one place at a time and runs the tests. The artifact of each
+# shard lists the changes that no test noticed. The run is started by hand. A part that ran out of
+# time can run again as two parts of a split into twice as many.
+on:
+  workflow_dispatch:
+    inputs:
+      files:
+        description: The files to change, as globs in crates/nasm-oxide/src with a space between them
+        default: preproc/*.rs eval.rs exprlib.rs floats.rs parser.rs insn.rs assemble.rs encode/*.rs output/*.rs output/*/*.rs unwind.rs unwind/*.rs
+      parts:
+        description: The count of parts that the changes are split into, in order
+        default: "32"
+      shards:
+        description: The parts to run, as numbers from 0 with a space between them, or all of them when empty
+        default: ""
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: never
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      shards: ${{ steps.list.outputs.shards }}
+    steps:
+      - id: list
+        env:
+          PARTS: ${{ inputs.parts }}
+          SHARDS: ${{ inputs.shards }}
+        run: |
+          case $PARTS in '' | *[!0-9]* | 0) echo "parts is not a count"; exit 1 ;; esac
+          [ -n "$SHARDS" ] || SHARDS=$(seq 0 $((PARTS - 1)))
+          list=
+          for shard in $SHARDS; do
+            case $shard in *[!0-9]*) echo "$shard is not a number"; exit 1 ;; esac
+            [ "$shard" -lt "$PARTS" ] || { echo "$shard is not below $PARTS"; exit 1; }
+            list="$list${list:+,}$shard"
+          done
+          echo "shards=[$list]" >> "$GITHUB_OUTPUT"
+
+  mutants:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      # The other slots of the account stay free for other work.
+      max-parallel: 14
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: sh maint/fetch-upstream.sh
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-mutants@27.1.0
+      - name: Change and test
+        env:
+          FILES: ${{ inputs.files }}
+          PARTS: ${{ inputs.parts }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set -f
+          # A change that asks for memory without end fails its test instead of the machine. The
+          # large stacks of the sessions count too, although little of them is used.
+          ulimit -v 40000000
+          files=
+          for file in $FILES; do files="$files --file crates/nasm-oxide/src/$file"; done
+          status=0
+          # The tables in src/generated are never changed.
+          timeout 330m cargo mutants --in-place --no-shuffle $files \
+            --exclude 'crates/nasm-oxide/src/generated/*' --shard "$SHARD/$PARTS" \
+            --test-package nasm-oxide --timeout 300 -- --lib --tests || status=$?
+          # 2 and 3 stand for changes that no test noticed and for timeouts.
+          case $status in 0 | 2 | 3) ;; *) exit "$status" ;; esac
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mutants-${{ matrix.shard }}-${{ github.run_id }}
+          path: |
+            mutants.out/*.txt
+            mutants.out/outcomes.json
+          if-no-files-found: ignore
