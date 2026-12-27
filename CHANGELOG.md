@@ -5,6 +5,7 @@
 - The crates build with Rust 1.85 and newer
 - `nasm -v` and `ndisasm -v` name the port and its version at the end of the line
 - The archives of releases have signed provenance
+- GitHub and other tools recognize the license as BSD-2-Clause
 - With `-g`, a `%line` that names a directory ends with an error in the formats `win32` and `win64`
 - With `-M`, a file that includes itself no longer ends with an error
 - Fixed messages about quoted strings in the attributes of symbols
