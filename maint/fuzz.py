@@ -74,6 +74,30 @@ LARGE = re.compile(r'(?i)times|res[bwdqtoyz]|align|%rep|dup|incbin|org|absolute'
 # crates/nasm-oxide/tests/cases/ppmacho.asm covers this pragma.
 COVERED = re.compile(r'(?i)no_dead_strip')
 LARGE_NUMBER = re.compile(r'(?i)\d{7}|<<\s*[2-6]\d|0x[0-9a-f]{6}|times.*times')
+# Macros that leave nothing, or little, of what they stand for.
+MACROS = '''%define e
+%define f(x) x
+%define g(x)
+%define h(=x, &y, !z, w+) x y z w
+%define s 'ab'
+%idefine i(x,) e x e
+%xdefine v e 1 e
+%macro m 0-*
+db %0, %{1:-1}
+%endmacro'''.split('\n')
+FUNCTIONS = ('abs chr count depend eval hs2b map null pathsearch realpath selbits str strcat strlen '
+             'tok hex sel cond num substr ord b2hs limit find findi is isn isctx isdef isdefalias '
+             'isdifi isdirective isempty isenv isfile isid isidn isidni ismacro isnum isstr istoken '
+             'isusable isusing').split()
+DIRECTIVES = ('aliases arg assign clear defalias define defstr deftok depend error iassign idefine '
+              'ideftok include ipathsearch istrcat istrlen isubstr ixdefine line local note null '
+              'pathsearch pop push repl require rotate stacksize strcat strlen substr undef '
+              'undefalias unmacro use warning xdefine').split()
+CONDITIONS = ('if ifn ifctx ifdef ifdefalias ifdifi ifdirective ifempty ifenv iffile ifid ifidn '
+              'ifidni ifmacro ifnum ifstr iftoken ifusable ifusing').split()
+ARGUMENTS = ('', 'e', 'e', "'ab'", 's', '1', '-2', 'x', 'f(e)', 'g(1)', '%[e]', '%[s]', '{e}',
+             "f( e 'ab')", 'h(e,e 1,,e)', 'i( e,)', 'i(1,)', '%str(e)', '%str(x e)', "'b.asm'")
+RARE_ARGUMENTS = ('v', '{}', '%?', '%??', '%$c', '%+', '..@x', '(e)', '"', '%0', '%1', '=')
 LEAD = (0x62, 0xc4, 0xc5, 0xd5, 0x8f, 0x0f, 0x66, 0xf3, 0xf2, 0x48, 0x67, 0x83)
 
 
@@ -166,6 +190,39 @@ def similar(rng, corpus, line):
     return ''.join(tokens)
 
 
+def arguments(rng, depth=0):
+    """A list of arguments with macros that are empty."""
+    parts = []
+    for _ in range(rng.choice((1, 1, 2, 2, 2, 3))):
+        if depth < 2 and rng.random() < .12:
+            parts.append(f'%{rng.choice(FUNCTIONS)}({arguments(rng, depth + 1)})')
+        else:
+            parts.append(rng.choice(RARE_ARGUMENTS if rng.random() < .06 else ARGUMENTS))
+        parts.append(rng.choice(('', ' ', ' ', ',', ',', ' , ', ' e ', ', e ')))
+    return ''.join(parts[:-1] if rng.random() < .7 else parts)
+
+
+def preprocessor_line(rng):
+    """A function, a directive or a macro of the preprocessor with such arguments."""
+    choice, args = rng.random(), arguments(rng)
+    if choice < .45:
+        call = f'%{rng.choice(FUNCTIONS)}{rng.choice(("", "", "", " "))}({args})'
+        return rng.choice(('db {}', 'db {}', 'db e {} e', '%xdefine r {} e', '%define r {}',
+                           '%assign r {}', 'm {}', 'db f({})', '%if {}')).format(call)
+    if choice < .75:
+        return f'%{rng.choice(DIRECTIVES)} {rng.choice(("", "", "r ", "x ", "e "))}{args}'
+    if choice < .85:
+        return f'%{rng.choice(CONDITIONS)} {args}'
+    return rng.choice(('m {}', 'db {}', 'db r', 'db f({})', 'db h({})', 'e db {}', '%e', '%{{e}}',
+                       '%endif', '%else', '%elif {}', 'x{}: db 1')).format(args)
+
+
+def preprocessor_source(rng):
+    text = [*MACROS, *(preprocessor_line(rng) for _ in range(rng.choice((1, 1, 2, 3))))]
+    text += ['%endif'] * sum(line.startswith('%if') for line in text)
+    return [*text, ';;;+ b.asm', 'db 3 e']
+
+
 def options_of(rng, options):
     """The options of a case, sometimes with others."""
     if '-f ' not in options:
@@ -195,6 +252,9 @@ def assembler_case(rng, corpus):
         text = [f'[bits {rng.choice((16, 32, 64, 64))}]']
         for _ in range(rng.choice((1, 1, 2, 3))):
             text.append(similar(rng, corpus, rng.choice(corpus.instructions)))
+        options = options_of(rng, '-f bin')
+    elif choice < .57:
+        text = preprocessor_source(rng)
         options = options_of(rng, '-f bin')
     else:
         options, source = rng.choice(rng.choice(corpus.groups))
