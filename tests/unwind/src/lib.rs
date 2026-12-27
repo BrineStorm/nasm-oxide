@@ -16,7 +16,7 @@ const CONTINUE_EXECUTION: i32 = -1;
 const CONTINUE_SEARCH: i32 = 0;
 const PAGE_EXECUTE_READWRITE: u32 = 0x40;
 /// How many calls of every function to watch.
-const CALLS: u32 = 4;
+pub static CALLS: AtomicU32 = AtomicU32::new(4);
 /// Longer calls go on without a check.
 const MOST_STEPS: u64 = 200_000;
 
@@ -100,6 +100,10 @@ struct Watched {
 }
 
 static FUNCTIONS: OnceLock<Vec<Watched>> = OnceLock::new();
+/// The place in the stack and the return address of every call that is under way.
+static RETURNS: Mutex<Vec<(u64, u64)>> = Mutex::new(Vec::new());
+/// The address of the last instruction and the top of the stack before it.
+static LAST: [AtomicU64; 2] = [const { AtomicU64::new(0) }; 2];
 /// The threads that go over the first instruction of a function without a check. The breakpoint
 /// comes back after it.
 static PASSING: Mutex<Vec<(u32, usize)>> = Mutex::new(Vec::new());
@@ -196,7 +200,10 @@ pub unsafe fn start(more: &[*const c_void]) {
             let address = address.cast::<u8>();
             let mut base = 0;
             let entry = unsafe { RtlLookupFunctionEntry(address as u64, &mut base, null_mut()) };
-            assert!(!entry.is_null(), "a function without a table");
+            // It counts as one that never ran.
+            if entry.is_null() {
+                continue;
+            }
             functions.push(Watched {
                 address: address as u64,
                 byte: unsafe { address.read() },
@@ -306,6 +313,8 @@ unsafe extern "system" fn handler(pointers: *mut Pointers) -> i32 {
             INNER.lock().unwrap().push(index);
             STEPS.store(0, SeqCst);
             CURRENT.store(index, SeqCst);
+            RETURNS.lock().unwrap().clear();
+            returns(context, Some(back));
             unsafe {
                 let mut caller = *context;
                 caller.rip = back;
@@ -316,6 +325,7 @@ unsafe extern "system" fn handler(pointers: *mut Pointers) -> i32 {
             CONTINUE_EXECUTION
         }
         SINGLE_STEP if THREAD.load(SeqCst) == thread => {
+            returns(context, None);
             let caller = unsafe { (&raw const CALLER).read() };
             let back = context.general[RSP] >= caller.general[RSP];
             if back || STEPS.fetch_add(1, SeqCst) > MOST_STEPS {
@@ -324,7 +334,7 @@ unsafe extern "system" fn handler(pointers: *mut Pointers) -> i32 {
                 }
                 for index in INNER.lock().unwrap().drain(..) {
                     let function = &FUNCTIONS.get().unwrap()[index];
-                    if back && function.calls.load(SeqCst) < CALLS {
+                    if back && function.calls.load(SeqCst) < CALLS.load(SeqCst) {
                         unsafe { patch(function.address, 0xCC) };
                     }
                 }
@@ -385,9 +395,24 @@ unsafe fn function(pc: u64) -> Option<u32> {
     }
 }
 
-/// Whether the instruction is a `jmp` to code outside of the function.
-unsafe fn leaves(pc: u64) -> bool {
+/// Whether the instruction is a `jmp` to code outside of the function. Windows also sees the end
+/// of a function with an `add` to `rsp`, a `lea` for it or a `pop` before the `jmp`.
+unsafe fn leaves(start: u64) -> bool {
     unsafe {
+        let mut pc = start;
+        loop {
+            let code = pc as *const u8;
+            let size = match code.cast::<[u8; 4]>().read() {
+                [0x58..=0x5F, ..] => 1,
+                [0x40..=0x4F, 0x58..=0x5F, ..] => 2,
+                [0x48, 0x83, 0xC4, _] => 4,
+                [0x48, 0x8D, 0x64, 0x24] => 5,
+                [0x48, 0x81, 0xC4, _] => 7,
+                [0x48, 0x8D, 0xA4, 0x24] => 8,
+                _ => break,
+            };
+            pc += size;
+        }
         let code = pc as *const u8;
         let after = match code.read() {
             0xE9 => {
@@ -396,8 +421,36 @@ unsafe fn leaves(pc: u64) -> bool {
             0xEB => pc.wrapping_add_signed(2 + i64::from(code.add(1).cast::<i8>().read())),
             _ => return false,
         };
-        function(after) != function(pc)
+        function(after) != function(start)
     }
+}
+
+/// Follows the calls. Each one leaves its return address at a place in the stack.
+fn returns(context: &Context, first: Option<u64>) {
+    let mut returns = RETURNS.lock().unwrap();
+    let top = context.general[RSP];
+    let (rip, old) = (LAST[0].load(SeqCst), LAST[1].load(SeqCst));
+    LAST[0].store(context.rip, SeqCst);
+    LAST[1].store(top, SeqCst);
+    returns.retain(|(place, _)| *place >= top);
+    if let Some(back) = first {
+        returns.push((top, back));
+    } else if old.wrapping_sub(8) == top {
+        // SAFETY: it is the top of the stack.
+        let back = unsafe { (top as *const u64).read() };
+        // The size of a `call`.
+        if (2..=8).contains(&back.wrapping_sub(rip)) {
+            returns.retain(|(place, _)| *place != top);
+            returns.push((top, back));
+        }
+    }
+}
+
+/// Whether the register for the frame points to the stack. Windows would read from anywhere.
+unsafe fn has_frame(now: &Context, caller: &Context, info: *const u8) -> bool {
+    let register = usize::from(unsafe { info.add(3).read() } & 15);
+    let near = now.general[RSP].saturating_sub(4096)..=caller.general[RSP] + 4096;
+    register == 0 || near.contains(&now.general[register])
 }
 
 /// Unwinds a copy of the registers up to the caller.
@@ -405,6 +458,7 @@ unsafe fn check(context: &Context) {
     let caller = unsafe { (&raw const CALLER).read() };
     let mut now = *context;
     let mut bare = None;
+    let mut left = false;
     CHECKS.fetch_add(1, SeqCst);
     PLACE.store(context.rip, SeqCst);
     for _ in 0..64 {
@@ -422,6 +476,15 @@ unsafe fn check(context: &Context) {
                 now.rip = (now.general[RSP] as *const u64).read();
                 now.general[RSP] += 8;
             } else {
+                left |= leaves(now.rip);
+                if !has_frame(
+                    &now,
+                    &caller,
+                    (base + u64::from((*entry).info)) as *const u8,
+                ) {
+                    now.rip = 0;
+                    break;
+                }
                 let rip = now.rip;
                 let pointers = null_mut();
                 RtlVirtualUnwind(
@@ -430,6 +493,11 @@ unsafe fn check(context: &Context) {
             }
         }
         if now.general[RSP] >= caller.general[RSP] {
+            break;
+        }
+        // Anything else is the result of a wrong table or of a missing one.
+        let found = (now.general[RSP].wrapping_sub(8), now.rip);
+        if !RETURNS.lock().unwrap().contains(&found) {
             break;
         }
     }
@@ -443,7 +511,7 @@ unsafe fn check(context: &Context) {
     } else {
         return;
     };
-    let kind = if kind != Problem::Vector && unsafe { leaves(context.rip) } {
+    let kind = if kind != Problem::Vector && left {
         Problem::Leaves
     } else {
         kind
@@ -477,6 +545,19 @@ fn problem(place: u64, kind: Problem, details: impl Fn() -> String) {
     let mut problems = PROBLEMS.lock().unwrap();
     let new = || (0, place, details());
     problems.entry((kind, start)).or_insert_with(new).0 += 1;
+}
+
+/// The kind of every problem, the start of the function and the place in it.
+pub fn problems() -> Vec<(String, u64, String)> {
+    let problems = PROBLEMS.lock().unwrap();
+    let list = problems
+        .iter()
+        .map(|((kind, start), (count, place, details))| {
+            let distance = place.wrapping_sub(*start) as i64;
+            let text = format!("{count} times, first at {distance:#x}, {details}");
+            (format!("{kind:?}"), *start, text)
+        });
+    list.collect()
 }
 
 /// Prints every function with a problem.

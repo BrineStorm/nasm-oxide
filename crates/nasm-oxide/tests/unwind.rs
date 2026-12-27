@@ -503,6 +503,78 @@ fn function_after_a_call_without_a_return() {
     }
 }
 
+/// A jump leads to the label after an `int3`, and the stack before the `int3` is another one.
+#[test]
+fn label_after_an_int3() {
+    let source = "f:\npush rbx\nsub rsp, 32\ntest ecx, ecx\njz .bad\njs .next\n\
+        .back:\nadd rsp, 32\npop rbx\nret\n\
+        .bad:\npush rax\nint3\n.next:\njmp .back\n";
+    let lines = [
+        "0..1, first",
+        "1..5, pop rbx, after 0",
+        "5..15, add 32, pop rbx, after 0",
+        "15..16, pop rbx, after 0",
+        "17..18, add 32, pop rbx, after 0",
+        "18..19, add 40, pop rbx, after 0",
+        "19..21, add 32, pop rbx, after 0",
+    ];
+    check(source, &lines);
+}
+
+/// Nothing else leads to the label, so the program goes on after the `int3`.
+#[test]
+fn label_only_after_an_int3() {
+    let source = "f:\npush rbx\nsub rsp, 32\nint3\n.next:\nadd rsp, 32\npop rbx\nret\n";
+    let lines = [
+        "0..1, first",
+        "1..5, pop rbx, after 0",
+        "5..10, add 32, pop rbx, after 0",
+        "10..11, pop rbx, after 0",
+    ];
+    check(source, &lines);
+}
+
+/// The function starts with a `nop`, and the one before it ends with a call that never returns.
+#[test]
+fn nop_at_the_start() {
+    let source = "f:\nsub rsp, 40\ncall other\nint3\nalign 16\n\
+        g:\nnop\nsub rsp, 56\ncall other\nadd rsp, 56\nret\n";
+    let lines = [
+        "0..4, first",
+        "4..16, add 40, after 0",
+        "16..21, first",
+        "21..30, add 56, after 16",
+    ];
+    check(source, &lines);
+}
+
+/// A loop goes through a label after a call that never returns, with less on the stack.
+#[test]
+fn label_after_a_call_in_a_loop() {
+    let source = "f:\npush rbp\nlea rbp, [rsp+128]\nadd rsp, -80\nmov [rbp-144], r12\n\
+        sub rsp, 40\nlea rax, [.table]\nmovsxd rcx, dword [rax+rcx*4]\nadd rax, rcx\n\
+        test ecx, ecx\njc .l1\njs .l3\n\
+        .l2:\nadd rsp, 40\njmp rax\n.table:\ndd .l12 - .table\n\
+        .l12:\ntest ecx, ecx\npush r15\njz .l15\npop r14\njnz .l12\n\
+        mov r12, [rbp-144]\nadd rsp, 80\npop rbp\nret\n\
+        .l15:\ncall other\n.l3:\ncall other\n.l1:\njmp .l2\n";
+    let lines = [
+        "0..1, first",
+        "1..13, pop rbp, after 0",
+        "13..20, add 80, pop rbp, after 0",
+        "20..24, add 64, pop r12, add 8, pop rbp, after 0",
+        "24..48, add 104, pop r12, add 8, pop rbp, after 0",
+        "48..50, add 64, pop r12, add 8, pop rbp, after 0",
+        "54..58, add 64, pop r12, add 8, pop rbp, after 0",
+        "58..62, pop r15, add 64, pop r12, add 8, pop rbp, after 0",
+        "62..75, add 64, pop r12, add 8, pop rbp, after 0",
+        "75..76, pop rbp, after 0",
+        "77..82, pop r15, add 64, pop r12, add 8, pop rbp, after 0",
+        "82..89, add 104, pop r12, add 8, pop rbp, after 0",
+    ];
+    check(source, &lines);
+}
+
 /// An aligned label in the middle of a function.
 #[test]
 fn aligned_global_label_inside() {

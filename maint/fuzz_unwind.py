@@ -1,0 +1,713 @@
+#!/usr/bin/env python3
+"""Checks the tables from `--unwind` with random functions, on Windows.
+
+Every function follows the calling convention by construction. The program in tests/unwind runs it
+instruction by instruction, and Windows unwinds the stack at each one. The registers have to be
+those of the caller every time.
+"""
+
+import argparse
+import os
+import random
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+KEPT = ["rbx", "rbp", "rsi", "rdi", "r12", "r13", "r14", "r15"]
+VOLATILE = ["rax", "rcx", "rdx", "r8", "r9", "r10", "r11"]
+NAMES = {
+    "rax": ("eax", "ax", "al"),
+    "rbx": ("ebx", "bx", "bl"),
+    "rcx": ("ecx", "cx", "cl"),
+    "rdx": ("edx", "dx", "dl"),
+    "rsi": ("esi", "si", "sil"),
+    "rdi": ("edi", "di", "dil"),
+    "rbp": ("ebp", "bp", "bpl"),
+}
+
+HEAD = """default rel
+bits 64
+
+section .bss
+align 16
+callback: resq 1
+scratch: resb 64
+counters: resd 64
+
+section .data
+align 8
+coin: dq 0x{coin:016X}
+
+section .text
+align 16
+global set_callback
+set_callback:
+    mov [callback], rdx
+    ret
+
+align 16
+global tail
+tail:
+    mov eax, 1
+    ret
+"""
+
+
+def part(register, size):
+    """The name of the lower part of a register."""
+    if size == 8:
+        return register
+    index = {4: 0, 2: 1, 1: 2}[size]
+    if register in NAMES:
+        return NAMES[register][index]
+    return register + "dwb"[index]
+
+
+class Function:
+    """One function. `depth` is the distance of `rsp` from the return address."""
+
+    def __init__(self, rng, name, labels, inner=False):
+        self.rng = rng
+        self.name = name
+        self.inner = inner
+        self.labels = labels
+        self.out = []
+        self.late = []
+        self.depth = 0
+        self.extra = 0
+        self.free = []
+        self.clobbers = []
+        self.vectors = []
+        self.switched = inner
+        # Whether vectors may be wrong in the callers, as the documentation says.
+        self.inexact = False
+        self.budget = rng.choice([3, 6, 12, 25]) if not inner else 3
+        self.make()
+
+    # Text.
+
+    def chance(self, percent):
+        return self.rng.random() * 100 < percent
+
+    def add(self, line):
+        self.out.append("    " + line)
+
+    def label(self):
+        self.labels[0] += 1
+        return f".l{self.labels[0]}"
+
+    def place(self, label):
+        self.out.append(label + ":")
+
+    # The start and the end.
+
+    def make(self):
+        rng = self.rng
+        count = rng.choice([0, 1, 1, 2, 3, 4, 6, 8])
+        saved = rng.sample(KEPT, count)
+        self.frame = None
+        self.align = 0
+        self.old_top = None
+        self.dynamic = False
+        methods = {}
+        for register in saved:
+            methods[register] = rng.choice(["push", "push", "push", "slot", "home"])
+        if self.chance(25):
+            self.align = rng.choice([16, 32, 64, 128])
+        # A table can not reach both parts of the stack, so most aligned functions have one.
+        homes = [8, 16, 24, 32] if not self.align or self.chance(15) else []
+        rng.shuffle(homes)
+        self.homes = []
+        for register in saved:
+            if methods[register] == "home":
+                if homes:
+                    self.homes.append((register, homes.pop()))
+                else:
+                    methods[register] = "push"
+        pushed = [register for register in saved if methods[register] == "push"]
+        slots = [register for register in saved if methods[register] == "slot"]
+        if pushed and self.chance(45):
+            self.frame = "rbp" if "rbp" in pushed else rng.choice(pushed)
+        if self.frame and not self.align and self.chance(35):
+            self.dynamic = True
+
+        if self.chance(20):
+            self.early_return()
+        homes = list(self.homes)
+        items = [("push", register) for register in pushed]
+        for _ in range(rng.choice([0, 0, 0, 1, 2])):
+            items.insert(rng.randrange(len(items) + 1), ("fill", rng.choice([8, 8, 16, 40])))
+        self.items = items
+        frame_after = None
+        if self.frame:
+            first = items.index(("push", self.frame))
+            frame_after = rng.choice([first, first, rng.randrange(first, len(items))])
+        for index, (kind, value) in enumerate(items):
+            while homes and self.chance(50):
+                self.save_home(homes.pop())
+            if kind == "push":
+                self.add(f"push {value}")
+                self.depth += 8
+                if value != self.frame:
+                    self.clobbers.append(value)
+            else:
+                self.lower(value)
+            if index == frame_after:
+                self.set_frame()
+            self.maybe_filler(20)
+        while homes:
+            self.save_home(homes.pop())
+
+        # The local part of the stack, a mix of saved registers and other values.
+        chunks = [("slot", register, 8) for register in slots]
+        for number in rng.sample(range(6, 16), rng.choice([0, 0, 0, 1, 2, 4])):
+            chunks.append(("vector", number, 16))
+        for _ in range(rng.choice([0, 1, 2, 4])):
+            chunks.append(("free", None, 8 * rng.randrange(1, 6)))
+        if self.align and not (self.frame and self.chance(60)):
+            # Without a table for the parts where only rax has the address.
+            tops = VOLATILE if self.chance(10) else VOLATILE[1:]
+            self.old_top = rng.choice(tops + self.clobbers)
+            chunks.append(("top", None, 8))
+        rng.shuffle(chunks)
+        size = 32
+        layout = []
+        for kind, value, length in chunks:
+            if kind == "vector" and self.chance(85):
+                size = (size + 15) // 16 * 16
+            layout.append((kind, value, size))
+            if kind == "free":
+                self.free.append((size, length))
+            size += length
+        size += rng.choice([0, 0, 0, 8, 64, 240, 4096])
+        size = (size + 7) // 8 * 8
+        if self.align:
+            size = (size + self.align - 1) // self.align * self.align
+        elif (self.depth + size) % 16 != 8:
+            size += 8
+        self.local = size
+        self.layout = layout
+        if not (chunks or self.align or self.dynamic) and self.chance(40):
+            self.local = 0
+        self.before = self.depth
+        if self.old_top:
+            self.add(f"mov {self.old_top}, rsp")
+        if self.align:
+            self.add(f"and rsp, -{self.align}")
+        if self.local:
+            if self.align:
+                self.add(self.lowering(self.local))
+            else:
+                self.lower(self.local)
+        self.depth = None if self.align else self.depth
+        order = list(layout)
+        rng.shuffle(order)
+        for kind, value, offset in order:
+            if kind == "slot":
+                self.add(f"mov {self.at(offset)}, {value}")
+                self.clobbers.append(value)
+            elif kind == "vector":
+                same = offset % 16 == 0 and (self.align or (self.before + size) % 16 == 8)
+                move = rng.choice(["movaps", "movdqa"]) if same and self.chance(70) else "movups"
+                self.add(f"{move} {self.at(offset)}, xmm{value}")
+                self.vectors.append(value)
+            elif kind == "top":
+                self.add(f"mov {self.at(offset)}, {self.old_top}")
+            self.maybe_filler(20)
+        if self.dynamic:
+            self.add(f"mov eax, {16 * rng.randrange(1, 9)}")
+            self.add("sub rsp, rax")
+        self.inexact |= bool(self.align or self.frame)
+        self.body(0)
+        self.leave()
+        # Parts behind the end can add more of them.
+        while self.late:
+            block = self.late.pop(rng.randrange(len(self.late)))
+            block()
+
+    def early_return(self):
+        label = self.label()
+        self.toss()
+        self.add(f"{self.rng.choice(['jc', 'jnc'])} {label}")
+        if self.chance(50):
+            self.add("ret")
+            self.place(label)
+        else:
+            self.late.append(lambda: (self.place(label), self.add("ret")))
+
+    def save_home(self, home):
+        register, offset = home
+        self.add(f"mov [rsp+{self.depth + offset}], {register}")
+        self.clobbers.append(register)
+
+    def set_frame(self):
+        offset = self.rng.choice([0, 0, 0, -32, 16, 128])
+        if offset == 0 and self.chance(80):
+            self.add(f"mov {self.frame}, rsp")
+        else:
+            self.add(f"lea {self.frame}, [rsp{offset:+}]")
+        # The distance of the frame from the return address.
+        self.framed = self.depth - offset
+
+    def lowering(self, size):
+        return self.rng.choice(
+            [f"sub rsp, {size}", f"sub rsp, {size}", f"add rsp, -{size}", f"lea rsp, [rsp-{size}]"]
+        )
+
+    def raising(self, size):
+        return self.rng.choice(
+            [f"add rsp, {size}", f"add rsp, {size}", f"sub rsp, -{size}", f"lea rsp, [rsp+{size}]"]
+        )
+
+    def lower(self, size):
+        if size <= 16 and self.chance(50):
+            for _ in range(size // 8):
+                self.add("push " + self.rng.choice(["rax", "rcx", "7", "0x12345", "r11"]))
+        else:
+            self.add(self.lowering(size))
+        self.depth += size
+
+    def at(self, offset):
+        """A place in the local part of the stack."""
+        if self.frame and not self.align and (self.dynamic or self.chance(40)):
+            bottom = self.before + self.local
+            return f"[{self.frame}{self.framed - bottom + offset:+}]"
+        return f"[rsp+{offset + self.extra}]"
+
+    def leave(self, tail=None):
+        """Restores all registers and returns. The state for the code after it stays the same."""
+        rng = self.rng
+        assert self.extra == 0
+        depth = self.depth
+        order = [item for item in self.layout if item[0] in ("slot", "vector")]
+        rng.shuffle(order)
+        for kind, value, offset in order:
+            if kind == "slot":
+                self.add(f"mov {value}, {self.at(offset)}")
+            else:
+                self.add(f"movups xmm{value}, {self.at(offset)}")
+        items = list(reversed(self.items))
+        depth = self.before
+        top = [offset for kind, _, offset in self.layout if kind == "top"]
+        if self.align or self.dynamic or (self.frame and self.chance(40)):
+            if top:
+                if self.chance(50):
+                    self.add(f"mov rsp, {self.at(top[0])}")
+                else:
+                    self.add(f"mov rax, {self.at(top[0])}")
+                    self.add("mov rsp, rax")
+            else:
+                own = 0
+                for kind, value in self.items:
+                    own += 8 if kind == "push" else value
+                    if (kind, value) == ("push", self.frame):
+                        break
+                if self.framed == own and not self.homes and self.chance(60):
+                    # Registers after the frame are out of reach of the pops, so load them.
+                    rest = items[: items.index(("push", self.frame))]
+                    place = self.before
+                    for kind, value in rest:
+                        if kind == "push":
+                            self.add(f"mov {value}, [{self.frame}{self.framed - place:+}]")
+                            place -= 8
+                        else:
+                            place -= value
+                    if self.frame == "rbp" and self.chance(60):
+                        self.add("leave")
+                        depth = own - 8
+                        items = items[len(rest) + 1 :]
+                    else:
+                        self.add(f"mov rsp, {self.frame}")
+                        depth = own
+                        items = items[len(rest) :]
+                else:
+                    distance = self.framed - depth
+                    if distance == 0 and self.chance(60):
+                        self.add(f"mov rsp, {self.frame}")
+                    else:
+                        self.add(f"lea rsp, [{self.frame}{distance:+}]")
+        elif self.local:
+            self.add(self.raising(self.local))
+        homes = list(self.homes)
+        while homes and self.chance(60):
+            register, offset = homes.pop()
+            self.add(f"mov {register}, [rsp+{depth + offset}]")
+        for kind, value in items:
+            if kind == "push":
+                self.add(f"pop {value}")
+                depth -= 8
+            else:
+                if value <= 16 and self.chance(50):
+                    for _ in range(value // 8):
+                        self.add("pop " + rng.choice(VOLATILE))
+                else:
+                    self.add(self.raising(value))
+                depth -= value
+            while homes and self.chance(40):
+                register, offset = homes.pop()
+                self.add(f"mov {register}, [rsp+{depth + offset}]")
+        assert depth == 0
+        for register, offset in homes:
+            self.add(f"mov {register}, [rsp+{offset}]")
+        if tail or self.chance(15) and not self.inner:
+            self.add("jmp tail")
+        else:
+            self.add("ret")
+
+    # The code between them.
+
+    def toss(self):
+        """CF is random after it."""
+        self.add("rol qword [coin], 1")
+
+    def maybe_filler(self, percent):
+        if self.chance(percent):
+            self.filler()
+
+    def filler(self):
+        # The register with the old top of the stack is still needed in the prologue.
+        free = [r for r in VOLATILE if r != self.old_top]
+        one, two = self.rng.sample(free, 2)
+        choices = [
+            f"mov {one}, 0x5A5A5A5A",
+            f"lea {one}, [{two}+8]",
+            f"mov {one}, rsp",
+            f"lea {one}, [rsp+24]",
+            f"imul {one}, {two}, 3",
+            f"xchg {one}, {two}",
+            f"mov [scratch], {two}",
+            f"movzx {part(one, 4)}, byte [scratch+3]",
+            "nop",
+            "xorps xmm1, xmm1",
+            f"test {one}, {two}",
+        ]
+        self.add(self.rng.choice(choices))
+
+    def clobber(self):
+        if self.vectors and self.chance(30):
+            number = self.rng.choice(self.vectors)
+            line = self.rng.choice(
+                ["xorps xmm{0}, xmm{0}", "pcmpeqd xmm{0}, xmm{0}", "movups xmm{0}, [scratch]"]
+            )
+            self.add(line.format(number))
+            return
+        if not self.clobbers:
+            self.filler()
+            return
+        register = self.rng.choice(self.clobbers)
+        other = self.rng.choice(self.clobbers)
+        low = part(register, self.rng.choice([1, 2, 4]))
+        choices = [
+            f"mov {register}, 0x5A5A5A5A",
+            f"mov {low}, 0x5A",
+            f"xor {part(register, 4)}, {part(register, 4)}",
+            f"inc {register}",
+            f"lea {register}, [rsp+8]",
+            f"mov {register}, rsp",
+            f"xchg {register}, {other}",
+            f"xadd {register}, {other}",
+            f"mov {register}, [scratch+8]",
+            f"add {register}, 77",
+            f"cmovc {register}, {other}",
+            f"bswap {register}",
+        ]
+        if self.frame:
+            choices.append(f"mov {register}, {self.frame}")
+        self.add(self.rng.choice(choices))
+
+    def write(self):
+        """Writes to a free place, which may be next to a saved register."""
+        if not self.free:
+            self.filler()
+            return
+        start, length = self.rng.choice(self.free)
+        lines = [
+            (1, "mov byte {0}, 0x5A"),
+            (1, "setc {0}"),
+            (2, "mov word {0}, 0x5A5A"),
+            (2, "fnstcw {0}"),
+            (4, "mov dword {0}, 0x5A5A5A5A"),
+            (4, "mov {0}, eax"),
+            (4, "stmxcsr {0}"),
+            (4, "movss {0}, xmm1"),
+            (8, "mov qword {0}, 0x5A5A5A5A"),
+            (8, "mov {0}, rcx"),
+            (8, "movlps {0}, xmm1"),
+            (8, "movq {0}, xmm1"),
+            (8, "add qword {0}, 1"),
+            (8, "xchg {0}, r8"),
+            (16, "movups {0}, xmm1"),
+        ]
+        size, line = self.rng.choice([line for line in lines if line[0] <= length])
+        # The first and the last place are the interesting ones.
+        last = length - size
+        offset = start + self.rng.choice([0, last, self.rng.randrange(last + 1)])
+        self.add(line.format(self.at(offset)))
+
+    def call(self):
+        """Needs 32 free bytes at the top of the stack, whose address is a multiple of 16."""
+        padding = 0
+        if self.extra or self.dynamic or not self.local:
+            odd = self.extra % 16
+            if not self.local and not self.align:
+                odd = (self.depth + self.extra + 8) % 16
+            padding = 32 + odd
+            self.add(self.lowering(padding))
+        if self.inner or self.chance(65):
+            self.add(self.rng.choice(["call [callback]", "mov rax, [callback]\n    call rax"]))
+        else:
+            label = self.label()
+            self.add(f"call {label}")
+            seed = self.rng.random()
+
+            def helper():
+                inner = Function(random.Random(seed), label, self.labels, True)
+                self.place(label)
+                self.out.extend(inner.out)
+                self.inexact |= inner.inexact
+
+            self.late.append(helper)
+        if padding:
+            self.add(self.raising(padding))
+
+    def body(self, level):
+        for _ in range(self.rng.randrange(1, 6)):
+            if self.budget <= 0:
+                break
+            self.budget -= 1
+            self.statement(level)
+
+    def statement(self, level):
+        kinds = ["filler", "clobber", "clobber", "write", "write", "call", "temporary", "vector", "dead"]
+        if level < 3:
+            kinds += ["branch", "branch", "loop", "far"]
+            if not self.switched:
+                kinds += ["switch"]
+        getattr(self, "do_" + self.rng.choice(kinds))(level)
+
+    def do_filler(self, _level):
+        self.filler()
+
+    def do_clobber(self, _level):
+        self.clobber()
+
+    def do_vector(self, _level):
+        self.clobber()
+
+    def do_write(self, _level):
+        self.write()
+
+    def do_call(self, _level):
+        self.call()
+
+    def do_temporary(self, level):
+        """Something is on the stack for a while."""
+        if self.chance(50):
+            size = 8 * self.rng.randrange(1, 9)
+            self.add(self.lowering(size))
+        else:
+            count = self.rng.randrange(1, 4)
+            size = 8 * count
+            for _ in range(count):
+                self.add("push " + self.rng.choice(VOLATILE + KEPT + ["5", "qword [scratch]", "fs"]))
+        self.extra += size
+        self.body(level + 1)
+        self.extra -= size
+        if size <= 24 and self.chance(50):
+            for _ in range(size // 8):
+                targets = VOLATILE + self.clobbers + ["qword [scratch]"]
+                self.add("pop " + self.rng.choice(targets))
+        else:
+            self.add(self.raising(size))
+
+    def do_branch(self, level):
+        other, end = self.label(), self.label()
+        self.toss()
+        self.add(f"{self.rng.choice(['jc', 'jnc'])} {other}")
+        self.body(level + 1)
+        self.finish(end)
+        self.place(other)
+        if self.chance(60):
+            self.body(level + 1)
+        self.place(end)
+
+    def finish(self, end):
+        """Goes to a label, or ends the function if nothing else is on the stack."""
+        if self.extra == 0 and self.chance(35):
+            self.leave()
+        else:
+            self.add(f"jmp {end}")
+
+    def do_far(self, level):
+        """A part of the function that stands behind its end."""
+        other, end = self.label(), self.label()
+        self.toss()
+        self.add(f"{self.rng.choice(['jc', 'jnc'])} {other}")
+        self.body(level + 1)
+        self.place(end)
+        extra = self.extra
+
+        def block():
+            now, self.extra = self.extra, extra
+            self.place(other)
+            self.body(level + 1)
+            self.finish(end)
+            self.extra = now
+
+        self.late.append(block)
+
+    def do_dead(self, _level):
+        """The end of a path that never runs."""
+        label = self.label()
+        self.add("test rsp, rsp")
+        self.add(f"jz {label}")
+        end = self.rng.choice(["int 0x29", "int3", "ud2", "call [callback]", "call [callback]\n    int3"])
+        self.late.append(lambda: (self.place(label), self.add(end)))
+
+    def do_loop(self, level):
+        again = self.label()
+        self.labels[1] += 1
+        counter = f"dword [counters+{self.labels[1] % 64 * 4}]"
+        if self.labels[1] >= 64:
+            return
+        self.add(f"mov {counter}, {self.rng.randrange(1, 4)}")
+        self.place(again)
+        self.body(level + 1)
+        self.add(f"dec {counter}")
+        self.add(f"jnz {again}")
+
+    def do_switch(self, level):
+        self.switched = True
+        table, end = self.label(), self.label()
+        cases = [self.label() for _ in range(self.rng.choice([2, 4]))]
+        self.add(f"lea rax, [{table}]")
+        self.add("rol qword [coin], 3")
+        self.add("mov ecx, [coin]")
+        self.add(f"and ecx, {len(cases) - 1}")
+        self.add("movsxd rcx, dword [rax+rcx*4]")
+        self.add("add rax, rcx")
+        self.add("jmp rax")
+        lines = [f"    dd {case} - {table}" for case in cases]
+        self.place(table)
+        self.out.extend(lines)
+        order = list(cases)
+        self.rng.shuffle(order)
+        for case in order:
+            self.place(case)
+            self.body(level + 1)
+            self.finish(end)
+        self.place(end)
+
+
+def make(seed, index):
+    rng = random.Random(f"{seed}/{index}")
+    function = Function(rng, f"f{index}", [0, 0])
+    text = "\n".join(["", "align 16", f"global f{index}", f"f{index}:"] + function.out)
+    return text + "\n", function.inexact
+
+
+def source(seed, indexes):
+    coin = random.Random(seed).getrandbits(64) | 1
+    text = [HEAD.format(coin=coin)]
+    text += [make(seed, index)[0] for index in indexes]
+    text += ["\nsection .rdata rdata align=16\nglobal functions\nfunctions:\n    dq set_callback\n"]
+    text += [f"    dq f{index}\n" for index in indexes]
+    text += ["    dq 0\n"]
+    return "".join(text)
+
+
+def run(seed, indexes, rounds, folder):
+    """Returns the exit code, the problems of every function and the output."""
+    path = folder / "functions.asm"
+    path.write_text(source(seed, indexes), encoding="ascii", newline="\n")
+    env = dict(os.environ, UNWIND_SOURCE=str(path), UNWIND_ROUNDS=str(rounds))
+    command = ["cargo", "run", "-q", "--manifest-path", str(ROOT / "tests/unwind/Cargo.toml")]
+    done = subprocess.run(command, env=env, capture_output=True, text=True, errors="replace")
+    output = done.stdout + done.stderr
+    problems = {}
+    for kind, number, text in re.findall(r"^problem (\w+) (\d+) (.*)$", output, re.M):
+        # The first function in the list is the one that keeps the callback.
+        index = indexes[int(number) - 1] if int(number) else -1
+        problems.setdefault(index, []).append((kind, text))
+    return done.returncode, problems, output
+
+
+def warnings(nasm, folder):
+    """The functions with a warning about parts without tables."""
+    command = [nasm, "-f", "win64", "--unwind", "functions.asm", "-o", "functions.obj"]
+    done = subprocess.run(command, cwd=folder, capture_output=True, text=True, check=True)
+    return {int(index) for index in re.findall(r"a part of `f(\d+)", done.stderr)}
+
+
+def crashing(seed, indexes, rounds, folder):
+    """Finds one function that ends the program."""
+    while len(indexes) > 1:
+        half = len(indexes) // 2
+        for some in (indexes[:half], indexes[half:]):
+            if "Report" not in run(seed, some, rounds, folder)[2]:
+                indexes = some
+                break
+        else:
+            return None
+    return indexes[0]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--seed", type=int, default=random.SystemRandom().randrange(1 << 32))
+    parser.add_argument("--functions", type=int, default=400, help="in one program")
+    parser.add_argument("--rounds", type=int, default=6, help="calls of every function")
+    parser.add_argument("--minutes", type=float, default=1)
+    parser.add_argument("--nasm", type=Path, help="checks the warnings of this program too")
+    parser.add_argument("--only", type=int, help="the number of one function")
+    parser.add_argument("--out", type=Path, default=ROOT / "target/fuzz-unwind")
+    options = parser.parse_args()
+    if options.nasm:
+        options.nasm = options.nasm.resolve()
+    options.out.mkdir(parents=True, exist_ok=True)
+    end = time.monotonic() + options.minutes * 60
+    seed, findings, programs, checks, bare = options.seed, 0, 0, 0, 0
+    while programs == 0 or time.monotonic() < end and findings < 20:
+        indexes = [options.only] if options.only is not None else list(range(options.functions))
+        _, problems, output = run(seed, indexes, options.rounds, options.out)
+        warned = warnings(options.nasm, options.out) if options.nasm else None
+        programs += 1
+        report = re.search(r"^Report .*checks: (\d+)", output, re.M)
+        if report:
+            checks += int(report[1])
+        elif "error" in output and "exception" not in output:
+            print(output[-3000:])
+            sys.exit(2)
+        else:
+            index = crashing(seed, indexes, options.rounds, options.out)
+            problems = {index: [("Crash", output[-300:])]}
+        for index, found in sorted(problems.items(), key=lambda item: str(item[0])):
+            source_text, inexact = make(seed, index) if index not in (None, -1) else ("", False)
+            kinds = {kind for kind, _ in found}
+            if "NoTable" in kinds:
+                # A jump to code without tables looks like the end of the function.
+                bare += 1
+                kinds -= {"NoTable", "Leaves"}
+                if warned is not None and index not in warned:
+                    kinds.add("NoTable")
+            if inexact:
+                kinds -= {"Vector"}
+                # A `ret` needs no table, and the caller of a local function has the wrong register.
+                if not any(kind == "NoTable" and "register" in text for kind, text in found):
+                    kinds -= {"NoTable"}
+            if not kinds:
+                continue
+            findings += 1
+            (options.out / f"finding-{seed}-{index}.asm").write_text(source_text, encoding="ascii")
+            print(f"seed {seed}, function {index}: {[item for item in found if item[0] in kinds]}")
+        seed += 1
+    print(f"{programs} programs, {checks} checks, {bare} functions without some tables")
+    print(f"{findings} findings, the first seed was {options.seed}")
+    sys.exit(1 if findings else 0)
+
+
+if __name__ == "__main__":
+    main()

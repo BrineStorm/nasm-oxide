@@ -95,7 +95,8 @@ before it goes on to with something on the stack belongs to the same function. T
 - Code after a `call` or an `int3`, with or without padding between them, counts as a new function if it
   has a global label or if something calls it.
 - A `jmp` to a function in another file or to code without tables looks like the end of the function to
-  Windows. The caller is only visible there if the stack is as it was at the start.
+  Windows. The caller is only visible there if the stack is as it was at the start. The same is true at
+  a `pop` or an `add` to `rsp` right before such a `jmp`.
 - A file that has `.pdata` or `.xdata` itself, functions in COMDAT sections and other formats stay as
   they are, also with a warning.
 - In a function that aligns the stack or needs another register for the address of the frame, `xmm6` to

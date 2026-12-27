@@ -31,7 +31,8 @@ The program in `tests/image` encodes an AVIF picture with the crate `image` and 
 It also does so without `nasm`, with `nasm-oxide-rs` in place of `nasm-rs`.
 The targets in `fuzz` run every day.
 The program in `tests/unwind` runs functions instruction by instruction, and Windows unwinds the stack at
-each one with the tables from `--unwind`. CI does the same with the functions of rav1e.
+each one with the tables from `--unwind`. CI does the same with the functions of rav1e and with random
+functions from `maint/fuzz_unwind.py`, which also run for an hour every six hours.
 [PERFORMANCE.md](PERFORMANCE.md) compares the time and the memory with those of the original.
 
 ## Supported

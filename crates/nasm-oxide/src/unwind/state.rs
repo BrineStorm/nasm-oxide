@@ -6,6 +6,8 @@ use std::rc::Rc;
 
 /// The general registers that a function has to keep.
 pub(super) const KEPT: u16 = 0b1111_0000_1110_1000;
+/// `xmm6` to `xmm15`, the same for vectors.
+const KEPT_VECTORS: u16 = 0xFFC0;
 /// The registers for the address of the frame, the best ones first. The number 0 means that there
 /// is none, so `rax` can not be one.
 const FRAMES: [u8; 14] = [RBP, 3, 6, 7, 12, 13, 14, 15, 1, 2, 8, 9, 10, 11];
@@ -162,7 +164,7 @@ struct Slot {
     value: Saved,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct State {
     registers: [Value; 16],
     /// The registers of vectors that still have the values of the caller.
@@ -176,6 +178,9 @@ pub(super) struct State {
     passed: u16,
     /// The point where this state started as a guess. Nothing if there is another way to get here.
     pub(super) guess: Option<usize>,
+    /// The first label where this state went on after an `int3` or a call at the end of a point.
+    /// Nothing if there is another way to get here.
+    pub(super) stop: Option<usize>,
 }
 
 /// The table for a range without a prologue.
@@ -260,6 +265,7 @@ impl State {
             doubt: 0,
             passed: 0,
             guess: None,
+            stop: None,
         }
     }
 
@@ -272,6 +278,7 @@ impl State {
             doubt: 0,
             passed: 0,
             guess: None,
+            stop: None,
         }
     }
 
@@ -288,6 +295,32 @@ impl State {
         let values = (0..).zip(&self.registers).filter(lost);
         let doubt = self.doubt | self.passed;
         values.fold(doubt, |all, (number, _)| all | bit(number)) & KEPT
+    }
+
+    /// The registers of the caller that are neither in place nor on the stack. Those of vectors
+    /// are in the upper half.
+    fn missing(&self) -> u32 {
+        let mut missing = u32::from(self.lost()) | u32::from(!self.vectors & KEPT_VECTORS) << 16;
+        for slot in &self.slots {
+            missing &= match slot.value {
+                Saved::General(register) => !u32::from(bit(register)),
+                Saved::Vector(register) => !(u32::from(bit(register)) << 16),
+                Saved::Address(_) => u32::MAX,
+            };
+        }
+        missing
+    }
+
+    /// Whether no code can go on from both states, because together they lose the caller or a
+    /// register that each of them still has.
+    pub(super) fn excludes(&self, other: &State) -> bool {
+        if self == other {
+            return false;
+        }
+        let mut both = self.clone();
+        both.merge(other, &mut Groups::default());
+        both.missing() & !(self.missing() | other.missing()) != 0
+            || both.describe().is_none() && self.describe().is_some() && other.describe().is_some()
     }
 
     /// Whether the top of the stack is at the same place in both states.
@@ -396,6 +429,9 @@ impl State {
         }
         if other.guess.is_none() {
             changed |= self.guess.take().is_some();
+        }
+        if other.stop.is_none() {
+            changed |= self.stop.take().is_some();
         }
         let count = self.slots.len();
         self.slots.retain(|slot| other.slots.contains(slot));

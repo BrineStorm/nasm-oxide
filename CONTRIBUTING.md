@@ -41,6 +41,10 @@ another program, and `MESSAGES_UPDATE=1` writes the expected results with it.
 minute. The cases are damaged sources, random instructions and random bytes for `ndisasm`, and each
 of them runs again by its number.
 
+`python -I maint/fuzz_unwind.py --nasm target/release/nasm.exe` checks the tables from `--unwind` on
+Windows for a minute. It makes random functions, and Windows unwinds the stack at every instruction.
+`--seed` and `--only` run one function again.
+
 ## Fuzzing the library
 
 The folder `fuzz` has targets for `cargo-fuzz`. They check that the library does not panic, that

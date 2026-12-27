@@ -1,7 +1,7 @@
 name: Fuzz
 
 # Compares the port with NASM 3.02 on damaged sources, random instructions and random bytes for
-# three hours every six hours.
+# three hours every six hours. Another job checks the tables from `--unwind` on Windows.
 on:
   schedule:
     - cron: "47 1,7,13,19 * * *"
@@ -82,3 +82,17 @@ jobs:
       # A finding fails the run, so that GitHub sends a mail about it.
       - name: No findings
         run: test ! -s target/fuzz/findings.txt
+
+  # The first seed is random, and the log names the seed of every finding.
+  unwind:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+      - run: cargo build --release --locked -p nasm-oxide
+      - run: python -I maint/fuzz_unwind.py --nasm target/release/nasm.exe --minutes 60
