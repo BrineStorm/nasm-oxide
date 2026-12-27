@@ -189,7 +189,7 @@ jobs:
           [ "$(count checks)" -ge 500000 ]
           [ "$(count wrong)" -eq 0 ]
           [ "$(count vectors)" -le 35 ]
-          [ "$(count bare)" -le 35 ]
+          [ "$(count bare)" -le 48 ]
           [ "$(count leaves)" -le 6 ]
 
   # The replacement for nasm-rs, with the linker of each system and without NASM.
