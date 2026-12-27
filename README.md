@@ -75,7 +75,7 @@ Without the new options the output matches NASM 3.02. [STATUS.md](STATUS.md) lis
 
 ## Speed
 
-The optimized port assembles the files of rav1e in 0.86 of the time of NASM 3.02 for Windows.
+The optimized port assembles the files of rav1e in 0.87 of the time of NASM 3.02 for Windows.
 [PERFORMANCE.md](PERFORMANCE.md) has the numbers.
 
 ## Other projects

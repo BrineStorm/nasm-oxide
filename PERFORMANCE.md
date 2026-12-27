@@ -1,6 +1,6 @@
 # Performance
 
-The port assembles the 39 files of rav1e in 0.86 of the time of NASM 3.02. It is faster on every
+The port assembles the 39 files of rav1e in 0.87 of the time of NASM 3.02. It is faster on every
 file, and the objects are the same.
 
 ## Method
@@ -26,24 +26,24 @@ The format is `elf64`. These are the five slowest files, five from the middle an
 
 | File | Original, ms | Port, ms | Port / original | Original, MiB | Port, MiB |
 |---|---|---|---|---|---|
-| itx16_avx2 | 9525 | 8351 | 0.88 | 18 | 25 |
-| itx_avx2 | 6585 | 5712 | 0.87 | 16 | 24 |
-| itx_avx512 | 6496 | 5643 | 0.87 | 18 | 25 |
-| itx_sse | 6316 | 5443 | 0.86 | 15 | 24 |
-| mc16_sse | 6151 | 5269 | 0.86 | 18 | 23 |
-| cdef_avx2 | 1910 | 1651 | 0.86 | 15 | 14 |
-| mc16_avx512 | 1825 | 1578 | 0.86 | 14 | 15 |
-| looprestoration16_sse | 1770 | 1497 | 0.85 | 12 | 14 |
-| looprestoration16_avx512 | 1137 | 964 | 0.85 | 13 | 10 |
-| looprestoration16_avx2 | 1083 | 914 | 0.84 | 13 | 10 |
-| me | 92 | 70 | 0.76 | 12 | 10 |
-| tables | 72 | 51 | 0.71 | 11 | 10 |
-| **All 39 files** | **91733** | **78880** | **0.86** | | |
+| itx16_avx2 | 9496 | 8465 | 0.89 | 17 | 25 |
+| itx_avx2 | 6537 | 5754 | 0.88 | 16 | 24 |
+| itx_avx512 | 6511 | 5775 | 0.89 | 18 | 25 |
+| itx_sse | 6319 | 5506 | 0.87 | 15 | 23 |
+| mc16_sse | 6159 | 5302 | 0.86 | 18 | 23 |
+| cdef_avx2 | 1886 | 1653 | 0.88 | 15 | 15 |
+| mc16_avx512 | 1850 | 1585 | 0.86 | 14 | 15 |
+| looprestoration16_sse | 1746 | 1508 | 0.86 | 12 | 14 |
+| looprestoration16_avx512 | 1130 | 955 | 0.84 | 13 | 10 |
+| looprestoration16_avx2 | 1078 | 920 | 0.85 | 13 | 10 |
+| me | 90 | 73 | 0.81 | 11 | 10 |
+| tables | 71 | 54 | 0.76 | 11 | 10 |
+| **All 39 files** | **91252** | **79480** | **0.87** | | |
 
-On an efficiency core three of the files, `cdef_avx2`, `sad_sse2` and `satd`, took 0.76 of the time
-of the original.
+With version 0.1.0 on an efficiency core, three of the files, `cdef_avx2`, `sad_sse2` and `satd`,
+took 0.76 of the time of the original.
 
-The port needs less memory for small files and up to 9 MiB more for the largest ones.
+The port needs less memory for small files and up to 8 MiB more for the largest ones.
 
 ## In build scripts
 

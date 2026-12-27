@@ -33,7 +33,7 @@ The port writes the same files as NASM 3.02. This page lists what it has beyond 
 
 ## Speed
 
-- The 39 files of rav1e take 0.86 of the time of NASM 3.02 for Windows.
+- The 39 files of rav1e take 0.87 of the time of NASM 3.02 for Windows.
 
 ## Reports about NASM 3.02
 
