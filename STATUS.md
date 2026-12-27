@@ -56,6 +56,7 @@ functions from `maint/fuzz_unwind.py`, which also run for an hour every six hour
 - Replacement for `nasm-rs` with its own writer of static libraries
 - Unwind tables for `win64` with the own option `--unwind`
 - Own options `-X json` and `--max-errors`, a limit on the time and a way to stop a session from another thread
+- `Assembler`, a call of the library from a source in memory to the bytes and the messages
 - WebAssembly. The `travis` tests and the test `messages` pass with the program under Node
 
 ## Differences

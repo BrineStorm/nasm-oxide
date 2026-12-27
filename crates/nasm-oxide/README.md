@@ -10,6 +10,28 @@ For build scripts there is the crate `nasm-oxide-rs`, which has the same API as 
 
 ## Example
 
+`Assembler` turns a source in memory into the bytes of the output file.
+
+```rust
+use nasm_oxide::{Assembler, Severity};
+
+let assembler = Assembler::new("bin")
+    .arg("-dANSWER=42")
+    .file("exit.inc", "%macro exit 1\nmov edi, %1\nmov eax, 60\nsyscall\n%endmacro\n");
+let source = "bits 64\n%include 'exit.inc'\nexit ANSWER\n";
+let program = assembler.assemble(source).unwrap();
+assert_eq!(program.bytes, [0xbf, 42, 0, 0, 0, 0xb8, 60, 0, 0, 0, 0x0f, 0x05]);
+
+let error = assembler.assemble("bits 64\nmov eax,\n").unwrap_err();
+assert_eq!(error.messages[0].line, Some(2));
+assert_eq!(error.messages[0].severity, Severity::Error);
+```
+
+The source sees only the files from `file`, and no variables of the environment and no date. A
+message has its text, its line and its severity, and it prints like in the program `nasm`.
+
+## Files of your own
+
 `run` takes the arguments of the program `nasm`. A `Host` provides the files, and here they stay in
 memory. `StdHost` uses the real files.
 
@@ -62,9 +84,9 @@ assert_eq!(host.files[&b"a.bin"[..]][..], [0xb8, 1, 0, 0, 0, 0xc3]);
 
 ## Untrusted sources
 
-`run` ends with an error after 1 GiB of memory or 10 billion steps. `run_with` takes other limits,
-including one on the time, and `Host::cancelled` can stop a session from another thread. The `Host` decides
-which files a source can include.
+`Assembler` and `run` end with an error after 1 GiB of memory or 10 billion steps. `Assembler::budget`
+and `run_with` take other limits, including one on the time, and `Host::cancelled` can stop a session
+from another thread. The `Host` decides which files a source can include.
 
 ## Options that NASM does not have
 
@@ -113,8 +135,8 @@ before it goes on to with something on the stack belongs to the same function. T
 
 ## WebAssembly
 
-The programs run under WASI. On `wasm32-unknown-unknown` the library needs a `Host` of your own, as
-in the example. WebAssembly has no threads, so deeply nested sources need a larger stack. The linker
+The programs run under WASI. On `wasm32-unknown-unknown` use `Assembler` or a `Host`
+of your own. WebAssembly has no threads, so deeply nested sources need a larger stack. The linker
 option `-zstack-size` sets the stack inside the memory of the module. The engine has a stack of its
 own with its own option, such as `--stack-size` in Node. When either stack is too small, the engine
 traps.

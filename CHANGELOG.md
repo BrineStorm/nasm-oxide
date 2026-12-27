@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- `Assembler` in the library turns a source in memory into bytes, with the messages as a list
+- `TIMES` with a huge count finishes sooner
+
 ## 0.1.1
 
 - `--unwind` writes the unwind tables of Windows for functions in `win64` objects, so debuggers and profilers see their callers

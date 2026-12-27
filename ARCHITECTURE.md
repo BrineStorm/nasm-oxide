@@ -166,7 +166,8 @@ If that fails, the library does the work.
 | disasm/ndisasm.c, disasm.c, prefix.c, sync.c | disasm/mod.rs, decode.rs, prefix.rs, sync.rs |
 
 The standard library replaces the rest of nasmlib, such as hash tables, growing arrays and files.
-budget.rs, host.rs, bytes.rs, sign.rs and unwind.rs with unwind/ exist only in the port.
+assembler.rs, budget.rs, host.rs, bytes.rs, sign.rs and unwind.rs with unwind/ exist only in the port.
+assembler.rs is a layer above `run_with`, and the rest of the crate does not use it.
 
 ## Checks
 

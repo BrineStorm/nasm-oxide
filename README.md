@@ -62,7 +62,7 @@ Every output format of NASM is supported, with its debug information.
   callers.
 - Limits on the memory, the steps and the time of a session, for untrusted sources.
 - Messages as JSON and a limit on the number of errors.
-- Files in memory, and builds for WebAssembly.
+- A call from a source in memory to the bytes and the messages, and builds for WebAssembly.
 
 [IMPROVEMENTS.md](IMPROVEMENTS.md) has the full list.
 Without the new options the output matches NASM 3.02. [STATUS.md](STATUS.md) lists the known differences.

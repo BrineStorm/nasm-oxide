@@ -8,6 +8,7 @@ The port writes the same files as NASM 3.02. This page lists what it has beyond 
 
 - The assembler is a library as well as a program. One process can assemble many sources, also in
   several threads at once.
+- One call turns a source in memory into the bytes and a list of messages.
 - A session can have limits on its memory, its steps and its time, and another thread can stop it.
 - A `Host` of your own supplies the files, the environment and the clock. A source then reads only
   what the host gives it, and everything can stay in memory.

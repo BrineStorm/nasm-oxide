@@ -12,6 +12,7 @@
 )]
 
 mod assemble;
+mod assembler;
 mod budget;
 mod bytes;
 mod cmdline;
@@ -47,6 +48,7 @@ mod token;
 mod unwind;
 mod x86;
 
+pub use assembler::{AssembleError, Assembled, Assembler, Message, Severity};
 pub use budget::Budget;
 // Only for the program `ndisasm`. It may change at any time.
 #[doc(hidden)]

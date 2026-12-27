@@ -1,0 +1,128 @@
+//! The call from a source in memory to the bytes.
+
+use nasm_oxide::{Assembler, Budget, Severity};
+
+#[test]
+fn bytes() {
+    let bin = Assembler::new("bin");
+    let program = bin.assemble("bits 64\nmov eax, 1\nret\n").unwrap();
+    assert_eq!(program.bytes, [0xb8, 1, 0, 0, 0, 0xc3]);
+    assert!(program.messages.is_empty());
+    assert!(program.files.is_empty());
+    assert!(program.printed.is_empty());
+    // The same settings work again.
+    assert_eq!(bin.assemble(b"db 1").unwrap().bytes, [1]);
+    assert_eq!(bin.assemble("").unwrap().bytes, []);
+    let object = Assembler::new("elf64").assemble("ret").unwrap();
+    assert!(object.bytes.starts_with(b"\x7fELF"));
+}
+
+#[test]
+fn options_and_files() {
+    let program = Assembler::new("bin")
+        .arg("-dONE=1")
+        .arg("-d")
+        .arg("TWO=2")
+        .arg("-Iinc/")
+        .arg("-llist")
+        .file("inc/a.inc", "db ONE\n")
+        .file("b.bin", [7, 8, 9])
+        .assemble("%include 'a.inc'\ndb TWO\nincbin 'b.bin', 1\n")
+        .unwrap();
+    assert_eq!(program.bytes, [1, 2, 8, 9]);
+    let names: Vec<_> = program.files.keys().collect();
+    assert_eq!(names, [b"list"]);
+    let list = String::from_utf8_lossy(&program.files[&b"list"[..]]);
+    assert!(list.contains("db TWO"), "{list}");
+}
+
+#[test]
+fn rules_for_make() {
+    let program = Assembler::new("bin")
+        .arg("-M")
+        .file("a.inc", "")
+        .assemble("%include 'a.inc'\n")
+        .unwrap();
+    assert_eq!(program.printed, b"output : source.asm a.inc\n\n");
+    assert!(program.bytes.is_empty());
+}
+
+/// A message looks like in the program `nasm`.
+#[test]
+fn messages() {
+    let source = "%warning \"a\\b\"\nmov eax,\n%error 'tab\there'\ndb 300\n";
+    let error = Assembler::new("bin").assemble(source).unwrap_err();
+    assert_eq!(
+        error.to_string(),
+        "source.asm:1: warning: a\\b [-w+user]\n\
+         source.asm:2: error: invalid combination of opcode and operands\n\
+         source.asm:3: error: tab\there\n\
+         source.asm:4: warning: byte exceeds bounds [-w+number-overflow]"
+    );
+    let message = &error.messages[0];
+    assert_eq!(message.file.as_deref(), Some("source.asm"));
+    assert_eq!(message.line, Some(1));
+    assert_eq!(message.severity, Severity::Warning);
+    assert_eq!(message.text, "a\\b");
+    assert_eq!(message.warning.as_deref(), Some("user"));
+    assert_eq!(error.messages[2].warning, None);
+
+    let program = Assembler::new("bin").assemble("db 300\n").unwrap();
+    assert_eq!(program.bytes, [44]);
+    assert_eq!(
+        program.messages[0].to_string(),
+        "source.asm:1: warning: byte exceeds bounds [-w+number-overflow]"
+    );
+    let error = Assembler::new("bin").arg("-Werror").assemble("db 300\n");
+    assert_eq!(
+        error.unwrap_err().to_string(),
+        "source.asm:1: error: byte exceeds bounds [-w+error=number-overflow]"
+    );
+}
+
+#[test]
+fn missing_files() {
+    let source = "%include 'a.inc'\n";
+    let error = Assembler::new("bin").assemble(source).unwrap_err();
+    let message = error.messages.last().unwrap();
+    assert_eq!(message.severity, Severity::Error);
+    assert_eq!(message.line, Some(1));
+    assert!(message.text.contains("a.inc"), "{error}");
+}
+
+#[test]
+fn wrong_options() {
+    for args in [&["-fnope"][..], &["-o", "b"], &["-d"], &["b.asm"]] {
+        let bin = Assembler::new("bin");
+        let bin = args.iter().fold(bin, |bin, arg| bin.arg(*arg));
+        let error = bin.assemble("ret").unwrap_err();
+        let severity = error.messages.last().unwrap().severity;
+        assert!(severity >= Severity::Error, "{args:?}: {error}");
+    }
+    let error = Assembler::new("nope").assemble("ret").unwrap_err();
+    assert_eq!(error.messages[0].file, None);
+    assert_eq!(error.messages[0].line, None);
+}
+
+/// Messages in another form still end up in the error.
+#[test]
+fn another_form_of_messages() {
+    let error = Assembler::new("bin").arg("-Xgnu").assemble("mov eax,\n");
+    let error = error.unwrap_err();
+    assert_eq!(error.messages.len(), 1);
+    assert_eq!(
+        error.messages[0].text,
+        "source.asm:1: error: invalid combination of opcode and operands"
+    );
+}
+
+#[test]
+fn limits() {
+    let mut budget = Budget::default();
+    budget.steps = 1_000_000;
+    let bin = Assembler::new("bin").budget(budget);
+    assert!(bin.assemble("ret").is_ok());
+    let error = bin.assemble("%rep 900000\nnop\n%endrep\n").unwrap_err();
+    let severity = error.messages.last().unwrap().severity;
+    assert_eq!(severity, Severity::Fatal, "{error}");
+}
