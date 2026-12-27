@@ -83,6 +83,8 @@ struct Segment {
     /// Whole blocks. A relocation takes room without data, so the blocks may end earlier than
     /// the segment.
     data: Vec<u8>,
+    /// Whether some data went before the last block, so the file cannot have it.
+    has_lost_data: bool,
     fixups: Vec<Fixup>,
     publics: Vec<Public>,
     locals: Vec<Public>,
@@ -129,6 +131,13 @@ impl Segment {
     /// Adds data. Only the first byte of a block creates the block.
     fn write(&mut self, cx: &mut Core, mut bytes: &[u8]) -> Result<(), Halt> {
         while !bytes.is_empty() {
+            let before = self.room_before(bytes.len());
+            if before != 0 {
+                self.has_lost_data |= upto(bytes, before).iter().any(|&byte| byte != 0);
+                self.position = self.position.wrapping_add(before as i32);
+                bytes = from(bytes, before);
+                continue;
+            }
             let (place, room) = self.next_place(cx)?;
             let count = room.min(bytes.len());
             if let Some(target) = self.data.get_mut(place..place.wrapping_add(count)) {
@@ -142,6 +151,12 @@ impl Segment {
 
     fn write_zeros(&mut self, cx: &mut Core, mut size: u64) -> Result<(), Halt> {
         while size != 0 {
+            let before = self.room_before(usize::try_from(size).unwrap_or(usize::MAX));
+            if before != 0 {
+                self.position = self.position.wrapping_add(before as i32);
+                size = size.wrapping_sub(before as u64);
+                continue;
+            }
             let (place, room) = self.next_place(cx)?;
             let count = usize::try_from(size).map_or(room, |size| size.min(room));
             if let Some(target) = self.data.get_mut(place..place.wrapping_add(count)) {
@@ -153,6 +168,15 @@ impl Segment {
         Ok(())
     }
 
+    /// How many of the next bytes go before the last block. A relocation can move the position
+    /// there. A new block starts at position zero, and the file never needs the bytes before it.
+    fn room_before(&self, len: usize) -> usize {
+        if self.data.is_empty() || self.position >= 0 {
+            return 0;
+        }
+        len.min(self.position.unsigned_abs() as usize)
+    }
+
     /// Where the next byte goes, and how many bytes fit there.
     fn next_place(&mut self, cx: &mut Core) -> Result<(usize, usize), Halt> {
         let Ok(position) = usize::try_from(self.position) else {
@@ -161,6 +185,7 @@ impl Segment {
         let offset = position % BLOCK;
         if offset == 0 {
             cx.grow(&mut self.data, BLOCK as u64)?;
+            self.has_lost_data = false;
         }
         let Some(block) = self.data.len().checked_sub(BLOCK) else {
             return Err(cx.panic(NO_BLOCK));
@@ -293,6 +318,7 @@ impl Ieee {
             combine,
             last_seen: None,
             data: Vec::new(),
+            has_lost_data: false,
             fixups: Vec::new(),
             publics: Vec::new(),
             locals: Vec::new(),

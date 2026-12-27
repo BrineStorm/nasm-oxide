@@ -13,6 +13,8 @@ use crate::exprlib::SEG_ABS;
 use crate::session::Core;
 
 const LINE_BYTES: usize = 32;
+/// How many zeros there are before a block.
+const ZEROS_BEFORE: usize = 2;
 /// The longest part of the text.
 const PRINT_BUFFER: usize = 256;
 const TOO_LONG: &str =
@@ -104,20 +106,25 @@ impl Writer<'_> {
         block: usize,
         [start, end]: [i32; 2],
     ) -> Result<(), Halt> {
-        let len = usize::try_from(end.wrapping_sub(start));
-        let (Ok(start), Ok(len)) = (usize::try_from(start), len) else {
+        let Ok(len) = usize::try_from(end.wrapping_sub(start)) else {
             return Err(cx.panic(NO_BLOCK));
         };
         if len == 0 {
             return Ok(());
         }
+        let before = start.min(0).unsigned_abs() as usize;
+        if before > ZEROS_BEFORE {
+            return Err(cx.panic(NO_BLOCK));
+        }
+        let start = start.max(0).unsigned_abs() as usize;
         let bytes = from(&segment.data, block.wrapping_mul(BLOCK));
         if bytes.is_empty() {
             return Err(cx.panic(NO_BLOCK));
         }
         // Zeros follow the block.
         let bytes = bytes.iter().take(BLOCK).copied();
-        let mut bytes = bytes.chain(std::iter::repeat(0)).skip(start % BLOCK);
+        let bytes = bytes.chain(std::iter::repeat(0)).skip(start % BLOCK);
+        let mut bytes = std::iter::repeat_n(0, before).chain(bytes);
         let mut rest = len;
         while rest != 0 {
             let count = rest.min(LINE_BYTES);
@@ -277,6 +284,9 @@ impl Ieee {
             }
         }
         for (number, segment) in segments() {
+            if segment.has_lost_data {
+                return Err(cx.panic(NO_BLOCK));
+            }
             if segment.position != 0 {
                 to.segment(cx, number, segment)?;
             }

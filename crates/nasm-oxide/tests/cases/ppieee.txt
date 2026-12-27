@@ -50103,3 +50103,158 @@ SB1.
 LDC3A9C8C3A9.
 CS56.
 ME.
+;;;; --reproducible -f ieee
+case.asm:14: error: 64-bit signed relocation unsupported by output format ieee
+exit code 1
+     1                                  extern ext
+     2                                  extern foo
+     3                                  global glob
+     4                                  common com 8
+     5                                  segment data
+     6 00000000 01                      db 1
+     7 00000001 0200                    loc: dw 2
+     8                                  segment code
+     9                                  ..start:
+    10 00000000 90                      nop
+    11 00000001 90                      here: nop
+    12 00000002 C3                      glob: ret
+    13 00000003 EB(02)                  jmp short glob wrt code
+    14 00000005 (FBFFFFFF)00000000      dq ext-$
+    14          ******************       error: 64-bit signed relocation unsupported by output format ieee
+    15                                  
+;;;; --reproducible -f ieee
+panic: case.asm: Start address records are incorrect
+exit code 4
+     1                                  extern e
+     2                                  vpmaxsw:
+     3 00000000 E8                      db 0e8h
+     4 00000001 (FBFFFFFF)              dd e-$-4
+     5 00000005 0F84                    db 0fh,84h
+     6 00000007 (F5FFFFFF)              dd e-$-4
+     7 0000000B 01                      db 1
+     8 0000000C (F0FFFFFF)              dd e-$-4
+     9                                  [section .data]
+    10 00000010 E8                      db 0e8h
+    11 00000011 (EBFFFFFF)              dd e-$-4
+    12                                  
+;;;; --reproducible -f ieee
+exit code 0
+     1                                  extern ext
+     2                                  segment code
+     3                                  ..start:
+     4 00000000 C3                      glob: ret
+     5 00000001 90<rep 64h>             times 100 nop
+     6 00000065 EB(00)                  jmp short glob wrt code
+     7 00000067 (99FFFFFF)              dd ext-$
+     8 0000006B 07<rep 63h>             times 99 db 7
+     9                                  
+MBFNASM,08case.asm.
+CO0,15The Netwide Assembler.
+AD8,4,L.
+DT
+CO101,07ENDHEAD.
+CS
+ST1,C,04code.
+SA1,1.
+ASS1,66.
+ASG,R1,0,+.
+CS4F.
+NX1,03ext.
+CS7B.
+CO100,06ENDSYM.
+SB1.
+LDC390909090909090909090909090909090909090909090909090909090909090.
+LD9090909090909090909090909090909090909090909090909090909090909090.
+LD9090909090909090909090909090909090909090909090909090909090909090.
+LD9090909090EB.
+LR(X1,P,-,FFFFFF99,-,FFFFFF99).
+LD00C3909090909090909090909090909090909090909090909090909090909090.
+LD9090909090909090909090909090909090909090909090909090909090909090.
+LD9090909090909090909090909090909090909090909090909090909090909090.
+LD909090909090EB.
+CS67.
+ME.
+;;;; --reproducible -f ieee
+exit code 0
+     1                                  extern ext
+     2                                  segment code
+     3                                  ..start:
+     4 00000000 C3                      glob: ret
+     5 00000001 90<rep 64h>             times 100 nop
+     6 00000065 EB(00)                  jmp short glob wrt code
+     7 00000067 EB(00)                  jmp short glob wrt code
+     8 00000069 (97FFFFFF)              dd ext-$
+     9 0000006D 07<rep 65h>             times 101 db 7
+    10                                  
+MBFNASM,08case.asm.
+CO0,15The Netwide Assembler.
+AD8,4,L.
+DT
+CO101,07ENDHEAD.
+CS
+ST1,C,04code.
+SA1,1.
+ASS1,67.
+ASG,R1,0,+.
+CS50.
+NX1,03ext.
+CS7B.
+CO100,06ENDSYM.
+SB1.
+LDC390909090909090909090909090909090909090909090909090909090909090.
+LD9090909090909090909090909090909090909090909090909090909090909090.
+LD9090909090909090909090909090909090909090909090909090909090909090.
+LD9090909090EBEB.
+LR(X1,P,-,FFFFFF97,-,FFFFFF97).
+LD0000C39090909090909090909090909090909090909090909090909090909090.
+LD9090909090909090909090909090909090909090909090909090909090909090.
+LD9090909090909090909090909090909090909090909090909090909090909090.
+LD90909090909090EBEB.
+CS51.
+ME.
+;;;; --reproducible -f ieee
+panic: case.asm: Start address records are incorrect
+exit code 4
+     1                                  extern ext
+     2                                  segment code
+     3 00000000 C3                      glob: ret
+     4 00000001 90<rep 64h>             times 100 nop
+     5 00000065 EB(00)                  jmp short glob wrt code
+     6 00000067 EB(00)                  jmp short glob wrt code
+     7 00000069 EB(00)                  jmp short glob wrt code
+     8 0000006B EB(00)                  jmp short glob wrt code
+     9 0000006D EB(00)                  jmp short glob wrt code
+    10 0000006F EB(00)                  jmp short glob wrt code
+    11 00000071 EB(00)                  jmp short glob wrt code
+    12 00000073 EB(00)                  jmp short glob wrt code
+    13 00000075 (8BFFFFFF)              dd ext-$
+    14 00000079 07<rep 71h>             times 113 db 7
+    15                                  
+;;;; --reproducible -f ieee
+panic: case.asm: Start address records are incorrect
+exit code 4
+     1                                  extern ext
+     2                                  segment code
+     3 00000000 C3                      glob: ret
+     4 00000001 90<rep 64h>             times 100 nop
+     5 00000065 EB(00)                  jmp short glob wrt code
+     6 00000067 EB(00)                  jmp short glob wrt code
+     7 00000069 EB(00)                  jmp short glob wrt code
+     8 0000006B EB(00)                  jmp short glob wrt code
+     9 0000006D EB(00)                  jmp short glob wrt code
+    10 0000006F EB(00)                  jmp short glob wrt code
+    11 00000071 EB(00)                  jmp short glob wrt code
+    12 00000073 EB(00)                  jmp short glob wrt code
+    13 00000075 (8BFFFFFF)              dd ext-$
+    14 00000079 <res 71h>               resb 113
+    15                                  
+;;;; --reproducible -f ieee
+panic: case.asm: Start address records are incorrect
+exit code 4
+     1                                  extern ext
+     2                                  segment code
+     3 00000000 90<rep 7D0h>            times 2000 nop
+     4 000007D0 (30F8FFFF)              dd ext-$
+     5 000007D4 (2CF8FFFF)              dd ext-$
+     6 000007D8 90                      nop
+     7                                  

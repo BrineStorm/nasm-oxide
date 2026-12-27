@@ -12,6 +12,7 @@
 - With `-M`, a file that includes itself no longer ends with an error
 - With `-M`, files that include each other several times finish quickly
 - Fixed messages about quoted strings in the attributes of symbols
+- Output format `ieee` accepts more sources with relative relocations
 
 ## 0.1.0
 

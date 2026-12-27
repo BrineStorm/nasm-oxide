@@ -19376,3 +19376,93 @@ dw y
 ..start:
 db 'é',200
 dw 'é'
+
+;;;; --reproducible -f ieee
+extern ext
+extern foo
+global glob
+common com 8
+segment data
+db 1
+loc: dw 2
+segment code
+..start:
+nop
+here: nop
+glob: ret
+jmp short glob wrt code
+dq ext-$
+
+;;;; --reproducible -f ieee
+extern e
+vpmaxsw:
+db 0e8h
+dd e-$-4
+db 0fh,84h
+dd e-$-4
+db 1
+dd e-$-4
+[section .data]
+db 0e8h
+dd e-$-4
+
+;;;; --reproducible -f ieee
+extern ext
+segment code
+..start:
+glob: ret
+times 100 nop
+jmp short glob wrt code
+dd ext-$
+times 99 db 7
+
+;;;; --reproducible -f ieee
+extern ext
+segment code
+..start:
+glob: ret
+times 100 nop
+jmp short glob wrt code
+jmp short glob wrt code
+dd ext-$
+times 101 db 7
+
+;;;; --reproducible -f ieee
+extern ext
+segment code
+glob: ret
+times 100 nop
+jmp short glob wrt code
+jmp short glob wrt code
+jmp short glob wrt code
+jmp short glob wrt code
+jmp short glob wrt code
+jmp short glob wrt code
+jmp short glob wrt code
+jmp short glob wrt code
+dd ext-$
+times 113 db 7
+
+;;;; --reproducible -f ieee
+extern ext
+segment code
+glob: ret
+times 100 nop
+jmp short glob wrt code
+jmp short glob wrt code
+jmp short glob wrt code
+jmp short glob wrt code
+jmp short glob wrt code
+jmp short glob wrt code
+jmp short glob wrt code
+jmp short glob wrt code
+dd ext-$
+resb 113
+
+;;;; --reproducible -f ieee
+extern ext
+segment code
+times 2000 nop
+dd ext-$
+dd ext-$
+nop
