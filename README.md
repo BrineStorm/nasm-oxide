@@ -42,6 +42,7 @@ Its [README](crates/nasm-oxide-rs/README.md) lists the differences and shows how
 have the names of the original programs, so the one that comes first in `PATH` runs.
 
 The [releases](https://github.com/BrineStorm/nasm-oxide/releases) have both programs for Windows, Linux and macOS.
+The archives have signed provenance, and `gh attestation verify FILE --repo BrineStorm/nasm-oxide` checks it.
 
 ```sh
 nasm -f elf64 hello.asm -o hello.o

@@ -106,3 +106,27 @@ jobs:
             archives/*.zip
             archives/*.sha256
           if-no-files-found: error
+
+  # Records in a signed form that this workflow built the archives.
+  attest:
+    needs: archive
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: archives
+          merge-multiple: true
+      - name: The archives match their sums
+        run: |
+          cd archives
+          test "$(ls *.tar.gz *.zip | wc -l)" = 5
+          sha256sum -c *.sha256
+      - uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: |
+            archives/*.tar.gz
+            archives/*.zip
