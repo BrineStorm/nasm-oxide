@@ -22,7 +22,7 @@ debug information, and CI checks that the port writes the same ones. The crate r
 crates.io has the same assembly, and CI checks its objects too.
 
 The workflow `Fuzz` compares the port with NASM 3.02 on random cases for three hours every six hours.
-It also assembles the cases for `win64` with `--unwind`, which may only add tables and warnings.
+It also assembles the cases for `win64` and `elf64` with `--unwind`, which may only add tables and warnings.
 
 All 301 `travis` tests pass.
 
@@ -34,6 +34,7 @@ The targets in `fuzz` run every day.
 The program in `tests/unwind` runs functions instruction by instruction, and Windows unwinds the stack at
 each one with the tables from `--unwind`. CI does the same with the functions of rav1e and with random
 functions from `maint/fuzz_unwind.py`, which also run for an hour every six hours.
+On Linux `tests/unwind/linux.c` does the same for random functions, and libgcc unwinds the stack.
 [PERFORMANCE.md](PERFORMANCE.md) compares the time and the memory with those of the original.
 
 ## Supported
@@ -55,7 +56,7 @@ functions from `maint/fuzz_unwind.py`, which also run for an hour every six hour
 - Limits on memory and steps in the library, 1 GiB and 10 billion by default. The program `nasm` has none
 - Disassembler `ndisasm`
 - Replacement for `nasm-rs` with its own writer of static libraries
-- Unwind tables for `win64` with the own option `--unwind`
+- Unwind tables for `win64` and `elf64` with the own option `--unwind`
 - Own options `-X json` and `--max-errors`, a limit on the time and a way to stop a session from another thread
 - `Assembler`, a call of the library from a source in memory to the bytes and the messages
 - WebAssembly. The `travis` tests and the test `messages` pass with the program under Node

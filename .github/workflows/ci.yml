@@ -88,10 +88,13 @@ jobs:
       - name: The unwind tables change nothing else in the objects
         run: |
           NASMENV=--unwind sh maint/assemble-rav1e.sh target/release/nasm target/rav1e-unwind win64 2> target/unwind.txt
+          NASMENV=--unwind sh maint/assemble-rav1e.sh target/release/nasm target/rav1e-unwind elf64 2> target/unwind-elf.txt
           python3 -I maint/compare_unwind.py target/rav1e/win64 target/rav1e-unwind/win64
+          python3 -I maint/compare_unwind.py target/rav1e/elf64 target/rav1e-unwind/elf64
           # The functions with a part that has no table. The number may only go down.
           test "$(grep -c 'no unwind information for a part of' target/unwind.txt)" -le 26
-          if grep -v 'no unwind information for a part of' target/unwind.txt; then exit 1; fi
+          test "$(grep -c 'no unwind information for a part of' target/unwind-elf.txt)" -le 33
+          if grep -hv 'no unwind information for a part of' target/unwind.txt target/unwind-elf.txt; then exit 1; fi
       # Its assembly is the same as in upstream/rav1e, so the sums of the original are valid here.
       - name: The same for the crate rav1e from crates.io
         run: |
@@ -191,6 +194,18 @@ jobs:
           [ "$(count vectors)" -le 35 ]
           [ "$(count bare)" -le 48 ]
           [ "$(count leaves)" -le 6 ]
+
+  # The same with random functions on Linux, where libgcc unwinds the stack.
+  unwind-linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+      - run: cargo build --release --locked -p nasm-oxide
+      - run: python3 -I maint/fuzz_unwind.py --nasm target/release/nasm --seed 1 --minutes 3
 
   # The replacement for nasm-rs, with the linker of each system and without NASM.
   replacement:

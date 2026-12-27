@@ -317,8 +317,209 @@ fn sources_with_nothing_to_add() {
     let comdat = format!("global f\nsection .text$f code comdat=2:f\n{function}");
     let text = "`--unwind' adds nothing for the functions in a COMDAT section";
     warning("-f win64 --unwind", &comdat, text);
-    let text = "`--unwind' has no effect on formats other than `win64'";
-    warning("-f elf64 --unwind", &format!("global f\n{function}"), text);
+    let text = "`--unwind' has no effect on formats other than `win64' and `elf64'";
+    warning("-f elfx32 --unwind", &format!("global f\n{function}"), text);
+    let own = format!("global f\n{function}section .eh_frame\ndd 0\n");
+    let text = "`--unwind' adds nothing to a file that has `.eh_frame'";
+    warning("-f elf64 --unwind", &own, text);
+}
+
+/// The contents of a section in an `elf64` object.
+fn elf_section<'a>(object: &'a [u8], name: &str) -> &'a [u8] {
+    let header = |index| &object[number(object, 40, 8) + 64 * index..][..64];
+    let contents = |header| &object[number(header, 24, 8)..][..number(header, 32, 8)];
+    let names = contents(header(number(object, 62, 2)));
+    for index in 1..number(object, 60, 2) {
+        let rest = &names[number(header(index), 0, 4)..];
+        if rest
+            .strip_prefix(name.as_bytes())
+            .is_some_and(|rest| rest[0] == 0)
+        {
+            return contents(header(index));
+        }
+    }
+    &[]
+}
+
+/// Reads a number in the LEB128 format.
+fn leb(codes: &mut &[u8], sign: bool) -> i64 {
+    let (mut value, mut shift) = (0, 0);
+    loop {
+        let byte = codes[0];
+        *codes = &codes[1..];
+        value |= i64::from(byte & 0x7F) << shift;
+        shift += 7;
+        if byte < 0x80 {
+            return if sign && byte & 0x40 != 0 {
+                value - (1 << shift)
+            } else {
+                value
+            };
+        }
+    }
+}
+
+/// One line for each row of `.eh_frame`, with the places relative to the address of the frame.
+fn rows(object: &[u8]) -> Vec<String> {
+    // The numbers that the registers have there.
+    const NUMBERS: [&str; 8] = ["rax", "rdx", "rcx", "rbx", "rsi", "rdi", "rbp", "rsp"];
+    let name = |number: u8| {
+        *NUMBERS
+            .get(usize::from(number))
+            .unwrap_or(&NAMES[usize::from(number)])
+    };
+    let (data, links) = (
+        elf_section(object, ".eh_frame"),
+        elf_section(object, ".rela.eh_frame"),
+    );
+    let mut lines = Vec::new();
+    let mut place = 24;
+    for link in links.chunks(24) {
+        assert_eq!((number(link, 0, 8), number(link, 8, 4)), (place + 8, 2));
+        let size = number(data, place, 4);
+        assert_eq!(number(data, place + 4, 4), place + 4);
+        let start = number(link, 16, 8);
+        let end = start + number(data, place + 12, 4);
+        let mut codes = &data[place + 17..place + 4 + size];
+        place += 4 + size;
+        let (mut at, mut frame) = (start, "rsp+8".to_string());
+        let mut saved = std::collections::BTreeMap::new();
+        let line = |at, frame: &str, saved: &std::collections::BTreeMap<u8, String>| {
+            let saved = saved
+                .iter()
+                .map(|(register, rule)| format!(", {} {rule}", name(*register)));
+            format!("{at}, {frame}{}", saved.collect::<String>())
+        };
+        while let Some((&code, rest)) = codes.split_first() {
+            codes = rest;
+            let distance = match code {
+                0x40..0x80 => usize::from(code & 0x3F),
+                2..=4 => {
+                    let size = 1 << (code - 2);
+                    let distance = number(codes, 0, size);
+                    codes = &codes[size..];
+                    distance
+                }
+                _ => 0,
+            };
+            if distance != 0 {
+                lines.push(line(at, &frame, &saved));
+                at += distance;
+                continue;
+            }
+            match code {
+                0 => {}
+                0x80..0xC0 => {
+                    let rule = format!("at -{}", 8 * leb(&mut codes, false));
+                    saved.insert(code & 0x3F, rule);
+                }
+                0xC0.. => assert!(saved.remove(&(code & 0x3F)).is_some()),
+                7 => assert_eq!(leb(&mut codes, false), 16),
+                0x0C => {
+                    let register = leb(&mut codes, false) as u8;
+                    frame = format!("{}+{}", name(register), leb(&mut codes, false));
+                }
+                0x0E => {
+                    let register = frame.split('+').next().unwrap().to_string();
+                    frame = format!("{register}+{}", leb(&mut codes, false));
+                }
+                0x0F => {
+                    assert_eq!((codes[1], codes[0] > 4), (0x77, true));
+                    codes = &codes[2..];
+                    let place = leb(&mut codes, true);
+                    assert_eq!(codes[..2], [0x06, 0x23]);
+                    codes = &codes[2..];
+                    frame = format!("[rsp+{place}]+{}", leb(&mut codes, false));
+                }
+                0x10 => {
+                    let register = codes[0];
+                    let base = codes[2];
+                    codes = &codes[3..];
+                    let distance = leb(&mut codes, true);
+                    if base == 0x11 {
+                        assert_eq!(codes[0], 0x22);
+                        codes = &codes[1..];
+                        saved.insert(register, format!("at {distance}"));
+                    } else {
+                        saved.insert(register, format!("at {}{distance:+}", name(base - 0x70)));
+                    }
+                }
+                other => panic!("code {other:#x}"),
+            }
+        }
+        lines.push(line(at, &frame, &saved));
+        lines.push(format!("{end}, end"));
+    }
+    assert!(links.is_empty() && data.is_empty() || place == data.len());
+    lines
+}
+
+/// Compares the tables for Linux. The code has to be the same without the option.
+fn check_linux(source: &str, lines: &[&str]) {
+    let source = format!("default rel\nglobal f, g\nextern other\nsection .text\n{source}");
+    let (object, messages) = assemble("-f elf64 --unwind", &source);
+    assert_eq!(messages, "");
+    let (plain, _) = assemble("-f elf64", &source);
+    assert_eq!(elf_section(&object, ".text"), elf_section(&plain, ".text"));
+    assert_eq!(rows(&object), lines, "{source}");
+}
+
+#[test]
+fn linux_pushes_and_space() {
+    let source = "f:\npush rbx\npush r12\nsub rsp, 200\ncall other\nadd rsp, 200\npop r12\n\
+        pop rbx\nret\n";
+    let lines = [
+        "0, rsp+8",
+        "1, rsp+16, rbx at -16",
+        "3, rsp+24, rbx at -16, r12 at -24",
+        "10, rsp+224, rbx at -16, r12 at -24",
+        "22, rsp+24, rbx at -16, r12 at -24",
+        "24, rsp+16, rbx at -16",
+        "25, rsp+8",
+        "26, end",
+    ];
+    check_linux(source, &lines);
+}
+
+/// `rsi` and `rdi` are not saved on Linux, and a simple function has a table too.
+#[test]
+fn linux_registers() {
+    let source = "f:\npush rsi\nxor edi, edi\npop rsi\nret\nalign 16\ng:\nxor eax, eax\nret\n";
+    let lines = [
+        "0, rsp+8",
+        "1, rsp+16",
+        "4, rsp+8",
+        "5, end",
+        "16, rsp+8",
+        "19, end",
+    ];
+    check_linux(source, &lines);
+}
+
+/// A function may use 128 bytes below the stack until it calls another one.
+#[test]
+fn linux_red_zone() {
+    let source = "f:\nmov [rsp-8], rbx\nxor ebx, ebx\nmov rbx, [rsp-8]\nret\n";
+    let lines = ["0, rsp+8", "7, rsp+8, rbx at -16", "12, rsp+8", "13, end"];
+    check_linux(source, &lines);
+    let far = "global f\nf:\nmov [rsp-136], rbx\nxor ebx, ebx\nmov rbx, [rsp-136]\nret\n";
+    let (object, _) = assemble("-f elf64 --unwind", far);
+    assert!(!rows(&object).iter().any(|row| row.contains("rbx")));
+}
+
+#[test]
+fn linux_frame_pointer() {
+    let source = "f:\npush rbp\nmov rbp, rsp\npush rbx\nand rsp, -32\nsub rsp, 64\ncall other\n\
+        mov rbx, [rbp-8]\nleave\nret\n";
+    let lines = [
+        "0, rsp+8",
+        "1, rsp+16, rbp at -16",
+        "5, rsp+24, rbx at -24, rbp at -16",
+        "9, rbp+16, rbx at -24, rbp at -16",
+        "23, rsp+8",
+        "24, end",
+    ];
+    check_linux(source, &lines);
 }
 
 /// The names in the warnings about functions without tables.

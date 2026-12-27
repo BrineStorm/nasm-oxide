@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Checks the tables from `--unwind` with random functions, on Windows.
+"""Checks the tables from `--unwind` with random functions, on Windows and on Linux.
 
 Every function follows the calling convention by construction. The program in tests/unwind runs it
-instruction by instruction, and Windows unwinds the stack at each one. The registers have to be
-those of the caller every time.
+instruction by instruction, and Windows or libgcc unwinds the stack at each one. The registers have
+to be those of the caller every time.
 """
 
 import argparse
@@ -16,8 +16,17 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+LINUX = sys.platform.startswith("linux")
 KEPT = ["rbx", "rbp", "rsi", "rdi", "r12", "r13", "r14", "r15"]
 VOLATILE = ["rax", "rcx", "rdx", "r8", "r9", "r10", "r11"]
+if LINUX:
+    KEPT = ["rbx", "rbp", "r12", "r13", "r14", "r15"]
+    VOLATILE += ["rsi", "rdi"]
+FORMAT = "elf64" if LINUX else "win64"
+# The bytes at the top of the stack that belong to the function that is called.
+SHADOW = 0 if LINUX else 32
+# The bytes below the top of the stack that a function may use.
+RED_ZONE = 128 if LINUX else 0
 NAMES = {
     "rax": ("eax", "ax", "al"),
     "rbx": ("ebx", "bx", "bl"),
@@ -45,7 +54,7 @@ section .text
 align 16
 global set_callback
 set_callback:
-    mov [callback], rdx
+    mov [callback], {second}
     ret
 
 align 16
@@ -86,6 +95,8 @@ class Function:
         # The registers that are there now, with the place of the condition.
         self.active = []
         self.switched = inner
+        # Whether the local part of the stack stays below its top.
+        self.leaf = False
         # Whether vectors may be wrong in the callers, as the documentation says.
         self.inexact = False
         self.budget = rng.choice([3, 6, 12, 25]) if not inner else 3
@@ -110,7 +121,7 @@ class Function:
 
     def make(self):
         rng = self.rng
-        count = rng.choice([0, 1, 1, 2, 3, 4, 6, 8])
+        count = min(rng.choice([0, 1, 1, 2, 3, 4, 6, 8]), len(KEPT))
         saved = rng.sample(KEPT, count)
         self.frame = None
         self.align = 0
@@ -123,6 +134,7 @@ class Function:
             self.align = rng.choice([16, 32, 64, 128])
         # A table can not reach both parts of the stack, so most aligned functions have one.
         homes = [8, 16, 24, 32] if not self.align or self.chance(15) else []
+        homes = homes if SHADOW else []
         rng.shuffle(homes)
         self.homes = []
         for register in saved:
@@ -167,7 +179,7 @@ class Function:
 
         # The local part of the stack, a mix of saved registers and other values.
         chunks = [("slot", register, 8) for register in slots]
-        for number in rng.sample(range(6, 16), rng.choice([0, 0, 0, 1, 2, 4])):
+        for number in rng.sample(range(6, 16), rng.choice([0, 0, 0, 1, 2, 4])) if SHADOW else []:
             chunks.append(("vector", number, 16))
         for _ in range(rng.choice([0, 1, 2, 4])):
             chunks.append(("free", None, 8 * rng.randrange(1, 6)))
@@ -180,7 +192,7 @@ class Function:
             self.old_top = rng.choice(tops + self.clobbers)
             chunks.append(("top", None, 8))
         rng.shuffle(chunks)
-        size = 32
+        size = SHADOW
         layout = []
         for kind, value, length in chunks:
             if kind == "vector" and self.chance(85):
@@ -202,17 +214,30 @@ class Function:
         if not (chunks or self.align or self.dynamic) and self.chance(40):
             self.local = 0
         self.before = self.depth
+        plain = RED_ZONE and self.local and not (self.align or self.dynamic)
+        self.leaf = bool(plain and self.local <= RED_ZONE and self.chance(40))
+        # Some registers are in the stack before `rsp` moves over them.
+        early = []
+        if plain and not self.leaf and self.chance(40):
+            early = [item for item in layout if item[0] == "slot" and size - item[2] <= RED_ZONE]
+            for _, register, offset in early:
+                self.add(f"mov [rsp{offset - size:+}], {register}")
+                self.clobbers.append(register)
+                self.maybe_filler(20)
         if self.old_top:
             self.add(f"mov {self.old_top}, rsp")
         if self.align:
             self.add(f"and rsp, -{self.align}")
-        if self.local:
+        if self.local and not self.leaf:
             if self.align:
                 self.add(self.lowering(self.local))
+            elif early:
+                self.add(self.lowering(self.local))
+                self.depth += self.local
             else:
                 self.lower(self.local)
         self.depth = None if self.align else self.depth
-        order = list(layout)
+        order = [item for item in layout if item not in early]
         rng.shuffle(order)
         for kind, value, offset in order:
             if kind == "slot":
@@ -229,7 +254,7 @@ class Function:
         if self.dynamic:
             self.add(f"mov eax, {16 * rng.randrange(1, 9)}")
             self.add("sub rsp, rax")
-        self.inexact |= bool(self.align or self.frame)
+        self.inexact |= bool(SHADOW and (self.align or self.frame))
         self.body(0)
         self.leave()
         # Parts behind the end can add more of them.
@@ -284,6 +309,8 @@ class Function:
         if self.frame and not self.align and (self.dynamic or self.chance(40)):
             bottom = self.before + self.local
             return f"[{self.frame}{self.framed - bottom + offset:+}]"
+        if self.leaf:
+            return f"[rsp{offset - self.local:+}]"
         return f"[rsp+{offset + self.extra}]"
 
     def leave(self, tail=None):
@@ -295,8 +322,12 @@ class Function:
         depth = self.depth
         order = [item for item in self.layout if item[0] in ("slot", "vector")]
         rng.shuffle(order)
+        late = []
         for kind, value, offset in order:
-            if kind == "slot":
+            near = self.local - offset <= RED_ZONE and not (self.align or self.frame or self.leaf)
+            if kind == "slot" and near and self.chance(40):
+                late.append((value, offset - self.local))
+            elif kind == "slot":
                 self.add(f"mov {value}, {self.at(offset)}")
             else:
                 self.add(f"movups xmm{value}, {self.at(offset)}")
@@ -340,8 +371,10 @@ class Function:
                         self.add(f"mov rsp, {self.frame}")
                     else:
                         self.add(f"lea rsp, [{self.frame}{distance:+}]")
-        elif self.local:
+        elif self.local and not self.leaf:
             self.add(self.raising(self.local))
+        for register, offset in late:
+            self.add(f"mov {register}, [rsp{offset:+}]")
         homes = list(self.homes)
         while homes and self.chance(60):
             register, offset = homes.pop()
@@ -467,13 +500,13 @@ class Function:
         self.add(line.format(self.at(offset)))
 
     def call(self):
-        """Needs 32 free bytes at the top of the stack, whose address is a multiple of 16."""
+        """Needs an address of the stack that is a multiple of 16, on Windows with 32 free bytes."""
         padding = 0
         if self.extra or self.dynamic or not self.local:
             odd = self.extra % 16
             if not self.local and not self.align:
                 odd = (self.depth + self.extra + 8) % 16
-            padding = 32 + odd
+            padding = SHADOW + odd
             self.add(self.lowering(padding))
         if self.inner or self.chance(65):
             self.add(self.rng.choice(["call [callback]", "mov rax, [callback]\n    call rax"]))
@@ -501,13 +534,15 @@ class Function:
 
     def statement(self, level):
         kinds = ["filler", "clobber", "clobber", "write", "write", "call", "temporary", "vector", "dead"]
+        if self.leaf:
+            kinds = [kind for kind in kinds if kind not in ("call", "temporary")]
         if level < 3:
             kinds += ["branch", "branch", "loop", "far"]
             if not self.switched:
                 kinds += ["switch"]
             if self.lazy:
                 kinds += ["lazy", "lazy"]
-        if level == 0 and self.frame and not self.align and self.local:
+        if level == 0 and self.frame and not self.align and self.local and not self.leaf:
             kinds += ["loose"]
         getattr(self, "do_" + self.rng.choice(kinds))(level)
 
@@ -619,6 +654,9 @@ class Function:
 
     def straight_call(self):
         """A call without any instruction after it."""
+        if self.leaf:
+            # It would overwrite the registers below the top of the stack.
+            return
         if self.extra or not self.local:
             self.call()
         else:
@@ -672,7 +710,9 @@ class Function:
         self.add(f"jz {label}")
         ends = ["int 0x29", "int3", "ud2", "call [callback]\n    int3"]
         # Without an instruction after it, a call counts as one that returns.
-        end = "call [callback]" if self.chance(5) else self.rng.choice(ends)
+        if self.leaf:
+            ends = ends[:3]
+        end = "call [callback]" if not self.leaf and self.chance(5) else self.rng.choice(ends)
         self.late.append(lambda: (self.place(label), self.add(end)))
 
     def do_loop(self, level):
@@ -726,20 +766,43 @@ def make(seed, index):
 
 def source(seed, indexes):
     coin = random.Random(seed).getrandbits(64) | 1
-    text = [HEAD.format(coin=coin)]
+    text = [HEAD.format(coin=coin, second="rsi" if LINUX else "rdx")]
     text += [make(seed, index)[0] for index in indexes]
-    text += ["\nsection .rdata rdata align=16\nglobal functions\nfunctions:\n    dq set_callback\n"]
+    section = ".data.rel.ro progbits alloc noexec write" if LINUX else ".rdata rdata"
+    text += [f"\nsection {section} align=16\nglobal functions\nfunctions:\n    dq set_callback\n"]
     text += [f"    dq f{index}\n" for index in indexes]
     text += ["    dq 0\n"]
+    if LINUX:
+        text += ["section .note.GNU-stack progbits noalloc noexec nowrite\n"]
     return "".join(text)
 
 
-def run(seed, indexes, rounds, folder):
+def windows(path, rounds):
+    """The environment and the command that build and run the functions."""
+    env = dict(os.environ, UNWIND_SOURCE=str(path), UNWIND_ROUNDS=str(rounds))
+    return env, ["cargo", "run", "-q", "--manifest-path", str(ROOT / "tests/unwind/Cargo.toml")]
+
+
+def assemble(nasm, folder):
+    """Returns the messages."""
+    command = [nasm, "-f", FORMAT, "--unwind", "functions.asm", "-o", "functions.obj"]
+    done = subprocess.run(command, cwd=folder, capture_output=True, text=True)
+    if done.returncode:
+        sys.exit(done.stderr[-3000:])
+    return done.stderr
+
+
+def run(seed, indexes, rounds, folder, nasm):
     """Returns the exit code, the problems of every function and the output."""
     path = folder / "functions.asm"
     path.write_text(source(seed, indexes), encoding="ascii", newline="\n")
-    env = dict(os.environ, UNWIND_SOURCE=str(path), UNWIND_ROUNDS=str(rounds))
-    command = ["cargo", "run", "-q", "--manifest-path", str(ROOT / "tests/unwind/Cargo.toml")]
+    if LINUX:
+        assemble(nasm, folder)
+        judge = ["cc", "-O1", "-Wall", "-Werror", str(ROOT / "tests/unwind/linux.c")]
+        subprocess.run(judge + ["functions.obj", "-o", "judge"], cwd=folder, check=True)
+        env, command = None, [str(folder / "judge"), str(rounds)]
+    else:
+        env, command = windows(path, rounds)
     done = subprocess.run(command, env=env, capture_output=True, text=True, errors="replace")
     output = done.stdout + done.stderr
     problems = {}
@@ -752,17 +815,17 @@ def run(seed, indexes, rounds, folder):
 
 def warnings(nasm, folder):
     """The functions with a warning about parts without tables, or about all of the function."""
-    command = [nasm, "-f", "win64", "--unwind", "functions.asm", "-o", "functions.obj"]
-    done = subprocess.run(command, cwd=folder, capture_output=True, text=True, check=True)
-    return {int(index) for index in re.findall(r"for (?:a part of )?`f(\d+)", done.stderr)}
+    text = assemble(nasm, folder)
+    found = {int(index) for index in re.findall(r"for (?:a part of )?`f(\d+)", text)}
+    return found | ({"tail"} if "for `tail'" in text else set())
 
 
-def crashing(seed, indexes, rounds, folder):
+def crashing(seed, indexes, rounds, folder, nasm):
     """Finds one function that ends the program."""
     while len(indexes) > 1:
         half = len(indexes) // 2
         for some in (indexes[:half], indexes[half:]):
-            if "Report" not in run(seed, some, rounds, folder)[2]:
+            if "Report" not in run(seed, some, rounds, folder, nasm)[2]:
                 indexes = some
                 break
         else:
@@ -776,10 +839,12 @@ def main():
     parser.add_argument("--functions", type=int, default=400, help="in one program")
     parser.add_argument("--rounds", type=int, default=6, help="calls of every function")
     parser.add_argument("--minutes", type=float, default=1)
-    parser.add_argument("--nasm", type=Path, help="checks the warnings of this program too")
+    parser.add_argument("--nasm", type=Path, help="checks the warnings of this program too, needed on Linux")
     parser.add_argument("--only", type=int, help="the number of one function")
     parser.add_argument("--out", type=Path, default=ROOT / "target/fuzz-unwind")
     options = parser.parse_args()
+    if LINUX and not options.nasm:
+        parser.error("--nasm is needed on Linux")
     if options.nasm:
         options.nasm = options.nasm.resolve()
     options.out.mkdir(parents=True, exist_ok=True)
@@ -787,7 +852,7 @@ def main():
     seed, findings, programs, checks, bare = options.seed, 0, 0, 0, 0
     while programs == 0 or time.monotonic() < end and findings < 20:
         indexes = [options.only] if options.only is not None else list(range(options.functions))
-        _, problems, output = run(seed, indexes, options.rounds, options.out)
+        _, problems, output = run(seed, indexes, options.rounds, options.out, options.nasm)
         warned = warnings(options.nasm, options.out) if options.nasm else None
         programs += 1
         report = re.search(r"^Report .*checks: (\d+)", output, re.M)
@@ -797,7 +862,7 @@ def main():
             print(output[-3000:])
             sys.exit(2)
         else:
-            index = crashing(seed, indexes, options.rounds, options.out)
+            index = crashing(seed, indexes, options.rounds, options.out, options.nasm)
             problems = {index: [("Crash", output[-300:])]}
         for index, found in sorted(problems.items(), key=lambda item: str(item[0])):
             source_text, inexact = make(seed, index) if index not in (None, -1) else ("", False)
@@ -806,7 +871,10 @@ def main():
                 # A jump to code without tables looks like the end of the function.
                 bare += 1
                 kinds -= {"NoTable", "Leaves"}
-                if warned is not None and index not in warned:
+                # On Linux the function that the others jump to needs a table as well.
+                first = next(text for kind, text in found if kind == "NoTable")
+                shared = LINUX and "tail" in warned and "first at 0xffff" in first
+                if warned is not None and index not in warned and not shared:
                     kinds.add("NoTable")
             if inexact:
                 kinds -= {"Vector"}

@@ -3,16 +3,19 @@
 
     python3 maint/compare_unwind.py PLAIN UNWIND
 
-Both are directories with the same `win64` objects. In the second one they have the sections `.pdata`
-and `.xdata` too. The other sections, their relocations and the symbols have to be the same.
+Both are directories with the same `win64` or `elf64` objects. In the second one they have the sections
+`.pdata` and `.xdata` or the section `.eh_frame` too. The other sections, their relocations and the
+symbols have to be the same.
 """
 
+import collections
 import pathlib
 import re
 import struct
 import sys
 
 TABLES = (".pdata", ".xdata")
+FRAMES = ".eh_frame"
 
 
 def read(data):
@@ -61,9 +64,82 @@ def read(data):
     return found, list(symbols.values())
 
 
+def read_elf(data):
+    """The same for an `elf64` object. Sections with the same name also get a number."""
+    start, count, names = struct.unpack_from("<40xQ12xHH", data)
+    # The first header has the numbers that are too large for this place.
+    size, link = struct.unpack_from("<32xQI", data, start)
+    count = count or size
+    names = link if names == 0xFFFF else names
+    headers = [struct.unpack_from("<2I4Q2I2Q", data, start + 64 * index) for index in range(count)]
+
+    def contents(header):
+        return b"" if header[1] == 8 else data[header[4] : header[4] + header[5]]
+
+    def text(strings, place):
+        return strings[place : strings.index(b"\0", place)].decode("latin-1")
+
+    sections = []
+    numbers = collections.Counter()
+    strings = contents(headers[names])
+    for header in headers:
+        name = text(strings, header[0])
+        sections.append((name, numbers[name]))
+        numbers[name] += 1
+    large = [number for header in headers if header[1] == 18
+             for number, in struct.iter_unpack("<I", contents(header))]
+    symbols = []
+    for header in headers:
+        if header[1] == 2:
+            strings = contents(headers[header[6]])
+            for name, info, other, section, value, size in struct.iter_unpack("<I2BH2Q", contents(header)):
+                if section == 0xFFFF:
+                    section = sections[large[len(symbols)]]
+                elif section < 0xFF00:
+                    section = sections[section]
+                symbols.append((text(strings, name), value, section, info, other, size))
+    found = {}
+    for name, header in zip(sections, headers):
+        kind, flags, _, _, size, link, info, align, entry = header[1:]
+        # The first one has the number of sections when there are many.
+        if kind in (0, 2, 3, 18):
+            continue
+        bytes_ = contents(header)
+        if kind == 4:
+            info = sections[info]
+            bytes_ = [(at, symbols[to >> 32], to & 0xFFFF_FFFF, more)
+                      for at, to, more in struct.iter_unpack("<2Qq", bytes_)]
+        elif kind == 17:
+            # A group has the numbers of its symbol and of its sections.
+            info = symbols[info]
+            numbers = [number for number, in struct.iter_unpack("<I", bytes_)]
+            bytes_ = numbers[:1] + [sections[number] for number in numbers[1:]]
+        else:
+            link = sections[link]
+        found[name] = (kind, flags, size, link if kind not in (4, 17) else None, info, align, entry, bytes_)
+    return found, symbols
+
+
+def frames(plain, unwind):
+    """The number of functions in `.eh_frame`, which only the second object has."""
+    old, old_symbols = read_elf(plain)
+    new, new_symbols = read_elf(unwind)
+    added = sorted(set(new) - set(old))
+    ours = [(FRAMES, 0), (".rela" + FRAMES, 0)]
+    assert added in ([], ours), f"new sections {added}"
+    for section in old:
+        assert old[section] == new.get(section), f"{section} differs"
+    if added:
+        new_symbols = [symbol for symbol in new_symbols if symbol[2] != ours[0]]
+    assert old_symbols == new_symbols, "the symbols differ"
+    return len(new[ours[1]][-1]) if added else 0
+
+
 def tables(plain, unwind):
     """The number of tables that the second object has in addition. Any other difference between
     the objects is an `AssertionError`."""
+    if plain[:4] == b"\x7fELF":
+        return frames(plain, unwind)
     old, old_symbols = read(plain)
     new, new_symbols = read(unwind)
     added = sorted(set(new) - set(old))

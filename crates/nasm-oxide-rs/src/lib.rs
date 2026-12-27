@@ -220,8 +220,9 @@ impl Build {
         self
     }
 
-    /// Adds unwind tables for the functions on 64-bit Windows and UEFI, so that debuggers,
-    /// profilers and crash reports see the callers of assembly. `nasm-rs` does not have this method.
+    /// Adds unwind tables for the functions on 64-bit Windows and UEFI, and on Linux and other
+    /// systems with ELF, so that debuggers, profilers and crash reports see the callers of
+    /// assembly. `nasm-rs` does not have this method.
     ///
     /// It is the option `--unwind` of the built-in assembler. It is off by default, and it changes
     /// nothing for other targets or with a program from [`Build::nasm`].
@@ -334,7 +335,8 @@ impl Build {
         let (format, debug) = parse_triple(target);
         let mut args = vec![format];
         args.extend(self.debug.then_some(debug));
-        let unwind = self.unwind && self.nasm.is_none() && format == "-fwin64";
+        let unwind = self.unwind && self.nasm.is_none();
+        let unwind = unwind && matches!(format, "-fwin64" | "-felf64");
         args.extend(unwind.then_some("--unwind"));
         args.extend(self.reproducible.then_some("--reproducible"));
         args.extend(self.flags.iter().map(String::as_str));

@@ -22,7 +22,7 @@ use crate::quote::quote_filename;
 use crate::srcfile::{SrcFile, SrcLocation};
 use crate::stdscan::Scan;
 use crate::token::{EAF_FS, EAF_GS};
-use crate::unwind::Unwind;
+use crate::unwind::{Abi, Unwind};
 use crate::x86::tables::Iflags;
 use std::collections::{HashMap, HashSet};
 use std::io;
@@ -394,10 +394,15 @@ impl Core<'_> {
             return Err(self.panic("output format without a backend"));
         };
         if self.cmd.unwind {
-            if ofmt.shortname == "win64" {
-                backend = Box::new(Unwind::new(backend));
+            let abi = match ofmt.shortname {
+                "win64" => Some(Abi::Windows),
+                "elf64" => Some(Abi::SystemV),
+                _ => None,
+            };
+            if let Some(abi) = abi {
+                backend = Box::new(Unwind::new(backend, abi));
             } else {
-                let msg = "`--unwind' has no effect on formats other than `win64'";
+                let msg = "`--unwind' has no effect on formats other than `win64' and `elf64'";
                 self.warn(WARN_OTHER, msg)?;
             }
         }

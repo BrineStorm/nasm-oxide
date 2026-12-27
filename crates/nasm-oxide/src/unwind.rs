@@ -1,16 +1,18 @@
-//! Unwind tables of Windows for the functions of a `win64` object, the option `--unwind`.
+//! Unwind tables for the functions of a `win64` or an `elf64` object, the option `--unwind`.
 //!
 //! [`Unwind`] stands between the assembler and the output format. It passes everything on, collects
-//! the instructions that matter for the stack and adds `.pdata` and `.xdata` at the end.
+//! the instructions that matter for the stack and adds `.pdata` and `.xdata` at the end, or
+//! `.eh_frame` for `elf64`.
 //!
 //! A function starts at a global label or at the target of a `call`. The state at its start is
 //! known, and it follows the instructions, the jumps and the addresses of labels in registers.
-//! Every range of a function with the same state becomes one entry without a prologue. All of them
-//! are chained to the first entry, so that Windows does not take a `jmp` between two ranges for
-//! the end of the function.
+//! On Windows every range of a function with the same state becomes one entry without a prologue.
+//! All of them are chained to the first entry, so that Windows does not take a `jmp` between two
+//! ranges for the end of the function. In `.eh_frame` every range is a row of its function.
 
 mod bytes;
 mod decode;
+mod frames;
 mod state;
 
 use crate::assemble::{Legacy, LegacyKind, OutData, OutKind};
@@ -29,8 +31,10 @@ use crate::srcfile::FileName;
 use crate::x86::opflags::IMMEDIATE;
 use crate::x86::tables::Template;
 use bytes::Bytes;
-use decode::{Op, RSP, Target, VOLATILE, bit, decode};
-use state::{Groups, Info, KEPT, Labels, State};
+pub(crate) use decode::Abi;
+use decode::{Op, RSP, Target, bit, decode};
+use frames::{Frames, Row};
+use state::{Groups, Info, Labels, State};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 /// Version 1 with the flag of a chained entry.
@@ -195,11 +199,20 @@ struct Point {
     states: Vec<State>,
 }
 
+/// What to tell about a range.
+#[derive(Debug, PartialEq, Eq)]
+enum Table {
+    /// The one of Windows.
+    Codes(Info),
+    /// The one of `.eh_frame`.
+    Row(Row),
+}
+
 /// A part of a function with the same state.
 struct Range {
     start: i64,
     end: i64,
-    info: Info,
+    info: Table,
     /// Whether there is a `call`.
     call: bool,
 }
@@ -215,6 +228,7 @@ struct Function {
 /// The output format with unwind tables.
 pub(crate) struct Unwind {
     inner: Box<dyn Backend>,
+    abi: Abi,
     code: BTreeMap<i32, Code>,
     labels: Vec<Label>,
     /// The linker may drop these sections, and their tables would stay.
@@ -236,9 +250,10 @@ struct Tables {
 }
 
 impl Unwind {
-    pub(crate) fn new(inner: Box<dyn Backend>) -> Unwind {
+    pub(crate) fn new(inner: Box<dyn Backend>, abi: Abi) -> Unwind {
         Unwind {
             inner,
+            abi,
             code: BTreeMap::new(),
             labels: Vec::new(),
             comdat: BTreeSet::new(),
@@ -269,7 +284,8 @@ impl Unwind {
                 let labels = start(*segment)..start(segment.saturating_add(1));
                 let labels = self.labels.get(labels).unwrap_or_default();
                 let mut warnings = Vec::new();
-                let functions = analyse(cx, code, *segment, labels, &mut outside, &mut warnings)?;
+                let place = (self.abi, *segment);
+                let functions = analyse(cx, code, place, labels, &mut outside, &mut warnings)?;
                 found.push((*segment, functions, warnings));
             }
             // A jump from one section to another may change what is known about the other one.
@@ -281,7 +297,10 @@ impl Unwind {
 
     fn write_tables(&mut self, cx: &mut Core) -> Result<(), Halt> {
         if self.foreign {
-            let msg = "`--unwind' adds nothing to a file that has `.pdata' or `.xdata'";
+            let msg = match self.abi {
+                Abi::Windows => "`--unwind' adds nothing to a file that has `.pdata' or `.xdata'",
+                Abi::SystemV => "`--unwind' adds nothing to a file that has `.eh_frame'",
+            };
             return cx.warn(WARN_OTHER, msg);
         }
         self.labels
@@ -297,12 +316,16 @@ impl Unwind {
             let msg = "`--unwind' adds nothing for the functions in a COMDAT section";
             cx.warn(WARN_OTHER, msg)?;
         }
+        let mut found = self.functions(cx)?;
+        for warning in found.iter_mut().flat_map(|found| found.2.drain(..)) {
+            cx.warn(WARN_OTHER, warning)?;
+        }
+        if self.abi == Abi::SystemV {
+            return self.write_frames(cx, &found);
+        }
         let mut tables = Tables::default();
-        for (segment, functions, warnings) in self.functions(cx)? {
-            for warning in warnings {
-                cx.warn(WARN_OTHER, warning)?;
-            }
-            tables.add(cx, segment, &functions);
+        for (segment, functions, _) in &found {
+            tables.add(cx, *segment, functions);
             cx.check_budget()?;
         }
         if tables.entries.is_empty() {
@@ -324,6 +347,50 @@ impl Unwind {
             self.entry(cx, pdata, xdata, entry)?;
         }
         Ok(())
+    }
+
+    /// Writes `.eh_frame`.
+    fn write_frames(&mut self, cx: &mut Core, found: &[Found]) -> Result<(), Halt> {
+        let mut frames = Frames::default();
+        for (segment, functions, _) in found {
+            for function in functions {
+                cx.meter.step(function.ranges.len().saturating_add(1));
+                cx.meter
+                    .keep(function.ranges.len().saturating_mul(16).saturating_add(64));
+                cx.check_budget()?;
+                let place = (*segment, function.start);
+                let place_of = |label: &Label| (label.segment, label.offset);
+                let first = self.labels.partition_point(|label| place_of(label) < place);
+                let labels = self.labels.get(first..).unwrap_or_default().iter();
+                let mut labels = labels.take_while(|label| place_of(label) == place);
+                let outermost = labels.any(|label| label.name == b"_start");
+                frames.add(*segment, function, outermost);
+            }
+        }
+        if frames.data.is_empty() {
+            return Ok(());
+        }
+        let mut bits = 64;
+        let name = b".eh_frame progbits alloc noexec nowrite align=8";
+        let segto = self.inner.section(cx, Some(name), &mut bits)?;
+        let mut done = 0;
+        for (place, segment, address) in &frames.addresses {
+            let raw = frames.data.get(done..*place).unwrap_or_default();
+            self.raw(cx, segto, raw)?;
+            let data = Legacy {
+                segto,
+                kind: LegacyKind::Relative { distance: 0 },
+                size: 4,
+                address: *address,
+                segment: *segment,
+                wrt: NO_SEG,
+            };
+            self.inner.output(cx, &data)?;
+            cx.meter.step(1);
+            cx.check_budget()?;
+            done = place.saturating_add(4);
+        }
+        self.raw(cx, segto, frames.data.get(done..).unwrap_or_default())
     }
 
     fn raw(&mut self, cx: &mut Core, segto: i32, bytes: &[u8]) -> Result<(), Halt> {
@@ -377,13 +444,16 @@ impl Tables {
             for (index, range) in function.ranges.iter().enumerate() {
                 cx.meter.step(1);
                 cx.meter.keep(64);
+                let Table::Codes(info) = &range.info else {
+                    continue;
+                };
                 let first = index == 0 && function.root == number;
                 if first {
                     let place = self.write(&Info::default(), 1);
                     // A `jmp` to the start of this entry is the end of a function for Windows, so
                     // it is the real start.
                     roots.insert(number, (segment, function.start, range.end, place));
-                    if range.info.is_empty() {
+                    if info.is_empty() {
                         self.entries.push((segment, range.start, range.end, place));
                         continue;
                     }
@@ -392,13 +462,13 @@ impl Tables {
                 let Some(root) = roots.get(&function.root) else {
                     continue;
                 };
-                let place = match known.get(&(function.root, &range.info)) {
+                let place = match known.get(&(function.root, info)) {
                     Some(place) => *place,
                     None => {
-                        let place = self.write(&range.info, CHAINED);
+                        let place = self.write(info, CHAINED);
                         // The entry itself is written between the bytes.
                         self.chains.push((self.xdata.len(), *root));
-                        known.insert((function.root, &range.info), place);
+                        known.insert((function.root, info), place);
                         place
                     }
                 };
@@ -448,7 +518,7 @@ struct Entries {
 }
 
 /// The places where a state may arrive, in order.
-fn find_points(code: &Code, labels: &[Label], entries: &Entries) -> Vec<Point> {
+fn find_points(abi: Abi, code: &Code, labels: &[Label], entries: &Entries) -> Vec<Point> {
     let mut places = BTreeMap::new();
     let mut first = code.runs.first().map(|run| run.0);
     for label in labels {
@@ -486,8 +556,8 @@ fn find_points(code: &Code, labels: &[Label], entries: &Entries) -> Vec<Point> {
         entry,
         states: match (entry, entries.unclear.contains(&offset)) {
             (false, _) => Vec::new(),
-            (true, false) => vec![State::entry()],
-            (true, true) => vec![State::entry(), State::unknown()],
+            (true, false) => vec![State::entry(abi)],
+            (true, true) => vec![State::entry(abi), State::unknown(abi)],
         },
     };
     places.into_iter().map(point).collect()
@@ -495,6 +565,7 @@ fn find_points(code: &Code, labels: &[Label], entries: &Entries) -> Vec<Point> {
 
 /// The states of a section while they spread.
 struct Flow<'a> {
+    abi: Abi,
     code: &'a Code,
     entries: &'a Entries,
     /// The global labels where functions start, in order.
@@ -592,7 +663,8 @@ impl Flow<'_> {
 
     /// The general registers that a call may change.
     fn call(&self, target: Target, state: &State) -> u16 {
-        let others = VOLATILE | self.entries.lost;
+        let volatile = self.abi.volatile();
+        let others = volatile | self.entries.lost;
         let one = |place| {
             let changes = self.entries.changes.get(&place);
             changes.copied().unwrap_or(others)
@@ -603,9 +675,9 @@ impl Flow<'_> {
                 let label = state.label(Some(register));
                 let members = label.map(|label| self.groups.members(label));
                 let changes = members.map(|places| places.into_iter().map(one));
-                changes.map_or(VOLATILE, |changes| changes.fold(0, |all, one| all | one))
+                changes.map_or(volatile, |changes| changes.fold(0, |all, one| all | one))
             }
-            Target::Outside(..) | Target::Unknown => VOLATILE,
+            Target::Outside(..) | Target::Unknown => volatile,
         }
     }
 
@@ -730,7 +802,8 @@ impl Flow<'_> {
             self.apply(&mut state, step);
         }
         let next = index.saturating_add(1);
-        if self.falls(index) {
+        // No caller gets anything back after an `int3`.
+        if self.falls(index) && !code.stops(self.next(index)) {
             self.give_back(index, Some(next), &state);
         }
         if self.goes_on(index) {
@@ -890,7 +963,8 @@ impl Flow<'_> {
     fn find_changes(&self, cx: &mut Core) -> Result<BTreeMap<i64, u16>, Halt> {
         // The points that follow, and which of their changes count here. What a call does to the
         // registers that are not volatile is in the states already.
-        let mask = |call| if call { VOLATILE } else { u16::MAX };
+        let volatile = self.abi.volatile();
+        let mask = |call| if call { volatile } else { u16::MAX };
         let mut nodes = Vec::with_capacity(self.points.len());
         for (index, point) in self.points.iter().enumerate() {
             let steps = self.code.block(point.offset, self.next(index));
@@ -898,33 +972,33 @@ impl Flow<'_> {
             let mut changes = 0;
             let mut others = Vec::new();
             for step in steps {
-                changes |= step.op.writes() & VOLATILE;
+                changes |= step.op.writes() & volatile;
                 let call = matches!(step.op, Op::Call(_));
                 match step.op {
                     Op::Jump { target, .. } | Op::Call(Target::Place(target)) => {
                         match self.find(target) {
                             Some(other) => others.push((other, mask(call))),
-                            None => changes |= VOLATILE,
+                            None => changes |= volatile,
                         }
                     }
                     Op::Indirect(_) | Op::Call(Target::Register(_)) => {
                         for labels in self.taken(step.start) {
                             let Some(labels) = labels else {
-                                changes |= VOLATILE;
+                                changes |= volatile;
                                 continue;
                             };
                             for target in self.members(cx, labels)? {
                                 match self.find(target) {
                                     Some(other) => others.push((other, mask(call))),
-                                    None => changes |= VOLATILE,
+                                    None => changes |= volatile,
                                 }
                             }
                         }
                     }
-                    Op::Call(_) | Op::Outside { .. } => changes |= VOLATILE,
+                    Op::Call(_) | Op::Outside { .. } => changes |= volatile,
                     Op::Release => changes |= bit(RSP),
                     // Nobody knows what these bytes do.
-                    Op::Data => changes |= KEPT,
+                    Op::Data => changes |= self.abi.kept(),
                     _ => {}
                 }
             }
@@ -944,7 +1018,7 @@ impl Flow<'_> {
             let from = self.points.partition_point(|point| point.offset <= *place);
             let node = from.checked_sub(1).and_then(|from| nodes.get_mut(from));
             if let Some((_, others)) = node {
-                others.push((*label, !VOLATILE));
+                others.push((*label, !volatile));
             }
         }
         // Every round adds a register somewhere, so there is an end.
@@ -1006,7 +1080,7 @@ impl Flow<'_> {
         };
         wrong.retain(|index| !sure(index));
         for index in wrong {
-            self.arrive(index, &State::unknown());
+            self.arrive(index, &State::unknown(self.abi));
         }
         self.spread(cx)
     }
@@ -1042,7 +1116,7 @@ impl Flow<'_> {
         };
         let found = nearest(false).or_else(|| nearest(true));
         let states = found.map_or_else(
-            || vec![State::entry()],
+            || vec![State::entry(self.abi)],
             |place| {
                 let states = self.leaving.range((place, 0)..=(place, usize::MAX));
                 states.map(|(_, state)| state.clone()).collect()
@@ -1100,11 +1174,12 @@ impl Flow<'_> {
 /// Finds the state at every point.
 fn find_states<'a>(
     cx: &mut Core,
+    abi: Abi,
     code: &'a Code,
     labels: &[Label],
     entries: &'a Entries,
 ) -> Result<Flow<'a>, Halt> {
-    let points = find_points(code, labels, entries);
+    let points = find_points(abi, code, labels, entries);
     let size = std::mem::size_of::<State>().saturating_add(64);
     cx.meter.keep(points.len().saturating_mul(size));
     cx.check_budget()?;
@@ -1113,6 +1188,7 @@ fn find_states<'a>(
     let globals = labels.iter().filter(|label| label.global);
     let globals = globals.map(|label| label.offset);
     let mut flow = Flow {
+        abi,
         code,
         entries,
         globals: globals
@@ -1148,7 +1224,7 @@ fn find_states<'a>(
 fn analyse(
     cx: &mut Core,
     code: &Code,
-    segment: i32,
+    (abi, segment): (Abi, i32),
     labels: &[Label],
     outside: &mut Outside,
     warnings: &mut Vec<Vec<u8>>,
@@ -1168,7 +1244,7 @@ fn analyse(
     };
     let mut rounds = 0;
     let flow = loop {
-        let flow = find_states(cx, code, labels, &known)?;
+        let flow = find_states(cx, abi, code, labels, &known)?;
         let mut called = known.called.clone();
         let through = |step: &&Step| matches!(step.op, Op::Call(Target::Register(_)));
         for step in code.steps.iter().filter(through) {
@@ -1196,7 +1272,7 @@ fn analyse(
             known.changes = BTreeMap::new();
             let releases = |step: &Step| matches!(step.op, Op::Release);
             let release = code.steps.iter().any(releases);
-            known.lost = KEPT | if release { bit(RSP) } else { 0 };
+            known.lost = abi.kept() | if release { bit(RSP) } else { 0 };
         }
     };
     for (segment, target, used) in &flow.outside {
@@ -1343,6 +1419,7 @@ fn find_ranges(
         let mut place = point.offset;
         let mut call = false;
         let mut add = |start, end, info, call| match info {
+            _ if start == end => {}
             Some(info) => add_range(&mut ranges, start, end, info, call),
             None => clear = false,
         };
@@ -1350,9 +1427,22 @@ fn find_ranges(
             call |= matches!(step.op, Op::Call(_));
             let data = matches!(step.op, Op::Data);
             let moves = |state: &State| match step.op {
-                Op::Call(target) => state.has_address(flow.call(target, state)),
+                Op::Call(target) => state.needs(flow.call(target, state)) || state.has_free(),
                 _ => step.op.moves(state),
             };
+            // Whoever looks from inside of the call finds the registers as they are after it.
+            let call_moves = flow.abi == Abi::SystemV
+                && matches!(step.op, Op::Call(_))
+                && states.iter().any(moves);
+            if call_moves {
+                add(place, step.start, describe(&states), false);
+                for state in &mut states {
+                    flow.apply(state, step);
+                }
+                add(step.start, step.end, describe(&states), true);
+                (place, call) = (step.end, false);
+                continue;
+            }
             if data || step.op.ends() || states.iter().any(moves) {
                 add(place, step.end, describe(&states).filter(|_| !data), call);
                 (place, call) = (step.end, false);
@@ -1365,7 +1455,15 @@ fn find_ranges(
             add(place, end, describe(&states), call);
         }
     }
-    let empty = |range: &Range| range.info.is_empty() && !range.call;
+    if flow.abi == Abi::SystemV {
+        // A function without a row has no caller, so even the simplest one needs it.
+        cx.meter.keep(ranges.len().saturating_mul(64));
+        return Ok((ranges, clear));
+    }
+    let empty = |range: &Range| {
+        let empty = matches!(&range.info, Table::Codes(info) if info.is_empty());
+        empty && !range.call
+    };
     if ranges.iter().all(empty) {
         return Ok((Vec::new(), clear));
     }
@@ -1377,7 +1475,7 @@ fn find_ranges(
 }
 
 /// The table that is right for all of these states.
-fn describe(states: &[State]) -> Option<Info> {
+fn describe(states: &[State]) -> Option<Table> {
     let (common, others) = states.split_first()?;
     if states.iter().any(State::is_uncertain) {
         return None;
@@ -1397,7 +1495,7 @@ fn describe(states: &[State]) -> Option<Info> {
     common.describe().filter(|_| !common.is_uncertain())
 }
 
-fn add_range(ranges: &mut Vec<Range>, start: i64, end: i64, info: Info, call: bool) {
+fn add_range(ranges: &mut Vec<Range>, start: i64, end: i64, info: Table, call: bool) {
     if let Some(last) = ranges.last_mut() {
         if last.end == start && last.info == info {
             last.end = end;
@@ -1524,7 +1622,10 @@ impl Backend for Unwind {
             .split(u8::is_ascii_whitespace)
             .filter(|word| !word.is_empty());
         let section = words.next().unwrap_or_default();
-        self.foreign |= section.starts_with(b".pdata") || section.starts_with(b".xdata");
+        self.foreign |= match self.abi {
+            Abi::Windows => section.starts_with(b".pdata") || section.starts_with(b".xdata"),
+            Abi::SystemV => section == b".eh_frame",
+        };
         let comdat = |word: &[u8]| {
             let start = word.get(..7);
             start.is_some_and(|start| start.eq_ignore_ascii_case(b"comdat="))

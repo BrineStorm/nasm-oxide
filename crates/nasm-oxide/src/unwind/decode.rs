@@ -32,8 +32,55 @@ const fn set(registers: &[u8]) -> u16 {
     bits
 }
 
-/// The registers that a call may change.
-pub(super) const VOLATILE: u16 = set(&[RAX, RCX, RDX, 8, 9, 10, 11]);
+/// The registers that a call may change on Windows. Elsewhere there are two more.
+const VOLATILE: u16 = set(&[RAX, RCX, RDX, 8, 9, 10, 11]);
+
+/// The calling convention, which also decides the kind of the tables.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Abi {
+    Windows,
+    SystemV,
+}
+
+impl Abi {
+    /// The general registers that a call may change.
+    pub(super) fn volatile(self) -> u16 {
+        match self {
+            Abi::Windows => VOLATILE,
+            Abi::SystemV => VOLATILE | set(&[RSI, RDI]),
+        }
+    }
+
+    /// The general registers that a function has to keep.
+    pub(super) fn kept(self) -> u16 {
+        !self.volatile() & !set(&[RSP])
+    }
+
+    /// The registers of vectors that a function may have to keep.
+    pub(super) fn vectors(self) -> u16 {
+        match self {
+            Abi::Windows => u16::MAX,
+            Abi::SystemV => 0,
+        }
+    }
+
+    /// Where the arguments on the stack start. The caller leaves the places before them to the
+    /// function.
+    pub(super) fn arguments(self) -> i64 {
+        match self {
+            Abi::Windows => 40,
+            Abi::SystemV => 8,
+        }
+    }
+
+    /// The bytes below the top of the stack that nothing else overwrites.
+    pub(super) fn red_zone(self) -> i64 {
+        match self {
+            Abi::Windows => 0,
+            Abi::SystemV => 128,
+        }
+    }
+}
 
 /// A place in memory, a register with a distance.
 #[derive(Clone, Copy, Debug)]
@@ -103,8 +150,10 @@ pub(super) enum Op {
     },
     /// A jump to an address from this register or from the memory.
     Indirect(Option<u8>),
-    /// The end of a path, such as `ud2`.
+    /// The end of a path, such as `iret`.
     End,
+    /// The end of a path that never gets back to the caller, such as `ud2`.
+    Stop,
     /// A `ret`, which needs the return address at the top of the stack.
     Return,
     /// A `ret` that also takes arguments from the stack.
@@ -119,6 +168,7 @@ impl Op {
         matches!(
             self,
             Op::End
+                | Op::Stop
                 | Op::Return
                 | Op::Release
                 | Op::Indirect(_)
@@ -132,7 +182,7 @@ impl Op {
         match self {
             Op::Change { general, .. } => Some(general),
             Op::Label(register, _) => Some(bit(register)),
-            Op::Call(_) => Some(VOLATILE),
+            Op::Call(_) => Some(0),
             Op::Jump { general, .. } => Some(general),
             Op::Outside { .. } => Some(0),
             _ => None,
@@ -155,8 +205,7 @@ impl Op {
 
     /// Whether the table for the state may be another one after the instruction.
     pub(super) fn moves(self, state: &State) -> bool {
-        self.changes()
-            .is_none_or(|general| state.has_address(general))
+        self.changes().is_none_or(|general| state.needs(general))
     }
 }
 
@@ -438,8 +487,8 @@ pub(super) fn decode(insn: &Insn, temp: &Template, segment: i32, end: i64) -> Op
                 None => Op::Indirect(whole(&first)),
             });
         }
-        b"jmpabs" | b"jmpe" | b"hlt" | b"ud0" | b"ud1" | b"ud2" | b"ud2a" | b"ud2b" | b"sysret"
-        | b"sysexit" => return Some(Op::End),
+        b"jmpabs" | b"jmpe" | b"sysret" | b"sysexit" => return Some(Op::End),
+        b"hlt" | b"ud0" | b"ud1" | b"ud2" | b"ud2a" | b"ud2b" => return Some(Op::Stop),
         b"mov" if count == 2 => {
             if let (Some(to), Some(from)) = (whole(&first), whole(&second)) {
                 return Some(Op::Move { to, from });

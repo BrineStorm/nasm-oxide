@@ -16,15 +16,18 @@ fn arguments() {
 }
 
 #[test]
-fn unwind_tables_only_for_windows() {
+fn unwind_tables() {
     let mut build = Build::new();
     build.debug(false).unwind(true);
     let windows = "x86_64-pc-windows-msvc";
     assert_eq!(build.get_args(windows), ["-fwin64", "--unwind"]);
     assert_eq!(build.get_args("i686-pc-windows-msvc"), ["-fwin32"]);
-    assert_eq!(build.get_args("x86_64-unknown-linux"), ["-felf64"]);
+    let linux = "x86_64-unknown-linux-gnu";
+    assert_eq!(build.get_args(linux), ["-felf64", "--unwind"]);
+    assert_eq!(build.get_args("x86_64-apple-darwin"), ["-fmacho64"]);
     // Another program does not have to know the option.
     assert_eq!(build.nasm("nasm").get_args(windows), ["-fwin64"]);
+    assert_eq!(build.get_args(linux), ["-felf64"]);
 }
 
 #[test]

@@ -1,18 +1,16 @@
-//! What is known about the stack at one place, and the table that tells it to Windows.
+//! What is known about the stack at one place, and the table that tells it to others.
 
-use super::decode::{Op, RAX, RBP, RSP, VOLATILE, bit};
+use super::Table;
+use super::decode::{Abi, Op, RAX, RBP, RSP, bit};
+use super::frames::{Frame, Row, Rule};
 use std::collections::HashMap;
 use std::rc::Rc;
 
-/// The general registers that a function has to keep.
-pub(super) const KEPT: u16 = 0b1111_0000_1110_1000;
-/// `xmm6` to `xmm15`, the same for vectors.
+/// The registers of vectors that a function has to keep on Windows, `xmm6` to `xmm15`.
 const KEPT_VECTORS: u16 = 0xFFC0;
 /// The registers for the address of the frame, the best ones first. The number 0 means that there
 /// is none, so `rax` can not be one.
 const FRAMES: [u8; 14] = [RBP, 3, 6, 7, 12, 13, 14, 15, 1, 2, 8, 9, 10, 11];
-/// Where the arguments on the stack start. The caller leaves the places before them to the function.
-const ARGUMENTS: i64 = 40;
 /// The most values on the stack to remember.
 const MOST_SLOTS: usize = 40;
 /// The most addresses of labels to remember for a register.
@@ -71,8 +69,9 @@ impl Value {
     ///
     /// Nobody saves a register that a call may change, so its first value only matters as the
     /// address of a label from the caller.
-    fn join(&mut self, other: Value, groups: &mut Groups) -> Option<bool> {
-        let free = |value| matches!(value, Value::Kept(number) if VOLATILE >> number & 1 != 0);
+    fn join(&mut self, other: Value, abi: Abi, groups: &mut Groups) -> Option<bool> {
+        let volatile = abi.volatile();
+        let free = |value| matches!(value, Value::Kept(number) if volatile >> number & 1 != 0);
         match (*self, other) {
             (Value::Label(one), Value::Label(two)) => {
                 let all = groups.join(one, two);
@@ -168,6 +167,7 @@ struct Slot {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct State {
+    abi: Abi,
     registers: [Value; 16],
     /// The registers of vectors that still have the values of the caller.
     vectors: u16,
@@ -187,7 +187,7 @@ pub(super) struct State {
     forgotten: u16,
 }
 
-/// The table for a range without a prologue.
+/// The table of Windows for a range without a prologue.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
 pub(super) struct Info {
     /// The register with the address of the frame, and the distance in the upper bits.
@@ -254,7 +254,7 @@ impl Info {
 
 impl State {
     /// The state at the start of a function.
-    pub(super) fn entry() -> State {
+    pub(super) fn entry(abi: Abi) -> State {
         let mut registers = std::array::from_fn(|number| Value::Kept(number as u8));
         if let Some(register) = registers.get_mut(usize::from(RSP)) {
             *register = Value::Address(Address {
@@ -263,8 +263,9 @@ impl State {
             });
         }
         State {
+            abi,
             registers,
-            vectors: u16::MAX,
+            vectors: abi.vectors(),
             slots: Vec::new(),
             doubt: 0,
             passed: 0,
@@ -275,8 +276,9 @@ impl State {
     }
 
     /// The state at a place that code in another section comes to with something on the stack.
-    pub(super) fn unknown() -> State {
+    pub(super) fn unknown(abi: Abi) -> State {
         State {
+            abi,
             registers: [Value::Unknown; 16],
             vectors: 0,
             slots: Vec::new(),
@@ -297,14 +299,14 @@ impl State {
 
     /// The registers that the caller has to find as they were, and that may be different now.
     pub(super) fn lost(&self) -> u16 {
-        self.changed() | (self.doubt | self.passed) & KEPT
+        self.changed() | (self.doubt | self.passed) & self.abi.kept()
     }
 
     /// Those of them that are different for sure, or that nobody knows.
     fn changed(&self) -> u16 {
         let lost = |(number, value): &(u8, &Value)| **value != Value::Kept(*number);
         let values = (0..).zip(&self.registers).filter(lost);
-        values.fold(0, |all, (number, _)| all | bit(number)) & KEPT
+        values.fold(0, |all, (number, _)| all | bit(number)) & self.abi.kept()
     }
 
     /// The registers of the caller on the stack. Those of vectors are in the upper half.
@@ -385,7 +387,7 @@ impl State {
         }
         self.doubt &= !bit(register);
         if register == RSP {
-            self.drop_free();
+            self.drop_free(self.abi.red_zone());
         }
     }
 
@@ -396,13 +398,14 @@ impl State {
         }
     }
 
-    /// Forgets the slots below the top of the stack, as an interrupt may overwrite them.
-    fn drop_free(&mut self) {
+    /// Forgets the slots below the top of the stack, as an interrupt may overwrite them. Some bytes
+    /// next to the top may be safe.
+    fn drop_free(&mut self, safe: i64) {
         let Some(top) = self.address(RSP) else {
             return;
         };
         self.slots.retain(|slot| match slot.address.from(top) {
-            Some(distance) => distance >= 0,
+            Some(distance) => distance >= safe.wrapping_neg(),
             // The aligned part of the stack is below the rest.
             None => top.base != Base::Entry,
         });
@@ -442,7 +445,7 @@ impl State {
         let mut changed = false;
         for (value, other) in self.registers.iter_mut().zip(&other.registers) {
             if let Value::Label(_) = other {
-                changed |= value.join(*other, groups).unwrap_or(false);
+                changed |= value.join(*other, self.abi, groups).unwrap_or(false);
             }
         }
         changed
@@ -463,7 +466,7 @@ impl State {
         // The register may have another place on the stack now and lose it later.
         let forgotten = self.saves_without(other) | other.saves_without(self);
         for (value, other) in self.registers.iter_mut().zip(&other.registers) {
-            changed |= value.join(*other, groups).unwrap_or_else(|| {
+            changed |= value.join(*other, self.abi, groups).unwrap_or_else(|| {
                 let differs = *value != *other && *value != Value::Unknown;
                 if differs {
                     *value = Value::Unknown;
@@ -534,7 +537,9 @@ impl State {
 
     fn saved(&self, register: u8) -> Option<Saved> {
         match self.get(register) {
-            Value::Kept(number) if KEPT >> number & 1 != 0 => Some(Saved::General(number)),
+            Value::Kept(number) if self.abi.kept() >> number & 1 != 0 => {
+                Some(Saved::General(number))
+            }
             Value::Address(Address {
                 base: Base::Entry,
                 offset,
@@ -558,10 +563,11 @@ impl State {
     /// Sets a register to a value from the memory. If nobody knows what is at a place of the
     /// function, the value may be the one of the caller on some of the ways to get here.
     fn restore(&mut self, register: u8, address: Option<Address>, value: Value) {
-        let own = address
-            .is_some_and(|address| address.base != Base::Entry || address.offset < ARGUMENTS);
+        let own = address.is_some_and(|address| {
+            address.base != Base::Entry || address.offset < self.abi.arguments()
+        });
         if own && value == Value::Unknown {
-            self.forgotten |= bit(register) & KEPT;
+            self.forgotten |= bit(register) & self.abi.kept();
         }
         self.set(register, value);
     }
@@ -647,6 +653,9 @@ impl State {
             }
             Op::Store(from, place) => {
                 self.store(at(self, place), 8, self.saved(from));
+                if self.abi == Abi::SystemV {
+                    self.drop_free(self.abi.red_zone());
+                }
             }
             Op::LoadVector(to, place) => {
                 let address = at(self, place);
@@ -677,7 +686,7 @@ impl State {
                     distance.is_some_and(|distance| distance.saturating_add(slot.size) > 0)
                 };
                 if self.slots.iter().any(reached) {
-                    *self = State::unknown();
+                    *self = State::unknown(self.abi);
                 }
                 self.change(general);
             }
@@ -697,12 +706,13 @@ impl State {
                 self.pop(Some(RBP), 8);
             }
             Op::Data => {
-                *self = State::unknown();
+                *self = State::unknown(self.abi);
             }
             Op::Call(_)
             | Op::Outside { .. }
             | Op::Indirect(_)
             | Op::End
+            | Op::Stop
             | Op::Return
             | Op::Release => {}
         }
@@ -728,9 +738,10 @@ impl State {
                 doubt |= bit(number);
             }
         }
-        doubt &= registers & KEPT;
+        doubt &= registers & self.abi.kept();
         self.change(registers & !doubt);
         self.doubt |= doubt;
+        self.drop_free(0);
     }
 
     fn change(&mut self, registers: u16) {
@@ -742,7 +753,98 @@ impl State {
     }
 
     /// The table for this state, unless the return address or a saved register is out of reach.
-    pub(super) fn describe(&self) -> Option<Info> {
+    pub(super) fn describe(&self) -> Option<Table> {
+        match self.abi {
+            Abi::Windows => self.codes().map(Table::Codes),
+            Abi::SystemV => self.row().map(Table::Row),
+        }
+    }
+
+    /// Whether a new value in one of these registers makes the table wrong.
+    pub(super) fn needs(&self, registers: u16) -> bool {
+        // The table says nothing about a register in the red zone until it has another value.
+        let free = |slot: &Slot| match slot.value {
+            Saved::General(number) => bit(number) & registers != 0 && self.is_free(slot),
+            _ => false,
+        };
+        self.has_address(registers)
+            || self.abi == Abi::SystemV && registers != 0 && self.slots.iter().any(free)
+    }
+
+    /// Whether there is a slot below the top of the stack.
+    pub(super) fn has_free(&self) -> bool {
+        self.abi == Abi::SystemV && self.slots.iter().any(|slot| self.is_free(slot))
+    }
+
+    /// Whether this slot is below the top of the stack.
+    fn is_free(&self, slot: &Slot) -> bool {
+        let distance = self.address(RSP).and_then(|top| slot.address.from(top));
+        distance.is_some_and(|distance| distance < 0)
+    }
+
+    /// The row of `.eh_frame` for this state.
+    fn row(&self) -> Option<Row> {
+        // The address of the frame is 8 more than that of the return address.
+        let above = |offset: i64| u32::try_from(8_i64.checked_sub(offset)?).ok();
+        let in_register = |register: u8| {
+            let address = self.address(register)?;
+            let found = address.base == Base::Entry;
+            let distance = above(address.offset).filter(|_| found)?;
+            Some(Frame::Register(register, distance))
+        };
+        let in_memory = |slot: &Slot| match slot.value {
+            Saved::Address(old) => {
+                let distance = slot.address.from(self.address(RSP)?)?;
+                Some(Frame::Memory(distance, above(old)?))
+            }
+            _ => None,
+        };
+        let top = self.address(RSP).filter(|top| top.base == Base::Entry);
+        let frame = match top {
+            // The return address is gone.
+            Some(top) if top.offset > 0 => None,
+            Some(_) => in_register(RSP),
+            None => {
+                let kept = |register: &u8| self.abi.kept() & bit(*register) != 0;
+                let (kept, others): (Vec<u8>, Vec<u8>) = FRAMES.iter().partition(|one| kept(one));
+                let kept = kept.into_iter().find_map(in_register);
+                kept.or_else(|| self.slots.iter().find_map(in_memory))
+                    .or_else(|| others.into_iter().chain([RAX]).find_map(in_register))
+            }
+        }?;
+        let mut saved: Vec<(u8, Rule)> = Vec::new();
+        let mut missing = 0;
+        let mut done = 0;
+        for slot in &self.slots {
+            let Saved::General(register) = slot.value else {
+                continue;
+            };
+            let same = self.get(register) == Value::Kept(register);
+            let same = same && self.doubt & bit(register) == 0;
+            if done & bit(register) != 0 || same && self.is_free(slot) {
+                continue;
+            }
+            let rule = match slot.address.base {
+                Base::Entry => Some(Rule::Frame(slot.address.offset.wrapping_sub(8))),
+                Base::Aligned(_) => [RSP].iter().chain(&FRAMES).find_map(|register| {
+                    let distance = slot.address.from(self.address(*register)?)?;
+                    Some(Rule::Register(*register, distance))
+                }),
+            };
+            match rule {
+                Some(rule) => {
+                    done |= bit(register);
+                    saved.push((register, rule));
+                }
+                None => missing |= bit(register),
+            }
+        }
+        saved.sort_unstable_by_key(|(register, _)| *register);
+        (missing & !done == 0).then_some(Row { frame, saved })
+    }
+
+    /// The codes of Windows for this state.
+    fn codes(&self) -> Option<Info> {
         let top = self.address(RSP);
         if let Some(top) = top {
             if top.base == Base::Entry {

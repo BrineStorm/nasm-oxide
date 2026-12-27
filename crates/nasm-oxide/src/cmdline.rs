@@ -77,7 +77,8 @@ pub(crate) struct CmdLine {
     pub(crate) no_line: bool,
     pub(crate) keep_all: bool,
     pub(crate) reproducible: bool,
-    /// The option `--unwind`, which adds tables for the functions of a `win64` object.
+    /// The option `--unwind`, which adds tables for the functions of a `win64` or an `elf64`
+    /// object.
     pub(crate) unwind: bool,
     /// The segment size at the start.
     pub(crate) bits: u8,

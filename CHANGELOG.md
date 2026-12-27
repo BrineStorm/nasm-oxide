@@ -2,6 +2,8 @@
 
 ## 0.1.2
 
+- `--unwind` also works for `elf64` objects, so debuggers and profilers on Linux see the callers of assembly
+- `Build::unwind(true)` in `nasm-oxide-rs` adds these tables on Linux too
 - `Assembler` in the library turns a source in memory into bytes, with the messages as a list
 - `Build::reproducible` in `nasm-oxide-rs` makes the objects the same in every directory
 - `TIMES` with a huge count finishes sooner

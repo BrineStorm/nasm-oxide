@@ -94,14 +94,16 @@ from another thread. The `Host` decides which files a source can include.
   `severity` and `message`. Warnings also have their name in `warning`. As the first option it also
   applies to errors in the options after it.
 - `--max-errors=N` stops at the first error after `N`. 0 means no limit.
-- `--unwind` adds unwind tables to a `win64` object, the sections `.pdata` and `.xdata`. Debuggers,
-  profilers and crash reports then see the callers of assembly, and an exception can pass through it.
+- `--unwind` adds unwind tables to a `win64` or `elf64` object. They are the sections `.pdata` and `.xdata`
+  on Windows and the section `.eh_frame` on Linux. Debuggers, profilers and crash reports then see the
+  callers of assembly, and an exception can pass through it.
 
 ### Unwind tables
 
 The assembler follows the stack pointer and the saved registers through every function, so the source
 needs no macros for it. A function starts at a global label, at the target of a `call` or at the start
-of a section, and it follows the calling convention of 64-bit Windows. A global label that the code
+of a section. It follows the calling convention of 64-bit Windows in a `win64` object and that of System
+V in an `elf64` object, where it may also use 128 bytes below the stack. A global label that the code
 before it goes on to with something on the stack belongs to the same function. The code stays the same.
 
 - A part of a function has no tables when its stack is not clear there, and a warning names the
@@ -124,14 +126,14 @@ before it goes on to with something on the stack belongs to the same function. T
   frame there, the callers above it can be wrong too.
 - Code after a `call` or an `int3`, with or without padding between them, counts as a new function if it
   has a global label or if something calls it.
-- A `jmp` to a function in another file or to code without tables looks like the end of the function to
-  Windows. The caller is only visible there if the stack is as it was at the start. The same is true at
-  a `pop` or an `add` to `rsp` right before such a `jmp`.
-- A file that has `.pdata` or `.xdata` itself, functions in COMDAT sections and other formats stay as
-  they are, also with a warning.
-- In a function that aligns the stack, needs another register for the address of the frame, or saves
-  them on some of its ways only, `xmm6` to `xmm15` can have a wrong value in the callers that a debugger
-  shows.
+- In a `win64` object a `jmp` to a function in another file or to code without tables looks like the end
+  of the function to Windows. The caller is only visible there if the stack is as it was at the start.
+  The same is true at a `pop` or an `add` to `rsp` right before such a `jmp`.
+- A `win64` file that has `.pdata` or `.xdata` itself, an `elf64` file that has `.eh_frame`, functions in
+  COMDAT sections and other formats stay as they are, also with a warning.
+- In a `win64` function that aligns the stack, needs another register for the address of the frame, or
+  saves them on some of its ways only, `xmm6` to `xmm15` can have a wrong value in the callers that a
+  debugger shows.
 
 ## WebAssembly
 

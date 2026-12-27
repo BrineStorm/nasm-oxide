@@ -20,7 +20,7 @@ does not finish within the limits of time and memory. Cases that the other
 program does not finish are left out. A difference has to repeat, since some
 output depends on the time of the run.
 
-The port assembles a source for win64 once more with --unwind. It may only add
+The port assembles a source for win64 or elf64 once more with --unwind. It may only add
 tables and warnings about them. In the report of such a finding, both
 results are those of the port, and the second one is with the option.
 
@@ -460,7 +460,8 @@ class Fuzzer:
         """What came out of the case, and both results for a finding."""
         outcome, orig, port = self.compared(case)
         name, args, files = case
-        if outcome != 'same' or name != 'nasm' or 'win64' not in args or not finished(port):
+        unwinds = name == 'nasm' and ('win64' in args or 'elf64' in args)
+        if outcome != 'same' or not unwinds or not finished(port):
             return outcome, orig, port
         program = self.programs[name][1]
         plain = port

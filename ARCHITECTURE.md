@@ -175,7 +175,7 @@ assembler.rs is a layer above `run_with`, and the rest of the crate does not use
 |---|---|
 | The tests of NASM | tests/PASSING.txt lists those that pass, and the list only grows |
 | Messages and small sources | crates/nasm-oxide/tests/messages and cases, with results from NASM 3.02 |
-| The tables from `--unwind` | tests/unwind runs functions step by step while Windows unwinds the stack, and maint/fuzz_unwind.py makes random functions for it. maint/compare_unwind.py checks that the rest of an object stays the same, also in maint/fuzz.py |
+| The tables from `--unwind` | tests/unwind runs functions step by step while Windows unwinds the stack, tests/unwind/linux.c does so with libgcc on Linux, and maint/fuzz_unwind.py makes random functions for it. maint/compare_unwind.py checks that the rest of an object stays the same, also in maint/fuzz.py |
 | Tokens of the preprocessor | crates/nasm-oxide/tests/tokens.rs, where debug assertions stop at a token that is used after it was freed |
 | The assembly of rav1e | tests/rav1e.sha256 has the checksums of what NASM 3.02 writes |
 | Real projects | CI builds rav1e and rav1d with `nasm-oxide-rs` on Linux, Windows and macOS |
