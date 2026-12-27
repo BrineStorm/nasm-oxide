@@ -17,6 +17,8 @@ The port writes the same files as NASM 3.02. This page lists what it has beyond 
 
 - `-X json` prints each message as a line of JSON.
 - `--max-errors=N` stops at the first error after `N`.
+- `--unwind` writes `.pdata` and `.xdata` for the functions in a `win64` object. Debuggers, profilers
+  and crash reports on Windows then see the callers of assembly, and the source stays as it is.
 - On Windows the names of files can use the letters of any language, and a full path can be longer
   than 260 characters.
 - `nasm` and `ndisasm` also run in WebAssembly.
@@ -27,6 +29,7 @@ The port writes the same files as NASM 3.02. This page lists what it has beyond 
   installed.
 - It writes the static library itself, so the build needs no archiver.
 - `Build::rerun_if_changed(true)` tells Cargo about each source and every file that it includes.
+- `Build::unwind(true)` adds the unwind tables on 64-bit Windows.
 
 ## Speed
 

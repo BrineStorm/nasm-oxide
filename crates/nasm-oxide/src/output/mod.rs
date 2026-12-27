@@ -4,6 +4,7 @@ use crate::assemble::{Legacy, OutData};
 use crate::error::Halt;
 use crate::exprlib::{is_simple, reloc_value};
 use crate::generated::directives::Directive;
+use crate::insn::Insn;
 use crate::labels::LabelType;
 use crate::session::Core;
 use crate::srcfile::FileName;
@@ -131,6 +132,9 @@ pub(crate) trait Backend {
     }
 
     fn symdef(&mut self, cx: &mut Core, symbol: &Symbol) -> Result<(), Halt>;
+
+    /// Runs in the last pass after the bytes of an instruction, for the option `--unwind`.
+    fn insn(&mut self, _cx: &mut Core, _insn: &Insn, _segment: i32, _start: i64, _end: i64) {}
 
     /// Takes data together with where it comes from.
     fn output_data(&mut self, cx: &mut Core, data: &OutData, bytes: &[u8]) -> Result<(), Halt> {

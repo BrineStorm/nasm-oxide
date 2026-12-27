@@ -30,6 +30,8 @@ of the rav1e assembly. The program in `tests/link` links and calls a small libra
 The program in `tests/image` encodes an AVIF picture with the crate `image` and the `nasm` of the port.
 It also does so without `nasm`, with `nasm-oxide-rs` in place of `nasm-rs`.
 The targets in `fuzz` run every day.
+The program in `tests/unwind` runs functions instruction by instruction, and Windows unwinds the stack at
+each one with the tables from `--unwind`. CI does the same with the functions of rav1e.
 [PERFORMANCE.md](PERFORMANCE.md) compares the time and the memory with those of the original.
 
 ## Supported
@@ -51,6 +53,7 @@ The targets in `fuzz` run every day.
 - Limits on memory and steps in the library, 1 GiB and 10 billion by default. The program `nasm` has none
 - Disassembler `ndisasm`
 - Replacement for `nasm-rs` with its own writer of static libraries
+- Unwind tables for `win64` with the own option `--unwind`
 - Own options `-X json` and `--max-errors`, a limit on the time and a way to stop a session from another thread
 - WebAssembly. The `travis` tests and the test `messages` pass with the program under Node
 

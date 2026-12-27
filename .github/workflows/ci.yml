@@ -138,6 +138,31 @@ jobs:
           cargo test -p nasm-oxide --test main travis
           cargo test -p nasm-oxide --test messages messages
 
+  # Windows unwinds the stack at every instruction with the tables from --unwind.
+  unwind:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - run: sh maint/fetch-upstream.sh
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo run --manifest-path tests/unwind/Cargo.toml
+      - name: The functions of rav1e
+        env:
+          NASMENV: --unwind
+        run: |
+          mkdir -p target && cp -r upstream/rav1e target/rav1e-unwind
+          cd target/rav1e-unwind
+          cat ../../tests/patch/append.toml >> Cargo.toml
+          cargo update nasm-rs
+          cargo add --dev --path ../../tests/unwind --features start unwind-judge
+          printf '\n#[cfg(test)]\nextern crate unwind_judge;\n' >> src/lib.rs
+          cargo test --release --lib -- asm --test-threads=1 2>&1 | tee ../unwind.txt
+          grep '^unwind: Report' ../unwind.txt
+
   # The replacement for nasm-rs, with the linker of each system and without NASM.
   replacement:
     strategy:

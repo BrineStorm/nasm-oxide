@@ -84,6 +84,7 @@ flowchart LR
 | Bytes of the instruction | gencode() in assemble.c | encode/generate.rs |
 | Data, `TIMES`, `INCBIN` | process_insn(), out_eops() in assemble.c | assemble.rs |
 | Object file and debug information | struct ofmt, struct dfmt | the trait Backend in output/mod.rs |
+| Unwind tables, only with `--unwind` | | unwind.rs between the assembler and the Backend |
 
 Every pass reads the source from the start.
 

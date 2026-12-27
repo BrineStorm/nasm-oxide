@@ -2,6 +2,8 @@
 
 ## 0.1.1
 
+- `--unwind` writes the unwind tables of Windows for functions in `win64` objects, so debuggers and profilers see their callers
+- `Build::unwind(true)` in `nasm-oxide-rs` does the same from a build script
 - The crates build with Rust 1.85 and newer
 - `nasm -v` and `ndisasm -v` name the port and its version at the end of the line
 - The archives of releases have signed provenance

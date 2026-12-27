@@ -77,6 +77,8 @@ pub(crate) struct CmdLine {
     pub(crate) no_line: bool,
     pub(crate) keep_all: bool,
     pub(crate) reproducible: bool,
+    /// The option `--unwind`, which adds tables for the functions of a `win64` object.
+    pub(crate) unwind: bool,
     /// The segment size at the start.
     pub(crate) bits: u8,
     stop_options: bool,
@@ -114,6 +116,7 @@ impl CmdLine {
             no_line: false,
             keep_all: false,
             reproducible: false,
+            unwind: false,
             bits: 16,
             stop_options: false,
             response_files: Vec::new(),
@@ -147,6 +150,7 @@ enum TextOption {
     Reproducible,
     Bits,
     MaxErrors,
+    Unwind,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -157,7 +161,7 @@ enum NeedArg {
     Maybe,
 }
 
-const TEXT_OPTIONS: [(&str, TextOption, NeedArg); 25] = {
+const TEXT_OPTIONS: [(&str, TextOption, NeedArg); 26] = {
     use Directive as D;
     use NeedArg::{Maybe, No, Yes};
     use TextOption as O;
@@ -188,6 +192,7 @@ const TEXT_OPTIONS: [(&str, TextOption, NeedArg); 25] = {
         // Not in the original.
         ("max-errors", O::MaxErrors, Yes),
         ("bits", O::Bits, Yes),
+        ("unwind", O::Unwind, No),
     ]
 };
 
@@ -377,6 +382,7 @@ impl Core<'_> {
             TextOption::KeepAll => self.cmd.keep_all = true,
             TextOption::NoLine => self.cmd.no_line = true,
             TextOption::Reproducible => self.cmd.reproducible = true,
+            TextOption::Unwind => self.cmd.unwind = true,
             TextOption::Limit if pass == 1 => {
                 self.set_limit(tail, value)?;
             }

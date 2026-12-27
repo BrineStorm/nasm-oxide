@@ -72,6 +72,21 @@ which files a source can include.
   `severity` and `message`. Warnings also have their name in `warning`. As the first option it also
   applies to errors in the options after it.
 - `--max-errors=N` stops at the first error after `N`. 0 means no limit.
+- `--unwind` adds unwind tables to a `win64` object, the sections `.pdata` and `.xdata`. Debuggers,
+  profilers and crash reports then see the callers of assembly, and an exception can pass through it.
+
+### Unwind tables
+
+The assembler follows the stack pointer and the saved registers through every function, so the source
+needs no macros for it. A function starts at a global label or at the target of a `call`, and it follows
+the calling convention of 64-bit Windows. The code stays the same.
+
+- A function gets a warning and no tables when its stack is not clear. That is the case when jumps
+  from several places reach it with a different stack.
+- A file that has `.pdata` or `.xdata` itself, functions in COMDAT sections and other formats stay as
+  they are, also with a warning.
+- In a function that aligns the stack, `xmm6` to `xmm15` can have a wrong value in the
+  callers that a debugger shows if they are saved relative to the old stack.
 
 ## WebAssembly
 

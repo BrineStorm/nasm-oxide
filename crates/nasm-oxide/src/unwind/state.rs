@@ -1,0 +1,495 @@
+//! What is known about the stack at one place, and the table that tells it to Windows.
+
+use super::decode::{Op, RAX, RBP, RSP};
+
+/// The general registers that a function has to keep.
+const KEPT: u16 = 0b1111_0000_1110_1000;
+/// The registers for the address of the frame, the best ones first. The number 0 means that there
+/// is none, so `rax` can not be one.
+const FRAMES: [u8; 14] = [RBP, 3, 6, 7, 12, 13, 14, 15, 1, 2, 8, 9, 10, 11];
+/// The most values on the stack to remember.
+const MOST_SLOTS: usize = 40;
+
+const UWOP_PUSH_NONVOL: u8 = 0;
+const UWOP_ALLOC_LARGE: u8 = 1;
+const UWOP_ALLOC_SMALL: u8 = 2;
+const UWOP_SET_FPREG: u8 = 3;
+const UWOP_SAVE_NONVOL: u8 = 4;
+const UWOP_SAVE_XMM128: u8 = 8;
+
+/// What an address is relative to.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Base {
+    /// The place of the return address.
+    Entry,
+    /// The result of the instruction that ends here and clears the low bits of an address.
+    Aligned(i64),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct Address {
+    base: Base,
+    offset: i64,
+}
+
+impl Address {
+    fn plus(self, offset: i64) -> Address {
+        Address {
+            base: self.base,
+            offset: self.offset.wrapping_add(offset),
+        }
+    }
+
+    /// The distance from another address, if it is known.
+    fn from(self, other: Address) -> Option<i64> {
+        let same = self.base == other.base;
+        same.then(|| self.offset.wrapping_sub(other.offset))
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Value {
+    Unknown,
+    /// The value that this register had at the start of the function.
+    Kept(u8),
+    Address(Address),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Saved {
+    General(u8),
+    Vector(u8),
+    /// An address relative to the return address.
+    Address(i64),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct Slot {
+    address: Address,
+    size: i64,
+    value: Saved,
+}
+
+#[derive(Clone, Debug)]
+pub(super) struct State {
+    registers: [Value; 16],
+    /// The registers of vectors that still have the values of the caller.
+    vectors: u16,
+    /// The oldest one is the first.
+    slots: Vec<Slot>,
+}
+
+/// The table for a range without a prologue.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
+pub(super) struct Info {
+    /// The register with the address of the frame, and the distance in the upper bits.
+    frame: u8,
+    codes: Vec<u16>,
+}
+
+impl Info {
+    pub(super) fn is_empty(&self) -> bool {
+        self.codes.is_empty()
+    }
+
+    pub(super) fn write(&self, version: u8, out: &mut Vec<u8>) {
+        // There are far fewer codes than 255.
+        out.extend([version, 0, self.codes.len() as u8, self.frame]);
+        for code in &self.codes {
+            out.extend(code.to_le_bytes());
+        }
+        if self.codes.len() % 2 != 0 {
+            out.extend([0, 0]);
+        }
+    }
+
+    /// Adds a code for the start of the function, so the first byte stays 0.
+    fn code(&mut self, operation: u8, info: u8) {
+        self.codes
+            .push(u16::from_le_bytes([0, operation | info << 4]));
+    }
+
+    /// Adds a register at a distance from the frame.
+    fn save(&mut self, operation: u8, scale: u32, register: u8, distance: u32) {
+        let scaled = distance.checked_div(scale).unwrap_or(0);
+        match u16::try_from(scaled) {
+            Ok(short) if scaled.wrapping_mul(scale) == distance => {
+                self.code(operation, register);
+                self.codes.push(short);
+            }
+            _ => {
+                self.code(operation | 1, register);
+                self.codes
+                    .extend([distance as u16, (distance >> 16) as u16]);
+            }
+        }
+    }
+
+    /// Adds a part of the stack. The size is a multiple of 8.
+    fn allocate(&mut self, size: u32) {
+        match size / 8 {
+            0 => {}
+            count @ 1..=16 => self.code(UWOP_ALLOC_SMALL, (count as u8).wrapping_sub(1)),
+            count => match u16::try_from(count) {
+                Ok(count) => {
+                    self.code(UWOP_ALLOC_LARGE, 0);
+                    self.codes.push(count);
+                }
+                Err(_) => {
+                    self.code(UWOP_ALLOC_LARGE, 1);
+                    self.codes.extend([size as u16, (size >> 16) as u16]);
+                }
+            },
+        }
+    }
+}
+
+impl State {
+    /// The state at the start of a function.
+    pub(super) fn entry() -> State {
+        let mut registers = std::array::from_fn(|number| Value::Kept(number as u8));
+        if let Some(register) = registers.get_mut(usize::from(RSP)) {
+            *register = Value::Address(Address {
+                base: Base::Entry,
+                offset: 0,
+            });
+        }
+        State {
+            registers,
+            vectors: u16::MAX,
+            slots: Vec::new(),
+        }
+    }
+
+    fn get(&self, register: u8) -> Value {
+        let value = self.registers.get(usize::from(register));
+        value.copied().unwrap_or(Value::Unknown)
+    }
+
+    fn set(&mut self, register: u8, value: Value) {
+        if let Some(old) = self.registers.get_mut(usize::from(register)) {
+            *old = value;
+        }
+        if register == RSP {
+            self.drop_free();
+        }
+    }
+
+    fn address(&self, register: u8) -> Option<Address> {
+        match self.get(register) {
+            Value::Address(address) => Some(address),
+            _ => None,
+        }
+    }
+
+    /// Forgets the slots below the top of the stack, as an interrupt may overwrite them.
+    fn drop_free(&mut self) {
+        let Some(top) = self.address(RSP) else {
+            return;
+        };
+        self.slots.retain(|slot| match slot.address.from(top) {
+            Some(distance) => distance >= 0,
+            // The aligned part of the stack is below the rest.
+            None => top.base != Base::Entry,
+        });
+    }
+
+    pub(super) fn uses_stack(&self) -> bool {
+        self.address(RSP).is_some_and(|top| {
+            top != Address {
+                base: Base::Entry,
+                offset: 0,
+            }
+        })
+    }
+
+    /// Whether one of these registers contains an address in the stack.
+    pub(super) fn has_address(&self, registers: u16) -> bool {
+        let mut values = self.registers.iter().enumerate();
+        registers != 0
+            && values.any(|(number, value)| {
+                registers >> number & 1 != 0 && matches!(value, Value::Address(_))
+            })
+    }
+
+    /// Keeps only what is true in both states. Returns whether something is gone.
+    pub(super) fn merge(&mut self, other: &State) -> bool {
+        let mut changed = false;
+        for (value, other) in self.registers.iter_mut().zip(&other.registers) {
+            if *value != *other && *value != Value::Unknown {
+                *value = Value::Unknown;
+                changed = true;
+            }
+        }
+        let vectors = self.vectors & other.vectors;
+        changed |= vectors != self.vectors;
+        self.vectors = vectors;
+        let count = self.slots.len();
+        self.slots.retain(|slot| other.slots.contains(slot));
+        changed | (count != self.slots.len())
+    }
+
+    /// The memory has something else now.
+    fn overwrite(&mut self, address: Address, size: i64) {
+        self.slots.retain(|slot| match slot.address.from(address) {
+            Some(distance) => distance >= size || distance.saturating_add(slot.size) <= 0,
+            None => true,
+        });
+    }
+
+    fn store(&mut self, address: Option<Address>, size: i64, value: Option<Saved>) {
+        let Some(address) = address else {
+            return;
+        };
+        let slot = value.map(|value| Slot {
+            address,
+            size,
+            value,
+        });
+        if let Some(slot) = slot {
+            if self.slots.contains(&slot) {
+                return;
+            }
+        }
+        self.overwrite(address, size);
+        let Some(slot) = slot else {
+            return;
+        };
+        // The first copy of a register is the one from the prologue.
+        let again = !matches!(slot.value, Saved::Address(_))
+            && self.slots.iter().any(|old| old.value == slot.value);
+        if !again && self.slots.len() < MOST_SLOTS {
+            self.slots.push(slot);
+        }
+    }
+
+    fn saved(&self, register: u8) -> Option<Saved> {
+        match self.get(register) {
+            Value::Kept(number) if KEPT >> number & 1 != 0 => Some(Saved::General(number)),
+            Value::Address(Address {
+                base: Base::Entry,
+                offset,
+            }) => Some(Saved::Address(offset)),
+            _ => None,
+        }
+    }
+
+    fn load(&self, address: Option<Address>) -> Value {
+        let found = self.slots.iter().find(|slot| Some(slot.address) == address);
+        match found.map(|slot| slot.value) {
+            Some(Saved::General(number)) => Value::Kept(number),
+            Some(Saved::Address(offset)) => Value::Address(Address {
+                base: Base::Entry,
+                offset,
+            }),
+            _ => Value::Unknown,
+        }
+    }
+
+    fn add(&mut self, register: u8, value: i64) {
+        let address = self.address(register);
+        let value = address.map_or(Value::Unknown, |old| Value::Address(old.plus(value)));
+        self.set(register, value);
+    }
+
+    fn push(&mut self, value: Option<Saved>, size: i64) {
+        self.add(RSP, size.wrapping_neg());
+        self.store(self.address(RSP), size, value);
+    }
+
+    fn pop(&mut self, register: Option<u8>, size: i64) {
+        let value = self.load(self.address(RSP));
+        self.add(RSP, size);
+        if let Some(register) = register {
+            let value = if size == 8 { value } else { Value::Unknown };
+            self.set(register, value);
+        }
+    }
+
+    /// Goes over an instruction that ends at `end`.
+    pub(super) fn apply(&mut self, op: Op, end: i64) {
+        let at = |state: &State, place: super::decode::Place| {
+            let base = state.address(place.base);
+            base.map(|base| base.plus(place.offset))
+        };
+        match op {
+            Op::Push(register, size) => {
+                let value = register.filter(|_| size == 8);
+                let value = value.and_then(|register| self.saved(register));
+                self.push(value, i64::from(size));
+            }
+            Op::Pop(register, size) => self.pop(register, i64::from(size)),
+            Op::Move { to, from } => self.set(to, self.get(from)),
+            Op::Swap(one, two) => {
+                let (first, second) = (self.get(one), self.get(two));
+                self.set(one, second);
+                self.set(two, first);
+            }
+            Op::Add(register, value) => self.add(register, value),
+            Op::Align(register) => {
+                let base = Base::Aligned(end);
+                let known = self.address(register).is_some();
+                // In a loop these are the values of the round before.
+                for value in &mut self.registers {
+                    if matches!(value, Value::Address(address) if address.base == base) {
+                        *value = Value::Unknown;
+                    }
+                }
+                self.slots.retain(|slot| slot.address.base != base);
+                let address = Address { base, offset: 0 };
+                let value = if known {
+                    Value::Address(address)
+                } else {
+                    Value::Unknown
+                };
+                self.set(register, value);
+            }
+            Op::Address(to, place) => {
+                let value = at(self, place).map_or(Value::Unknown, Value::Address);
+                self.set(to, value);
+            }
+            Op::Load(to, place) => self.set(to, self.load(at(self, place))),
+            Op::Store(from, place) => {
+                self.store(at(self, place), 8, self.saved(from));
+            }
+            Op::LoadVector(to, place) => {
+                let address = at(self, place);
+                let same = self
+                    .slots
+                    .iter()
+                    .any(|slot| Some(slot.address) == address && slot.value == Saved::Vector(to));
+                let bit = 1u16.checked_shl(u32::from(to)).unwrap_or(0);
+                self.vectors = if same {
+                    self.vectors | bit
+                } else {
+                    self.vectors & !bit
+                };
+            }
+            Op::StoreVector(from, place, size) => {
+                let kept = from >= 6 && self.vectors >> from.min(15) & 1 != 0;
+                let value = kept.then_some(Saved::Vector(from));
+                self.store(at(self, place), i64::from(size), value);
+            }
+            Op::Write(place, size) => self.store(at(self, place), i64::from(size), None),
+            Op::Change { general, vector } => {
+                self.vectors &= !vector;
+                self.change(general);
+            }
+            Op::Call(_) => {
+                self.change(op.changes().unwrap_or(0));
+            }
+            Op::Enter(size) => {
+                self.push(self.saved(RBP), 8);
+                self.set(RBP, self.get(RSP));
+                self.add(RSP, size.wrapping_neg());
+            }
+            Op::Leave => {
+                self.set(RSP, self.get(RBP));
+                self.pop(Some(RBP), 8);
+            }
+            Op::Jump { .. } | Op::Indirect | Op::End => {}
+        }
+    }
+
+    fn change(&mut self, registers: u16) {
+        for (number, value) in self.registers.iter_mut().enumerate() {
+            if registers >> number & 1 != 0 {
+                *value = Value::Unknown;
+            }
+        }
+    }
+
+    /// The table for this state, unless the return address or a saved register is out of reach.
+    pub(super) fn describe(&self) -> Option<Info> {
+        let top = self.address(RSP);
+        if let Some(top) = top {
+            if top.base == Base::Entry {
+                return self.table(top, top.offset, Info::default());
+            }
+            // The old top of the stack is in the memory.
+            for slot in &self.slots {
+                if let (Saved::Address(old), Some(distance)) = (slot.value, slot.address.from(top))
+                {
+                    let mut info = Info::default();
+                    if let Ok(distance) = u32::try_from(distance) {
+                        info.save(UWOP_SAVE_NONVOL, 8, RSP, distance);
+                        let info = self.table(top, old, info);
+                        if info.is_some() {
+                            return info;
+                        }
+                    }
+                }
+            }
+        }
+        FRAMES.iter().find_map(|register| {
+            debug_assert!(*register != RAX);
+            let address = self.address(*register)?;
+            if address.base != Base::Entry {
+                return None;
+            }
+            // The lowest slot. Distances from the frame can not be negative.
+            let slots = self.slots.iter().map(|slot| slot.address);
+            let entry = slots.filter(|address| address.base == Base::Entry);
+            let lowest = entry.map(|address| address.offset).min().unwrap_or(0);
+            let steps = address.offset.saturating_sub(lowest.min(0)).max(0);
+            let count = steps.saturating_add(15).checked_div(16)?.min(15);
+            let frame = address.plus(count.wrapping_mul(-16));
+            let mut info = Info {
+                frame: *register | (count as u8) << 4,
+                codes: Vec::new(),
+            };
+            info.code(UWOP_SET_FPREG, 0);
+            self.table(frame, frame.offset, info)
+        })
+    }
+
+    /// Adds the slots to a table. The frame is the address that distances count from, and `top`
+    /// is the top of the stack relative to the return address after the first code.
+    ///
+    /// The codes before the last part only read registers. The last part goes up to the return
+    /// address. The order of all codes is that of undoing them.
+    fn table(&self, frame: Address, top: i64, mut info: Info) -> Option<Info> {
+        if top > 0 || top % 8 != 0 {
+            return None;
+        }
+        // The first code of a saved `rsp` has to come after the others.
+        let first = if info.frame == 0 {
+            std::mem::take(&mut info.codes)
+        } else {
+            Vec::new()
+        };
+        let mut pushed = Vec::new();
+        for slot in &self.slots {
+            let distance = slot.address.from(frame);
+            let distance = distance.and_then(|distance| u32::try_from(distance).ok());
+            let offset = slot.address.offset;
+            match slot.value {
+                Saved::Address(_) => {}
+                // Only a filter of exceptions sees that this one is missing.
+                Saved::Vector(register) => {
+                    if let Some(distance) = distance {
+                        info.save(UWOP_SAVE_XMM128, 16, register, distance);
+                    }
+                }
+                Saved::General(register) => {
+                    let above = slot.address.base == Base::Entry && (top..0).contains(&offset);
+                    if above && offset % 8 == 0 {
+                        pushed.push((offset, register));
+                    } else {
+                        info.save(UWOP_SAVE_NONVOL, 8, register, distance?);
+                    }
+                }
+            }
+        }
+        info.codes.extend(first);
+        pushed.sort_unstable();
+        let mut place = top;
+        for (offset, register) in pushed {
+            info.allocate(u32::try_from(offset.wrapping_sub(place)).ok()?);
+            info.code(UWOP_PUSH_NONVOL, register);
+            place = offset.wrapping_add(8);
+        }
+        info.allocate(u32::try_from(place.wrapping_neg()).ok()?);
+        Some(info)
+    }
+}

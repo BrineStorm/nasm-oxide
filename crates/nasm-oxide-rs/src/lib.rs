@@ -97,6 +97,7 @@ pub struct Build {
     debug: bool,
     min_version: (usize, usize, usize),
     rerun_if_changed: bool,
+    unwind: bool,
 }
 
 impl Default for Build {
@@ -118,6 +119,7 @@ impl Build {
             debug: env::var("DEBUG").is_ok_and(|debug| debug != "false"),
             min_version: (1, 0, 0),
             rerun_if_changed: false,
+            unwind: false,
         }
     }
 
@@ -216,6 +218,16 @@ impl Build {
         self
     }
 
+    /// Adds unwind tables for the functions on 64-bit Windows, so that debuggers, profilers and
+    /// crash reports see the callers of assembly. `nasm-rs` does not have this method.
+    ///
+    /// It is the option `--unwind` of the built-in assembler. It is off by default, and it changes
+    /// nothing for other targets or with a program from [`Build::nasm`].
+    pub fn unwind(&mut self, enable: bool) -> &mut Self {
+        self.unwind = enable;
+        self
+    }
+
     /// Assembles the files and writes a static library.
     ///
     /// The name is that of the library, without an extension and without `lib` at the start. The
@@ -309,6 +321,8 @@ impl Build {
         let (format, debug) = parse_triple(target);
         let mut args = vec![format];
         args.extend(self.debug.then_some(debug));
+        let unwind = self.unwind && self.nasm.is_none() && format == "-fwin64";
+        args.extend(unwind.then_some("--unwind"));
         args.extend(self.flags.iter().map(String::as_str));
         args
     }

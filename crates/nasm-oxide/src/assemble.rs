@@ -713,6 +713,7 @@ impl Core<'_> {
                  at asm/assemble.c:1088",
             ));
         }
+        be.insn(self, insn, data.loc.segment, start, data.loc.offset);
         Ok(true)
     }
 

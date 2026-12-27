@@ -1,0 +1,16 @@
+# Runs functions of assembly instruction by instruction, and Windows unwinds the stack at each one
+# with the tables from `--unwind`. Outside the workspace, because it works only on Windows.
+[package]
+name = "unwind-judge"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[features]
+# Watches the functions of every program that links this crate.
+start = []
+
+[build-dependencies]
+nasm-rs = { package = "nasm-oxide-rs", path = "../../crates/nasm-oxide-rs" }

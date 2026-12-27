@@ -1,0 +1,399 @@
+//! What an instruction does with the stack and with the registers that a function has to keep.
+
+use super::state::State;
+use crate::exprlib::NO_SEG;
+use crate::insn::{Insn, Operand};
+use crate::token::{P_O16, PPS_OSIZE};
+use crate::x86::opflags::{
+    BITS8, BITS16, BITS32, BITS64, BITS128, BITS256, BITS512, IMMEDIATE, MASK, MEMORY,
+    REG_CLASS_GPR, REG_CLASS_RM_XMM, REG_CLASS_RM_YMM, REG_CLASS_RM_ZMM, REGISTER, SIZE_MASK, Z,
+};
+use crate::x86::tables::{register_flags, register_name, register_value};
+
+pub(super) const RAX: u8 = 0;
+const RCX: u8 = 1;
+const RDX: u8 = 2;
+const RBX: u8 = 3;
+pub(super) const RSP: u8 = 4;
+pub(super) const RBP: u8 = 5;
+const RSI: u8 = 6;
+const RDI: u8 = 7;
+
+/// A set of registers, a bit for each.
+const fn set(registers: &[u8]) -> u16 {
+    let mut bits = 0;
+    let mut rest = registers;
+    while let [first, others @ ..] = rest {
+        bits |= 1 << *first;
+        rest = others;
+    }
+    bits
+}
+
+/// The registers that a call may change.
+const VOLATILE: u16 = set(&[RAX, RCX, RDX, 8, 9, 10, 11]);
+
+/// A place in memory, a register with a distance.
+#[derive(Clone, Copy, Debug)]
+pub(super) struct Place {
+    pub(super) base: u8,
+    pub(super) offset: i64,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub(super) enum Op {
+    /// A register of 64 bits, or something else with this size.
+    Push(Option<u8>, i8),
+    Pop(Option<u8>, i8),
+    Move {
+        to: u8,
+        from: u8,
+    },
+    Swap(u8, u8),
+    Add(u8, i64),
+    /// Clears the low bits of an address.
+    Align(u8),
+    /// The address itself goes into the register.
+    Address(u8, Place),
+    Load(u8, Place),
+    Store(u8, Place),
+    LoadVector(u8, Place),
+    /// The number is the size in bytes.
+    StoreVector(u8, Place, u8),
+    /// Something else goes into the memory.
+    Write(Place, u8),
+    /// General registers and registers of vectors with new values.
+    Change {
+        general: u16,
+        vector: u16,
+    },
+    Enter(i64),
+    Leave,
+    /// The target is known when it is in the same section.
+    Call(Option<i64>),
+    Jump {
+        target: i64,
+        always: bool,
+    },
+    /// A jump to an address from a register or the memory.
+    Indirect,
+    /// The end of a path, such as `ret` or a jump to another section.
+    End,
+}
+
+impl Op {
+    /// Whether the next instruction never follows.
+    pub(super) fn ends(self) -> bool {
+        matches!(self, Op::End | Op::Indirect | Op::Jump { always: true, .. })
+    }
+
+    /// The general registers that a simple change or a call writes.
+    pub(super) fn changes(self) -> Option<u16> {
+        match self {
+            Op::Change { general, .. } => Some(general),
+            Op::Call(_) => Some(VOLATILE),
+            Op::Jump { .. } => Some(0),
+            _ => None,
+        }
+    }
+
+    /// Whether the table for the state may be another one after the instruction.
+    pub(super) fn moves(self, state: &State) -> bool {
+        self.changes()
+            .is_none_or(|general| state.has_address(general))
+    }
+}
+
+fn is_memory(op: &Operand) -> bool {
+    op.kind & MEMORY == MEMORY
+}
+
+/// The number of a general register and its size.
+fn general(op: &Operand) -> Option<(u8, u64)> {
+    if is_memory(op) || op.kind & REGISTER == 0 {
+        return None;
+    }
+    let flags = register_flags(op.basereg);
+    if flags & REG_CLASS_GPR == 0 {
+        return None;
+    }
+    let number = register_value(op.basereg)?;
+    let high = matches!(register_name(op.basereg), Some("ah" | "ch" | "dh" | "bh"));
+    let number = if high { number & 3 } else { number };
+    Some((number, flags & SIZE_MASK))
+}
+
+/// The number of a register that has all 64 bits. The registers after 15 belong to nobody, so
+/// they do not matter.
+fn whole(op: &Operand) -> Option<u8> {
+    let (number, size) = general(op)?;
+    (number < 16 && size == BITS64).then_some(number)
+}
+
+/// The number of a register of vectors and its size in bytes.
+fn vector(op: &Operand) -> Option<(u8, u8)> {
+    if is_memory(op) || op.kind & REGISTER == 0 {
+        return None;
+    }
+    let flags = register_flags(op.basereg);
+    let size = if flags & REG_CLASS_RM_XMM != 0 {
+        16
+    } else if flags & REG_CLASS_RM_YMM != 0 {
+        32
+    } else if flags & REG_CLASS_RM_ZMM != 0 {
+        64
+    } else {
+        return None;
+    };
+    let number = register_value(op.basereg)?;
+    (number < 16).then_some((number, size))
+}
+
+fn place(op: &Operand) -> Option<Place> {
+    if !is_memory(op) || op.indexreg != -1 || op.segment != NO_SEG {
+        return None;
+    }
+    let flags = register_flags(op.basereg);
+    if flags & REG_CLASS_GPR == 0 || flags & SIZE_MASK != BITS64 {
+        return None;
+    }
+    let base = register_value(op.basereg).filter(|number| *number < 16)?;
+    let offset = op.offset;
+    Some(Place { base, offset })
+}
+
+fn immediate(op: &Operand) -> Option<i64> {
+    let plain = op.kind & IMMEDIATE != 0 && op.segment == NO_SEG && op.wrt == NO_SEG;
+    plain.then_some(op.offset)
+}
+
+fn change(general: u16, vector: u16) -> Option<Op> {
+    // The caller does not expect the first six registers of vectors to stay the same.
+    let vector = vector & !0x3F;
+    (general | vector != 0).then_some(Op::Change { general, vector })
+}
+
+/// The bits of the registers that an operand names.
+fn written(op: &Operand) -> (u16, u16) {
+    let bit = |number: u8| 1u16.checked_shl(u32::from(number)).unwrap_or(0);
+    (
+        general(op).map_or(0, |(number, _)| bit(number)),
+        vector(op).map_or(0, |(number, _)| bit(number)),
+    )
+}
+
+/// The size in bytes of a value that goes into the memory.
+fn stored_size(target: &Operand, source: &Operand) -> u8 {
+    let size = match target.kind & SIZE_MASK {
+        0 => source.kind & SIZE_MASK,
+        size => size,
+    };
+    match size {
+        BITS8 => 1,
+        BITS16 => 2,
+        BITS32 => 4,
+        BITS128 => 16,
+        BITS256 => 32,
+        BITS512 => 64,
+        _ => 8,
+    }
+}
+
+/// Whether an instruction only reads its first operand.
+fn only_reads(name: &[u8]) -> bool {
+    let has = |part: &[u8]| name.windows(part.len()).any(|window| window == part);
+    matches!(
+        name,
+        b"cmp" | b"bt" | b"nop" | b"mul" | b"div" | b"idiv" | b"out" | b"ldmxcsr" | b"vldmxcsr"
+    ) || has(b"test")
+        || has(b"comi")
+        || name.starts_with(b"prefetch")
+        || name.starts_with(b"fld")
+        || name.starts_with(b"clflush")
+}
+
+/// Whether an instruction copies whole registers of vectors to or from the memory.
+fn is_vector_move(name: &[u8]) -> bool {
+    let name = name.strip_prefix(b"v").unwrap_or(name);
+    matches!(
+        name,
+        b"movaps"
+            | b"movups"
+            | b"movapd"
+            | b"movupd"
+            | b"movdqa"
+            | b"movdqu"
+            | b"movdqa32"
+            | b"movdqa64"
+            | b"movdqu8"
+            | b"movdqu16"
+            | b"movdqu32"
+            | b"movdqu64"
+            | b"movntdq"
+            | b"movntps"
+            | b"movntpd"
+    )
+}
+
+/// The registers that an instruction changes without naming them.
+fn hidden(name: &[u8], operands: usize) -> u16 {
+    match name {
+        b"cpuid" => set(&[RAX, RBX, RCX, RDX]),
+        b"mul" | b"div" | b"idiv" | b"rdtsc" | b"rdtscp" | b"xgetbv" | b"cqo" | b"cdq" => {
+            set(&[RAX, RCX, RDX])
+        }
+        b"imul" if operands == 1 => set(&[RAX, RDX]),
+        b"cmpxchg" | b"cdqe" | b"cwde" | b"lahf" => set(&[RAX]),
+        b"cmpxchg8b" | b"cmpxchg16b" => set(&[RAX, RDX]),
+        b"syscall" => set(&[RAX, RCX, 11]),
+        _ if operands == 0
+            && matches!(
+                name.get(..4),
+                Some(b"movs" | b"stos" | b"lods" | b"cmps" | b"scas" | b"insb" | b"insw" | b"insd")
+            ) =>
+        {
+            set(&[RAX, RCX, RSI, RDI])
+        }
+        _ if name.starts_with(b"outs") => set(&[RCX, RSI]),
+        _ => 0,
+    }
+}
+
+/// The target of a jump or a call in the same section.
+fn target(op: &Operand, segment: i32) -> Option<i64> {
+    let near = op.kind & IMMEDIATE != 0 && op.segment == segment && op.wrt == NO_SEG;
+    near.then_some(op.offset)
+}
+
+/// Returns nothing for an instruction that does not matter.
+pub(super) fn decode(insn: &Insn, segment: i32, end: i64) -> Option<Op> {
+    let name = insn.opcode.name();
+    let (first, second) = (insn.operand(0), insn.operand(1));
+    let count = insn.operands;
+    // Everything on the stack has 8 bytes, or 2 with a prefix.
+    let short = |op: &Operand| {
+        if insn.prefix(PPS_OSIZE) == P_O16 || op.kind & SIZE_MASK == BITS16 {
+            2
+        } else {
+            8
+        }
+    };
+    let lost = change(set(&[RSP]), 0);
+    match name {
+        b"push" | b"pushp" => return Some(Op::Push(whole(&first), short(&first))),
+        b"pop" | b"popp" => {
+            let size = short(&first);
+            // A short `pop` leaves the rest of the register, and its value is not known either.
+            let register = general(&first).map(|(number, _)| number);
+            return Some(Op::Pop(register.filter(|number| *number < 16), size));
+        }
+        b"pushf" | b"pushfq" => return Some(Op::Push(None, short(&Operand::new()))),
+        b"popf" | b"popfq" => return Some(Op::Pop(None, short(&Operand::new()))),
+        b"pushfw" => return Some(Op::Push(None, 2)),
+        b"popfw" => return Some(Op::Pop(None, 2)),
+        b"push2" | b"push2p" | b"pop2" | b"pop2p" | b"enterw" | b"enterd" | b"leavew"
+        | b"leaved" => return lost,
+        b"enter" | b"enterq" => {
+            return match (immediate(&first), immediate(&second)) {
+                (Some(size), Some(0)) => Some(Op::Enter(size)),
+                _ => lost,
+            };
+        }
+        b"leave" | b"leaveq" => return Some(Op::Leave),
+        b"call" => {
+            let target = target(&first, segment);
+            // The address of the next instruction goes on the stack and stays there.
+            return Some(if target == Some(end) {
+                Op::Push(None, 8)
+            } else {
+                Op::Call(target)
+            });
+        }
+        b"jmp" => {
+            return Some(match target(&first, segment) {
+                Some(target) => Op::Jump {
+                    target,
+                    always: true,
+                },
+                None if first.kind & IMMEDIATE != 0 => Op::End,
+                None => Op::Indirect,
+            });
+        }
+        b"jmpabs" | b"jmpe" | b"hlt" | b"ud0" | b"ud1" | b"ud2" | b"ud2a" | b"ud2b" | b"sysret"
+        | b"sysexit" => return Some(Op::End),
+        b"mov" if count == 2 => {
+            if let (Some(to), Some(from)) = (whole(&first), whole(&second)) {
+                return Some(Op::Move { to, from });
+            }
+            if let (Some(to), Some(place)) = (whole(&first), place(&second)) {
+                return Some(Op::Load(to, place));
+            }
+            if let (Some(place), Some(from)) = (place(&first), whole(&second)) {
+                return Some(Op::Store(from, place));
+            }
+        }
+        b"lea" => {
+            if let (Some(to), Some(place)) = (whole(&first), place(&second)) {
+                return Some(Op::Address(to, place));
+            }
+        }
+        b"add" | b"sub" | b"and" if count == 2 => {
+            if let (Some(register), Some(value)) = (whole(&first), immediate(&second)) {
+                return Some(match name {
+                    b"add" => Op::Add(register, value),
+                    b"sub" => Op::Add(register, value.wrapping_neg()),
+                    _ => Op::Align(register),
+                });
+            }
+        }
+        b"inc" | b"dec" if count == 1 => {
+            if let Some(register) = whole(&first) {
+                let value = if name == b"inc" { 1 } else { -1 };
+                return Some(Op::Add(register, value));
+            }
+        }
+        b"xchg" => {
+            if let (Some(one), Some(two)) = (whole(&first), whole(&second)) {
+                return Some(Op::Swap(one, two));
+            }
+        }
+        _ if name.starts_with(b"ret") || name.starts_with(b"iret") => return Some(Op::End),
+        _ if name.starts_with(b"j") || name.starts_with(b"loop") || name == b"xbegin" => {
+            return target(&first, segment).map(|target| Op::Jump {
+                target,
+                always: false,
+            });
+        }
+        _ => {}
+    }
+
+    let masked = (first.decoflags | second.decoflags) & (MASK | Z) != 0;
+    if is_vector_move(name) && count == 2 && !masked {
+        if let (Some(place), Some((from, size))) = (place(&first), vector(&second)) {
+            return Some(Op::StoreVector(from, place, size));
+        }
+        if let (Some((to, _)), Some(place)) = (vector(&first), place(&second)) {
+            return Some(Op::LoadVector(to, place));
+        }
+    }
+    let hidden = hidden(name, count);
+    if count == 0 {
+        let all = if name == b"vzeroall" { u16::MAX } else { 0 };
+        return change(hidden, all);
+    }
+    if only_reads(name) {
+        return change(hidden, 0);
+    }
+    if hidden == 0 {
+        if let Some(place) = place(&first) {
+            let size = stored_size(&first, &second);
+            // The other operand of `xchg` and `xadd` changes too, but nobody saves a register so.
+            return Some(Op::Write(place, size));
+        }
+    }
+    let (mut general, vector) = written(&first);
+    if matches!(name, b"xchg" | b"xadd" | b"mulx") {
+        general |= written(&second).0;
+    }
+    change(general | hidden, vector)
+}
