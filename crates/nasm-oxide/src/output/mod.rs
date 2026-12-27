@@ -488,6 +488,7 @@ impl Core<'_> {
         self.scan.reset(text);
         let value = self.evaluate(be, &mut tv, &mut forward, critical, None)?;
         self.keep_scanned(text);
+        self.scan.size = critical.then_some(text.len());
         if forward != 0 && !critical {
             return Ok((None, true));
         }

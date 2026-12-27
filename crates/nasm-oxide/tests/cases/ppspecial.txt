@@ -212,3 +212,57 @@ exit code 0
 case.bin : case.asm one.inc two.inc bin.b missing.inc
 
 exit code 0
+;;;; -M -MG
+case.bin : case.asm one.inc two.inc
+
+exit code 0
+;;;; -f elf64
+case.asm:1: error: symbol `bar' not defined
+case.asm:1: error: invalid combination of opcode and operands
+case.asm:2: error: symbol `f' has inconsistent attributes `foo bar a' and `foo bar 'a''
+exit code 1
+     1                                  f: nop
+     1          ******************       error: symbol `bar' not defined
+     1          ******************       error: invalid combination of opcode and operands
+     2                                  global f:foo bar 'a'
+     2          ******************       error: symbol `f' has inconsistent attributes `foo bar a' and `foo bar 'a''
+;;;; -f elf64
+case.asm:1: error: symbol `bar' not defined
+case.asm:1: error: comma, colon, decorator or end of line expected after operand
+case.asm:1: error: invalid combination of opcode and operands
+case.asm:2: error: symbol `f' has inconsistent attributes `foo bar a' and `foo bar 'a' 'b''
+exit code 1
+     1                                  f: nop
+     1          ******************       error: symbol `bar' not defined
+     1          ******************       error: comma, colon, decorator or end of line expected after operand
+     1          ******************       error: invalid combination of opcode and operands
+     2                                  global f:foo bar 'a' 'b'
+     2          ******************       error: symbol `f' has inconsistent attributes `foo bar a' and `foo bar 'a' 'b''
+;;;; -f elf64
+case.asm:2: error: symbol `f' has inconsistent attributes `bar a' and `bar 'a''
+exit code 1
+;;;; -f elf64
+case.asm:2: error: symbol `f' has inconsistent attributes `1+foo ab' and `1+foo 'ab' `c`'
+exit code 1
+;;;; -f aoutb
+case.asm:1: error: symbol `foo' not defined
+case.asm:1: error: symbol `bar' not defined
+exit code 1
+     1                                  f: nop
+     1          ******************       error: symbol `foo' not defined
+     1          ******************       error: symbol `bar' not defined
+     2                                  global f:function foo bar 'a'
+;;;; -f aoutb
+case.asm:1: error: symbol `foo' not defined
+case.asm:1: error: symbol `bar' not defined
+exit code 1
+     1                                  f: nop
+     1          ******************       error: symbol `foo' not defined
+     1          ******************       error: symbol `bar' not defined
+     2                                  global f:function foo bar 'a' 'b'
+;;;; -f aoutb
+case.asm:2: error: symbol `f' has inconsistent attributes `function bar a' and `function bar 'a''
+exit code 1
+;;;; -f aoutb
+case.asm:2: error: symbol `f' has inconsistent attributes `function 1+foo ab' and `function 1+foo 'ab' `c`'
+exit code 1

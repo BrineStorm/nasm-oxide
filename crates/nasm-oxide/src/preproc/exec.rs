@@ -29,9 +29,6 @@ fn context_cost(name: Option<&[u8]>) -> u64 {
 
 const COMMA: i32 = b',' as i32;
 
-/// How deep files can include each other.
-const INCLUDE_DEPTH: usize = 1000;
-
 /// What `%stacksize`, `%arg` and `%local` know. It stays between passes.
 pub(super) struct Stack {
     size: i32,
@@ -564,12 +561,6 @@ impl Core<'_> {
             return Ok(());
         };
         self.tk.free_token(token);
-        let too_deep = self.pp.istk.len() >= INCLUDE_DEPTH;
-        if too_deep && !self.pp.deps {
-            #[rustfmt::skip]
-            let msg = bfmt!("unable to open include file `", file, "': Too many open files");
-            return self.nonfatal(msg);
-        }
         let mode = if self.pp.deps {
             INC_OPTIONAL
         } else if require {
@@ -578,7 +569,7 @@ impl Core<'_> {
             INC_NEEDED
         };
         let found = self.inc_fopen(&file, true, mode)?;
-        let Some(text) = found.text.filter(|_| !too_deep) else {
+        let Some(text) = found.text else {
             return Ok(());
         };
         let Some(parent) = self.pp.istk.last() else {

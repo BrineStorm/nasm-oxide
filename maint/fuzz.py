@@ -311,6 +311,46 @@ def too_deep(result):
     return b'Too many open files' in result.stderr
 
 
+def repeated(orig, port):
+    """Whether the results differ only in how often a message repeats. With `-M`, a source that
+    includes itself repeats its messages until the limit."""
+    if (orig.code, orig.output) != (port.code, port.output):
+        return False
+    pairs = [(one.split(b'\n'), two.split(b'\n'))
+             for one, two in ((orig.stdout, port.stdout), (orig.stderr, port.stderr))]
+    return (all(set(one) == set(two) for one, two in pairs)
+            and all(any(len(pair[side]) > 100 + 2 * len(set(pair[side])) for pair in pairs)
+                    for side in (0, 1)))
+
+
+def instructions(result):
+    """The lines of `ndisasm` by their places, with the bytes and the text."""
+    found, last = {}, None
+    for line in result.stdout.split(b'\n'):
+        parts = line.split(None, 2)
+        if len(parts) == 1 and parts[0].startswith(b'-') and last is not None:
+            found[last][0] += parts[0][1:]
+        elif len(parts) > 1:
+            last = int(parts[0], 16)
+            found[last] = [parts[1], parts[2:]]
+    return found
+
+
+def other_places(case, orig, port):
+    """Whether `ndisasm -a` starts some instructions at other places, and the instructions
+    are right."""
+    name, args, _ = case
+    if name != 'ndisasm' or '-a' not in args or not {'-s', '-k'} & set(args):
+        return False
+    if (orig.code, orig.stderr) != (port.code, port.stderr):
+        return False
+    one, two = instructions(orig), instructions(port)
+    both = one.keys() & two.keys()
+    return (b''.join(line[0] for line in one.values()) == b''.join(line[0] for line in two.values())
+            and all(one[place][1] == two[place][1] for place in both
+                    if one[place][0] == two[place][0]))
+
+
 def panicked(result):
     return result.code == 101 or b'panicked at' in result.stderr
 
@@ -344,6 +384,8 @@ class Fuzzer:
         if panicked(port):
             return 'panic', orig, port
         if not finished(orig):
+            return 'unfinished', orig, port
+        if finished(port) and (repeated(orig, port) or other_places(case, orig, port)):
             return 'unfinished', orig, port
         return 'different' if finished(port) else 'limit', orig, port
 

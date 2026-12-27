@@ -27,6 +27,9 @@ pub(super) const INC_PROBE: u32 = 4;
 /// Without the include path.
 pub(super) const INC_EXACT: u32 = 8;
 
+/// How deep files can include each other.
+const INCLUDE_DEPTH: usize = 1000;
+
 /// What the preprocessor does with the lines of a condition.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum CondState {
@@ -288,7 +291,9 @@ impl Core<'_> {
     ) -> Result<Found, Halt> {
         let pass = self.pass_count();
         let mut mode = mode;
-        let mut skip_open = mode & INC_PROBE != 0;
+        let probe = mode & INC_PROBE != 0;
+        let too_deep = self.pp.istk.len() >= INCLUDE_DEPTH;
+        let mut skip_open = probe;
         let mut text = None;
         let mut path = None;
         let mut entry = None;
@@ -309,10 +314,13 @@ impl Core<'_> {
         let number = match entry {
             Some(number) => number,
             None => {
-                let probe = mode & INC_PROBE != 0;
-                if let Some((contents, name, exact)) =
+                // A file that is new at the limit counts as missing from then on.
+                let found = if too_deep && !probe {
+                    None
+                } else {
                     self.inc_fopen_search(file, mode & INC_EXACT != 0, probe)?
-                {
+                };
+                if let Some((contents, name, exact)) = found {
                     text = contents;
                     path = Some(name);
                     if exact {
@@ -333,17 +341,19 @@ impl Core<'_> {
             .all
             .get(number)
             .map_or(number, |known| known.full);
-        let mut error = io::Error::from(io::ErrorKind::NotFound);
+        let mut error = strerror(&io::Error::from(io::ErrorKind::NotFound));
         if let Some(path) = &path {
             let seen = self.pp.files.all.get(full);
             let seen = seen.is_some_and(|full| full.include_pass >= pass);
             // Only `%require` skips a file that this pass has read.
             skip_open |= mode & INC_REQUIRED != 0 && seen;
             if !skip_open {
-                if text.is_none() {
+                if too_deep {
+                    error = "Too many open files".into();
+                } else if text.is_none() {
                     match self.read_source(path)? {
                         Ok(contents) => text = Some(contents),
-                        Err(reason) => error = reason,
+                        Err(reason) => error = strerror(&reason),
                     }
                 }
                 if text.is_some() {
@@ -354,7 +364,6 @@ impl Core<'_> {
             }
         }
         if text.is_none() && !skip_open && mode & INC_NEEDED != 0 {
-            let error = strerror(&error);
             let msg = bfmt!("unable to open include file `", file, "': ", error);
             self.nonfatal(msg)?;
         }

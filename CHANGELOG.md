@@ -10,6 +10,7 @@
 - GitHub and other tools recognize the license as BSD-2-Clause
 - With `-g`, a `%line` that names a directory ends with an error in the formats `win32` and `win64`
 - With `-M`, a file that includes itself no longer ends with an error
+- With `-M`, files that include each other several times finish quickly
 - Fixed messages about quoted strings in the attributes of symbols
 
 ## 0.1.0

@@ -84,6 +84,10 @@ pub(crate) struct Scan {
     buffer: Vec<u8>,
     pos: usize,
     pushback: Vec<TokenVal>,
+    /// The length of the text of a size, when the scanner stays in it.
+    pub(crate) size: Option<usize>,
+    /// The label whose special text is read now, and where the buffer starts in this text.
+    pub(crate) label: Option<(usize, usize)>,
     /// The tokens of the preprocessor, while it evaluates something.
     pub(crate) tokens: Option<PpScan>,
 }
@@ -100,6 +104,8 @@ impl Scan {
         self.buffer.extend_from_slice(line);
         self.pos = 0;
         self.pushback.clear();
+        self.size = None;
+        self.label = None;
     }
 
     pub(crate) fn get(&self) -> ScanState {
@@ -255,7 +261,10 @@ impl Core<'_> {
             self.number(tv)?;
         } else {
             match first {
-                b'\'' | b'"' | b'`' => self.scan.string(tv),
+                b'\'' | b'"' | b'`' => {
+                    self.scan.string(tv);
+                    self.update_label_text(tv.t_start);
+                }
                 b'{' => self.braces(tv)?,
                 // A comment ends the line.
                 b';' => tv.t_type = TOKEN_EOS,

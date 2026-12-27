@@ -217,6 +217,21 @@ impl Core<'_> {
         Some(special.clone())
     }
 
+    /// The same for a string that the scanner has read in this text after the size.
+    pub(crate) fn update_label_text(&mut self, place: usize) {
+        let Some((number, start)) = self.scan.label else {
+            return;
+        };
+        let label = self.labels.list.get_mut(number);
+        if let Some(special) = label.and_then(|label| label.special.as_mut()) {
+            // The text ends after the first string, so the later ones do not change it.
+            if place < special.len().saturating_sub(start) {
+                special.truncate(start);
+                special.extend_from_slice(self.scan.text(0));
+            }
+        }
+    }
+
     /// Tells the output format about a label.
     fn out_symdef(&mut self, be: &mut dyn Backend, number: usize) -> Result<(), Halt> {
         let pass_count = self.pass_count();
@@ -229,16 +244,21 @@ impl Core<'_> {
                 label.kind,
                 LabelType::Global | LabelType::Required | LabelType::Common
             );
-            if named && label.special.is_some() {
+            if let Some(special) = label.special.clone().filter(|_| named) {
+                let length = special.len();
                 let symbol = Symbol {
                     name: label.mangled_name().to_vec(),
                     segment: 0,
                     offset: 0,
                     kind: SymbolKind::Fixup,
-                    special: label.special.clone(),
+                    special: Some(special),
                 };
                 be.symdef(self, &symbol)?;
                 self.update_special(number);
+                // The rest of the line is read from the place after the size.
+                if let Some(size) = self.scan.size.take() {
+                    self.scan.label = Some((number, length.saturating_sub(size)));
+                }
             }
             return Ok(());
         }

@@ -97,3 +97,34 @@ segment x
 ;;;+ two.inc
  incbin "bin.b"
 %include "one.inc"
+;;;; -M -MG
+%include "one.inc"
+;;;+ one.inc
+%include "one.inc"
+%include "two.inc"
+;;;+ two.inc
+%include "one.inc"
+;;;; -f elf64
+f: nop
+global f:foo bar 'a'
+;;;; -f elf64
+f: nop
+global f:foo bar 'a' 'b'
+;;;; -f elf64
+f: nop
+global f:bar 'a'
+;;;; -f elf64
+f: nop
+global f:1+foo 'ab' `c`
+;;;; -f aoutb
+f: nop
+global f:function foo bar 'a'
+;;;; -f aoutb
+f: nop
+global f:function foo bar 'a' 'b'
+;;;; -f aoutb
+f: nop
+global f:function bar 'a'
+;;;; -f aoutb
+f: nop
+global f:function 1+foo 'ab' `c`
