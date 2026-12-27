@@ -21,6 +21,7 @@ use crate::generated::warnings::{
 use crate::insn::{ExtNum, ExtOp, ExtValue, Insn, Operand, element_bytes};
 use crate::output::Backend;
 use crate::session::{Core, Pass};
+use crate::sign::Sign;
 use crate::stdscan::TokenVal;
 use crate::strfunc::string_transform;
 use crate::token::*;
@@ -512,7 +513,7 @@ impl Core<'_> {
                         self.nonfatal("negative argument supplied to DUP")?;
                         return Ok(Err(Failed));
                     }
-                    eop.dup = eop.dup.wrapping_mul(dup.cast_unsigned());
+                    eop.dup = eop.dup.wrapping_mul(dup.unsigned());
                     do_subexpr = true;
                     started = Some(eop);
                     i = self.next_token(tv)?;
@@ -696,8 +697,10 @@ impl Core<'_> {
                 }
             } else if !first {
                 let mut found = Vec::new();
-                if colonless_label && let Some(label) = &insn.label {
-                    found = bfmt!(label, " ");
+                if colonless_label {
+                    if let Some(label) = &insn.label {
+                        found = bfmt!(label, " ");
+                    }
                 }
                 found.extend_from_slice(&self.token_text(tv));
                 self.nonfatal(bfmt!("instruction expected, found `", found, "'"))?;
@@ -1161,7 +1164,7 @@ impl Core<'_> {
         let mut set_size = 0u64;
         for term in value.iter().skip(1).filter(|term| term.value != 0) {
             valid &= term.kind == EXPR_SIMPLE && set_size == 0;
-            set_size = term.value.wrapping_add(1).cast_unsigned();
+            set_size = term.value.wrapping_add(1).unsigned();
         }
         if !valid {
             self.nonfatal("invalid operand type")?;

@@ -9,6 +9,7 @@ use crate::bytes::bfmt;
 use crate::error::Halt;
 use crate::exprlib::SEG_ABS;
 use crate::session::{Core, date_and_time};
+use crate::sign::Sign;
 
 const TRANSLATOR_COMMENT: u32 = 0;
 const EXTENSION_COMMENT: u32 = 0xc0a0;
@@ -184,7 +185,7 @@ impl Obj {
             record.byte(flags);
             if is_absolute {
                 let frame = segment.align.wrapping_sub(SEG_ABS);
-                record.number(frame.cast_unsigned());
+                record.number(frame.unsigned());
                 record.byte(0);
             }
             record.number(length);
@@ -260,11 +261,11 @@ impl Obj {
                 let element = external.common_element;
                 if element != 0 {
                     record.byte(FAR_COMMON);
-                    record.variable(size.checked_div(element).unwrap_or(size).cast_unsigned());
-                    record.variable(element.cast_unsigned());
+                    record.variable(size.checked_div(element).unwrap_or(size).unsigned());
+                    record.variable(element.unsigned());
                 } else {
                     record.byte(NEAR_COMMON);
-                    record.variable(size.cast_unsigned());
+                    record.variable(size.unsigned());
                 }
             }
             record.commit();

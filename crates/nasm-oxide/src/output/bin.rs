@@ -8,6 +8,7 @@ use crate::exprlib::{NO_SEG, is_really_simple, reloc_value};
 use crate::generated::directives::Directive;
 use crate::generated::warnings::{WARN_OTHER, WARN_ZEROING};
 use crate::session::{Core, Pass};
+use crate::sign::Sign;
 use crate::stdscan::TokenVal;
 use std::collections::HashMap;
 
@@ -383,7 +384,7 @@ impl Bin {
             cx.nonfatal("section attribute value must be a critical expression")?;
             return Ok(Read::Bad);
         }
-        let value = reloc_value(&value).cast_unsigned();
+        let value = reloc_value(&value).unsigned();
         Ok(Read::Attribute(match name {
             "align=" => Attribute::Align(value),
             "start=" => Attribute::Start(value),
@@ -449,7 +450,7 @@ impl Bin {
             cx.nonfatal("ORG value must be a critical expression")?;
             return Ok(DirResult::Error);
         }
-        let value = reloc_value(&value).cast_unsigned();
+        let value = reloc_value(&value).unsigned();
         if self.origin_defined && value != self.origin {
             cx.nonfatal("program origin redefined")?;
             return Ok(DirResult::Error);
@@ -977,7 +978,7 @@ impl Bin {
     fn map_symbols(&self, cx: &mut Core, text: &mut Vec<u8>) -> Result<(), Vec<u8>> {
         // The table has the labels with their prefixes, and the lists have them without.
         let mut offset = |label: &[u8], line: u32| match cx.lookup_label(label) {
-            Some((_, _, offset)) => Ok(offset.cast_unsigned()),
+            Some((_, _, offset)) => Ok(offset.unsigned()),
             None => Err(bfmt!(
                 "assertion found_label != LBL_none failed in bin_cleanup at output/outbin.c:",
                 line
@@ -1251,21 +1252,25 @@ impl Backend for Bin {
         let size = usize::try_from(data.size).unwrap_or(usize::MAX);
         let (value, add, subtract) = match data.kind {
             LegacyKind::Raw(bytes) => {
-                if progbits && let Some(section) = self.sections.get_mut(number) {
-                    cx.append(&mut section.contents, bytes)?;
+                if progbits {
+                    if let Some(section) = self.sections.get_mut(number) {
+                        cx.append(&mut section.contents, bytes)?;
+                    }
                 }
                 (None, NO_SEG, NO_SEG)
             }
             LegacyKind::Reserve => {
-                if progbits && let Some(section) = self.sections.get_mut(number) {
-                    let name = &section.name;
-                    let msg = bfmt!(
-                        "uninitialized space declared in ",
-                        name,
-                        " section: zeroing"
-                    );
-                    cx.warn(WARN_ZEROING, msg)?;
-                    cx.grow(&mut section.contents, data.size)?;
+                if progbits {
+                    if let Some(section) = self.sections.get_mut(number) {
+                        let name = &section.name;
+                        let msg = bfmt!(
+                            "uninitialized space declared in ",
+                            name,
+                            " section: zeroing"
+                        );
+                        cx.warn(WARN_ZEROING, msg)?;
+                        cx.grow(&mut section.contents, data.size)?;
+                    }
                 }
                 (None, NO_SEG, NO_SEG)
             }
@@ -1276,23 +1281,25 @@ impl Backend for Bin {
             LegacyKind::Relative { distance } => {
                 let segment = self.check_segment(cx, data.segment)?;
                 let value = data.address.wrapping_sub(distance);
-                let value = value.wrapping_sub(length.cast_signed());
+                let value = value.wrapping_sub(length.signed());
                 (Some(value), segment, data.segto)
             }
         };
         if let Some(section) = self.sections.get_mut(number) {
-            if progbits && let Some(value) = value {
-                if add != NO_SEG || subtract != NO_SEG {
-                    self.relocs.push(Reloc {
-                        section: number,
-                        position: section.contents.len(),
-                        bytes: size,
-                        add,
-                        subtract,
-                    });
+            if progbits {
+                if let Some(value) = value {
+                    if add != NO_SEG || subtract != NO_SEG {
+                        self.relocs.push(Reloc {
+                            section: number,
+                            position: section.contents.len(),
+                            bytes: size,
+                            add,
+                            subtract,
+                        });
+                    }
+                    let value = value.to_le_bytes();
+                    section.contents.extend_from_slice(upto(&value, size));
                 }
-                let value = value.to_le_bytes();
-                section.contents.extend_from_slice(upto(&value, size));
             }
             section.length = length.wrapping_add(data.size);
         }

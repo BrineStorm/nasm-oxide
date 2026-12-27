@@ -11,6 +11,7 @@ use crate::generated::directives::{DIRECTIVES, Directive};
 use crate::generated::warnings::WARN_PRAGMA_BAD;
 use crate::labels::LabelType;
 use crate::session::{Core, Pass};
+use crate::sign::Sign;
 use crate::srcfile::{FileName, SrcLocation};
 
 const NULL_TEXT: &[u8] = b"(null)";
@@ -374,7 +375,7 @@ impl Core<'_> {
                 *first = start;
             }
             let end = start.wrapping_add_unsigned(size);
-            *len = end.wrapping_sub(*first).cast_unsigned();
+            *len = end.wrapping_sub(*first).unsigned();
             next = call.up;
         }
     }
@@ -606,7 +607,7 @@ impl Backend for Dbg {
                     (format!("{start} (seg {segment:08x})"), distance as u64)
                 }
             };
-            format!("{segto:x}, len = {} (0x{len:x}): {kind}", len.cast_signed())
+            format!("{segto:x}, len = {} (0x{len:x}): {kind}", len.signed())
         };
         cx.trace(&bfmt!("  legacy: out to ", text, "\n"));
         Ok(())

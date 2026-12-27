@@ -12,6 +12,7 @@ use crate::generated::directives::Directive;
 use crate::generated::warnings::{WARN_OTHER, WARN_SECTION_ALIGNMENT_ROUNDED};
 use crate::preproc::Predef;
 use crate::session::{Core, Pass};
+use crate::sign::Sign;
 use crate::srcfile::FileName;
 use crate::stdscan::TokenVal;
 use debug::Borland;
@@ -209,7 +210,7 @@ fn split_at_colon(text: &[u8]) -> (&[u8], &[u8]) {
 
 /// An alignment that the format has.
 fn check_alignment(cx: &mut Core, asked: i64) -> Result<i32, Halt> {
-    let value = asked.cast_unsigned();
+    let value = asked.unsigned();
     if value == 0 {
         return Ok(1);
     }
@@ -225,7 +226,7 @@ fn check_alignment(cx: &mut Core, asked: i64) -> Result<i32, Halt> {
         let msg = bfmt!("alignment of ", value, " not supported, using ", align);
         cx.warn(WARN_SECTION_ALIGNMENT_ROUNDED, msg)?;
     }
-    Ok(align.cast_signed())
+    Ok(align.signed())
 }
 
 impl Obj {
@@ -408,23 +409,23 @@ impl Obj {
     fn declare_segment(&mut self, cx: &mut Core, text: &[u8]) -> Result<(i32, u8), Halt> {
         let (name, mut rest) = next_word(without_dots(text));
         let pass = Some(cx.pass_count());
-        if let Some(&number) = self.segment_by_name.get(name)
-            && let Some(segment) = self.segments.get_mut(number)
-        {
-            if segment.last_seen == pass {
-                if !rest.is_empty() {
-                    cx.warn(
-                        WARN_OTHER,
-                        "segment attributes specified on redeclaration of segment: ignoring",
-                    )?;
+        if let Some(&number) = self.segment_by_name.get(name) {
+            if let Some(segment) = self.segments.get_mut(number) {
+                if segment.last_seen == pass {
+                    if !rest.is_empty() {
+                        cx.warn(
+                            WARN_OTHER,
+                            "segment attributes specified on redeclaration of segment: ignoring",
+                        )?;
+                    }
+                } else if segment.align < SEG_ABS {
+                    // The warning comes again in every pass.
+                    check_alignment(cx, segment.asked_align)?;
                 }
-            } else if segment.align < SEG_ABS {
-                // The warning comes again in every pass.
-                check_alignment(cx, segment.asked_align)?;
+                segment.last_seen = pass;
+                self.current = Some(number);
+                return Ok((segment.index, if segment.use32 { 32 } else { 16 }));
             }
-            segment.last_seen = pass;
-            self.current = Some(number);
-            return Ok((segment.index, if segment.use32 { 32 } else { 16 }));
         }
 
         let is_obj2 = self.kind == ObjKind::Obj2;
@@ -906,15 +907,15 @@ impl Backend for Obj {
             return Ok(());
         }
         // Bases of segments are odd, and none of the segments is.
-        if let Some(&number) = self.segment_by_index.get(&symbol.segment)
-            && let Some(segment) = self.segments.get_mut(number)
-        {
-            borland.last_label = Some((number, segment.locals.len()));
-            segment.locals.push(Local {
-                name: symbol.name.clone(),
-                offset: symbol.offset as u32,
-                kind: DEFAULT_LABEL_TYPE,
-            });
+        if let Some(&number) = self.segment_by_index.get(&symbol.segment) {
+            if let Some(segment) = self.segments.get_mut(number) {
+                borland.last_label = Some((number, segment.locals.len()));
+                segment.locals.push(Local {
+                    name: symbol.name.clone(),
+                    offset: symbol.offset as u32,
+                    kind: DEFAULT_LABEL_TYPE,
+                });
+            }
         }
         Ok(())
     }
@@ -923,11 +924,12 @@ impl Backend for Obj {
         let Some(borland) = &mut self.borland else {
             return;
         };
-        if let Some((segment, label)) = borland.last_label.take()
-            && let Some(segment) = self.segments.get_mut(segment)
-            && let Some(label) = segment.locals.get_mut(label)
-        {
-            label.kind = borland.data_type(kind);
+        if let Some((segment, label)) = borland.last_label.take() {
+            if let Some(segment) = self.segments.get_mut(segment) {
+                if let Some(label) = segment.locals.get_mut(label) {
+                    label.kind = borland.data_type(kind);
+                }
+            }
         }
     }
 
@@ -983,7 +985,7 @@ impl Backend for Obj {
                 } else {
                     segment & !SEG_ABS
                 };
-                self.publics.push(public(frame.cast_unsigned()));
+                self.publics.push(public(frame.unsigned()));
             }
             if special.is_some() {
                 cx.nonfatal(NO_SPECIAL)?;
@@ -997,14 +999,14 @@ impl Backend for Obj {
         if !is_global {
             return Ok(());
         }
-        if let Some(&number) = self.segment_by_index.get(segment)
-            && let Some(segment) = self.segments.get_mut(number)
-        {
-            segment.publics.push(public(0));
-            if special.is_some() {
-                cx.nonfatal(NO_SPECIAL)?;
+        if let Some(&number) = self.segment_by_index.get(segment) {
+            if let Some(segment) = self.segments.get_mut(number) {
+                segment.publics.push(public(0));
+                if special.is_some() {
+                    cx.nonfatal(NO_SPECIAL)?;
+                }
+                return Ok(());
             }
-            return Ok(());
         }
         self.add_external(cx, symbol)
     }
@@ -1111,7 +1113,7 @@ impl Backend for Obj {
                 8 => 16,
                 32..=128 => 256,
                 512..=2048 => 4096,
-                _ => align.cast_signed(),
+                _ => align.signed(),
             };
             segment.align = segment.align.max(align);
         }

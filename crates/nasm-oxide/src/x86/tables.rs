@@ -1,5 +1,7 @@
 //! Access to the tables of instructions, keywords and registers.
 
+use std::cmp::Ordering;
+
 use crate::generated::disasm::MAPS;
 use crate::generated::iflags::{IF_ANY, IF_CPU_FIELD, IF_FIELD_COUNT};
 use crate::generated::keywords::KEYWORDS;
@@ -11,6 +13,9 @@ use crate::x86::opflags::is_class;
 
 pub(crate) const MAX_OPERANDS: usize = 5;
 
+/// The bytes of a template in the table.
+const TEMPLATE_SIZE: usize = 12;
+
 static COMMANDS: &[u8] = include_bytes!("../generated/commands.bin");
 static TEMPLATES: &[u8] = include_bytes!("../generated/templates.bin");
 static OPERANDS: &[u8] = include_bytes!("../generated/operands.bin");
@@ -20,6 +25,16 @@ static DISASM: &[u8] = include_bytes!("../generated/disasm.bin");
 static NAMES: &[u8] = include_bytes!("../generated/names.bin");
 static NAME_OFFSETS: &[u8] = include_bytes!("../generated/name_offsets.bin");
 static NAME_ORDER: &[u8] = include_bytes!("../generated/name_order.bin");
+
+/// The record with this number in a table of records that have `N` bytes.
+fn record<const N: usize>(table: &[u8], number: usize) -> Option<&[u8; N]> {
+    table.get(number.checked_mul(N)?..)?.first_chunk()
+}
+
+/// The number in a record of two bytes.
+fn number(table: &[u8], place: usize) -> Option<u16> {
+    record(table, place).map(|bytes| u16::from_le_bytes(*bytes))
+}
 
 /// The number of an instruction. Data such as `DB` and `RESB` are instructions too.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -31,10 +46,8 @@ pub(crate) const I_NONE: Opcode = Opcode(u16::MAX);
 impl Opcode {
     /// The name in lower case.
     pub(crate) fn name(self) -> &'static [u8] {
-        let (offsets, _) = NAME_OFFSETS.as_chunks::<2>();
-        offsets
-            .get(usize::from(self.0))
-            .and_then(|offset| NAMES.get(usize::from(u16::from_le_bytes(*offset))..))
+        number(NAME_OFFSETS, usize::from(self.0))
+            .and_then(|offset| NAMES.get(usize::from(offset)..))
             .and_then(|rest| rest.split_first())
             .and_then(|(length, rest)| rest.get(..usize::from(*length)))
             .unwrap_or_default()
@@ -47,25 +60,22 @@ impl Opcode {
 
     /// The templates in the order in which the original tries them.
     pub(crate) fn templates(self) -> impl ExactSizeIterator<Item = Template> {
-        let (commands, _) = COMMANDS.as_chunks::<4>();
-        let [first, count] = match commands.get(usize::from(self.0)) {
+        let [first, count] = match record(COMMANDS, usize::from(self.0)) {
             Some([a, b, c, d]) => [u16::from_le_bytes([*a, *b]), u16::from_le_bytes([*c, *d])],
             None => [0, 0],
         };
-        let (templates, _) = TEMPLATES.as_chunks::<12>();
-        templates
-            .get(usize::from(first)..)
-            .and_then(|rest| rest.get(..usize::from(count)))
+        TEMPLATES
+            .get(usize::from(first).wrapping_mul(TEMPLATE_SIZE)..)
+            .and_then(|rest| rest.get(..usize::from(count).wrapping_mul(TEMPLATE_SIZE)))
             .unwrap_or_default()
-            .iter()
-            .map(Template::decode)
+            .chunks_exact(TEMPLATE_SIZE)
+            .map(|bytes| Template::decode(bytes.try_into().unwrap_or_default()))
     }
 }
 
 /// The templates that the disassembler tries for the first byte of an opcode in a map.
 pub(crate) fn disasm_templates(map: u32, byte: u8) -> impl Iterator<Item = (Opcode, Template)> {
-    let (words, _) = DISASM.as_chunks::<2>();
-    let word = |index: usize| words.get(index).map_or(0, |word| u16::from_le_bytes(*word));
+    let word = |index: usize| number(DISASM, index).unwrap_or(0);
     let map = if map < MAPS as u32 {
         map as usize
     } else {
@@ -76,18 +86,10 @@ pub(crate) fn disasm_templates(map: u32, byte: u8) -> impl Iterator<Item = (Opco
         _ => 0,
     };
     let count = if list == 0 { 0 } else { word(list) };
-    let (pairs, _) = words
-        .get(list.wrapping_add(1)..)
-        .unwrap_or_default()
-        .as_chunks::<2>();
-    let (templates, _) = TEMPLATES.as_chunks::<12>();
-    let pairs = pairs.get(..usize::from(count)).unwrap_or_default();
-    pairs.iter().filter_map(|[opcode, template]| {
-        let template = templates.get(usize::from(u16::from_le_bytes(*template)))?;
-        Some((
-            Opcode(u16::from_le_bytes(*opcode)),
-            Template::decode(template),
-        ))
+    (0..usize::from(count)).filter_map(move |pair| {
+        let opcode = list.wrapping_add(1).wrapping_add(pair.wrapping_mul(2));
+        let template = record(TEMPLATES, usize::from(word(opcode.wrapping_add(1))))?;
+        Some((Opcode(word(opcode)), Template::decode(*template)))
     })
 }
 
@@ -121,12 +123,10 @@ impl Iflags {
     }
 
     fn numbered(number: u16) -> Iflags {
-        let (words, _) = IFLAGS.as_chunks::<4>();
-        let (sets, _) = words.as_chunks::<IF_FIELD_COUNT>();
-        match sets.get(usize::from(number)) {
-            Some(set) => Iflags(set.map(u32::from_le_bytes)),
-            None => Iflags::default(),
-        }
+        let first = usize::from(number).wrapping_mul(IF_FIELD_COUNT);
+        Iflags(std::array::from_fn(|field| {
+            record(IFLAGS, first.wrapping_add(field)).map_or(0, |bytes| u32::from_le_bytes(*bytes))
+        }))
     }
 }
 
@@ -148,10 +148,10 @@ pub(crate) struct Template {
 }
 
 impl Template {
-    fn decode(bytes: &[u8; 12]) -> Template {
-        let [n0, n1, o0, o1, c0, c1, c2, c3, f0, f1, x0, x1] = *bytes;
-        let (sets, _) = OPERANDS.as_chunks::<{ 2 * MAX_OPERANDS }>();
-        let set = sets.get(usize::from(u16::from_le_bytes([o0, o1])));
+    fn decode(bytes: [u8; TEMPLATE_SIZE]) -> Template {
+        let [n0, n1, o0, o1, c0, c1, c2, c3, f0, f1, x0, x1] = bytes;
+        let set =
+            record::<{ 2 * MAX_OPERANDS }>(OPERANDS, usize::from(u16::from_le_bytes([o0, o1])));
         let [a, b, c, d, e, da, db, dc, dd, de] = set.copied().unwrap_or_default();
         let code = u32::from_le_bytes([c0, c1, c2, c3]) as usize;
         Template {
@@ -189,14 +189,24 @@ pub(crate) fn find_keyword(word: &[u8]) -> Keyword {
             number: *number,
         };
     }
-    let (order, _) = NAME_ORDER.as_chunks::<2>();
-    let opcode = |entry: &[u8; 2]| Opcode(u16::from_le_bytes(*entry));
-    let found = order
-        .binary_search_by(|entry| opcode(entry).name().cmp(word))
-        .ok()
-        .and_then(|index| order.get(index));
+    let (mut low, mut high) = (0, NAME_ORDER.len() / 2);
+    let mut found = None;
+    while low < high {
+        let middle = low.midpoint(high);
+        let Some(opcode) = number(NAME_ORDER, middle).map(Opcode) else {
+            break;
+        };
+        match opcode.name().cmp(word) {
+            Ordering::Less => low = middle.wrapping_add(1),
+            Ordering::Greater => high = middle,
+            Ordering::Equal => {
+                found = Some(opcode);
+                break;
+            }
+        }
+    }
     let (kind, number) = match found {
-        Some(entry) => (TOKEN_INSN, i32::from(opcode(entry).0)),
+        Some(opcode) => (TOKEN_INSN, i32::from(opcode.0)),
         None => (TOKEN_ID, 0),
     };
     Keyword {

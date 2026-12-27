@@ -10,6 +10,7 @@ use crate::exprlib::NO_SEG;
 use crate::generated::warnings::{WARN_OTHER, WARN_ZEROING};
 use crate::path::set_extension;
 use crate::session::Core;
+use crate::sign::Sign;
 
 const SECT_TEXT: u32 = 0;
 const SECT_DATA: u32 = 3;
@@ -140,7 +141,7 @@ impl As86 {
         let offset = match relative {
             Some(distance) => {
                 let start = data.address.wrapping_sub(distance);
-                start.wrapping_add(data.size.cast_signed())
+                start.wrapping_add(data.size.signed())
             }
             None => data.address,
         };
@@ -228,7 +229,7 @@ impl As86 {
                 Target::Section(section) => {
                     // The contents of `.bss` follow the data.
                     let (section, offset) = if section == SECT_BSS {
-                        let start = self.data.len.cast_signed();
+                        let start = self.data.len.signed();
                         (SECT_DATA, offset.wrapping_add(start))
                     } else {
                         (section, offset)
@@ -238,7 +239,7 @@ impl As86 {
                     cx.append(out, upto(&offset.to_le_bytes(), size))?;
                 }
                 Target::Symbol(symbol) => {
-                    let (code, size) = size_code(offset.cast_unsigned());
+                    let (code, size) = size_code(offset.unsigned());
                     let (long, width) = if symbol > 255 { (4, 2) } else { (0, 1) };
                     cx.append(out, &[0xc0 | flag | long | code])?;
                     cx.append(out, upto(&symbol.to_le_bytes(), width))?;
@@ -254,12 +255,12 @@ impl As86 {
         let mut symbols = Vec::new();
         for symbol in &self.symbols {
             let (section, value) = if symbol.section == SECT_BSS {
-                let start = data_len.cast_signed();
+                let start = data_len.signed();
                 (SECT_DATA, symbol.value.wrapping_add(start))
             } else {
                 (symbol.section, symbol.value)
             };
-            let (code, size) = size_code(value.cast_unsigned());
+            let (code, size) = size_code(value.unsigned());
             let flags = symbol.flags | section | u32::from(code) << 14;
             cx.append(&mut symbols, &(symbol.strpos as u16).to_le_bytes())?;
             cx.append(&mut symbols, &(flags as u16).to_le_bytes())?;

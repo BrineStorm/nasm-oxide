@@ -139,13 +139,13 @@ impl Tokens {
 
     fn insert(&mut self, token: Token) -> TokId {
         self.count_text(&token.text);
-        if let Some(id) = self.free
-            && let Some(place) = self.get_mut(id)
-        {
-            let next = place.next;
-            *place = token;
-            self.free = next;
-            return id;
+        if let Some(id) = self.free {
+            if let Some(place) = self.get_mut(id) {
+                let next = place.next;
+                *place = token;
+                self.free = next;
+                return id;
+            }
         }
         if self.all.is_empty() {
             self.all.push(NOTHING.clone());
@@ -298,9 +298,7 @@ impl Tokens {
 
     /// Frees the blanks at the start of a list.
     pub(crate) fn zap_white(&mut self, mut list: List) -> List {
-        while let Some(token) = list
-            && self.white(token)
-        {
+        while let Some(token) = list.filter(|token| self.white(*token)) {
             list = self.free_token(token);
         }
         list
@@ -330,9 +328,7 @@ impl Tokens {
     /// Copies up to `count` tokens to the end `tail` of a list. Returns the new end.
     pub(crate) fn dup_listn(&mut self, mut list: List, mut count: usize, tail: TokId) -> TokId {
         let mut end = tail;
-        while let Some(token) = list
-            && count > 0
-        {
+        while let Some(token) = list.filter(|_| count > 0) {
             let copy = self.dup_token(None, token);
             self.set_next(end, Some(copy));
             end = copy;

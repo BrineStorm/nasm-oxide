@@ -382,9 +382,11 @@ fn run_all(program: &Path, work: &Path, groups: &[Vec<Test>]) -> Vec<Result<(), 
     thread::scope(|scope| {
         for _ in 0..threads {
             scope.spawn(|| {
-                while let Some(index) = Some(next.fetch_add(1, Ordering::Relaxed))
-                    && let Some(group) = groups.get(index)
-                {
+                loop {
+                    let index = next.fetch_add(1, Ordering::Relaxed);
+                    let Some(group) = groups.get(index) else {
+                        break;
+                    };
                     let group = group.iter().map(|test| run(program, work, test));
                     let group = group.collect();
                     results.lock().unwrap()[index] = group;

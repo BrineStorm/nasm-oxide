@@ -1,5 +1,6 @@
 //! The line programs of DWARF, which ELF and Mach-O share.
 
+use crate::sign::Sign;
 use std::collections::HashMap;
 
 /// The smallest step of a line in a special opcode.
@@ -121,7 +122,7 @@ impl Lines {
                 put_sleb(code, line_step);
                 if step != 0 {
                     code.push(DW_LNS_ADVANCE_PC);
-                    put_uleb(code, i64::from(step).cast_unsigned());
+                    put_uleb(code, i64::from(step).unsigned());
                 }
                 code.push(DW_LNS_COPY);
             }

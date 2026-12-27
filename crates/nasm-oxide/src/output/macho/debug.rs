@@ -88,10 +88,10 @@ impl Dwarf {
 impl Macho {
     fn write_debug(&mut self, name: &[u8], data: &[u8]) {
         let number = self.by_name.get(&section_key(b"__DWARF", name));
-        if let Some(number) = number
-            && let Some(section) = self.sections.get_mut(*number)
-        {
-            section.write(data);
+        if let Some(number) = number {
+            if let Some(section) = self.sections.get_mut(*number) {
+                section.write(data);
+            }
         }
     }
 

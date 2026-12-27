@@ -8,6 +8,7 @@ use crate::error::Halt;
 use crate::output::md5::md5;
 use crate::output::{Symbol, SymbolKind, typeinfo};
 use crate::session::Core;
+use crate::sign::Sign;
 use crate::srcfile::FileName;
 use std::collections::{BTreeMap, HashMap};
 
@@ -157,7 +158,7 @@ impl CodeView {
                 put32(section, count.wrapping_mul(8).wrapping_add(12));
                 for (offset, line) in list {
                     put32(section, *offset);
-                    put32(section, line.cast_unsigned() | 0x8000_0000);
+                    put32(section, line.unsigned() | 0x8000_0000);
                 }
             }
         }

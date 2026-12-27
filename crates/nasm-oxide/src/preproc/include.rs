@@ -239,12 +239,14 @@ impl Core<'_> {
     /// The contents of a file that the output format needs. A directory has none.
     pub(crate) fn pp_input(&mut self, file: &[u8]) -> Result<Option<Arc<[u8]>>, Halt> {
         let Found { text, path, .. } = self.inc_fopen(file, false, 0)?;
-        if text.as_ref().is_some_and(|text| text.is_empty())
-            && let Some(path) = path
-            && let Err(error) = self.host.size(&path)
-            && error.kind() == io::ErrorKind::IsADirectory
-        {
-            return Ok(None);
+        if text.as_ref().is_some_and(|text| text.is_empty()) {
+            if let Some(path) = path {
+                if let Err(error) = self.host.size(&path) {
+                    if error.kind() == io::ErrorKind::IsADirectory {
+                        return Ok(None);
+                    }
+                }
+            }
         }
         Ok(text)
     }
@@ -290,16 +292,16 @@ impl Core<'_> {
         let mut text = None;
         let mut path = None;
         let mut entry = None;
-        if let Some(&number) = self.pp.files.names.get(file)
-            && let Some(known) = self.pp.files.all.get(number)
-        {
-            entry = Some(number);
-            path = known.path.clone();
-            if (mode & INC_EXACT != 0) != known.exact {
-                if mode & INC_EXACT != 0 {
-                    path = None;
-                } else if path.is_none() {
-                    entry = None;
+        if let Some(&number) = self.pp.files.names.get(file) {
+            if let Some(known) = self.pp.files.all.get(number) {
+                entry = Some(number);
+                path = known.path.clone();
+                if (mode & INC_EXACT != 0) != known.exact {
+                    if mode & INC_EXACT != 0 {
+                        path = None;
+                    } else if path.is_none() {
+                        entry = None;
+                    }
                 }
             }
         }
@@ -344,10 +346,10 @@ impl Core<'_> {
                         Err(reason) => error = reason,
                     }
                 }
-                if text.is_some()
-                    && let Some(full) = self.pp.files.all.get_mut(full)
-                {
-                    full.include_pass = pass;
+                if text.is_some() {
+                    if let Some(full) = self.pp.files.all.get_mut(full) {
+                        full.include_pass = pass;
+                    }
                 }
             }
         }
@@ -380,26 +382,26 @@ impl Core<'_> {
             canonical: canonical.clone(),
         });
         files.names.insert(file.to_vec(), number);
-        if let Some(canonical) = canonical
-            && canonical != file
-        {
-            let full = match files.names.get(&canonical) {
-                Some(&full) => full,
-                None => {
-                    let full = files.all.len();
-                    files.all.push(FileEntry {
-                        path: Some(canonical.clone()),
-                        full,
-                        include_pass: 0,
-                        exact: true,
-                        canonical: Some(canonical.clone()),
-                    });
-                    files.names.insert(canonical, full);
-                    full
+        if let Some(canonical) = canonical {
+            if canonical != file {
+                let full = match files.names.get(&canonical) {
+                    Some(&full) => full,
+                    None => {
+                        let full = files.all.len();
+                        files.all.push(FileEntry {
+                            path: Some(canonical.clone()),
+                            full,
+                            include_pass: 0,
+                            exact: true,
+                            canonical: Some(canonical.clone()),
+                        });
+                        files.names.insert(canonical, full);
+                        full
+                    }
+                };
+                if let Some(entry) = files.all.get_mut(number) {
+                    entry.full = full;
                 }
-            };
-            if let Some(entry) = files.all.get_mut(number) {
-                entry.full = full;
             }
         }
         number
@@ -410,12 +412,12 @@ impl Core<'_> {
     }
 
     pub(super) fn add_dependency(&mut self, file: &[u8]) {
-        if let Some(list) = &mut self.depend_list
-            && self.depend_seen.insert(file.to_vec())
-        {
-            self.meter
-                .keep(file.len().saturating_mul(2).saturating_add(150));
-            list.push(file.to_vec());
+        if let Some(list) = &mut self.depend_list {
+            if self.depend_seen.insert(file.to_vec()) {
+                self.meter
+                    .keep(file.len().saturating_mul(2).saturating_add(150));
+                list.push(file.to_vec());
+            }
         }
     }
 

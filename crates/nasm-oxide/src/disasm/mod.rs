@@ -294,13 +294,12 @@ impl Reader {
             return true;
         }
         let target = self.position.wrapping_add(distance as u64);
-        if let Some(file) = self.file.as_mut().filter(|_| self.seekable)
-            && i64::try_from(target).is_ok()
-            && file.seek(SeekFrom::Start(target)).is_ok()
-        {
-            self.position = target;
-            self.at_end = false;
-            return true;
+        if let Some(file) = self.file.as_mut().filter(|_| self.seekable) {
+            if i64::try_from(target).is_ok() && file.seek(SeekFrom::Start(target)).is_ok() {
+                self.position = target;
+                self.at_end = false;
+                return true;
+            }
         }
         let mut left = u64::try_from(distance).unwrap_or(0);
         let mut junk = [0; 4096];

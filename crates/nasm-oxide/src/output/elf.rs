@@ -11,6 +11,7 @@ use crate::exprlib::NO_SEG;
 use crate::generated::directives::Directive;
 use crate::generated::warnings::{WARN_OTHER, WARN_ZEROING};
 use crate::session::{Core, Pass};
+use crate::sign::Sign;
 use crate::srcfile::FileName;
 use debug::{DWARF_SYMBOLS, Debug};
 
@@ -442,9 +443,9 @@ impl Elf {
                     cx.nonfatal("section align without value specified")?;
                     continue;
                 };
-                let number = cx.readnum(value)?.unwrap_or(0).cast_unsigned();
+                let number = cx.readnum(value)?.unwrap_or(0).unsigned();
                 if number != 0 && !number.is_power_of_two() {
-                    let number = number.cast_signed();
+                    let number = number.signed();
                     let msg = bfmt!("section alignment ", number, " is not a power of two");
                     cx.nonfatal(msg)?;
                 } else {
@@ -456,7 +457,7 @@ impl Elf {
                     Some(star) => {
                         let count = cx.readnum(from(name, star.wrapping_add(1)))?;
                         // The character before the star is not a part of the unit.
-                        (star.wrapping_sub(1), count.unwrap_or(0).cast_unsigned())
+                        (star.wrapping_sub(1), count.unwrap_or(0).unsigned())
                     }
                     None => (name.len(), 1),
                 };
@@ -615,10 +616,10 @@ impl Elf {
         let special = symbol.special.as_deref().unwrap_or_default();
         let text = skip_blanks(from(special, word_end(special)));
         let (size, _) = cx.symbol_size(self, text, true)?;
-        if let Some(size) = size
-            && let Some(symbol) = self.symbols.get_mut(number)
-        {
-            symbol.size = size;
+        if let Some(size) = size {
+            if let Some(symbol) = self.symbols.get_mut(number) {
+                symbol.size = size;
+            }
         }
         Ok(())
     }
@@ -665,14 +666,14 @@ impl Elf {
             }
             return Ok(0);
         };
-        let key = offset.cast_unsigned();
+        let key = offset.unsigned();
         let found = section.globals.search(key, &cx.meter);
         let Some((start, global)) = found.filter(|(start, _)| !exact || *start == key) else {
             cx.nonfatal("unable to find a suitable global symbol for this reference")?;
             return Ok(0);
         };
         let addend = offset.wrapping_sub(distance);
-        let addend = addend.wrapping_sub(start.cast_signed());
+        let addend = addend.wrapping_sub(start.signed());
         self.push_reloc(number, addend, RelocSymbol::Global(global), kind);
         Ok(addend)
     }
@@ -704,7 +705,7 @@ impl Elf {
         } else if wrt == self.special.gotpc {
             // The source has the distance from the start of the section, the file has it from here.
             let length = self.sections.get(number).map_or(0, |s| s.length);
-            value = value.wrapping_add(length.cast_signed());
+            value = value.wrapping_add(length.signed());
             self.add_reloc(number, segment, 0, R_386_GOTPC);
         } else if wrt == self.special.gotoff {
             self.add_reloc(number, segment, 0, R_386_GOTOFF);
@@ -810,7 +811,7 @@ impl Elf {
         } else if wrt == self.special.gotpc {
             // The source has the distance from the start of the section, the file has it from here.
             let length = self.sections.get(number).map_or(0, |s| s.length);
-            let value = value.wrapping_add(length.cast_signed());
+            let value = value.wrapping_add(length.signed());
             self.add_reloc(number, segment, value, R_X86_64_GOTPC32);
         } else if wrt == self.special.gotoff {
             if !self.is_64() {
@@ -945,7 +946,7 @@ impl Elf {
             indexes.extend_from_slice(&number.to_le_bytes());
         }
 
-        let size = i64::from(symbol.size).cast_unsigned();
+        let size = i64::from(symbol.size).unsigned();
         let section = shndx(symbol.section, SHN_XINDEX).to_le_bytes();
         let out = &mut table.data;
         out.extend_from_slice(&symbol.strpos.to_le_bytes());
@@ -1014,7 +1015,7 @@ impl Elf {
             self.put_word(&mut out, reloc.address);
             self.put_word(&mut out, info);
             if self.kind != ElfKind::Elf32 {
-                self.put_word(&mut out, reloc.addend.cast_unsigned());
+                self.put_word(&mut out, reloc.addend.unsigned());
             }
         }
         out
@@ -1338,7 +1339,7 @@ impl Backend for Elf {
             size = symbol.offset as i32;
             section = XSHN_COMMON;
             if let Some(special) = special {
-                let error = match cx.readnum(words.rest)?.map(i64::cast_unsigned) {
+                let error = match cx.readnum(words.rest)?.map(Sign::unsigned) {
                     None => Some("valid number"),
                     Some(number) => {
                         value = number;
@@ -1356,7 +1357,7 @@ impl Backend for Elf {
                 words.rest = skip_blanks(from(words.rest, word_end(words.rest)));
             }
         } else if section != SHN_UNDEF {
-            value = symbol.offset.cast_unsigned();
+            value = symbol.offset.unsigned();
         }
 
         let mut forward = false;

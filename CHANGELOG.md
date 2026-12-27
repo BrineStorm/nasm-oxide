@@ -2,6 +2,7 @@
 
 ## 0.1.1
 
+- The crates build with Rust 1.85 and newer
 - The archives of releases have signed provenance
 - With `-g`, a `%line` that names a directory ends with an error in the formats `win32` and `win64`
 - With `-M`, a file that includes itself no longer ends with an error

@@ -203,15 +203,13 @@ fn show_case(
     if let Some(listing) = listing {
         text.push_str(&readable(listing));
     }
-    if let Some(output) = output
-        && options.split(' ').any(|option| option == "-E")
-    {
+    let output = match output {
+        Some(output) => output,
+        None => return text.lines().map(without_time).collect(),
+    };
+    if options.split(' ').any(|option| option == "-E") {
         text.push_str(&readable(output));
-    } else if let Some(output) = output
-        && ["-f dbg", "-f ieee"]
-            .iter()
-            .any(|format| options.contains(format))
-    {
+    } else if options.contains("-f dbg") || options.contains("-f ieee") {
         // These formats are text. The date and the first checksum depend on the time.
         let mut checksum = true;
         let output = readable(output);
@@ -230,7 +228,7 @@ fn show_case(
             text.push_str(&format!("{} lines\nhash {hash:016x}\n", lines.len()));
         }
         text.extend(lines.into_iter().take(limit));
-    } else if let Some(output) = output {
+    } else {
         text.push_str(&format!("{} bytes\n", output.len()));
         if output.len() > limit.saturating_mul(32) {
             // Only the first lines are shown.

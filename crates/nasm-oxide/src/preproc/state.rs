@@ -176,11 +176,11 @@ impl SMacros {
 
     pub(super) fn add(&mut self, smac: SMacro) -> usize {
         self.extra = self.extra.saturating_add(smac.extra());
-        if let Some(number) = self.free.pop()
-            && let Some(place) = self.all.get_mut(number)
-        {
-            *place = smac;
-            return number;
+        if let Some(number) = self.free.pop() {
+            if let Some(place) = self.all.get_mut(number) {
+                *place = smac;
+                return number;
+            }
         }
         self.all.push(smac);
         self.all.len().wrapping_sub(1)

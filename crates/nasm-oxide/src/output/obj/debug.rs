@@ -7,6 +7,7 @@ use super::{DEFAULT_LABEL_TYPE, Obj};
 use crate::error::Halt;
 use crate::output::typeinfo;
 use crate::session::Core;
+use crate::sign::Sign;
 
 const TYPE_COMMENT: u32 = 0xc0e3;
 const FILE_COMMENT: u32 = 0xc0e8;
@@ -66,7 +67,7 @@ impl Borland {
             file.lines.push(Line {
                 segment,
                 offset,
-                number: number.cast_unsigned(),
+                number: number.unsigned(),
             });
         }
     }

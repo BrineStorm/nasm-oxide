@@ -301,15 +301,15 @@ impl Core<'_> {
                 return Err(self.panic("defining with name in expansion"));
             }
         }
-        if self.pp.defining.is_some()
-            && let Some(name) = name
-        {
-            let msg = bfmt!(
-                "`%rep' without `%endrep' within expansion of macro `",
-                name,
-                "'"
-            );
-            return Err(self.fatal(msg));
+        if self.pp.defining.is_some() {
+            if let Some(name) = name {
+                let msg = bfmt!(
+                    "`%rep' without `%endrep' within expansion of macro `",
+                    name,
+                    "'"
+                );
+                return Err(self.fatal(msg));
+            }
         }
         if named {
             let levels = self.pp.mmacro_deadman.levels.wrapping_sub(1);
@@ -368,12 +368,12 @@ impl Core<'_> {
             let Some(istk) = self.pp.istk.last_mut() else {
                 return Ok(None);
             };
-            if let Some(end) = istk.expansion.last()
-                && let Some(number) = end.finishes
-            {
-                let end = Line { ..*end };
-                self.finish_macro(&end, number)?;
-                continue;
+            if let Some(end) = istk.expansion.last() {
+                if let Some(number) = end.finishes {
+                    let end = Line { ..*end };
+                    self.finish_macro(&end, number)?;
+                    continue;
+                }
             }
 
             let mut suppressed = false;

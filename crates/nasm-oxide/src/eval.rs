@@ -282,12 +282,12 @@ impl Eval<'_, '_> {
         expr.truncate(near.count());
         for term in &mut expr {
             term.value = term.value.wrapping_mul(scalar);
-            if affect_hints
-                && let Some(hint) = &mut self.hint
-                && hint.kind == Hint::MakeBase
-                && i64::from(term.kind) == hint.base
-            {
-                hint.kind = Hint::NotBase;
+            if affect_hints {
+                if let Some(hint) = &mut self.hint {
+                    if hint.kind == Hint::MakeBase && i64::from(term.kind) == hint.base {
+                        hint.kind = Hint::NotBase;
+                    }
+                }
             }
         }
         Ok(expr)
@@ -597,11 +597,11 @@ impl Eval<'_, '_> {
                 scalarvect(value)
             }
             TOKEN_REG => {
-                if let Some(hint) = &mut self.hint
-                    && hint.kind == Hint::None
-                {
-                    hint.base = number;
-                    hint.kind = Hint::MakeBase;
+                if let Some(hint) = &mut self.hint {
+                    if hint.kind == Hint::None {
+                        hint.base = number;
+                        hint.kind = Hint::MakeBase;
+                    }
                 }
                 vec![term(number as i32, 1)]
             }

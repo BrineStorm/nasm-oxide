@@ -273,9 +273,10 @@ fn escape(text: &[u8], start: usize, out: &mut Output) -> usize {
     };
     let mut value = 0u64;
     let mut pos = first;
-    while pos.wrapping_sub(first) < limit
-        && let Some(digit) = char::from(at(text, pos)).to_digit(base)
-    {
+    while pos.wrapping_sub(first) < limit {
+        let Some(digit) = char::from(at(text, pos)).to_digit(base) else {
+            break;
+        };
         value = value
             .wrapping_mul(u64::from(base))
             .wrapping_add(u64::from(digit));

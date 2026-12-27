@@ -541,13 +541,13 @@ impl Core<'_> {
             return Ok(());
         };
         let mut text = bfmt!(directive, " ");
-        if let Some(depth) = context
-            && let Some(context) = self.pp.contexts.get(depth)
-        {
-            let name = context.name.as_deref().unwrap_or_default();
-            text.extend(bfmt!("[", name, "::", context.number, "] %"));
-            let count = self.pp.contexts.len().wrapping_sub(depth);
-            text.extend(std::iter::repeat_n(b'$', count));
+        if let Some(depth) = context {
+            if let Some(context) = self.pp.contexts.get(depth) {
+                let name = context.name.as_deref().unwrap_or_default();
+                text.extend(bfmt!("[", name, "::", context.number, "] %"));
+                let count = self.pp.contexts.len().wrapping_sub(depth);
+                text.extend(std::iter::repeat_n(b'$', count));
+            }
         }
         text.extend_from_slice(&smac.name);
         for (index, param) in smac.params.iter().enumerate() {
@@ -614,9 +614,7 @@ impl Core<'_> {
                 params = self.template_params(place)?;
             }
         }
-        while let Some(next) = self.tk.next(*place)
-            && self.tk.white(next)
-        {
+        while let Some(next) = self.tk.next(*place).filter(|next| self.tk.white(*next)) {
             *place = next;
         }
         Ok(params)
@@ -721,8 +719,8 @@ impl Core<'_> {
         let mut prev_next = head;
         let mut prev_nonspace = (!is_gap(self.tk.kind(tok))).then_some(head);
 
-        while let Some(token) = tok
-            && let Some(mut next) = self.tk.next(token)
+        while let Some((token, mut next)) =
+            tok.and_then(|token| Some((token, self.tk.next(token)?)))
         {
             self.meter.step(1);
             self.check_tokens()?;
@@ -743,9 +741,7 @@ impl Core<'_> {
                     let first = prev_nonspace.and_then(|place| self.tk.next(place));
                     let gap = first.unwrap_or(prev_next);
                     let mut rest = self.tk.next(gap);
-                    while let Some(token) = rest
-                        && is_gap(self.tk.kind(token))
-                    {
+                    while let Some(token) = rest.filter(|token| is_gap(self.tk.kind(*token))) {
                         rest = self.tk.free_token(token);
                     }
                     self.tk.set_next(gap, rest);
@@ -785,17 +781,15 @@ impl Core<'_> {
                     if let Some(mask) = mask {
                         let mut text = self.tk.text(token).to_vec();
                         let mut end = Some(next);
-                        while let Some(token) = end
-                            && concat_match(self.tk.kind(token), mask.tail)
+                        while let Some(token) =
+                            end.filter(|token| concat_match(self.tk.kind(*token), mask.tail))
                         {
                             text.extend_from_slice(self.tk.text(token));
                             end = self.tk.next(token);
                         }
                         if end != Some(next) {
                             let mut old = Some(token);
-                            while let Some(token) = old
-                                && old != end
-                            {
+                            while let Some(token) = old.filter(|_| old != end) {
                                 old = self.tk.free_token(token);
                             }
                             let made = self.tokenize(&text)?;
@@ -1289,11 +1283,16 @@ impl Core<'_> {
             return Ok(None);
         };
         let mut last = first;
-        while let Some(next) = self.tk.next(last)
-            && matches!(
-                self.tk.kind(next),
+        let is_part = |kind: i32| {
+            matches!(
+                kind,
                 TOKEN_ID | TOKEN_PREPROC_ID | TOKEN_LOCAL_MACRO | TOKEN_NUM
             )
+        };
+        while let Some(next) = self
+            .tk
+            .next(last)
+            .filter(|next| is_part(self.tk.kind(*next)))
         {
             last = next;
         }

@@ -76,8 +76,8 @@ const SHIFTS: [[u32; 4]; 4] = [
 
 fn add_block(state: [u32; 4], block: &[u8]) -> [u32; 4] {
     let mut words = [0u32; 16];
-    for (word, bytes) in words.iter_mut().zip(block.as_chunks::<4>().0) {
-        *word = u32::from_le_bytes(*bytes);
+    for (word, bytes) in words.iter_mut().zip(block.chunks_exact(4)) {
+        *word = u32::from_le_bytes(bytes.try_into().unwrap_or_default());
     }
     let [mut a, mut b, mut c, mut d] = state;
     for (step, sine) in SINES.iter().enumerate() {
@@ -108,22 +108,23 @@ fn add_block(state: [u32; 4], block: &[u8]) -> [u32; 4] {
 
 pub(super) fn md5(data: &[u8]) -> [u8; 16] {
     let mut state = [0x6745_2301, 0xefcd_ab89, 0x98ba_dcfe, 0x1032_5476];
-    let (blocks, rest) = data.as_chunks::<64>();
+    let blocks = data.chunks_exact(64);
+    let mut tail = blocks.remainder().to_vec();
     for block in blocks {
         state = add_block(state, block);
     }
-    let mut tail = rest.to_vec();
     tail.push(0x80);
     while tail.len() & 63 != 56 {
         tail.push(0);
     }
     tail.extend_from_slice(&(data.len() as u64).wrapping_mul(8).to_le_bytes());
-    for block in tail.as_chunks::<64>().0 {
+    for block in tail.chunks_exact(64) {
         state = add_block(state, block);
     }
     let mut sum = [0; 16];
-    for (place, word) in sum.as_chunks_mut::<4>().0.iter_mut().zip(state) {
-        *place = word.to_le_bytes();
+    let bytes = state.iter().flat_map(|word| word.to_le_bytes());
+    for (place, byte) in sum.iter_mut().zip(bytes) {
+        *place = byte;
     }
     sum
 }

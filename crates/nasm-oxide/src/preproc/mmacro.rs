@@ -175,11 +175,11 @@ impl Core<'_> {
     }
 
     pub(super) fn add_mmacro(&mut self, macro_: MMacro) -> usize {
-        if let Some(number) = self.pp.mmac_free.pop()
-            && let Some(place) = self.pp.mmac.get_mut(number)
-        {
-            *place = macro_;
-            return number;
+        if let Some(number) = self.pp.mmac_free.pop() {
+            if let Some(place) = self.pp.mmac.get_mut(number) {
+                *place = macro_;
+                return number;
+            }
         }
         self.pp.mmac.push(macro_);
         self.pp.mmac.len().wrapping_sub(1)
@@ -477,20 +477,22 @@ impl Core<'_> {
         // Sources for older versions count on these rules.
         if !self.pp.sane_empty_expansion {
             if let Some(number) = found {
-                if let Some(comma) = params.comma
-                    && let Some(mmac) = self.pp.mmac.get(number)
-                {
-                    let tail = self.tk.cut(comma);
-                    self.tk.free_list(tail);
-                    if raw > mmac.nparam_min && raw <= mmac.nparam_min.saturating_add(mmac.ndefs) {
-                        let default = raw.wrapping_sub(mmac.nparam_min);
-                        let default = mmac.defaults.get(default).copied().flatten();
-                        if let Some(param) = params.first.get_mut(raw) {
-                            *param = default;
+                if let Some(comma) = params.comma {
+                    if let Some(mmac) = self.pp.mmac.get(number) {
+                        let tail = self.tk.cut(comma);
+                        self.tk.free_list(tail);
+                        if raw > mmac.nparam_min
+                            && raw <= mmac.nparam_min.saturating_add(mmac.ndefs)
+                        {
+                            let default = raw.wrapping_sub(mmac.nparam_min);
+                            let default = mmac.defaults.get(default).copied().flatten();
+                            if let Some(param) = params.first.get_mut(raw) {
+                                *param = default;
+                            }
+                        } else if !(raw > mmac.nparam_max && mmac.plus) {
+                            params.count = raw.wrapping_sub(1);
+                            params.first.truncate(raw);
                         }
-                    } else if !(raw > mmac.nparam_max && mmac.plus) {
-                        params.count = raw.wrapping_sub(1);
-                        params.first.truncate(raw);
                     }
                 }
             } else if raw == 0 && args.is_some() {
@@ -501,19 +503,19 @@ impl Core<'_> {
                     Some(Ok((number, _))) => found = Some(number),
                     None => {}
                 }
-            } else if raw > 1
-                && let Some(comma) = params.comma
-            {
-                let count = raw.wrapping_sub(1);
-                match self.find_mmacro(&name, start, &mut params, count) {
-                    Some(Err(())) => return Ok(None),
-                    Some(Ok((number, nparam))) => {
-                        let tail = self.tk.cut(comma);
-                        self.tk.free_list(tail);
-                        params.count = nparam;
-                        found = Some(number);
+            } else if raw > 1 {
+                if let Some(comma) = params.comma {
+                    let count = raw.wrapping_sub(1);
+                    match self.find_mmacro(&name, start, &mut params, count) {
+                        Some(Err(())) => return Ok(None),
+                        Some(Ok((number, nparam))) => {
+                            let tail = self.tk.cut(comma);
+                            self.tk.free_list(tail);
+                            params.count = nparam;
+                            found = Some(number);
+                        }
+                        None => {}
                     }
-                    None => {}
                 }
             }
             if let Some(mmac) = self.mmacro(found) {
@@ -700,9 +702,11 @@ impl Core<'_> {
                     }
                 }
             } else {
-                if !has_colon && let Some(last) = self.tk.last(Some(label)) {
-                    let colon = self.tk.new_char(None, b':');
-                    self.tk.set_next(last, Some(colon));
+                if !has_colon {
+                    if let Some(last) = self.tk.last(Some(label)) {
+                        let colon = self.tk.new_char(None, b':');
+                        self.tk.set_next(last, Some(colon));
+                    }
                 }
                 if let Some(istk) = self.pp.istk.last_mut() {
                     istk.expansion.push(Line {

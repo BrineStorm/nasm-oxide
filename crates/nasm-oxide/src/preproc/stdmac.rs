@@ -575,34 +575,34 @@ impl Core<'_> {
             (fixed, end) = self.count_smacro_args(fixed_args)?;
             // Without arguments the list goes on from where it is.
             list = self.tk.skip_tok_white(end.or(list));
-            if let Some(colon) = list
-                && self.tk.is(colon, TOKEN_COLON)
-            {
-                let count = self.tk.cut(colon);
-                let count = self.expand_smacro_noreset(count)?;
-                let count = self.tk.zap_white(count);
-                let mut tv = TokenVal::invalid();
-                let (value, _) = self.pp_evaluate(count, usize::MAX, &mut tv)?;
-                self.tk.free_list(count);
-                let value = value.filter(|_| tv.t_type == TOKEN_EOS);
-                let problem = match &value {
-                    None => "invalid expression in",
-                    Some(value) if !is_simple(value) => "non-constant expression in",
-                    Some(value) => match usize::try_from(reloc_value(value) as i32) {
-                        Ok(value) if value > 0 => {
-                            group = value;
-                            ""
-                        }
-                        _ => "invalid",
-                    },
-                };
-                if !problem.is_empty() {
-                    #[rustfmt::skip]
+            if let Some(colon) = list {
+                if self.tk.is(colon, TOKEN_COLON) {
+                    let count = self.tk.cut(colon);
+                    let count = self.expand_smacro_noreset(count)?;
+                    let count = self.tk.zap_white(count);
+                    let mut tv = TokenVal::invalid();
+                    let (value, _) = self.pp_evaluate(count, usize::MAX, &mut tv)?;
+                    self.tk.free_list(count);
+                    let value = value.filter(|_| tv.t_type == TOKEN_EOS);
+                    let problem = match &value {
+                        None => "invalid expression in",
+                        Some(value) if !is_simple(value) => "non-constant expression in",
+                        Some(value) => match usize::try_from(reloc_value(value) as i32) {
+                            Ok(value) if value > 0 => {
+                                group = value;
+                                ""
+                            }
+                            _ => "invalid",
+                        },
+                    };
+                    if !problem.is_empty() {
+                        #[rustfmt::skip]
                     let msg = bfmt!(
                         problem, " parameter count for `", mname, "' in function ", name,
                     );
-                    self.nonfatal(msg)?;
-                    return Ok(None);
+                        self.nonfatal(msg)?;
+                        return Ok(None);
+                    }
                 }
             }
         }

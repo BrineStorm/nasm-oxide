@@ -11,6 +11,7 @@ use crate::generated::warnings::{WARN_NUMBER_OVERFLOW, WARN_OTHER};
 use crate::insn::{Insn, element_bytes};
 use crate::output::Backend;
 use crate::session::Core;
+use crate::sign::Sign;
 use crate::token::*;
 use crate::x86::opflags::*;
 use crate::x86::tables::{Template, register_value};
@@ -308,7 +309,7 @@ impl Core<'_> {
             0o340 => {
                 let elem = i64::from(element_bytes(insn.opcode));
                 let size = insn.operand(0).offset.wrapping_mul(elem);
-                self.out_reserve(be, data, size.cast_unsigned())
+                self.out_reserve(be, data, size.unsigned())
             }
             0o355..=0o357 => Ok(()),
             0o373 => self.out_byte(be, data, if insn.bits == 16 { 3 } else { 5 }),
@@ -370,7 +371,7 @@ impl Core<'_> {
         if !absolute(op) {
             return self.out_imm(be, data, op, 1, OUT_WRAP);
         }
-        let value = op.offset.cast_unsigned();
+        let value = op.offset.unsigned();
         // One more than the largest number of this size, zero for 64 bits.
         let limit = 2u64 << (u32::from(op_size).wrapping_sub(1) & 63);
         if value > 127
@@ -405,7 +406,7 @@ impl Core<'_> {
         let overflow = match ea.bytes {
             0 => false,
             1 => {
-                self.out_byte(be, data, ea.disp8.cast_unsigned())?;
+                self.out_byte(be, data, ea.disp8.unsigned())?;
                 !ea.disp8_ok
             }
             bytes if ea.rip => {

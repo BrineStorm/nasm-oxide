@@ -15,6 +15,7 @@ use crate::insn::{ExtNum, ExtOp, ExtValue, Insn, element_bytes};
 use crate::listing::ListType;
 use crate::output::{Backend, typeinfo};
 use crate::session::{Core, Location, Pass};
+use crate::sign::Sign;
 use crate::x86::opflags::{COLON, IMMEDIATE};
 use crate::x86::tables::{I_NONE, Template};
 use std::sync::Arc;
@@ -113,7 +114,7 @@ fn overflow_signed(value: i64, bytes: u64) -> bool {
 fn overflow_unsigned(value: i64, bytes: u64) -> bool {
     bytes < 8
         && value
-            .cast_unsigned()
+            .unsigned()
             .wrapping_shr((bytes as u32).wrapping_shl(3))
             != 0
 }
@@ -208,7 +209,7 @@ impl OutData {
     }
 
     fn advance(&mut self, size: u64) {
-        self.loc.offset = self.loc.offset.wrapping_add(size.cast_signed());
+        self.loc.offset = self.loc.offset.wrapping_add(size.signed());
         self.insoffs = self.insoffs.wrapping_add(size as i32);
     }
 
@@ -394,13 +395,13 @@ impl Core<'_> {
         if self.debug.on {
             let place = self.src.place();
             let segment = data.loc.segment;
-            if let Some(file) = place.filename
-                && (place != self.debug.place || segment != self.debug.segment)
-            {
-                self.meter.add(LINE_COST);
-                self.debug.place = place;
-                self.debug.segment = segment;
-                be.linenum(self, file, place.lineno, segment)?;
+            if let Some(file) = place.filename {
+                if place != self.debug.place || segment != self.debug.segment {
+                    self.meter.add(LINE_COST);
+                    self.debug.place = place;
+                    self.debug.segment = segment;
+                    be.linenum(self, file, place.lineno, segment)?;
+                }
             }
         }
 
@@ -468,14 +469,14 @@ impl Core<'_> {
         }
         data.advance(data.size);
 
-        if let Some(zeros) = ZERO_BUFFER.get(..zeropad as usize)
-            && zeropad != 0
-        {
-            data.kind = OutKind::Zero;
-            data.size = zeropad;
-            self.list.output(data, Some(zeros));
-            be.output_data(self, data, zeros)?;
-            data.advance(zeropad);
+        if let Some(zeros) = ZERO_BUFFER.get(..zeropad as usize) {
+            if zeropad != 0 {
+                data.kind = OutKind::Zero;
+                data.size = zeropad;
+                self.list.output(data, Some(zeros));
+                be.output_data(self, data, zeros)?;
+                data.advance(zeropad);
+            }
         }
         data.size = real_size;
         data.what = None;
@@ -566,7 +567,7 @@ impl Core<'_> {
                     let size = eop.dup.wrapping_mul(elem) as i32;
                     data.insoffs = 0;
                     data.inslen = size;
-                    self.out_reserve(be, data, i64::from(size).cast_unsigned())?;
+                    self.out_reserve(be, data, i64::from(size).unsigned())?;
                 }
             }
         }
@@ -608,7 +609,7 @@ impl Core<'_> {
             return self.nonfatal(bfmt!("`incbin': unable to open file `", name, "'"));
         };
         let (base, len) = incbin_part(insn, total);
-        self.list.set_offset(data.loc.offset.cast_unsigned());
+        self.list.set_offset(data.loc.offset.unsigned());
         if len == 0 {
             return Ok(());
         }
@@ -771,7 +772,7 @@ impl Core<'_> {
                 }
                 ExtValue::Reserve => i64::from(eop.elem),
             };
-            size = size.wrapping_add(eop.dup.cast_signed().wrapping_mul(one));
+            size = size.wrapping_add(eop.dup.signed().wrapping_mul(one));
         }
         Ok(size)
     }
@@ -820,7 +821,7 @@ impl Core<'_> {
             return;
         }
         let mut data = OutData::new(&Insn::new(self.location, 0, 0));
-        data.size = self.location.offset.wrapping_sub(start).cast_unsigned();
+        data.size = self.location.offset.wrapping_sub(start).unsigned();
         data.loc.offset = start;
         self.list.output(&data, None);
     }

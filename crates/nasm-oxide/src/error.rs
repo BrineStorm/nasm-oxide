@@ -524,9 +524,11 @@ impl Core<'_> {
         let Some(hold) = self.err.holds.pop() else {
             return Ok(0);
         };
-        if issue && let Some(up) = self.err.holds.last_mut() {
-            up.extend(hold);
-            return Ok(0);
+        if issue {
+            if let Some(up) = self.err.holds.last_mut() {
+                up.extend(hold);
+                return Ok(0);
+            }
         }
         let mut worst = 0;
         for text in hold {

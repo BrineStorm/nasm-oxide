@@ -379,11 +379,11 @@ impl Build {
             if cfg!(any(windows, target_os = "macos")) {
                 object.make_ascii_lowercase();
             }
-            if let Some(other) = objects.insert(object, file)
-                && other != file
-            {
-                let (other, file) = (other.display(), file.display());
-                return Err(format!("{other} and {file} would write the same object"));
+            if let Some(other) = objects.insert(object, file) {
+                if other != file {
+                    let (other, file) = (other.display(), file.display());
+                    return Err(format!("{other} and {file} would write the same object"));
+                }
             }
         }
         Ok(())

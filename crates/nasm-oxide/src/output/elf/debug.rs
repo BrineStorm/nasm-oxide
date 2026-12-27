@@ -9,6 +9,7 @@ use crate::output::dwarf::{Lines, set_length};
 use crate::output::typeinfo;
 use crate::path::dirname;
 use crate::session::Core;
+use crate::sign::Sign;
 use crate::srcfile::FileName;
 use std::collections::HashMap;
 
@@ -156,7 +157,7 @@ fn section_symbol(section: usize) -> RelocSymbol {
 fn reloc(address: usize, symbol: RelocSymbol, kind: u32, addend: u64) -> Reloc {
     Reloc {
         address: address as u64,
-        addend: addend.cast_signed(),
+        addend: addend.signed(),
         symbol,
         kind,
     }
@@ -192,12 +193,11 @@ impl Elf {
             typeinfo::ZWORD => 64,
             _ => return,
         };
-        if let Some(symbol) = self.symbols.last_mut()
-            && symbol.info == 0
-            && symbol.section != XSHN_ABS
-        {
-            symbol.size = size;
-            symbol.info = STT_OBJECT;
+        if let Some(symbol) = self.symbols.last_mut() {
+            if symbol.info == 0 && symbol.section != XSHN_ABS {
+                symbol.size = size;
+                symbol.info = STT_OBJECT;
+            }
         }
     }
 

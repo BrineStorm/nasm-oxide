@@ -10,6 +10,7 @@ use crate::exprlib::NO_SEG;
 use crate::generated::directives::Directive;
 use crate::generated::warnings::{WARN_OTHER, WARN_ZEROING};
 use crate::session::{Core, Pass};
+use crate::sign::Sign;
 use crate::srcfile::FileName;
 use codeview::CodeView;
 
@@ -359,7 +360,7 @@ impl Coff {
                 }
                 _ if starts_with_nocase(word, "align=") => {
                     let digits = from(word, 6);
-                    let value = atoi(digits).cast_unsigned();
+                    let value = atoi(digits).unsigned();
                     if !digits.iter().all(u8::is_ascii_digit) {
                         cx.nonfatal("argument to `align' is not numeric")?;
                     } else if value == 0 {
@@ -435,16 +436,15 @@ impl Coff {
                     cx.warn(WARN_OTHER, msg)?;
                 }
                 section.align = section.align.max(align);
-                if let Some(comdat) = comdat
-                    && section.selection != selection
-                    && is_again
-                {
-                    let msg = bfmt!(
-                        "comdat selection changed on redeclaration of name `",
-                        comdat,
-                        "'"
-                    );
-                    cx.warn(WARN_OTHER, msg)?;
+                if let Some(comdat) = comdat {
+                    if section.selection != selection && is_again {
+                        let msg = bfmt!(
+                            "comdat selection changed on redeclaration of name `",
+                            comdat,
+                            "'"
+                        );
+                        cx.warn(WARN_OTHER, msg)?;
+                    }
                 }
             }
             number
@@ -840,7 +840,7 @@ impl Coff {
                 out.extend_from_slice(&[0; 2]);
                 out.extend_from_slice(&checksum.to_le_bytes());
                 out.extend_from_slice(&(section.associated as u16).to_le_bytes());
-                out.push(section.selection.cast_unsigned());
+                out.push(section.selection.unsigned());
             }
             out.resize(end, 0);
         }
@@ -867,20 +867,21 @@ impl Coff {
     /// Finishes the sections before their sizes are counted.
     fn finish_sections(&mut self, cx: &mut Core) -> Result<(), Halt> {
         for number in 0..self.sections.len() {
-            if let Some(section) = self.sections.get(number)
-                && section.selection != SELECT_ASSOCIATIVE
-            {
-                self.define_comdat(cx, number, b"")?;
+            if let Some(section) = self.sections.get(number) {
+                if section.selection != SELECT_ASSOCIATIVE {
+                    self.define_comdat(cx, number, b"")?;
+                }
             }
-            if let Some(section) = self.sections.get(number)
-                && section.selection == 0
-                && let Some(comdat) = &section.comdat
-            {
-                cx.nonfatal(bfmt!(
-                    "`comdat' associate with symbol `",
-                    comdat,
-                    "` wasn't defined"
-                ))?;
+            if let Some(section) = self.sections.get(number) {
+                if section.selection == 0 {
+                    if let Some(comdat) = &section.comdat {
+                        cx.nonfatal(bfmt!(
+                            "`comdat' associate with symbol `",
+                            comdat,
+                            "` wasn't defined"
+                        ))?;
+                    }
+                }
             }
         }
 
@@ -1095,10 +1096,10 @@ impl Backend for Coff {
             }
             LegacyKind::Address { .. } => {
                 let bytes = self.address(cx, number, data, wrt)?;
-                if let Some(section) = self.sections.get_mut(number)
-                    && let Some(bytes) = bytes
-                {
-                    section.write(upto(&bytes, data.size as usize));
+                if let Some(section) = self.sections.get_mut(number) {
+                    if let Some(bytes) = bytes {
+                        section.write(upto(&bytes, data.size as usize));
+                    }
                 }
             }
             LegacyKind::Relative { distance } => match data.size {

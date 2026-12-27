@@ -14,6 +14,7 @@ use crate::generated::directives::Directive;
 use crate::generated::warnings::{WARN_OTHER, WARN_ZEROING};
 use crate::labels::LabelType;
 use crate::session::{Core, Pass};
+use crate::sign::Sign;
 use crate::srcfile::FileName;
 use debug::Dwarf;
 
@@ -471,7 +472,7 @@ impl Macho {
                 let value = value as u32;
                 let align = match value {
                     0 => 0,
-                    _ if value.is_power_of_two() => value.trailing_zeros().cast_signed(),
+                    _ if value.is_power_of_two() => value.trailing_zeros().signed(),
                     _ => -1,
                 };
                 if used < text.len() {
@@ -485,7 +486,7 @@ impl Macho {
                 } else if align < 0 {
                     cx.nonfatal(bfmt!(
                         "alignment of ",
-                        value.cast_signed(),
+                        value.signed(),
                         " (for section \"",
                         full,
                         "\") is not a power of two"
@@ -535,7 +536,7 @@ impl Macho {
     ) -> Result<Option<(u64, u32)>, Halt> {
         let section = section.and_then(|number| self.sections.get(number));
         let tree = section.map_or(&self.absolute, |section| &section.symbols);
-        let offset = offset.cast_unsigned();
+        let offset = offset.unsigned();
         let found = tree.search(offset, &cx.meter);
         let found = found.filter(|(key, _)| !exact || *key == offset);
         if found.is_none() {
@@ -609,26 +610,25 @@ impl Macho {
                         cx.nonfatal("Symbol for WRT not found")?;
                         return Ok(0);
                     };
-                    adjust = adjust.wrapping_sub(key.cast_signed());
+                    adjust = adjust.wrapping_sub(key.signed());
                     reloc.number = symbol;
                 }
             }
         }
 
         // The 64-bit format needs a symbol wherever there is one.
-        if !reloc.is_external
-            && is_64
-            && let Some((key, symbol)) = self.find_symbol(cx, target, offset, false)?
-        {
-            adjust = adjust.wrapping_sub(key.cast_signed());
-            reloc.number = symbol;
-            reloc.is_external = true;
+        if !reloc.is_external && is_64 {
+            if let Some((key, symbol)) = self.find_symbol(cx, target, offset, false)? {
+                adjust = adjust.wrapping_sub(key.signed());
+                reloc.number = symbol;
+                reloc.is_external = true;
+            }
         }
         if reloc.is_relative {
             adjust = if reloc.is_external && is_64 {
                 adjust.wrapping_add(i64::from(bytes))
             } else {
-                adjust.wrapping_sub(size.cast_signed())
+                adjust.wrapping_sub(size.signed())
             };
         }
         if let Some(section) = self.sections.get_mut(number) {
@@ -841,7 +841,7 @@ impl Macho {
         let (mut memory, mut file) = (0u64, 0u64);
         for section in &mut self.sections {
             section.align = section.align.max(0);
-            let align = 1u64.wrapping_shl(section.align.cast_unsigned());
+            let align = 1u64.wrapping_shl(section.align.unsigned());
             section.address = align_up(memory, align);
             memory = section.address.wrapping_add(section.size);
             if !section.is_zerofill() {
@@ -937,7 +937,7 @@ impl Macho {
             out.extend_from_slice(&section.segment);
             self.put_pointer(out, section.address);
             self.put_pointer(out, section.size);
-            let align = section.align.cast_unsigned();
+            let align = section.align.unsigned();
             if section.is_zerofill() {
                 put32(out, &[0, align, 0, 0]);
             } else {
@@ -970,11 +970,12 @@ impl Macho {
         put32(out, &[symbol.string]);
         out.extend_from_slice(&[symbol.kind, symbol.section, 0, 0]);
         let mut value = symbol.value;
-        if symbol.kind & N_TYPE == N_SECT
-            && let Some(number) = usize::from(symbol.section).checked_sub(1)
-            && let Some(section) = self.sections.get(number)
-        {
-            value = value.wrapping_add(section.address);
+        if symbol.kind & N_TYPE == N_SECT {
+            if let Some(number) = usize::from(symbol.section).checked_sub(1) {
+                if let Some(section) = self.sections.get(number) {
+                    value = value.wrapping_add(section.address);
+                }
+            }
         }
         self.put_pointer(out, value);
     }
@@ -1139,7 +1140,7 @@ impl Backend for Macho {
             }
         }
         let number = self.symbols.len() as u32;
-        let value = symbol.offset.cast_unsigned();
+        let value = symbol.offset.unsigned();
         let mut in_file = 0;
         if symbol.segment == NO_SEG {
             kind |= N_ABS;
@@ -1276,7 +1277,7 @@ impl Backend for Macho {
         let number = self.find(segment);
         let section = number.and_then(|number| self.sections.get_mut(number));
         if let Some(section) = section.filter(|_| align.is_power_of_two()) {
-            section.align = section.align.max(align.trailing_zeros().cast_signed());
+            section.align = section.align.max(align.trailing_zeros().signed());
         }
         Ok(())
     }

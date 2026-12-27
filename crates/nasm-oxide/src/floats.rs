@@ -6,6 +6,7 @@ use crate::generated::warnings::{
     WARN_FLOAT_DENORM, WARN_FLOAT_OVERFLOW, WARN_FLOAT_TOOLONG, WARN_FLOAT_UNDERFLOW, WARN_OTHER,
 };
 use crate::session::Core;
+use crate::sign::Sign;
 use crate::token::FLOAT_ERR;
 
 /// The number of 32-bit pieces of a mantissa. The first one is the highest.
@@ -389,7 +390,7 @@ impl Core<'_> {
 
     /// A number in the radix 2, 8 or 16.
     fn convert_binary(&mut self, text: &[u8], bits: u32) -> Result<Option<(Mantissa, i32)>, Halt> {
-        let step = bits.cast_signed();
+        let step = bits.signed();
         let mut mant = Mantissa::default();
         let mut twopwr = 0i32;
         let (mut seendot, mut seendigit) = (false, false);
@@ -410,7 +411,7 @@ impl Core<'_> {
                 };
                 if !seendigit && value != 0 {
                     seendigit = true;
-                    twopwr = twopwr.wrapping_add(width.cast_signed()).wrapping_sub(step);
+                    twopwr = twopwr.wrapping_add(width.signed()).wrapping_sub(step);
                 }
                 if seendigit {
                     for shift in (0..width).rev() {
@@ -488,10 +489,10 @@ impl Core<'_> {
                 }
             }
         }
-        if let Some(low) = low
-            && count < 9
-        {
-            result.push(low);
+        if let Some(low) = low {
+            if count < 9 {
+                result.push(low);
+            }
         }
         result.resize(9, 0);
         result.push(if minus { 0x80 } else { 0 });
@@ -611,7 +612,7 @@ impl Core<'_> {
                 if format.explicit == 0 {
                     mant.clear_bit(one);
                 }
-                mant.or(0, exponent.cast_unsigned() << exponent_shift);
+                mant.or(0, exponent.unsigned() << exponent_shift);
             }
         }
 

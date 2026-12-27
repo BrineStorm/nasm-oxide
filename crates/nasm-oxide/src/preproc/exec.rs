@@ -859,15 +859,14 @@ impl Core<'_> {
     fn start_rep(&mut self, name: &[u8], rest: List) -> Result<(), Halt> {
         let mut list = self.tk.zap_white(rest);
         let mut nolist = 0;
-        if self.tk.is(list, TOKEN_ID)
-            && self.tk.text(list).eq_ignore_ascii_case(b".nolist")
-            && let Some(word) = list
-        {
-            if !self.list.option(b'f') {
-                nolist = NL_LIST;
+        if self.tk.is(list, TOKEN_ID) && self.tk.text(list).eq_ignore_ascii_case(b".nolist") {
+            if let Some(word) = list {
+                if !self.list.option(b'f') {
+                    nolist = NL_LIST;
+                }
+                let rest = self.tk.free_token(word);
+                list = self.tk.zap_white(rest);
             }
-            let rest = self.tk.free_token(word);
-            list = self.tk.zap_white(rest);
         }
         let mut count = 0;
         if list.is_some() {

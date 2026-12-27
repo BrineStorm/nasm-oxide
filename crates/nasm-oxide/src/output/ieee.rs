@@ -11,6 +11,7 @@ use crate::exprlib::{NO_SEG, SEG_ABS};
 use crate::generated::directives::Directive;
 use crate::generated::warnings::WARN_OTHER;
 use crate::session::{Core, date_and_time};
+use crate::sign::Sign;
 use crate::srcfile::FileName;
 use debug::Ladsoft;
 
@@ -225,18 +226,18 @@ impl Ieee {
         let dots = text.iter().take_while(|&&c| c == b'.').count();
         let (name, mut rest) = next_word(from(text, dots));
         let pass = Some(cx.pass_count());
-        if let Some(&number) = self.segment_by_name.get(name)
-            && let Some(segment) = self.segments.get_mut(number)
-        {
-            if !rest.is_empty() && segment.last_seen == pass {
-                cx.warn(
-                    WARN_OTHER,
-                    "segment attributes specified on redeclaration of segment: ignoring",
-                )?;
+        if let Some(&number) = self.segment_by_name.get(name) {
+            if let Some(segment) = self.segments.get_mut(number) {
+                if !rest.is_empty() && segment.last_seen == pass {
+                    cx.warn(
+                        WARN_OTHER,
+                        "segment attributes specified on redeclaration of segment: ignoring",
+                    )?;
+                }
+                segment.last_seen = pass;
+                *bits = if segment.use32 { 32 } else { 16 };
+                return Ok(segment.index);
             }
-            segment.last_seen = pass;
-            *bits = if segment.use32 { 32 } else { 16 };
-            return Ok(segment.index);
         }
 
         let mut align = 1;
@@ -453,12 +454,10 @@ impl Backend for Ieee {
     }
 
     fn debug_deflabel(&mut self, _cx: &mut Core, symbol: &Symbol) -> Result<(), Halt> {
-        if self.ladsoft.is_some()
-            && symbol.kind == SymbolKind::Local
-            && self.naming.is_none()
-            && let Some(&number) = self.segment_by_index.get(&symbol.segment)
-        {
-            self.add_label(number, symbol, false);
+        if self.ladsoft.is_some() && symbol.kind == SymbolKind::Local && self.naming.is_none() {
+            if let Some(&number) = self.segment_by_index.get(&symbol.segment) {
+                self.add_label(number, symbol, false);
+            }
         }
         Ok(())
     }
@@ -538,12 +537,12 @@ impl Backend for Ieee {
                     None => Ok(()),
                 };
             }
-            LegacyKind::Address { .. } => (data.size.cast_signed(), data.address),
+            LegacyKind::Address { .. } => (data.size.signed(), data.address),
             LegacyKind::Relative { distance } if matches!(data.size, 2 | 4) => {
                 if data.segment == NO_SEG {
                     cx.nonfatal("relative call to absolute address not supported by IEEE format")?;
                 }
-                let more = distance.wrapping_sub(data.size.cast_signed());
+                let more = distance.wrapping_sub(data.size.signed());
                 (distance, data.address.wrapping_add(more))
             }
             // The rest writes nothing and has no message.
@@ -584,13 +583,12 @@ impl Backend for Ieee {
     }
 
     fn sectalign(&mut self, _cx: &mut Core, segment: i32, align: u32) -> Result<(), Halt> {
-        if let Some(&number) = self.segment_by_index.get(&segment)
-            && let Some(segment) = self.segments.get_mut(number)
-            && align.is_power_of_two()
-            && align <= 256
-            && segment.align.cast_unsigned() < align
-        {
-            segment.align = align.cast_signed();
+        if let Some(&number) = self.segment_by_index.get(&segment) {
+            if let Some(segment) = self.segments.get_mut(number) {
+                if align.is_power_of_two() && align <= 256 && segment.align.unsigned() < align {
+                    segment.align = align.signed();
+                }
+            }
         }
         Ok(())
     }
@@ -612,10 +610,10 @@ impl Backend for Ieee {
         if directive != Directive::D_UPPERCASE {
             return Ok(DirResult::Unknown);
         }
-        if let Some(value) = value
-            && let Some(value) = cx.get_boolean_option(self, value)?
-        {
-            self.uppercase = value;
+        if let Some(value) = value {
+            if let Some(value) = cx.get_boolean_option(self, value)? {
+                self.uppercase = value;
+            }
         }
         Ok(DirResult::Ok)
     }

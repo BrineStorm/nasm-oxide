@@ -260,11 +260,11 @@ fn session(args: &[Vec<u8>], host: &mut (dyn Host + Send), budget: &Budget) -> u
         Ok(()) => u8::from(cx.terminate_after_phase()),
         Err(halt) => halt.code,
     };
-    if cx.err.file == ErrFile::File
-        && let Some(name) = &cx.cmd.errname
-    {
-        // There is no place left to report a failure.
-        let _ = cx.host.write(name, &cx.err.file_text);
+    if cx.err.file == ErrFile::File {
+        if let Some(name) = &cx.cmd.errname {
+            // There is no place left to report a failure.
+            let _ = cx.host.write(name, &cx.err.file_text);
+        }
     }
     code
 }
@@ -419,10 +419,10 @@ impl Core<'_> {
     }
 
     fn finish_dependencies(&mut self) -> Result<(), Halt> {
-        if let Some(list) = self.depend_list.take()
-            && !self.terminate_after_phase()
-        {
-            self.emit_dependencies(&list)?;
+        if let Some(list) = self.depend_list.take() {
+            if !self.terminate_after_phase() {
+                self.emit_dependencies(&list)?;
+            }
         }
         Ok(())
     }
@@ -533,9 +533,11 @@ impl Core<'_> {
         self.pp_cleanup_pass()?;
         self.err.pass_end();
         let failed = self.terminate_after_phase();
-        if !failed && let Err(error) = self.write_output() {
-            let name = self.cmd.outname.clone().unwrap_or_default();
-            self.nonfatal_errno(bfmt!("write error on output file `", name, "'"), &error)?;
+        if !failed {
+            if let Err(error) = self.write_output() {
+                let name = self.cmd.outname.clone().unwrap_or_default();
+                self.nonfatal_errno(bfmt!("write error on output file `", name, "'"), &error)?;
+            }
         }
         self.close_output(failed);
         Ok(())
@@ -582,11 +584,11 @@ impl Core<'_> {
     }
 
     fn remove_listing(&mut self) {
-        if let Some(name) = &self.cmd.listname
-            && !self.cmd.keep_all
-        {
-            // It may not exist yet.
-            let _ = self.host.remove(name);
+        if let Some(name) = &self.cmd.listname {
+            if !self.cmd.keep_all {
+                // It may not exist yet.
+                let _ = self.host.remove(name);
+            }
         }
     }
 

@@ -187,9 +187,11 @@ impl Label {
 impl Core<'_> {
     /// Counts the memory of a new label. The backends have the name too.
     fn count_label(&mut self, number: usize, created: bool) {
-        if created && let Some(label) = self.labels.list.get(number) {
-            self.meter.keep(label.name.len().saturating_mul(4));
-            self.meter.keep(400);
+        if created {
+            if let Some(label) = self.labels.list.get(number) {
+                self.meter.keep(label.name.len().saturating_mul(4));
+                self.meter.keep(400);
+            }
         }
     }
 
@@ -322,11 +324,12 @@ impl Core<'_> {
     ) -> Result<bool, Halt> {
         let special = special.filter(|text| !text.is_empty());
         let (number, created) = self.labels.find_or_create(name, self.cmd.tasm);
-        if let Some(special) = special
-            && let Some(label) = self.labels.list.get(number)
-            && label.special.is_none()
-        {
-            self.meter.keep(special.len().saturating_mul(2));
+        if let Some(special) = special {
+            if let Some(label) = self.labels.list.get(number) {
+                if label.special.is_none() {
+                    self.meter.keep(special.len().saturating_mul(2));
+                }
+            }
         }
         self.count_label(number, created);
         let Some(label) = self.labels.list.get_mut(number) else {

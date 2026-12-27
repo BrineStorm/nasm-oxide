@@ -10,6 +10,7 @@ use crate::error::Halt;
 use crate::exprlib::NO_SEG;
 use crate::generated::warnings::{WARN_OTHER, WARN_ZEROING};
 use crate::session::Core;
+use crate::sign::Sign;
 
 const REL_ABSOLUTE: u32 = 0;
 const REL_RELATIVE: u32 = 1;
@@ -343,10 +344,10 @@ impl Aout {
         let special = symbol.special.as_deref().unwrap_or_default();
         let text = skip_blanks(from(special, word_end(special)));
         let (size, _) = cx.symbol_size(self, text, true)?;
-        if let Some(symbol) = self.symbols.get_mut(number)
-            && size.is_some()
-        {
-            symbol.size = size;
+        if let Some(symbol) = self.symbols.get_mut(number) {
+            if size.is_some() {
+                symbol.size = size;
+            }
         }
         Ok(())
     }
@@ -391,11 +392,11 @@ impl Aout {
                 SECT_BSS => bss_start,
                 _ => 0,
             };
-            let value = symbol.value.cast_unsigned().wrapping_add(start);
+            let value = symbol.value.unsigned().wrapping_add(start);
             let record = [symbol.strpos, symbol.kind, value].map(u32::to_le_bytes);
             cx.append(out, record.as_flattened())?;
             if let Some(size) = symbol.size {
-                let record = [symbol.strpos, SYM_SIZE, size.cast_unsigned()].map(u32::to_le_bytes);
+                let record = [symbol.strpos, SYM_SIZE, size.unsigned()].map(u32::to_le_bytes);
                 cx.append(out, record.as_flattened())?;
             }
         }

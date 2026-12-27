@@ -39,6 +39,7 @@ mod pragma;
 mod preproc;
 mod quote;
 mod session;
+mod sign;
 mod srcfile;
 mod stdscan;
 mod strfunc;
