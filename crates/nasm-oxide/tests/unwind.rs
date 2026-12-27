@@ -557,6 +557,33 @@ fn label_after_an_int3_from_a_table_of_jumps() {
     check(source, &lines);
 }
 
+/// A label after a call that never returns belongs to another function, with a stack of the same
+/// size and other registers in it.
+#[test]
+fn label_after_a_call_with_the_same_size() {
+    let source = "f:\npush rbx\npush r13\nsub rsp, 40\ntest ecx, ecx\njz later\ncall g\n\
+        .back:\nxor ebx, ebx\nxor r13d, r13d\nadd rsp, 40\npop r13\npop rbx\nret\n\
+        g:\npush r12\npush rsi\nsub rsp, 40\ntest ecx, ecx\njz .bad\n\
+        add rsp, 40\npop rsi\npop r12\nret\n\
+        .bad:\ncall other\nlater:\njmp f.back\n";
+    let (object, messages) = assemble(
+        "-f win64 --unwind",
+        &format!("global f, g\nextern other\nsection .text\n{source}"),
+    );
+    assert_eq!(messages, "");
+    let lines = tables(&object);
+    let has = |range: &str, text: &str| {
+        let line = lines.iter().find(|line| line.starts_with(range));
+        assert!(
+            line.is_some_and(|line| line.contains(text)),
+            "{range} {lines:?}"
+        );
+    };
+    has("7..25,", "add 40, pop r13, pop rbx");
+    has("48..53,", "add 40, pop rsi, pop r12");
+    has("53..55,", "add 40, pop r13, pop rbx");
+}
+
 /// The function starts with a `nop`, and the one before it ends with a call that never returns.
 #[test]
 fn nop_at_the_start() {

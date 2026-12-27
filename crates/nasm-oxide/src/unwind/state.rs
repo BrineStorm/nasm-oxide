@@ -312,10 +312,23 @@ impl State {
     }
 
     /// Whether no code can go on from both states, because together they lose the caller or a
-    /// register that each of them still has.
+    /// register that each of them still has. The same place with different registers in it means
+    /// two functions with stacks of the same size.
     pub(super) fn excludes(&self, other: &State) -> bool {
         if self == other {
             return false;
+        }
+        let differs = |slot: &Slot| {
+            let mut others = other.slots.iter();
+            others.any(|one| match (slot.value, one.value) {
+                (Saved::General(first), Saved::General(second)) => {
+                    slot.address == one.address && first != second
+                }
+                _ => false,
+            })
+        };
+        if self.slots.iter().any(differs) {
+            return true;
         }
         let mut both = self.clone();
         both.merge(other, &mut Groups::default());
