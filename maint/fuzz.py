@@ -20,6 +20,10 @@ does not finish within the limits of time and memory. Cases that the other
 program does not finish are left out. A difference has to repeat, since some
 output depends on the time of the run.
 
+The port assembles a source for win64 once more with --unwind. It may only add
+tables and warnings about them. In the report of such a finding, both
+results are those of the port, and the second one is with the option.
+
 The findings go to target/fuzz/findings.txt, the numbers of the cases that were
 left out to target/fuzz/skipped.txt and the progress to target/fuzz/log.txt. A
 case depends only on the seed and its number, so --seed and --case run it again
@@ -35,6 +39,7 @@ import random
 import re
 import resource
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -42,6 +47,7 @@ import time
 import traceback
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import compare_unwind
 from fuzz_instructions import Instructions
 
 OUT = os.path.abspath('target/fuzz')
@@ -49,6 +55,7 @@ MTIME = 1_700_000_000
 TIMEOUT = 10
 MEMORY = 4 << 30
 FILE_SIZE = 32 << 20
+FINDINGS = ('different', 'panic', 'limit', 'unwind')
 # Findings with the same signature, and all of them, that are written in full.
 SAME, TOTAL = 3, 300
 
@@ -413,6 +420,28 @@ def other_places(case, orig, port):
                     if one[place][0] == two[place][0]))
 
 
+def without_unwind(text):
+    """The lines that do not speak of the tables."""
+    return [line for line in (text or b'').split(b'\n') if b'unwind' not in line]
+
+
+def only_tables(plain, unwind):
+    """Whether `--unwind` adds nothing but tables and warnings."""
+    if any(without_unwind(getattr(plain, part)) != without_unwind(getattr(unwind, part))
+           for part in ('stderr', 'stdout', 'listing')):
+        return False
+    if plain.code != unwind.code:
+        # With `-w+error` the new warnings are errors.
+        return plain.code == 0 and unwind.code == 1 and b'unwind' in unwind.stderr
+    if plain.output == unwind.output:
+        return True
+    try:
+        compare_unwind.tables(plain.output, unwind.output)
+    except (AssertionError, LookupError, TypeError, struct.error):
+        return False
+    return True
+
+
 def panicked(result):
     return result.code == 101 or b'panicked at' in result.stderr
 
@@ -429,6 +458,22 @@ class Fuzzer:
 
     def check(self, case):
         """What came out of the case, and both results for a finding."""
+        outcome, orig, port = self.compared(case)
+        name, args, files = case
+        if outcome != 'same' or name != 'nasm' or 'win64' not in args or not finished(port):
+            return outcome, orig, port
+        program = self.programs[name][1]
+        plain = port
+        # A busy machine can be slow for a moment, and a listing can show the time of the run.
+        for timeout in (TIMEOUT, 3 * TIMEOUT, 3 * TIMEOUT):
+            unwind = run(self.folder, program, name, ['--unwind', *args], files, timeout=timeout)
+            if only_tables(plain, unwind):
+                return outcome, orig, port
+            plain = run(self.folder, program, name, args, files, timeout=3 * TIMEOUT)
+        return 'unwind', plain, unwind
+
+    def compared(self, case):
+        """What came out of the case in both programs."""
         orig, port = self.both(case)
         if panicked(port):
             return 'panic', orig, port
@@ -526,7 +571,7 @@ def worker(index, options, end, results):
                 outcome, orig, port = fuzzer.check(case)
                 counts[outcome] += 1
                 counts['assembled'] += case[0] == 'nasm' and orig.code == 0
-                if outcome in ('different', 'panic', 'limit'):
+                if outcome in FINDINGS:
                     results.put(('finding', number,
                                  report(options.seed, number, outcome, case, orig, port)))
                 elif outcome != 'same':
@@ -625,7 +670,7 @@ def main():
         progress()
         for signature, count in signatures.most_common():
             print(f'{count} times {signature}', file=log)
-    cases = sum(totals[name] for name in ('same', 'different', 'panic', 'limit'))
+    cases = sum(totals[name] for name in ('same', *FINDINGS))
     print(f'{cases} cases compared')
     if failed or not cases:
         sys.exit('The run did not finish. See target/fuzz/log.txt.')

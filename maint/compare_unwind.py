@@ -8,27 +8,27 @@ and `.xdata` too. The other sections, their relocations and the symbols have to 
 """
 
 import pathlib
+import re
 import struct
 import sys
 
 TABLES = (".pdata", ".xdata")
 
 
-def read(path):
+def read(data):
     """The sections and the symbols, with names instead of numbers."""
-    data = path.read_bytes()
     sections, table, count = struct.unpack_from("<2xH4xII", data)
     strings = table + 18 * count
 
     def text(place):
-        end = data.index(b"\0", strings + place)
+        end = data.find(b"\0", strings + place)
         return data[strings + place : end].decode("latin-1")
 
     headers = []
     for index in range(sections):
         header = struct.unpack_from("<8s6I2HI", data, 20 + 40 * index)
         name = header[0].rstrip(b"\0").decode("latin-1")
-        name = text(int(name[1:])) if name.startswith("/") else name
+        name = text(int(name[1:])) if re.fullmatch("/[0-9]+", name) else name
         headers.append((name, header))
 
     symbols = {}
@@ -56,27 +56,38 @@ def read(path):
         places = struct.iter_unpack("<IIH", data[relocations : relocations + 10 * number])
         first = flags >> 24 & 1
         links = [(at, symbols[to], kind) for at, to, kind in list(places)[first:]]
-        assert name not in found, f"{path}: two sections {name}"
+        assert name not in found, f"two sections {name}"
         found[name] = (size, flags, bytes_, links)
     return found, list(symbols.values())
+
+
+def tables(plain, unwind):
+    """The number of tables that the second object has in addition. Any other difference between
+    the objects is an `AssertionError`."""
+    old, old_symbols = read(plain)
+    new, new_symbols = read(unwind)
+    added = sorted(set(new) - set(old))
+    assert added in ([], list(TABLES)), f"new sections {added}"
+    for section in old:
+        assert old[section] == new.get(section), f"{section} differs"
+    if added:
+        new_symbols = [symbol for symbol in new_symbols if symbol[2] not in TABLES]
+    assert old_symbols == new_symbols, "the symbols differ"
+    return len(new[TABLES[0]][2]) // 12 if added else 0
 
 
 def main():
     plain, unwind = map(pathlib.Path, sys.argv[1:3])
     names = sorted(path.name for path in plain.glob("*.o"))
     assert names, "no objects"
-    tables = 0
+    count = 0
     for name in names:
-        old, old_symbols = read(plain / name)
-        new, new_symbols = read(unwind / name)
-        added = sorted(set(new) - set(old))
-        assert added in ([], list(TABLES)), f"{name}: new sections {added}"
-        tables += len(new[TABLES[0]][2]) // 12 if added else 0
-        for section in old:
-            assert old[section] == new[section], f"{name}: {section} differs"
-        new_symbols = [symbol for symbol in new_symbols if symbol[2] not in TABLES]
-        assert old_symbols == new_symbols, f"{name}: the symbols differ"
-    print(f"{len(names)} objects are the same, with {tables} tables")
+        try:
+            count += tables((plain / name).read_bytes(), (unwind / name).read_bytes())
+        except AssertionError as error:
+            sys.exit(f"{name}: {error}")
+    print(f"{len(names)} objects are the same, with {count} tables")
 
 
-main()
+if __name__ == "__main__":
+    main()

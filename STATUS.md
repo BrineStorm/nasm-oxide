@@ -22,6 +22,7 @@ debug information, and CI checks that the port writes the same ones. The crate r
 crates.io has the same assembly, and CI checks its objects too.
 
 The workflow `Fuzz` compares the port with NASM 3.02 on random cases for three hours every six hours.
+It also assembles the cases for `win64` with `--unwind`, which may only add tables and warnings.
 
 All 301 `travis` tests pass.
 
