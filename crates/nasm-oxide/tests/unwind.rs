@@ -635,6 +635,66 @@ fn call_of_a_helper_with_an_int3() {
     check(source, &lines);
 }
 
+/// A table after a call leads to the label after an `int3`, so the code before the `int3` has
+/// nothing to do with it.
+#[test]
+fn table_to_a_label_after_an_int3() {
+    let source = "f:\npush rbx\npush rbp\nlea rbp, [rsp+128]\nsub rsp, 200\nmov [rsp+40], r12\n\
+        test ecx, ecx\njz .start\ncall other\n\
+        .back:\nmov r12, [rsp+40]\nlea rsp, [rbp-128]\npop rbp\npop rbx\nret\n\
+        .start:\npush rax\npush rax\nlea rbx, [rsp+8]\ntest edx, edx\njz .bad\nadd rsp, 16\n\
+        call other\n\
+        .next:\nlea rax, [.table]\nmovsxd rcx, dword [rax+rcx*4]\nadd rax, rcx\njmp rax\n\
+        .table:\ndd .one-.table\n\
+        .one:\ntest eax, eax\njs .far\n\
+        .last:\njmp .back\n\
+        .bad:\nint3\n\
+        .far:\njmp .last\n";
+    let lines = [
+        "0..1, first",
+        "1..2, pop rbx, after 0",
+        "2..17, pop rbp, pop rbx, after 0",
+        "17..22, add 200, pop rbp, pop rbx, after 0",
+        "22..40, add 40, pop r12, add 152, pop rbp, pop rbx, after 0",
+        "40..41, pop rbp, pop rbx, after 0",
+        "41..42, pop rbx, after 0",
+        "43..44, add 40, pop r12, add 152, pop rbp, pop rbx, after 0",
+        "44..45, add 48, pop r12, add 152, pop rbp, pop rbx, after 0",
+        "45..58, add 56, pop r12, add 152, pop rbp, pop rbx, after 0",
+        "58..79, add 40, pop r12, add 152, pop rbp, pop rbx, after 0",
+        "83..89, add 40, pop r12, add 152, pop rbp, pop rbx, after 0",
+        "89..90, add 56, pop r12, add 152, pop rbp, pop rbx, after 0",
+        "90..92, add 40, pop r12, add 152, pop rbp, pop rbx, after 0",
+    ];
+    check(source, &lines);
+}
+
+/// Two functions with stacks of the same size meet after a call that never returns, and only one of
+/// them has the register there.
+#[test]
+fn stacks_of_the_same_size_after_a_call() {
+    let source = "f:\nsub rsp, 136\nmov [rsp+96], rbp\ntest ecx, ecx\njz .one\ncall .helper\n\
+        .back:\nmov rbp, [rsp+96]\nadd rsp, 136\nret\n\
+        .helper:\npush r13\npush rdi\nsub rsp, 120\ntest edx, edx\njz .bad\n\
+        add rsp, 120\npop rdi\npop r13\nret\n\
+        .bad:\ncall other\n\
+        .one:\nxor ebp, ebp\njmp .back\n";
+    let lines = [
+        "0..7, first",
+        "7..12, add 136, after 0",
+        "12..33, add 96, pop rbp, add 32, after 0",
+        "34..36, after 0",
+        "36..37, pop r13, after 0",
+        "37..41, pop rdi, pop r13, after 0",
+        "41..49, add 120, pop rdi, pop r13, after 0",
+        "49..50, pop rdi, pop r13, after 0",
+        "50..52, pop r13, after 0",
+        "53..58, add 120, pop rdi, pop r13, after 0",
+        "58..62, add 96, pop rbp, add 32, after 0",
+    ];
+    check(source, &lines);
+}
+
 /// The function starts with a `nop`, and the one before it ends with a call that never returns.
 #[test]
 fn nop_at_the_start() {

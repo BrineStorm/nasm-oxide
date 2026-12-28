@@ -164,6 +164,27 @@ struct Slot {
     value: Saved,
 }
 
+/// Registers that only some of the ways to a label after a call have on the stack.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct Split {
+    /// The point of the label.
+    pub(super) label: usize,
+    /// The label after an `int3` that one of the ways goes through.
+    pub(super) after: Option<usize>,
+    /// Those of them that are still in place, with the ones of vectors in the upper half.
+    registers: u32,
+}
+
+impl Split {
+    pub(super) fn new(label: usize, after: Option<usize>) -> Split {
+        Split {
+            label,
+            after,
+            registers: 0,
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct State {
     registers: [Value; 16],
@@ -181,6 +202,10 @@ pub(super) struct State {
     /// The first label where this state went on after an `int3` or a call at the end of a point.
     /// Nothing if there is another way to get here.
     pub(super) stop: Option<usize>,
+    /// The first of these labels that comes after an `int3`. The state may have gone on after calls
+    /// before that.
+    pub(super) int3: Option<usize>,
+    split: Option<Split>,
 }
 
 /// The table for a range without a prologue.
@@ -266,6 +291,8 @@ impl State {
             passed: 0,
             guess: None,
             stop: None,
+            int3: None,
+            split: None,
         }
     }
 
@@ -279,6 +306,8 @@ impl State {
             passed: 0,
             guess: None,
             stop: None,
+            int3: None,
+            split: None,
         }
     }
 
@@ -291,24 +320,46 @@ impl State {
 
     /// The registers that the caller has to find as they were, and that may be different now.
     pub(super) fn lost(&self) -> u16 {
-        let lost = |(number, value): &(u8, &Value)| **value != Value::Kept(*number);
-        let values = (0..).zip(&self.registers).filter(lost);
-        let doubt = self.doubt | self.passed;
-        values.fold(doubt, |all, (number, _)| all | bit(number)) & KEPT
+        self.changed() | (self.doubt | self.passed) & KEPT
     }
 
-    /// The registers of the caller that are neither in place nor on the stack. Those of vectors
-    /// are in the upper half.
+    /// Those of them that are different for sure, or that nobody knows.
+    fn changed(&self) -> u16 {
+        let lost = |(number, value): &(u8, &Value)| **value != Value::Kept(*number);
+        let values = (0..).zip(&self.registers).filter(lost);
+        values.fold(0, |all, (number, _)| all | bit(number)) & KEPT
+    }
+
+    /// The registers of the caller on the stack. Those of vectors are in the upper half.
+    fn on_stack(&self) -> u32 {
+        let slots = self.slots.iter().map(|slot| match slot.value {
+            Saved::General(register) => u32::from(bit(register)),
+            Saved::Vector(register) => u32::from(bit(register)) << 16,
+            Saved::Address(_) => 0,
+        });
+        slots.fold(0, |all, one| all | one)
+    }
+
+    /// The registers of the caller that are neither in place nor on the stack.
     fn missing(&self) -> u32 {
-        let mut missing = u32::from(self.lost()) | u32::from(!self.vectors & KEPT_VECTORS) << 16;
-        for slot in &self.slots {
-            missing &= match slot.value {
-                Saved::General(register) => !u32::from(bit(register)),
-                Saved::Vector(register) => !(u32::from(bit(register)) << 16),
-                Saved::Address(_) => u32::MAX,
-            };
+        let vectors = u32::from(!self.vectors & KEPT_VECTORS) << 16;
+        (u32::from(self.lost()) | vectors) & !self.on_stack()
+    }
+
+    /// Those of them that are different for sure, or that nobody knows.
+    fn gone(&self) -> u32 {
+        let vectors = u32::from(!self.vectors & KEPT_VECTORS) << 16;
+        (u32::from(self.changed()) | vectors) & !self.on_stack()
+    }
+
+    /// The label where only some of the ways had a register on the stack, if that register is gone
+    /// now. No function does that, so the call before the label never returns.
+    pub(super) fn take_proof(&mut self) -> Option<Split> {
+        let split = self.split?;
+        if split.registers & self.gone() == 0 {
+            return None;
         }
-        missing
+        self.split.take()
     }
 
     /// Whether no code can go on from both states, because together they lose the caller or a
@@ -331,7 +382,7 @@ impl State {
             return true;
         }
         let mut both = self.clone();
-        both.merge(other, &mut Groups::default());
+        both.merge(other, None, &mut Groups::default());
         both.missing() & !(self.missing() | other.missing()) != 0
             || both.describe().is_none() && self.describe().is_some() && other.describe().is_some()
     }
@@ -424,9 +475,17 @@ impl State {
             })
     }
 
-    /// Keeps only what is true in both states. Returns whether something is gone.
-    pub(super) fn merge(&mut self, other: &State, groups: &mut Groups) -> bool {
+    /// Keeps only what is true in both states. At a label after a call it notes the registers that
+    /// only one of them has on the stack. Returns whether something is different now.
+    pub(super) fn merge(
+        &mut self,
+        other: &State,
+        label: Option<Split>,
+        groups: &mut Groups,
+    ) -> bool {
         let mut changed = false;
+        let gone = self.gone() | other.gone();
+        let on_stack = self.on_stack() | other.on_stack();
         for (value, other) in self.registers.iter_mut().zip(&other.registers) {
             changed |= value.join(*other, groups).unwrap_or_else(|| {
                 let differs = *value != *other && *value != Value::Unknown;
@@ -452,9 +511,33 @@ impl State {
         if other.stop.is_none() {
             changed |= self.stop.take().is_some();
         }
+        if other.int3.is_none() {
+            changed |= self.int3.take().is_some();
+        }
         let count = self.slots.len();
         self.slots.retain(|slot| other.slots.contains(slot));
-        changed | (count != self.slots.len())
+        changed |= count != self.slots.len();
+        let registers = on_stack & !self.on_stack();
+        let label = label.filter(|_| registers & !gone != 0);
+        let label = label.map(|label| Split { registers, ..label });
+        changed | self.join_splits([other.split, label], gone)
+    }
+
+    /// Adds registers of the same label, without those that are gone in one of the states.
+    fn join_splits(&mut self, others: [Option<Split>; 2], gone: u32) -> bool {
+        let old = self.split;
+        for other in others.into_iter().flatten() {
+            let split = self.split.get_or_insert(other);
+            if split.label == other.label {
+                split.registers |= other.registers;
+                split.after = split.after.and(other.after);
+            }
+        }
+        self.split = self.split.and_then(|split| {
+            let registers = split.registers & !gone;
+            (registers != 0).then_some(Split { registers, ..split })
+        });
+        old != self.split
     }
 
     /// The memory has something else now.

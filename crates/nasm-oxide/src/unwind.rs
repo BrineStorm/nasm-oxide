@@ -30,7 +30,7 @@ use crate::x86::opflags::IMMEDIATE;
 use crate::x86::tables::Template;
 use bytes::Bytes;
 use decode::{Op, RSP, Target, VOLATILE, bit, decode};
-use state::{Groups, Info, KEPT, Labels, State};
+use state::{Groups, Info, KEPT, Labels, Split, State};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 /// Version 1 with the flag of a chained entry.
@@ -575,8 +575,28 @@ impl Flow<'_> {
                 self.groups.bytes = self.groups.bytes.saturating_add(32);
             }
         }
-        if known.is_some_and(|known| known.merge(state, &mut self.groups)) {
+        let Some(known) = known else {
+            return;
+        };
+        // A call before the label may never return, and then only one of the states is right.
+        let label = (same.is_some() && self.code.may_end(point.offset)).then(|| {
+            let after = state.int3.or(known.int3);
+            Split::new(index, after.filter(|_| !self.code.stops(point.offset)))
+        });
+        if known.merge(state, label, &mut self.groups) {
             self.work.push((index, number));
+        }
+        let proof = known.take_proof();
+        self.prove(proof);
+    }
+
+    /// Notes the end of the code before a label if what follows shows it.
+    fn prove(&mut self, proof: Option<Split>) {
+        let Some(split) = proof else {
+            return;
+        };
+        if let Some(label) = self.points.get(split.label).map(|point| point.offset) {
+            self.end(label, split.after);
         }
     }
 
@@ -730,6 +750,8 @@ impl Flow<'_> {
                 _ => {}
             }
             self.apply(&mut state, step);
+            let proof = state.take_proof();
+            self.prove(proof);
         }
         let next = index.saturating_add(1);
         if self.falls(index) {
@@ -749,6 +771,9 @@ impl Flow<'_> {
                 }
                 state.guess.get_or_insert(next);
                 state.stop.get_or_insert(next);
+                if code.stops(self.next(index)) {
+                    state.int3.get_or_insert(next);
+                }
                 if !self.resumed.contains(&next) {
                     let turn = self.turn(self.next(index));
                     let place = (turn, next, number);
@@ -842,15 +867,11 @@ impl Flow<'_> {
         };
         let label = point.offset;
         let stops = self.code.stops(label);
-        let after = |state: &State| {
-            let place = |stop: &usize| self.points.get(*stop).map(|point| point.offset);
-            let stop = state.stop.filter(|_| !stops);
-            stop.filter(|stop| place(stop).is_some_and(|place| self.code.stops(place)))
-        };
+        let after = |state: &State| state.int3.filter(|_| !stops);
         let others = point.states.iter().filter(|one| one.excludes(state));
         let mut found: Vec<_> = others.map(|one| after(state).or(after(one))).collect();
         // Another way to get to a label after an `int3` is enough to make that one an end.
-        if stops && state.stop.is_none() {
+        if stops && state.int3.is_none() {
             found.push(None);
         }
         for after in found {
@@ -1429,7 +1450,7 @@ fn describe(states: &[State]) -> Option<Info> {
     let (common, others) = states.split_first()?;
     let mut common = common.clone();
     for other in others {
-        common.merge(other, &mut Groups::default());
+        common.merge(other, None, &mut Groups::default());
     }
     common.describe()
 }
