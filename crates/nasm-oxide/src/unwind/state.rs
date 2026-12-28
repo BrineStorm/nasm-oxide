@@ -317,6 +317,15 @@ impl State {
         slots.fold(0, |all, one| all | one)
     }
 
+    /// The general registers with a place on the stack that the other state does not have.
+    fn saves_without(&self, other: &State) -> u16 {
+        let slots = self.slots.iter().filter(|slot| !other.slots.contains(slot));
+        slots.fold(0, |all, slot| match slot.value {
+            Saved::General(register) => all | bit(register),
+            _ => all,
+        })
+    }
+
     /// The registers of the caller that are neither in place nor on the stack.
     fn missing(&self) -> u32 {
         let vectors = u32::from(!self.vectors & KEPT_VECTORS) << 16;
@@ -399,6 +408,12 @@ impl State {
         });
     }
 
+    /// Forgets the slots, as the top of the stack comes from somewhere and may be above them.
+    fn lose_top(&mut self) {
+        self.forgotten |= self.on_stack() as u16;
+        self.slots.clear();
+    }
+
     pub(super) fn uses_stack(&self) -> bool {
         self.address(RSP).is_some_and(|top| {
             top != Address {
@@ -445,7 +460,8 @@ impl State {
     /// Keeps only what is true in both states. Returns whether something is different now.
     pub(super) fn merge(&mut self, other: &State, groups: &mut Groups) -> bool {
         let mut changed = false;
-        let on_stack = self.on_stack() | other.on_stack();
+        // The register may have another place on the stack now and lose it later.
+        let forgotten = self.saves_without(other) | other.saves_without(self);
         for (value, other) in self.registers.iter_mut().zip(&other.registers) {
             changed |= value.join(*other, groups).unwrap_or_else(|| {
                 let differs = *value != *other && *value != Value::Unknown;
@@ -474,8 +490,6 @@ impl State {
         let count = self.slots.len();
         self.slots.retain(|slot| other.slots.contains(slot));
         changed |= count != self.slots.len();
-        // The upper half is for vectors.
-        let forgotten = (on_stack & !self.on_stack()) as u16;
         changed |= forgotten & !self.forgotten != 0;
         self.forgotten |= forgotten;
         changed
@@ -491,6 +505,10 @@ impl State {
 
     fn store(&mut self, address: Option<Address>, size: i64, value: Option<Saved>) {
         let Some(address) = address else {
+            // This may be the only copy of the register, in a place that no table can name.
+            if let Some(Saved::General(register)) = value {
+                self.forgotten |= bit(register);
+            }
             return;
         };
         let slot = value.map(|value| Slot {
@@ -687,6 +705,18 @@ impl State {
             | Op::End
             | Op::Return
             | Op::Release => {}
+        }
+        // Everything else moves an unknown top from where it was.
+        let taken = match op {
+            Op::Move { to, .. } | Op::Load(to, _) => to == RSP,
+            Op::Pop(to, _) => to == Some(RSP),
+            Op::Address(to, place) => to == RSP && place.base != RSP,
+            Op::Swap(one, two) => one == RSP || two == RSP,
+            Op::Leave => true,
+            _ => false,
+        };
+        if taken && self.address(RSP).is_none() {
+            self.lose_top();
         }
     }
 

@@ -929,7 +929,10 @@ impl Flow<'_> {
                 }
             }
             changes |= self.lost.get(&index).copied().unwrap_or(0);
-            if self.falls(index) && !self.is_end(index) {
+            // An `int3` before another function is the end of this one.
+            let next = self.points.get(index.saturating_add(1));
+            let apart = next.is_some_and(|next| next.entry && self.code.stops(next.offset));
+            if self.falls(index) && !apart && !self.is_end(index) {
                 others.push((index.saturating_add(1), u16::MAX));
             }
             cx.meter.keep(others.len().saturating_mul(16));

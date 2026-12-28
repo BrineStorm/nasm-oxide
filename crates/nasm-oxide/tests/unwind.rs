@@ -806,6 +806,53 @@ fn register_on_one_way_only() {
     }
 }
 
+/// Every way has the register on the stack, and one of them has it in a second place that stays
+/// there for longer.
+#[test]
+fn register_in_two_places() {
+    let source = "global f\nextern other\nsection .text\nf:\nsub rsp, 56\npush rbx\n\
+        test ecx, ecx\njz .same\nmov [rsp+48], rbx\nxor ebx, ebx\n.same:\npop rax\n\
+        sub rsp, 16\ncall other\nadd rsp, 72\nret\n";
+    assert_eq!(not_clear(source), ["f"]);
+}
+
+/// The top of the stack comes from a register that a call may change, so it may be above the
+/// registers that the function saved.
+#[test]
+fn top_from_an_unclear_register() {
+    let source = "global f\nf:\npush r12\nmov r12, rsp\nsub rsp, 32\nmov [rsp], rbx\nmov r10, rsp\n\
+        xor ebx, ebx\ncall .move\nlea rsp, [r12]\nnop\npop r12\nret\n\
+        .move:\nadd r12, 16\nret\n";
+    assert_eq!(not_clear(source), ["f"]);
+}
+
+/// A function saves a register at an address that a call may change.
+#[test]
+fn register_at_an_unclear_address() {
+    let source = "global f\nf:\npush r13\nmov r13, rsp\nsub rsp, 64\ncall .move\nmov [r13-16], rbx\n\
+        xor ebx, ebx\nnop\nmov rbx, [r13-16]\nadd rsp, 64\npop r13\nret\n\
+        .move:\nadd r13, 8\nret\n";
+    assert_eq!(not_clear(source), ["f"]);
+    // Without a change the caller still has its value.
+    let source = "global f\nf:\nmov [rcx], rbx\nmov [rcx+8], rsi\nxor eax, eax\nret\n";
+    assert!(not_clear(source).is_empty());
+}
+
+/// Code that ends the program does not go on in the next function, whatever that one changes.
+#[test]
+fn interrupt_before_a_function_that_changes_registers() {
+    let source = "global f, g\nf:\npush r12\nmov r12, rsp\nsub rsp, 32\ncall .last\nlea rsp, [r12]\n\
+        pop r12\nret\n.last:\ntest ecx, ecx\njz .end\nret\n.end:\nint 0x29\n\
+        g:\nadd r12, 16\nret\n";
+    let lines = [
+        "0..2, first",
+        "2..9, pop r12, after 0",
+        "9..18, add 32, pop r12, after 0",
+        "18..20, pop r12, after 0",
+    ];
+    check(source, &lines);
+}
+
 /// Many ways save different registers and meet after calls.
 #[test]
 fn registers_on_some_ways_with_calls() {

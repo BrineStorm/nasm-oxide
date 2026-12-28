@@ -96,7 +96,10 @@ before it goes on to with something on the stack belongs to the same function. T
 - A part of a function that starts at a label with a guess has no tables if it returns with something on
   the stack.
 - Code that runs both with and without a register saved on the stack has no tables while the register is
-  different, also with a warning.
+  different, also with a warning. The same is true when the address where it is saved is not clear.
+- A register of the caller that is only in another register, as after `mov r11, rbx`, can have a wrong
+  value in the callers that a debugger shows, without a warning. When a caller has the address of its
+  frame there, the callers above it can be wrong too.
 - Code after a `call` or an `int3`, with or without padding between them, counts as a new function if it
   has a global label or if something calls it.
 - A `jmp` to a function in another file or to code without tables looks like the end of the function to
