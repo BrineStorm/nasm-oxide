@@ -524,7 +524,11 @@ fn linux_frame_pointer() {
 
 /// The names in the warnings about functions without tables.
 fn not_clear(source: &str) -> Vec<String> {
-    let (_, messages) = assemble("-f win64 --unwind", source);
+    not_clear_in("win64", source)
+}
+
+fn not_clear_in(format: &str, source: &str) -> Vec<String> {
+    let (_, messages) = assemble(&format!("-f {format} --unwind"), source);
     let names = messages.lines().map(|line| {
         let name = line.split_once('`').unwrap().1;
         let (name, rest) = name.split_once('\'').unwrap();
@@ -1387,4 +1391,336 @@ fn interrupts_at_the_end() {
         ];
         check(&source, &lines);
     }
+}
+
+/// The general registers that get new values. A function for each register has its only address of
+/// the frame there.
+fn changed(instruction: &str) -> Vec<&'static str> {
+    let names = NAMES.iter().copied().filter(|name| *name != "rsp");
+    let mut source =
+        String::from("default rel\nsection .data\nspot: times 64 db 0\nsection .text\n");
+    for name in names.clone() {
+        source += &format!(
+            "global f_{name}\nf_{name}:\nmov {name}, rsp\nand rsp, -32\n{instruction}\nnop\n\
+                mov rsp, {name}\nret\n"
+        );
+    }
+    let functions = not_clear_in("elf64", &source);
+    let lost = |name: &&str| functions.iter().any(|function| function[2..] == **name);
+    names.filter(lost).collect()
+}
+
+/// Instructions that change registers without naming them, or that name more than one.
+#[test]
+fn registers_with_new_values() {
+    let exact: [(&str, &[&str]); 31] = [
+        ("cpuid", &["rax", "rcx", "rdx", "rbx"]),
+        ("rdtscp", &["rax", "rcx", "rdx"]),
+        ("imul rsi", &["rax", "rdx"]),
+        ("imul rsi, rbx", &["rsi"]),
+        ("imul rsi, rbx, 3", &["rsi"]),
+        ("cmpxchg rsi, rbx", &["rax", "rsi"]),
+        ("cmpxchg [spot], rbx", &["rax"]),
+        ("cbw", &["rax"]),
+        ("cwde", &["rax"]),
+        ("cdqe", &["rax"]),
+        ("lahf", &["rax"]),
+        ("xlatb", &["rax"]),
+        ("cmpxchg8b [spot]", &["rax", "rdx"]),
+        ("cmpxchg16b [spot]", &["rax", "rdx"]),
+        ("pcmpestri xmm1, xmm2, 0", &["rcx"]),
+        ("pcmpistri xmm1, xmm2, 0", &["rcx"]),
+        ("vpcmpestri xmm1, xmm2, 0", &["rcx"]),
+        ("vpcmpistri xmm1, xmm2, 0", &["rcx"]),
+        ("syscall", &["rax", "rcx", "r11"]),
+        ("xchg ebx, esi", &["rbx", "rsi"]),
+        ("xadd rbx, r12", &["rbx", "r12"]),
+        ("xadd [spot], r12", &["r12"]),
+        ("mulx rbx, r12, rsi", &["rbx", "r12"]),
+        ("cmpbexadd [spot], rbx, rsi", &["rbx"]),
+        ("mov ah, 1", &["rax"]),
+        ("mov bh, 1", &["rbx"]),
+        ("mov sil, 1", &["rsi"]),
+        ("movd r13d, xmm1", &["r13"]),
+        ("setc r14b", &["r14"]),
+        ("mov ds, eax", &[]),
+        ("movdqa xmm3, xmm5", &[]),
+    ];
+    for (instruction, registers) in exact {
+        assert_eq!(changed(instruction), registers, "{instruction}");
+    }
+    // Some of these may count as a change of one more register.
+    let least: [(&str, &[&str]); 17] = [
+        ("mul rsi", &["rax", "rdx"]),
+        ("div rsi", &["rax", "rdx"]),
+        ("idiv rsi", &["rax", "rdx"]),
+        ("rdtsc", &["rax", "rdx"]),
+        ("rdmsr", &["rax", "rdx"]),
+        ("rdpmc", &["rax", "rdx"]),
+        ("xgetbv", &["rax", "rdx"]),
+        ("cwd", &["rdx"]),
+        ("cdq", &["rdx"]),
+        ("cqo", &["rdx"]),
+        ("rep movsb", &["rcx", "rsi", "rdi"]),
+        ("rep stosq", &["rcx", "rdi"]),
+        ("lodsd", &["rax", "rsi"]),
+        ("repe cmpsw", &["rcx", "rsi", "rdi"]),
+        ("repne scasb", &["rcx", "rdi"]),
+        ("rep insd", &["rcx", "rdi"]),
+        ("rep outsb", &["rcx", "rsi"]),
+    ];
+    for (instruction, registers) in least {
+        let changed = changed(instruction);
+        let missing = |name: &&&str| !changed.contains(*name);
+        assert_eq!(registers.iter().find(missing), None, "{instruction}");
+        assert!(!changed.contains(&"rbx"), "{instruction}");
+    }
+}
+
+/// Instructions that only read the registers and the memory in their first operand.
+#[test]
+fn operands_that_are_only_read() {
+    let registers = [
+        "cmp rbx, rsi",
+        "test rbx, rsi",
+        "bt rbx, 3",
+        "nop rbx",
+        "out dx, al",
+        "ptest xmm1, xmm2",
+        "comisd xmm1, xmm2",
+        "invlpg [spot]",
+        "push rbx\nadd rsp, 8",
+    ];
+    for instruction in registers {
+        assert_eq!(changed(instruction), [""; 0], "{instruction}");
+    }
+    let memory = [
+        "cmp qword [rsp], 1",
+        "test qword [rsp], 1",
+        "bt qword [rsp], 1",
+        "nop qword [rsp]",
+        "mul qword [rsp]",
+        "div qword [rsp]",
+        "idiv qword [rsp]",
+        "ldmxcsr [rsp]",
+        "vldmxcsr [rsp]",
+        "fbld [rsp]",
+        "fld qword [rsp]",
+        "fldcw [rsp]",
+        "fldenv [rsp]",
+        "frstor [rsp]",
+        "prefetcht0 [rsp]",
+        "clflush [rsp]",
+        "clflushopt [rsp]",
+        "clwb [rsp]",
+        "cldemote [rsp]",
+        "invlpg [rsp]",
+        "vmclear [rsp]",
+        "vmptrld [rsp]",
+        "vmxon [rsp]",
+        "bndstx [rsp], bnd0",
+    ];
+    for instruction in memory {
+        let source = format!("global f\nf:\npush rbx\nxor ebx, ebx\n{instruction}\npop rbx\nret\n");
+        assert_eq!(not_clear(&source), [""; 0], "{instruction}");
+    }
+    for instruction in ["add qword [rsp], 1", "bts qword [rsp], 1", "mov [rsp], ecx"] {
+        let source = format!("global f\nf:\npush rbx\nxor ebx, ebx\n{instruction}\npop rbx\nret\n");
+        assert_eq!(not_clear(&source), ["f"], "{instruction}");
+    }
+}
+
+/// Memory that an instruction writes right before a saved register, and one byte into it.
+#[test]
+fn sizes_of_large_values() {
+    let writes = [
+        ("fxsave", 512),
+        ("fxsave64", 512),
+        ("fsave", 108),
+        ("fnsave", 108),
+        ("fstenv", 28),
+        ("fnstenv", 28),
+        ("fbstp", 10),
+        ("vmptrst", 8),
+        ("vmovups yword", 32),
+        ("vmovups zword", 64),
+    ];
+    for (write, size) in writes {
+        let last = match write {
+            "vmovups yword" => ", ymm1",
+            "vmovups zword" => ", zmm1",
+            _ => "",
+        };
+        for (more, names) in [(0, &[][..]), (1, &["f"][..])] {
+            let source = format!(
+                "global f\nextern other\nf:\npush rbx\nxor ebx, ebx\nsub rsp, 512\n\
+                    {write} [rsp+{}]{last}\ncall other\nadd rsp, 512\npop rbx\nret\n",
+                512 - size + more
+            );
+            assert_eq!(not_clear(&source), names, "{write} {more}");
+        }
+    }
+}
+
+/// How many bytes an instruction takes on the stack.
+#[test]
+fn sizes_on_the_stack() {
+    let sizes = [
+        ("push rbx", 8),
+        ("push 5", 8),
+        ("push word 5", 2),
+        ("push bx", 2),
+        ("o16 push 5", 2),
+        ("push qword [spot]", 8),
+        ("push word [spot]", 2),
+        ("push fs", 8),
+        ("pushf", 8),
+        ("pushfq", 8),
+        ("pushfw", 2),
+        ("o16 pushf", 2),
+        ("enter 24, 0", 32),
+        ("enterq 24, 0", 32),
+        ("dec rsp", 1),
+        ("lea rsp, [rsp-24]", 24),
+    ];
+    for (instruction, size) in sizes {
+        let source = format!(
+            "default rel\nglobal f\nsection .data\nspot: dq 0\nsection .text\n\
+                f:\n{instruction}\nnop\nlea rsp, [rsp+{size}]\nret\n"
+        );
+        let (object, messages) = assemble("-f elf64 --unwind", &source);
+        assert_eq!(messages, "", "{instruction}");
+        let rows = rows(&object);
+        let after = format!(", rsp+{}", 8 + size);
+        let found = rows[1].contains(&after) && rows[2].contains(", rsp+8");
+        assert!(found, "{instruction} {rows:?}");
+    }
+    let sizes = [
+        ("pop rcx", 8),
+        ("pop cx", 2),
+        ("pop qword [spot]", 8),
+        ("pop word [spot]", 2),
+        ("pop fs", 8),
+        ("popf", 8),
+        ("popfq", 8),
+        ("popfw", 2),
+        ("o16 popf", 2),
+        ("inc rsp", 1),
+    ];
+    for (instruction, size) in sizes {
+        let source = format!(
+            "default rel\nglobal f\nsection .data\nspot: dq 0\nsection .text\n\
+                f:\nsub rsp, 64\n{instruction}\nnop\nlea rsp, [rsp+{}]\nret\n",
+            64 - size
+        );
+        let (object, messages) = assemble("-f elf64 --unwind", &source);
+        assert_eq!(messages, "", "{instruction}");
+        let rows = rows(&object);
+        let after = format!(", rsp+{}", 72 - size);
+        let found = rows[2].ends_with(&after) && rows[3].ends_with(", rsp+8");
+        assert!(found, "{instruction} {rows:?}");
+    }
+    let unknown = [
+        "push rbx, rsi",
+        "push2 rbx, rsi",
+        "push2p rbx, rsi",
+        "pop rbx, rsi",
+        "pop2 rbx, rsi",
+        "pop2p rbx, rsi",
+        "enterw 8, 0",
+        "enter 8, 1",
+        "o16 enter 8, 0",
+        "leavew",
+        "o16 leave",
+        "mov esp, eax",
+    ];
+    for instruction in unknown {
+        let source = format!(
+            "[warning -prefix-opsize]\nglobal f\nextern other\nf:\nsub rsp, 40\n{instruction}\ncall other\nint3\n"
+        );
+        assert_eq!(not_clear(&source), ["f"], "{instruction}");
+    }
+}
+
+/// The label after an instruction that never goes on has the stack of the jump to it.
+#[test]
+fn instructions_at_the_end() {
+    let ends = [
+        "jmpabs 0x1000",
+        "sysret",
+        "sysexit",
+        "hlt",
+        "ud0 eax, ecx",
+        "ud1 eax, ecx",
+        "ud2",
+        "ud2a",
+        "ud2b",
+        "iretq",
+        "iretd",
+        "jmp rax",
+        "jmp [rcx]",
+        "jmp other",
+    ];
+    for end in ends {
+        let source = format!(
+            "global f\nextern other\nf:\ntest ecx, ecx\njz .go\npush rbx\n{end}\n.go:\n\
+                sub rsp, 40\ncall other\nadd rsp, 40\nret\n"
+        );
+        assert_eq!(not_clear(&source), [""; 0], "{end}");
+    }
+    let source = "global f\nextern other\nf:\ntest ecx, ecx\njz .go\npush rbx\nnop\n.go:\n\
+        sub rsp, 40\ncall other\nadd rsp, 40\nret\n";
+    assert_eq!(not_clear(source), ["f"]);
+}
+
+/// The place of a value that the function did not save decides whether it is an argument.
+#[test]
+fn values_from_the_caller() {
+    for (format, offset, names) in [
+        ("win64", 40, &[][..]),
+        ("win64", 36, &["f"]),
+        ("elf64", 8, &[]),
+        ("elf64", 4, &["f"]),
+    ] {
+        let source = format!(
+            "global f\nextern other\nf:\nmov rbx, [rsp+{offset}]\nsub rsp, 40\ncall other\n\
+                add rsp, 40\nret\n"
+        );
+        assert_eq!(not_clear_in(format, &source), names, "{format} {offset}");
+    }
+}
+
+/// The frame is in another register after an exchange.
+#[test]
+fn exchange_of_registers() {
+    let source =
+        "f:\nmov r11, rsp\nand rsp, -32\nxchg r11, r10\nxor r11d, r11d\nmov rsp, r10\nret\n";
+    let lines = ["0, rsp+8", "7, r11+8", "10, r10+8", "16, rsp+8", "17, end"];
+    check_linux(source, &lines);
+}
+
+/// An instruction with a mask or with a part of a register saves nothing.
+#[test]
+fn values_that_are_not_whole() {
+    let source = |save: &str| {
+        format!(
+            "global f\nextern other\nf:\nsub rsp, 72\n{save}\nxorps xmm6, xmm6\nxor ebx, ebx\n\
+                call other\nadd rsp, 72\nret\n"
+        )
+    };
+    let find = |save: &str| {
+        let (object, _) = assemble("-f win64 --unwind", &source(save));
+        let lines = tables(&object).join("\n");
+        (lines.contains("xmm6"), lines.contains("rbx"))
+    };
+    assert_eq!(find("movaps [rsp+32], xmm6"), (true, false));
+    assert_eq!(find("vmovdqu [rsp+32], xmm6"), (true, false));
+    assert_eq!(find("vmovdqu32 [rsp+32]{k1}, xmm6"), (false, false));
+    assert_eq!(find("movlps [rsp+32], xmm6"), (false, false));
+    assert_eq!(find("movaps [rsp+rcx+32], xmm6"), (false, false));
+    assert_eq!(find("movaps [esp+32], xmm6"), (false, false));
+    assert_eq!(find("mov [rsp+32], rbx"), (false, true));
+    assert_eq!(find("mov [rsp+32], ebx"), (false, false));
+    assert_eq!(find("mov [rsp+rcx+32], rbx"), (false, false));
+    assert_eq!(find("mov [esp+32], rbx"), (false, false));
 }

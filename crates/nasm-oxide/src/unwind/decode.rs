@@ -578,7 +578,7 @@ pub(super) fn decode(insn: &Insn, temp: &Template, segment: i32, end: i64) -> Op
         let all = if name == b"vzeroall" { u16::MAX } else { 0 };
         return change(hidden, all);
     }
-    if only_reads(name) {
+    if only_reads(name) || name == b"imul" && count == 1 {
         return change(hidden, 0);
     }
     let (mut general, mut vector) = written(&first);
