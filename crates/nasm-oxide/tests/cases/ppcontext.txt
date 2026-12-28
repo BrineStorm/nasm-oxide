@@ -1,0 +1,222 @@
+;;;; -E -w+all
+exit code 0
+%line 7+1 case.asm
+3 2 1
+%line 10+1 case.asm
+3 4 1 ..@2.b ..@1.b 5
+
+4 1 ..@1.b 5
+
+1 5
+;;;; -E -w+all
+case.asm:3: error: `a': context stack is only 2 levels deep
+case.asm:3: error: `a': context stack is only 2 levels deep
+case.asm:4: error: `$a': context stack is only 2 levels deep
+case.asm:4: error: `$a': context stack is only 2 levels deep
+case.asm:5: error: `b': context stack is only 2 levels deep
+case.asm:6: error: `b': context stack is only 2 levels deep
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: `a': context stack is only 1 level deep
+case.asm:2: error: `a': context stack is only 1 level deep
+case.asm:5: error: `%$a': context stack is empty
+case.asm:5: error: `%$a': context stack is empty
+case.asm:6: error: `%$b': context stack is empty
+exit code 1
+;;;; -E -w+all
+case.asm:3: error: `%pop' in wrong context: two, expected one
+case.asm:6: error: `%pop': context stack is empty
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 7+1 case.asm
+yes
+%line 12+1 case.asm
+yes
+%line 20+1 case.asm
+no
+%line 23+1 case.asm
+yes
+;;;; -E -w+all
+case.asm:1: error: `%repl': context stack is empty
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+..@0.label: nop
+jmp ..@0.label
+
+..@1.label: nop
+jmp ..@0.label
+..@0.other: nop
+
+..@0.label ..@0.other
+;;;; -E -w+all
+exit code 0
+%line 12+1 case.asm
+1 2 3
+%line 5+1 case.asm
+M
+%line 8+1 case.asm
+M1
+%line 15+1 case.asm
+4
+
+a b(1) b(1,2)
+m
+m 1
+4
+;;;; -E -w+all
+exit code 0
+%line 9+1 case.asm
+a a
+%line 3+1 case.asm
+M
+%line 11+1 case.asm
+4
+
+5 5
+
+5
+m
+4
+
+c
+
+a 4
+%line 24+1 case.asm
+6 ..@0.c
+
+a
+;;;; -E -w+all
+exit code 0
+;;;; -E -w+all
+case.asm:14: warning: case insensitive definition of macro `a' will shadow sensitive macro `a' [-w+pp-macro-def-case-single]
+exit code 0
+%line 4+1 case.asm
+1 2 3 3
+
+a 2 3 3
+
+a 2 b B
+%line 12+1 case.asm
+a A b B
+%line 15+1 case.asm
+5 5
+
+a A
+;;;; -E -w+all
+case.asm:2: warning: case sensitive definition of macro `a' will shadow insensitive macro `a' [-w+pp-macro-def-case-single]
+exit code 0
+%line 3+1 case.asm
+4 5
+
+a A
+
+1 a A
+
+a
+%line 16+1 case.asm
+32 t
+;;;; -E -w+all
+case.asm:6: warning: shown [-w+user]
+case.asm:7: warning: `%elif' after `%else', ignoring content [-w+pp-else-elif]
+exit code 0
+;;;; -f bin -w+all
+case.asm:10: warning: in [-w+user]
+case.asm:6: ... from macro `outer' defined here
+case.asm:2: ... from macro `inner' defined here
+case.asm:10: error: symbol `nothing' not defined
+case.asm:6: ... from macro `outer' defined here
+case.asm:3: ... from macro `inner' defined here
+case.asm:10: warning: out [-w+user]
+case.asm:7: ... from macro `outer' defined here
+case.asm:10: error: symbol `nothing' not defined
+case.asm:8: ... from macro `outer' defined here
+case.asm:11: warning: in [-w+user]
+case.asm:2: ... from macro `inner' defined here
+case.asm:11: error: symbol `nothing' not defined
+case.asm:3: ... from macro `inner' defined here
+case.asm:17: warning: in [-w+user]
+case.asm:17: error: symbol `nothing' not defined
+case.asm:17: warning: hid [-w+user]
+case.asm:17: error: symbol `nothing' not defined
+case.asm:19: warning: in [-w+user]
+case.asm:6: ... from macro `outer' defined here
+case.asm:2: ... from macro `inner' defined here
+case.asm:19: error: symbol `nothing' not defined
+case.asm:6: ... from macro `outer' defined here
+case.asm:3: ... from macro `inner' defined here
+case.asm:19: warning: out [-w+user]
+case.asm:7: ... from macro `outer' defined here
+case.asm:19: error: symbol `nothing' not defined
+case.asm:8: ... from macro `outer' defined here
+case.asm:19: warning: in [-w+user]
+case.asm:6: ... from macro `outer' defined here
+case.asm:2: ... from macro `inner' defined here
+case.asm:19: error: symbol `nothing' not defined
+case.asm:6: ... from macro `outer' defined here
+case.asm:3: ... from macro `inner' defined here
+case.asm:19: warning: out [-w+user]
+case.asm:7: ... from macro `outer' defined here
+case.asm:19: error: symbol `nothing' not defined
+case.asm:8: ... from macro `outer' defined here
+exit code 1
+     1                                  %macro inner 1
+     2                                  %warning in
+     3                                  db %1
+     4                                  %endmacro
+     5                                  %macro outer 1
+     6                                  inner %1
+     7                                  %warning out
+     8                                  db %1
+     9                                  %endmacro
+    10                                  outer nothing
+     6                              <1> inner %1
+     2                              <2> %warning in
+     2          ******************  <2>  warning: in [-w+user]
+     3                              <2> db %1
+     3          ******************  <2>  error: symbol `nothing' not defined
+     7                              <1> %warning out
+     7          ******************  <1>  warning: out [-w+user]
+     8                              <1> db %1
+     8          ******************  <1>  error: symbol `nothing' not defined
+    11                                  inner nothing
+     2                              <1> %warning in
+     2          ******************  <1>  warning: in [-w+user]
+     3                              <1> db %1
+     3          ******************  <1>  error: symbol `nothing' not defined
+    12                                  %macro hidden 1.nolist
+    13                                  inner %1
+    14                                  %warning hid
+    15                                  db %1
+    16                                  %endmacro
+    17                                  hidden nothing
+    17          ******************       warning: in [-w+user]
+    17          ******************       error: symbol `nothing' not defined
+    17          ******************       warning: hid [-w+user]
+    17          ******************       error: symbol `nothing' not defined
+    18                                  %rep 2
+    19                                  outer nothing
+    20                                  %endrep
+    19                              <1> outer nothing
+     6                              <2> inner %1
+     2                              <3> %warning in
+     2          ******************  <3>  warning: in [-w+user]
+     3                              <3> db %1
+     3          ******************  <3>  error: symbol `nothing' not defined
+     7                              <2> %warning out
+     7          ******************  <2>  warning: out [-w+user]
+     8                              <2> db %1
+     8          ******************  <2>  error: symbol `nothing' not defined
+    19                              <1> outer nothing
+     6                              <2> inner %1
+     2                              <3> %warning in
+     2          ******************  <3>  warning: in [-w+user]
+     3                              <3> db %1
+     3          ******************  <3>  error: symbol `nothing' not defined
+     7                              <2> %warning out
+     7          ******************  <2>  warning: out [-w+user]
+     8                              <2> db %1
+     8          ******************  <2>  error: symbol `nothing' not defined
+    21                                  

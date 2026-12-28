@@ -1,0 +1,399 @@
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+<0>
+%line 5+1 case.asm
+<1|1>
+%line 5+0 case.asm
+<1| 1 >
+<1|1,2>
+<1|{1}>
+<1|{1},{2}>
+<1| {1} , 2 >
+%line 8+0 case.asm
+<2|1|2>
+<2|1|2>
+<2|1|2>
+<2|1|2>
+<2| 1 , 2 |3>
+%line 11+0 case.asm
+<1|1||>
+<2|1|2|>
+<3|1|2|3>
+%line 14+0 case.asm
+<3|1|b|c>
+<3|1|2|c>
+<3|1|2|3>
+%line 17+0 case.asm
+<3|1|b|c|>
+<3|1|2|c|>
+<3|1|2|3|>
+<4|1|2|3|4>
+%line 20+0 case.asm
+<1|1|||>
+<6|1|2|3|4>
+%line 23+0 case.asm
+<1|1>
+<1|1,2,3>
+<1|1 , 2 , 3>
+<1|1,2>
+%line 26+0 case.asm
+<2|1|2>
+<2|1|2,3>
+<2|1|2 , 3>
+%line 29+0 case.asm
+<2|1|x, y>
+<2|1|2>
+<2|1|2,3>
+;;;; -E -w+all
+case.asm:25: warning: improperly calling multi-line macro `one' with 2 parameters [-w+pp-macro-params-legacy]
+case.asm:26: warning: improperly calling multi-line macro `one' with 2 parameters [-w+pp-macro-params-legacy]
+case.asm:27: warning: improperly calling multi-line macro `one' with 2 parameters [-w+pp-macro-params-legacy]
+case.asm:28: warning: improperly calling multi-line macro `one' with 2 parameters [-w+pp-macro-params-legacy]
+case.asm:29: warning: improperly calling multi-line macro `one' with 2 parameters [-w+pp-macro-params-legacy]
+case.asm:30: warning: multi-line macro `one' exists, but not taking 0 parameters [-w+pp-macro-params-multi]
+case.asm:31: warning: dropping trailing empty parameter in call to multi-line macro `two' [-w+pp-macro-params-legacy]
+case.asm:32: warning: improperly calling multi-line macro `two' with 3 parameters [-w+pp-macro-params-legacy]
+case.asm:33: warning: dropping trailing empty parameter in call to multi-line macro `two' [-w+pp-macro-params-legacy]
+case.asm:34: warning: improperly calling multi-line macro `two' with 3 parameters [-w+pp-macro-params-legacy]
+case.asm:35: warning: improperly calling multi-line macro `two' with 3 parameters [-w+pp-macro-params-legacy]
+case.asm:38: warning: dropping trailing empty parameter in call to multi-line macro `zero' [-w+pp-macro-params-legacy]
+case.asm:39: warning: improperly calling multi-line macro `zero' with 3 parameters [-w+pp-macro-params-legacy]
+case.asm:40: warning: dropping trailing empty parameter in call to multi-line macro `zero' [-w+pp-macro-params-legacy]
+case.asm:41: warning: improperly calling multi-line macro `zero' with 3 parameters [-w+pp-macro-params-legacy]
+case.asm:42: warning: dropping trailing empty parameter in call to multi-line macro `defs' [-w+pp-macro-params-legacy]
+case.asm:43: warning: dropping trailing empty parameter in call to multi-line macro `defs' [-w+pp-macro-params-legacy]
+case.asm:44: warning: dropping trailing empty parameter in call to multi-line macro `defs' [-w+pp-macro-params-legacy]
+case.asm:45: warning: improperly calling multi-line macro `defs' with 4 parameters [-w+pp-macro-params-legacy]
+case.asm:46: warning: dropping trailing empty parameter in call to multi-line macro `defs' [-w+pp-macro-params-legacy]
+case.asm:50: warning: dropping trailing empty parameter in call to multi-line macro `zerodef' [-w+pp-macro-params-legacy]
+case.asm:51: warning: dropping trailing empty parameter in call to multi-line macro `zerodef' [-w+pp-macro-params-legacy]
+case.asm:52: warning: improperly calling multi-line macro `zerodef' with 3 parameters [-w+pp-macro-params-legacy]
+case.asm:55: warning: dropping trailing empty parameter in call to multi-line macro `star' [-w+pp-macro-params-legacy]
+case.asm:56: warning: dropping trailing empty parameter in call to multi-line macro `star' [-w+pp-macro-params-legacy]
+case.asm:57: warning: dropping trailing empty parameter in call to multi-line macro `star' [-w+pp-macro-params-legacy]
+case.asm:58: warning: dropping trailing empty parameter in call to multi-line macro `rest' [-w+pp-macro-params-legacy]
+case.asm:59: warning: dropping trailing empty parameter in call to multi-line macro `rest' [-w+pp-macro-params-legacy]
+case.asm:60: warning: dropping trailing empty parameter in call to multi-line macro `rest' [-w+pp-macro-params-legacy]
+case.asm:61: warning: dropping trailing empty parameter in call to multi-line macro `rest2' [-w+pp-macro-params-legacy]
+case.asm:62: warning: dropping trailing empty parameter in call to multi-line macro `rest2' [-w+pp-macro-params-legacy]
+case.asm:63: warning: dropping trailing empty parameter in call to multi-line macro `rest2' [-w+pp-macro-params-legacy]
+case.asm:66: warning: dropping trailing empty parameter in call to multi-line macro `two' [-w+pp-macro-params-legacy]
+exit code 0
+%line 2+1 case.asm
+<1|1>
+%line 2+0 case.asm
+<1|1>
+<1|1>
+<1|1>
+<1|>
+%line 30+0 case.asm
+one
+%line 5+0 case.asm
+<1|1|>
+<2|1|2>
+<1||>
+<2||>
+<2|1|>
+%line 8+0 case.asm
+<0||>
+<0||>
+<1||>
+<2||>
+<1|1|>
+<2|1|2>
+%line 11+0 case.asm
+<3||b|c>
+<3|1|b|c>
+<3|1|2|c>
+<3|1|2|3>
+<3|1||c>
+<3|1||3>
+%line 14+0 case.asm
+<2|a|b>
+<2|a|b>
+<2||b>
+<2|1|b>
+<2|1|2>
+%line 17+0 case.asm
+<0||>
+<0||>
+<1||>
+<1|1|>
+<2|1|2>
+%line 20+0 case.asm
+<1|1>
+<1|1,2>
+<1|,>
+%line 23+0 case.asm
+<1|1|>
+<2|1|2>
+<2|1|2,3>
+%line 2+0 case.asm
+<1|>
+%line 5+0 case.asm
+<2||>
+<1||>
+;;;; -E -w+all
+case.asm:15: warning: multi-line macro `one' exists, but not taking 2 parameters [-w+pp-macro-params-multi]
+case.asm:17: warning: multi-line macro `two' exists, but not taking 3 parameters [-w+pp-macro-params-multi]
+case.asm:24: warning: multi-line macro `defs' exists, but not taking 4 parameters [-w+pp-macro-params-multi]
+exit code 0
+%line 3+1 case.asm
+<1|1>
+%line 15+1 case.asm
+one 1,
+%line 6+1 case.asm
+<2|1|>
+%line 17+1 case.asm
+two 1,2,
+%line 6+1 case.asm
+<2||>
+%line 9+1 case.asm
+<0||>
+%line 9+0 case.asm
+<2||>
+<2|1|>
+%line 12+0 case.asm
+<3|1||>
+<3|1|2|>
+%line 24+0 case.asm
+defs 1,2,3,
+%line 3+0 case.asm
+<1|>
+;;;; -E -w+all
+case.asm:11: warning: improperly calling multi-line macro `one' with 0 parameters [-w+pp-macro-params-legacy]
+case.asm:12: warning: dropping trailing empty parameter in call to multi-line macro `two' [-w+pp-macro-params-legacy]
+case.asm:13: warning: dropping trailing empty parameter in call to multi-line macro `two' [-w+pp-macro-params-legacy]
+case.asm:15: warning: dropping trailing empty parameter in call to multi-line macro `defs' [-w+pp-macro-params-legacy]
+exit code 0
+%line 3+1 case.asm
+<0|>
+%line 6+1 case.asm
+<1||>
+%line 6+0 case.asm
+<1|1|>
+%line 9+0 case.asm
+<2|a|b>
+<2|1|b>
+;;;; -E -w+all
+case.asm:4: error: expecting closing brace in macro parameter
+exit code 1
+;;;; -E -w+all
+case.asm:4: error: braces do not enclose all of macro parameter
+case.asm:5: error: braces do not enclose all of macro parameter
+case.asm:6: error: braces do not enclose all of macro parameter
+exit code 1
+;;;; -E -w+all
+case.asm:18: warning: multi-line macro `Name' exists, but not taking 1 parameter [-w+pp-macro-params-multi]
+case.asm:20: warning: multi-line macro `name' exists, but not taking 2 parameters [-w+pp-macro-params-multi]
+case.asm:26: warning: multi-line macro `other' exists, but not taking 2 parameters [-w+pp-macro-params-multi]
+exit code 0
+%line 2+1 case.asm
+<A1>
+%line 5+1 case.asm
+<B1>
+%line 18+1 case.asm
+Name 1
+%line 8+1 case.asm
+<C12>
+%line 20+1 case.asm
+name 1,2
+nAME 1
+%line 11+1 case.asm
+<D1>
+%line 11+0 case.asm
+<D1>
+<D1>
+%line 14+0 case.asm
+<E12>
+%line 26+0 case.asm
+other 1,2
+;;;; -E -w+all
+case.asm:12: warning: multi-line macro `self' exists, but not taking 2 parameters [-w+pp-macro-params-multi]
+case.asm:9: ... from macro `self' defined here
+exit code 0
+%line 2+1 case.asm
+<1>
+%line 7+1 case.asm
+[12]
+self 3
+self 4,5
+%line 4+1 case.asm
+self 1
+%line 7+1 case.asm
+[12]
+%line 2+1 case.asm
+<3>
+self 3, 2
+self 3
+%line 9+1 case.asm
+self 4,5
+;;;; -E -w+all
+case.asm:11: warning: multi-line macro `add' exists, but not taking 3 parameters [-w+pp-macro-params-multi]
+exit code 0
+%line 2+1 case.asm
+<eax|1>
+mov eax, 1
+%line 6+1 case.asm
+add eax, 5
+%line 6+0 case.asm
+add eax, 2
+%line 11+0 case.asm
+add eax, 2, 3
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+a <1|1>
+%line 2+0 case.asm
+b <1|2>
+c <1|3>
+d <1|4>
+e <1|5>
+%line 5+0 case.asm
+f: nop
+g: nop
+%line 17+0 case.asm
+h: 
+%line 8+0 case.asm
+nop
+%line 18+0 case.asm
+i :
+%line 8+0 case.asm
+nop
+%line 19+0 case.asm
+j: nothing
+%line 20+1 case.asm
+k nothing 1
+l:
+%line 5+1 case.asm
+: nop
+%line 2+1 case.asm
+ <1|one 1>
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+q q 1
+%line 5+1 case.asm
+iq iq 1
+%line 5+0 case.asm
+IQ iq 2
+Iq iq 3
+;;;; -E -w+all
+case.asm:2: error: `%1': not in a macro call
+case.asm:3: error: `%%a': not in a macro call
+case.asm:4: error: `%0': not in a macro call
+case.asm:5: error: `%00': not in a macro call
+case.asm:6: error: `%1:2': not in a macro call
+case.asm:7: error: `%+1': not in a macro call
+case.asm:8: error: `%-1': not in a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:8: error: condition code `cxz' is not invertible
+case.asm:3: ... from macro `cc' defined here
+case.asm:9: error: condition code `ecxz' is not invertible
+case.asm:3: ... from macro `cc' defined here
+case.asm:10: error: condition code `rcxz' is not invertible
+case.asm:3: ... from macro `cc' defined here
+case.asm:11: error: macro parameter `%-1' is not a condition code
+case.asm:3: ... from macro `cc' defined here
+case.asm:11: error: macro parameter `%+1' is not a condition code
+case.asm:4: ... from macro `cc' defined here
+case.asm:13: error: macro parameter `%-1' is not a condition code
+case.asm:3: ... from macro `cc' defined here
+case.asm:13: error: macro parameter `%+1' is not a condition code
+case.asm:4: ... from macro `cc' defined here
+case.asm:14: error: macro parameter `%-1' is not a condition code
+case.asm:3: ... from macro `cc' defined here
+case.asm:14: error: macro parameter `%+1' is not a condition code
+case.asm:4: ... from macro `cc' defined here
+case.asm:16: error: macro parameter `%-1' is not a condition code
+case.asm:3: ... from macro `cc' defined here
+case.asm:16: error: macro parameter `%+1' is not a condition code
+case.asm:4: ... from macro `cc' defined here
+case.asm:17: error: macro parameter `%-1' is not a condition code
+case.asm:3: ... from macro `cc' defined here
+case.asm:17: error: macro parameter `%+1' is not a condition code
+case.asm:4: ... from macro `cc' defined here
+exit code 1
+;;;; -E -w+all
+case.asm:15: error: `%{2:3}': macro parameters out of range
+case.asm:2: ... from macro `r' defined here
+case.asm:15: error: `%{3:2}': macro parameters out of range
+case.asm:2: ... from macro `r' defined here
+case.asm:16: error: `%{2:3}': macro parameters out of range
+case.asm:2: ... from macro `r' defined here
+case.asm:16: error: `%{3:2}': macro parameters out of range
+case.asm:2: ... from macro `r' defined here
+case.asm:16: error: `%{-2:-1}': macro parameters out of range
+case.asm:2: ... from macro `r' defined here
+exit code 1
+;;;; -E -w+all
+case.asm:1: warning: too many default macro parameters in macro `d1' [-w+pp-macro-defaults]
+case.asm:7: error: minimum parameter count exceeds maximum
+case.asm:10: warning: dropping trailing empty default parameter in definition of multi-line macro `d4' [-w+pp-macro-params-legacy]
+case.asm:21: warning: multi-line macro `d3' exists, but not taking 1 parameter [-w+pp-macro-params-multi]
+exit code 1
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `same' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `same' [-w+pp-macro-redef-multi]
+case.asm:13: warning: redefining multi-line macro `same' [-w+pp-macro-redef-multi]
+case.asm:24: warning: multi-line macro `same' exists, but not taking 1 parameter [-w+pp-macro-params-multi]
+case.asm:28: warning: multi-line macro `same' exists, but not taking 3 parameters [-w+pp-macro-params-multi]
+exit code 0
+%line 8+1 case.asm
+C
+%line 8+0 case.asm
+C
+C
+%line 11+0 case.asm
+D
+%line 14+0 case.asm
+E
+%line 8+0 case.asm
+C
+%line 24+0 case.asm
+same 1
+%line 11+0 case.asm
+D
+%line 28+0 case.asm
+same 1,2,3
+;;;; -E -w+all
+case.asm:4: error: `%{0:1}': macro parameters out of range
+case.asm:2: ... from macro `bad' defined here
+case.asm:4: error: `%{1:0}': macro parameters out of range
+case.asm:2: ... from macro `bad' defined here
+case.asm:4: error: `%{1:9}': macro parameters out of range
+case.asm:2: ... from macro `bad' defined here
+case.asm:4: error: `%{9:1}': macro parameters out of range
+case.asm:2: ... from macro `bad' defined here
+case.asm:4: error: `%{-9:1}': macro parameters out of range
+case.asm:2: ... from macro `bad' defined here
+case.asm:4: error: `%{1:-9}': macro parameters out of range
+case.asm:2: ... from macro `bad' defined here
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+je a
+jne b
+je c
+%line 2+1 case.asm
+jNE a
+je b
+jne c
+%line 2+1 case.asm
+je a
+jne b
+je c
+%line 2+1 case.asm
+jne a
+je b
+jne c
+%line 7+1 case.asm
+jcxz c
+%line 7+0 case.asm
+jecxz c
+jrcxz c
+%line 16+0 case.asm
+
