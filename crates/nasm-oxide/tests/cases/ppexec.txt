@@ -1,0 +1,3804 @@
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+a b a ..@0.x ..@0.y
+m
+..@0.n
+%line 21+1 case.asm
+d2
+%line 27+1 case.asm
+d4
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+a b c ..@0.x ..@0.y
+m
+..@0.n
+%line 27+1 case.asm
+d4
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+a b a ..@0.x ..@0.y
+%line 5+1 case.asm
+mm
+%line 16+1 case.asm
+..@0.n
+%line 21+1 case.asm
+d2
+%line 24+1 case.asm
+d3
+%line 27+1 case.asm
+d4
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+a b a ..@0.x ..@0.y
+%line 5+1 case.asm
+mm
+%line 16+1 case.asm
+..@0.n
+%line 21+1 case.asm
+d2
+%line 24+1 case.asm
+d3
+%line 27+1 case.asm
+d4
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+a b a ..@0.x ..@0.y
+%line 5+1 case.asm
+mm
+%line 16+1 case.asm
+..@0.n
+%line 21+1 case.asm
+d2
+%line 24+1 case.asm
+d3
+%line 27+1 case.asm
+d4
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+1 2 c ..@0.x ..@0.y
+%line 5+1 case.asm
+mm
+%line 16+1 case.asm
+..@0.n
+
+d1
+%line 24+1 case.asm
+d3
+%line 27+1 case.asm
+d4
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+1 2 c ..@0.x ..@0.y
+%line 5+1 case.asm
+mm
+%line 16+1 case.asm
+..@0.n
+
+d1
+%line 24+1 case.asm
+d3
+%line 27+1 case.asm
+d4
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+1 2 c ..@0.x ..@0.y
+%line 5+1 case.asm
+mm
+%line 16+1 case.asm
+..@0.n
+
+d1
+%line 24+1 case.asm
+d3
+%line 27+1 case.asm
+d4
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+a b c ..@0.x ..@0.y
+%line 5+1 case.asm
+mm
+%line 16+1 case.asm
+..@0.n
+%line 24+1 case.asm
+d3
+%line 27+1 case.asm
+d4
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+a b c ..@0.x ..@0.y
+%line 5+1 case.asm
+mm
+%line 16+1 case.asm
+..@0.n
+%line 24+1 case.asm
+d3
+%line 27+1 case.asm
+d4
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+1 2 1 ..@0.x ..@0.y
+m
+..@0.n
+
+d1
+%line 21+1 case.asm
+d2
+%line 27+1 case.asm
+d4
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+1 2 1 ..@0.x ..@0.y
+m
+..@0.n
+
+d1
+%line 21+1 case.asm
+d2
+%line 27+1 case.asm
+d4
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+1 2 1 ..@0.x ..@0.y
+%line 5+1 case.asm
+mm
+%line 16+1 case.asm
+..@0.n
+
+d1
+%line 21+1 case.asm
+d2
+%line 24+1 case.asm
+d3
+%line 27+1 case.asm
+d4
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+1 2 1 ..@0.x ..@0.y
+%line 5+1 case.asm
+mm
+%line 16+1 case.asm
+..@0.n
+
+d1
+%line 21+1 case.asm
+d2
+%line 24+1 case.asm
+d3
+%line 27+1 case.asm
+d4
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+1 2 1 ..@0.x ..@0.y
+%line 5+1 case.asm
+mm
+%line 16+1 case.asm
+..@0.n
+
+d1
+%line 21+1 case.asm
+d2
+%line 24+1 case.asm
+d3
+%line 27+1 case.asm
+d4
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+1 2 1 ..@0.x ..@0.y
+%line 5+1 case.asm
+mm
+%line 16+1 case.asm
+..@0.n
+
+d1
+%line 21+1 case.asm
+d2
+%line 24+1 case.asm
+d3
+%line 27+1 case.asm
+d4
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+1 2 1 ..@0.x ..@0.y
+%line 5+1 case.asm
+mm
+%line 16+1 case.asm
+..@0.n
+
+d1
+%line 21+1 case.asm
+d2
+%line 24+1 case.asm
+d3
+%line 27+1 case.asm
+d4
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+1 2 1 ..@0.x ..@0.y
+%line 5+1 case.asm
+mm
+%line 16+1 case.asm
+..@0.n
+
+d1
+%line 21+1 case.asm
+d2
+%line 24+1 case.asm
+d3
+%line 27+1 case.asm
+d4
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+1 2 1 ..@0.x ..@0.y
+%line 5+1 case.asm
+mm
+%line 16+1 case.asm
+..@0.n
+
+d1
+%line 21+1 case.asm
+d2
+%line 24+1 case.asm
+d3
+%line 27+1 case.asm
+d4
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+1 2 1 ..@0.x ..@0.y
+%line 5+1 case.asm
+mm
+%line 16+1 case.asm
+..@0.n
+
+d1
+%line 21+1 case.asm
+d2
+%line 24+1 case.asm
+d3
+%line 27+1 case.asm
+d4
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+a b c ..@0.x ..@0.y
+m
+..@0.n
+%line 27+1 case.asm
+d4
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+a b a ..@0.x ..@0.y
+%line 5+1 case.asm
+mm
+%line 16+1 case.asm
+..@0.n
+%line 21+1 case.asm
+d2
+%line 24+1 case.asm
+d3
+%line 27+1 case.asm
+d4
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+1 2 1 ..@0.x ..@0.y
+m
+..@0.n
+
+d1
+%line 21+1 case.asm
+d2
+%line 27+1 case.asm
+d4
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+1 2 1 ..@0.x ..@0.y
+%line 5+1 case.asm
+mm
+%line 16+1 case.asm
+..@0.n
+
+d1
+%line 21+1 case.asm
+d2
+%line 24+1 case.asm
+d3
+%line 27+1 case.asm
+d4
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+1 2 1 ..@0.x ..@0.y
+%line 5+1 case.asm
+mm
+%line 16+1 case.asm
+..@0.n
+
+d1
+%line 21+1 case.asm
+d2
+%line 24+1 case.asm
+d3
+%line 27+1 case.asm
+d4
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+1 2 1 ..@0.x ..@0.y
+%line 5+1 case.asm
+mm
+%line 16+1 case.asm
+..@0.n
+
+d1
+%line 21+1 case.asm
+d2
+%line 24+1 case.asm
+d3
+%line 27+1 case.asm
+d4
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+a b c ..@0.x ..@0.y
+m
+..@0.n
+%line 27+1 case.asm
+d4
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+a b a ..@0.x ..@0.y
+%line 5+1 case.asm
+mm
+%line 16+1 case.asm
+..@0.n
+%line 21+1 case.asm
+d2
+%line 24+1 case.asm
+d3
+%line 27+1 case.asm
+d4
+;;;; -E -w+all
+case.asm:13: error: invalid option to %clear: x
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+a b c ..@0.x ..@0.y
+m
+..@0.n
+%line 27+1 case.asm
+d4
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+a b a ..@0.x ..@0.y
+m
+..@0.n
+%line 21+1 case.asm
+d2
+%line 27+1 case.asm
+d4
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+a b a ..@0.x ..@0.y
+m
+..@0.n
+%line 21+1 case.asm
+d2
+%line 27+1 case.asm
+d4
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+1 2 1 ..@0.x ..@0.y
+m
+..@0.n
+
+d1
+%line 21+1 case.asm
+d2
+%line 27+1 case.asm
+d4
+;;;; -E -w+all
+case.asm:13: warning: trailing garbage after `%clear' ignored [-w+pp-trailing]
+exit code 0
+%line 14+1 case.asm
+a b c ..@0.x ..@0.y
+m
+..@0.n
+%line 27+1 case.asm
+d4
+;;;; -E -w+all
+case.asm:13: warning: trailing garbage after `%clear' ignored [-w+pp-trailing]
+exit code 0
+%line 14+1 case.asm
+1 2 1 ..@0.x ..@0.y
+%line 5+1 case.asm
+mm
+%line 16+1 case.asm
+..@0.n
+
+d1
+%line 21+1 case.asm
+d2
+%line 24+1 case.asm
+d3
+%line 27+1 case.asm
+d4
+;;;; -E -w+all
+case.asm:13: error: invalid option to %clear: x
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+1 2 c ..@0.x ..@0.y
+m
+..@0.n
+
+d1
+%line 27+1 case.asm
+d4
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+b
+
+1 2
+;;;; -f bin -w+all
+exit code 0
+     1                                  %aliases no
+     2 00000000 90                      x: nop
+1 bytes
+90
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+b
+
+1 2
+;;;; -f bin -w+all
+exit code 0
+     1                                  %aliases false
+     2 00000000 90                      x: nop
+1 bytes
+90
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+b
+
+1 2
+;;;; -f bin -w+all
+exit code 0
+     1                                  %aliases off
+     2 00000000 90                      x: nop
+1 bytes
+90
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+b
+
+1 2
+;;;; -f bin -w+all
+exit code 0
+     1                                  %aliases NO
+     2 00000000 90                      x: nop
+1 bytes
+90
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+1
+
+2 2
+;;;; -f bin -w+all
+exit code 0
+     1                                  %aliases yes
+     2 00000000 90                      x: nop
+1 bytes
+90
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+1
+
+2 2
+;;;; -f bin -w+all
+exit code 0
+     1                                  %aliases true
+     2 00000000 90                      x: nop
+1 bytes
+90
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+1
+
+2 2
+;;;; -f bin -w+all
+exit code 0
+     1                                  %aliases on
+     2 00000000 90                      x: nop
+1 bytes
+90
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+1
+
+2 2
+;;;; -f bin -w+all
+exit code 0
+     1                                  %aliases ON
+     2 00000000 90                      x: nop
+1 bytes
+90
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+b
+
+1 2
+;;;; -f bin -w+all
+exit code 0
+     1                                  %aliases 0
+     2 00000000 90                      x: nop
+1 bytes
+90
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+1
+
+2 2
+;;;; -f bin -w+all
+exit code 0
+     1                                  %aliases 1
+     2 00000000 90                      x: nop
+1 bytes
+90
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+b
+
+1 2
+;;;; -f bin -w+all
+exit code 0
+     1                                  %aliases 5-5
+     2 00000000 90                      x: nop
+1 bytes
+90
+;;;; -E -w+all
+case.asm:3: warning: trailing garbage after expression ignored [-w+pp-trailing]
+exit code 0
+%line 4+1 case.asm
+1
+
+2 2
+;;;; -f bin -w+all
+case.asm:1: warning: trailing garbage after expression ignored [-w+pp-trailing]
+exit code 0
+     1                                  %aliases 5 5
+     1          ******************       warning: trailing garbage after expression ignored [-w+pp-trailing]
+     2 00000000 90                      x: nop
+1 bytes
+90
+;;;; -E -w+all
+case.asm:3: error: symbol references not supported in preprocess-only mode
+case.asm:3: error: boolean flag expression must be a constant
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: error: symbol `x' not defined before use
+exit code 1
+;;;; -E -w+all
+case.asm:3: error: `$' not supported in preprocess-only mode
+case.asm:3: error: boolean flag expression must be a constant
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: error: boolean flag expression must be a constant
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+1
+
+2 2
+;;;; -f bin -w+all
+case.asm:1: error: symbol `a' not defined before use
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+1
+
+2 2
+;;;; -f bin -w+all
+exit code 0
+     1                                  %aliases 
+     2 00000000 90                      x: nop
+1 bytes
+90
+;;;; -E -w+all
+case.asm:3: error: division by zero
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: error: division by zero
+exit code 1
+;;;; -E -w+all
+case.asm:3: error: expecting `)'
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: error: expecting `)'
+exit code 1
+;;;; -E -w+all
+case.asm:3: warning: trailing garbage after expression ignored [-w+pp-trailing]
+exit code 0
+%line 4+1 case.asm
+b
+
+1 2
+;;;; -f bin -w+all
+case.asm:1: warning: trailing garbage after expression ignored [-w+pp-trailing]
+exit code 0
+     1                                  %aliases 0 x
+     1          ******************       warning: trailing garbage after expression ignored [-w+pp-trailing]
+     2 00000000 90                      x: nop
+1 bytes
+90
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+1
+
+2 2
+;;;; -f bin -w+all
+exit code 0
+     1                                  %aliases "a"
+     2 00000000 90                      x: nop
+1 bytes
+90
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+1
+
+2 2
+;;;; -f bin -w+all
+exit code 0
+     1                                  %aliases __?LINE?__
+     2 00000000 90                      x: nop
+1 bytes
+90
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+1
+
+2 2
+;;;; -f bin -w+all
+exit code 0
+     1                                  %aliases -1
+     2 00000000 90                      x: nop
+1 bytes
+90
+;;;; -E -w+all
+case.asm:6: error: a
+case.asm:8: warning: b [-w+user]
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: error: `#' expects a line number
+case.asm:2: error: instruction expected, found `foo bar'
+exit code 1
+;;;; -f bin -w+all
+case.asm:6: error: instruction expected, found `foo bar'
+exit code 1
+;;;; -E -w+all
+case.asm:6: error: a
+case.asm:8: warning: b [-w+user]
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: error: `#' expects a line number
+case.asm:2: error: instruction expected, found `foo bar'
+exit code 1
+;;;; -f bin -w+all
+case.asm:6: error: instruction expected, found `foo bar'
+exit code 1
+;;;; -E -w+all
+x.asm:5: error: a
+x.asm:5: warning: b [-w+user]
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: error: `#' expects a line number
+case.asm:2: error: instruction expected, found `foo bar'
+exit code 1
+;;;; -f bin -w+all
+x.asm:5: error: instruction expected, found `foo bar'
+exit code 1
+;;;; -E -w+all
+x y.asm:7: error: a
+x y.asm:11: warning: b [-w+user]
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: error: `#' expects a line number
+case.asm:2: error: instruction expected, found `foo bar'
+exit code 1
+;;;; -f bin -w+all
+x y.asm:7: error: instruction expected, found `foo bar'
+exit code 1
+;;;; -E -w+all
+x.asm:6: error: a
+x.asm:8: warning: b [-w+user]
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: error: `#' expects a line number
+case.asm:2: error: instruction expected, found `foo bar'
+exit code 1
+;;;; -f bin -w+all
+x.asm:6: error: instruction expected, found `foo bar'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: control character in string not allowed here
+x:6: error: a
+x:8: warning: b [-w+user]
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: error: `#' expects a line number
+case.asm:2: error: instruction expected, found `foo bar'
+exit code 1
+;;;; -f bin -w+all
+`x\n.asm`:6: error: instruction expected, found `foo bar'
+exit code 1
+;;;; -E -w+all
+case.asm:4: error: a
+case.asm:2: warning: b [-w+user]
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: error: `#' expects a line number
+case.asm:2: error: instruction expected, found `foo bar'
+exit code 1
+;;;; -f bin -w+all
+case.asm:4: error: instruction expected, found `foo bar'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%line' expects a line number
+case.asm:2: error: a
+case.asm:4: warning: b [-w+user]
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: error: `#' expects a line number
+case.asm:2: error: instruction expected, found `foo bar'
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: error: `#' expects a line number
+case.asm:2: error: instruction expected, found `foo bar'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%line' expects a line increment
+case.asm:2: error: a
+case.asm:4: warning: b [-w+user]
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: error: `#' expects a line number
+case.asm:2: error: instruction expected, found `foo bar'
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: error: `#' expects a line increment
+case.asm:2: error: instruction expected, found `foo bar'
+exit code 1
+;;;; -E -w+all
+5:6: error: a
+5:8: warning: b [-w+user]
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: error: `#' expects a line number
+case.asm:2: error: instruction expected, found `foo bar'
+exit code 1
+;;;; -f bin -w+all
+5:6: error: instruction expected, found `foo bar'
+exit code 1
+;;;; -E -w+all
++1:6: error: a
++1:8: warning: b [-w+user]
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: error: `#' expects a line number
+case.asm:2: error: instruction expected, found `foo bar'
+exit code 1
+;;;; -f bin -w+all
++1:6: error: instruction expected, found `foo bar'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%line' expects a line number
+case.asm:2: error: a
+case.asm:4: warning: b [-w+user]
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: error: `#' expects a line number
+case.asm:2: error: instruction expected, found `foo bar'
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: error: `#' expects a line number
+case.asm:2: error: instruction expected, found `foo bar'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%line' expects a line number
+case.asm:2: error: a
+case.asm:4: warning: b [-w+user]
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: error: `#' expects a line number
+case.asm:2: error: instruction expected, found `foo bar'
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: error: `#' expects a line number
+case.asm:2: error: instruction expected, found `foo bar'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: a
+case.asm:3: warning: b [-w+user]
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: error: `#' expects a line number
+case.asm:2: error: instruction expected, found `foo bar'
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: error: instruction expected, found `foo bar'
+exit code 1
+;;;; -E -w+all
+x.asm trailing:8: error: a
+x.asm trailing:14: warning: b [-w+user]
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: error: `#' expects a line number
+case.asm:2: error: instruction expected, found `foo bar'
+exit code 1
+;;;; -f bin -w+all
+x.asm trailing:8: error: instruction expected, found `foo bar'
+exit code 1
+;;;; -E -w+all
+case.asm:6: error: a
+case.asm:8: warning: b [-w+user]
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: error: `#' expects a line number
+case.asm:2: error: instruction expected, found `foo bar'
+exit code 1
+;;;; -f bin -w+all
+case.asm:6: error: instruction expected, found `foo bar'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: control character in string not allowed here
+a:6: error: a
+a:8: warning: b [-w+user]
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: error: `#' expects a line number
+case.asm:2: error: instruction expected, found `foo bar'
+exit code 1
+;;;; -f bin -w+all
+`a\0b`:6: error: instruction expected, found `foo bar'
+exit code 1
+;;;; -f bin -w+all
+case.asm:2: error: a
+exit code 1
+     1                                  %define q "from macro"
+     2                                  %error a
+     2          ******************       error: a
+     3 00000000 90                      nop
+;;;; -f bin -w+all
+case.asm:2: error: a
+exit code 1
+     1                                  %define q "from macro"
+     2                                  %error "a"
+     2          ******************       error: a
+     3 00000000 90                      nop
+;;;; -f bin -w+all
+case.asm:2: error: 'a b' c
+exit code 1
+     1                                  %define q "from macro"
+     2                                  %error 'a b' c
+     2          ******************       error: 'a b' c
+     3 00000000 90                      nop
+;;;; -f bin -w+all
+case.asm:2: error: "a" "b"
+exit code 1
+     1                                  %define q "from macro"
+     2                                  %error "a" "b"
+     2          ******************       error: "a" "b"
+     3 00000000 90                      nop
+;;;; -f bin -w+all
+case.asm:2: error: a
+
+exit code 1
+     1                                  %define q "from macro"
+     2                                  %error `a\n`
+     2          ******************       error: a
+
+     3 00000000 90                      nop
+;;;; -f bin -w+all
+case.asm:2: error: %error
+exit code 1
+     1                                  %define q "from macro"
+     2                                  %error 
+     2          ******************       error: %error
+     3 00000000 90                      nop
+;;;; -f bin -w+all
+case.asm:2: error: x
+exit code 1
+     1                                  %define q "from macro"
+     2                                  %error   "x"  
+     2          ******************       error: x
+     3 00000000 90                      nop
+;;;; -f bin -w+all
+case.asm:2: error: from macro
+exit code 1
+     1                                  %define q "from macro"
+     2                                  %error q
+     2          ******************       error: from macro
+     3 00000000 90                      nop
+;;;; -f bin -w+all
+case.asm:2: error: q
+exit code 1
+     1                                  %define q "from macro"
+     2                                  %error "q" ;c
+     2          ******************       error: q
+     3 00000000 90                      nop
+;;;; -f bin -w+all
+case.asm:2: error: from macro
+exit code 1
+     1                                  %define q "from macro"
+     2                                  %error %[q]
+     2          ******************       error: from macro
+     3 00000000 90                      nop
+;;;; -f bin -w+all
+case.asm:2: warning: a [-w+user]
+exit code 0
+     1                                  %define q "from macro"
+     2                                  %warning a
+     2          ******************       warning: a [-w+user]
+     3 00000000 90                      nop
+1 bytes
+90
+;;;; -f bin -w+all
+case.asm:2: warning: a [-w+user]
+exit code 0
+     1                                  %define q "from macro"
+     2                                  %warning "a"
+     2          ******************       warning: a [-w+user]
+     3 00000000 90                      nop
+1 bytes
+90
+;;;; -f bin -w+all
+case.asm:2: warning: 'a b' c [-w+user]
+exit code 0
+     1                                  %define q "from macro"
+     2                                  %warning 'a b' c
+     2          ******************       warning: 'a b' c [-w+user]
+     3 00000000 90                      nop
+1 bytes
+90
+;;;; -f bin -w+all
+case.asm:2: warning: "a" "b" [-w+user]
+exit code 0
+     1                                  %define q "from macro"
+     2                                  %warning "a" "b"
+     2          ******************       warning: "a" "b" [-w+user]
+     3 00000000 90                      nop
+1 bytes
+90
+;;;; -f bin -w+all
+case.asm:2: warning: a
+ [-w+user]
+exit code 0
+     1                                  %define q "from macro"
+     2                                  %warning `a\n`
+     2          ******************       warning: a
+ [-w+user]
+     3 00000000 90                      nop
+1 bytes
+90
+;;;; -f bin -w+all
+case.asm:2: warning: %warning [-w+user]
+exit code 0
+     1                                  %define q "from macro"
+     2                                  %warning 
+     2          ******************       warning: %warning [-w+user]
+     3 00000000 90                      nop
+1 bytes
+90
+;;;; -f bin -w+all
+case.asm:2: warning: x [-w+user]
+exit code 0
+     1                                  %define q "from macro"
+     2                                  %warning   "x"  
+     2          ******************       warning: x [-w+user]
+     3 00000000 90                      nop
+1 bytes
+90
+;;;; -f bin -w+all
+case.asm:2: warning: from macro [-w+user]
+exit code 0
+     1                                  %define q "from macro"
+     2                                  %warning q
+     2          ******************       warning: from macro [-w+user]
+     3 00000000 90                      nop
+1 bytes
+90
+;;;; -f bin -w+all
+case.asm:2: warning: q [-w+user]
+exit code 0
+     1                                  %define q "from macro"
+     2                                  %warning "q" ;c
+     2          ******************       warning: q [-w+user]
+     3 00000000 90                      nop
+1 bytes
+90
+;;;; -f bin -w+all
+case.asm:2: warning: from macro [-w+user]
+exit code 0
+     1                                  %define q "from macro"
+     2                                  %warning %[q]
+     2          ******************       warning: from macro [-w+user]
+     3 00000000 90                      nop
+1 bytes
+90
+;;;; -f bin -w+all
+exit code 0
+     1                                  %define q "from macro"
+     2                                  %note a
+     2          ------------------       note: a
+     3 00000000 90                      nop
+1 bytes
+90
+;;;; -f bin -w+all
+exit code 0
+     1                                  %define q "from macro"
+     2                                  %note "a"
+     2          ------------------       note: a
+     3 00000000 90                      nop
+1 bytes
+90
+;;;; -f bin -w+all
+exit code 0
+     1                                  %define q "from macro"
+     2                                  %note 'a b' c
+     2          ------------------       note: 'a b' c
+     3 00000000 90                      nop
+1 bytes
+90
+;;;; -f bin -w+all
+exit code 0
+     1                                  %define q "from macro"
+     2                                  %note "a" "b"
+     2          ------------------       note: "a" "b"
+     3 00000000 90                      nop
+1 bytes
+90
+;;;; -f bin -w+all
+exit code 0
+     1                                  %define q "from macro"
+     2                                  %note `a\n`
+     2          ------------------       note: a
+
+     3 00000000 90                      nop
+1 bytes
+90
+;;;; -f bin -w+all
+exit code 0
+     1                                  %define q "from macro"
+     2                                  %note 
+     2          ------------------       note: %note
+     3 00000000 90                      nop
+1 bytes
+90
+;;;; -f bin -w+all
+exit code 0
+     1                                  %define q "from macro"
+     2                                  %note   "x"  
+     2          ------------------       note: x
+     3 00000000 90                      nop
+1 bytes
+90
+;;;; -f bin -w+all
+exit code 0
+     1                                  %define q "from macro"
+     2                                  %note q
+     2          ------------------       note: from macro
+     3 00000000 90                      nop
+1 bytes
+90
+;;;; -f bin -w+all
+exit code 0
+     1                                  %define q "from macro"
+     2                                  %note "q" ;c
+     2          ------------------       note: q
+     3 00000000 90                      nop
+1 bytes
+90
+;;;; -f bin -w+all
+exit code 0
+     1                                  %define q "from macro"
+     2                                  %note %[q]
+     2          ------------------       note: from macro
+     3 00000000 90                      nop
+1 bytes
+90
+;;;; -f bin -w+all
+case.asm:2: fatal: a
+exit code 1
+;;;; -f bin -w+all
+case.asm:2: fatal: a
+exit code 1
+;;;; -f bin -w+all
+case.asm:2: fatal: 'a b' c
+exit code 1
+;;;; -f bin -w+all
+case.asm:2: fatal: "a" "b"
+exit code 1
+;;;; -f bin -w+all
+case.asm:2: fatal: a
+
+exit code 1
+;;;; -f bin -w+all
+case.asm:2: fatal: %fatal
+exit code 1
+;;;; -f bin -w+all
+case.asm:2: fatal: x
+exit code 1
+;;;; -f bin -w+all
+case.asm:2: fatal: from macro
+exit code 1
+;;;; -f bin -w+all
+case.asm:2: fatal: q
+exit code 1
+;;;; -f bin -w+all
+case.asm:2: fatal: from macro
+exit code 1
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+exit code 0
+%line 14+1 case.asm
+zero
+%line 11+1 case.asm
+any
+%line 8+1 case.asm
+plus
+%line 8+0 case.asm
+plus
+%line 11+0 case.asm
+any
+%line 17+0 case.asm
+star
+star
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+exit code 0
+%line 14+1 case.asm
+zero
+%line 5+1 case.asm
+range
+%line 8+1 case.asm
+plus
+%line 8+0 case.asm
+plus
+%line 24+0 case.asm
+M 1
+%line 17+0 case.asm
+star
+star
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+exit code 0
+%line 14+1 case.asm
+zero
+%line 11+1 case.asm
+any
+%line 8+1 case.asm
+plus
+%line 8+0 case.asm
+plus
+%line 11+0 case.asm
+any
+%line 17+0 case.asm
+star
+star
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+exit code 0
+%line 14+1 case.asm
+zero
+%line 11+1 case.asm
+any
+%line 8+1 case.asm
+plus
+%line 8+0 case.asm
+plus
+%line 11+0 case.asm
+any
+%line 17+0 case.asm
+star
+star
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+exit code 0
+%line 14+1 case.asm
+zero
+%line 11+1 case.asm
+any
+%line 5+1 case.asm
+range
+%line 5+0 case.asm
+range
+%line 11+0 case.asm
+any
+%line 17+0 case.asm
+star
+star
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+exit code 0
+%line 14+1 case.asm
+zero
+%line 11+1 case.asm
+any
+%line 8+1 case.asm
+plus
+%line 8+0 case.asm
+plus
+%line 11+0 case.asm
+any
+%line 17+0 case.asm
+star
+star
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+exit code 0
+%line 14+1 case.asm
+zero
+%line 11+1 case.asm
+any
+%line 8+1 case.asm
+plus
+%line 8+0 case.asm
+plus
+%line 11+0 case.asm
+any
+%line 17+0 case.asm
+star
+star
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+exit code 0
+%line 14+1 case.asm
+zero
+%line 11+1 case.asm
+any
+%line 8+1 case.asm
+plus
+%line 8+0 case.asm
+plus
+%line 11+0 case.asm
+any
+%line 17+0 case.asm
+star
+star
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:20: warning: multi-line macro `m' exists, but not taking 0 parameters [-w+pp-macro-params-multi]
+exit code 0
+%line 20+1 case.asm
+m
+%line 11+1 case.asm
+any
+%line 8+1 case.asm
+plus
+%line 8+0 case.asm
+plus
+%line 11+0 case.asm
+any
+%line 17+0 case.asm
+star
+star
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+exit code 0
+%line 14+1 case.asm
+zero
+%line 11+1 case.asm
+any
+%line 8+1 case.asm
+plus
+%line 8+0 case.asm
+plus
+%line 11+0 case.asm
+any
+%line 17+0 case.asm
+star
+star
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+exit code 0
+%line 14+1 case.asm
+zero
+%line 11+1 case.asm
+any
+%line 8+1 case.asm
+plus
+%line 8+0 case.asm
+plus
+%line 11+0 case.asm
+any
+%line 17+0 case.asm
+star
+star
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+exit code 0
+%line 14+1 case.asm
+zero
+%line 11+1 case.asm
+any
+%line 8+1 case.asm
+plus
+%line 8+0 case.asm
+plus
+%line 11+0 case.asm
+any
+%line 17+0 case.asm
+star
+star
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+exit code 0
+%line 14+1 case.asm
+zero
+%line 11+1 case.asm
+any
+%line 8+1 case.asm
+plus
+%line 8+0 case.asm
+plus
+%line 11+0 case.asm
+any
+%line 17+0 case.asm
+star
+star
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+exit code 0
+%line 14+1 case.asm
+zero
+%line 11+1 case.asm
+any
+%line 8+1 case.asm
+plus
+%line 8+0 case.asm
+plus
+%line 11+0 case.asm
+any
+%line 17+0 case.asm
+star
+star
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+exit code 0
+%line 14+1 case.asm
+zero
+%line 11+1 case.asm
+any
+%line 8+1 case.asm
+plus
+%line 8+0 case.asm
+plus
+%line 11+0 case.asm
+any
+%line 17+0 case.asm
+star
+star
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+exit code 0
+%line 14+1 case.asm
+zero
+%line 11+1 case.asm
+any
+%line 8+1 case.asm
+plus
+%line 8+0 case.asm
+plus
+%line 11+0 case.asm
+any
+%line 17+0 case.asm
+star
+star
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+exit code 0
+%line 14+1 case.asm
+zero
+%line 11+1 case.asm
+any
+%line 8+1 case.asm
+plus
+%line 8+0 case.asm
+plus
+%line 11+0 case.asm
+any
+%line 17+0 case.asm
+star
+star
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+exit code 0
+%line 14+1 case.asm
+zero
+%line 5+1 case.asm
+range
+%line 8+1 case.asm
+plus
+%line 8+0 case.asm
+plus
+%line 24+0 case.asm
+M 1
+%line 17+0 case.asm
+star
+star
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:19: error: `%unmacro' expects a parameter count
+case.asm:20: warning: multi-line macro `m' exists, but not taking 0 parameters [-w+pp-macro-params-multi]
+exit code 1
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:19: error: `%unimacro' expects a parameter count
+exit code 1
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+exit code 0
+%line 14+1 case.asm
+zero
+%line 11+1 case.asm
+any
+%line 8+1 case.asm
+plus
+%line 8+0 case.asm
+plus
+%line 11+0 case.asm
+any
+%line 17+0 case.asm
+star
+star
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+exit code 0
+%line 14+1 case.asm
+zero
+%line 11+1 case.asm
+any
+%line 8+1 case.asm
+plus
+%line 8+0 case.asm
+plus
+%line 11+0 case.asm
+any
+%line 25+0 case.asm
+n 1
+%line 26+1 case.asm
+N
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+exit code 0
+%line 14+1 case.asm
+zero
+%line 11+1 case.asm
+any
+%line 8+1 case.asm
+plus
+%line 8+0 case.asm
+plus
+%line 11+0 case.asm
+any
+%line 17+0 case.asm
+star
+star
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+exit code 0
+%line 14+1 case.asm
+zero
+%line 11+1 case.asm
+any
+%line 8+1 case.asm
+plus
+%line 8+0 case.asm
+plus
+%line 11+0 case.asm
+any
+%line 25+0 case.asm
+n 1
+%line 26+1 case.asm
+N
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+exit code 0
+%line 14+1 case.asm
+zero
+%line 11+1 case.asm
+any
+%line 8+1 case.asm
+plus
+%line 8+0 case.asm
+plus
+%line 11+0 case.asm
+any
+%line 17+0 case.asm
+star
+star
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+exit code 0
+%line 14+1 case.asm
+zero
+%line 11+1 case.asm
+any
+%line 8+1 case.asm
+plus
+%line 8+0 case.asm
+plus
+%line 11+0 case.asm
+any
+%line 17+0 case.asm
+star
+star
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+exit code 0
+%line 14+1 case.asm
+zero
+%line 11+1 case.asm
+any
+%line 8+1 case.asm
+plus
+%line 8+0 case.asm
+plus
+%line 11+0 case.asm
+any
+%line 17+0 case.asm
+star
+star
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+exit code 0
+%line 14+1 case.asm
+zero
+%line 11+1 case.asm
+any
+%line 8+1 case.asm
+plus
+%line 8+0 case.asm
+plus
+%line 11+0 case.asm
+any
+%line 17+0 case.asm
+star
+star
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+exit code 0
+%line 14+1 case.asm
+zero
+%line 11+1 case.asm
+any
+%line 8+1 case.asm
+plus
+%line 8+0 case.asm
+plus
+%line 11+0 case.asm
+any
+%line 17+0 case.asm
+star
+star
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+exit code 0
+%line 14+1 case.asm
+zero
+%line 11+1 case.asm
+any
+%line 8+1 case.asm
+plus
+%line 8+0 case.asm
+plus
+%line 11+0 case.asm
+any
+%line 17+0 case.asm
+star
+star
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:19: warning: too many default macro parameters in macro `m' [-w+pp-macro-defaults]
+exit code 0
+%line 14+1 case.asm
+zero
+%line 11+1 case.asm
+any
+%line 8+1 case.asm
+plus
+%line 8+0 case.asm
+plus
+%line 11+0 case.asm
+any
+%line 17+0 case.asm
+star
+star
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:19: warning: too many default macro parameters in macro `m' [-w+pp-macro-defaults]
+exit code 0
+%line 14+1 case.asm
+zero
+%line 5+1 case.asm
+range
+%line 8+1 case.asm
+plus
+%line 8+0 case.asm
+plus
+%line 24+0 case.asm
+M 1
+%line 17+0 case.asm
+star
+star
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:19: error: `%unmacro' expects a macro name
+exit code 1
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:19: error: `%unimacro' expects a macro name
+exit code 1
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:19: error: `%unmacro' expects a macro name
+exit code 1
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:19: error: `%unimacro' expects a macro name
+exit code 1
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:19: error: `%unmacro' expects a parameter count
+case.asm:20: warning: multi-line macro `m' exists, but not taking 0 parameters [-w+pp-macro-params-multi]
+exit code 1
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:19: error: `%unimacro' expects a parameter count
+exit code 1
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:19: error: `%unmacro' expects a parameter count after `-'
+exit code 1
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:19: error: `%unimacro' expects a parameter count after `-'
+exit code 1
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:19: error: minimum parameter count exceeds maximum
+exit code 1
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:19: error: minimum parameter count exceeds maximum
+exit code 1
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+exit code 0
+%line 14+1 case.asm
+zero
+%line 11+1 case.asm
+any
+%line 8+1 case.asm
+plus
+%line 8+0 case.asm
+plus
+%line 11+0 case.asm
+any
+%line 17+0 case.asm
+star
+star
+;;;; -E -w+all
+case.asm:4: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:7: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+case.asm:10: warning: redefining multi-line macro `m' [-w+pp-macro-redef-multi]
+exit code 0
+%line 14+1 case.asm
+zero
+%line 11+1 case.asm
+any
+%line 8+1 case.asm
+plus
+%line 8+0 case.asm
+plus
+%line 11+0 case.asm
+any
+%line 17+0 case.asm
+star
+star
+;;;; -f bin -w+all
+exit code 0
+     1                                  %rep 3
+     2                                  db __?LINE?__
+     3                                  %endrep
+     2 00000000 02                  <1> db __?LINE?__
+     2 00000001 02                  <1> db __?LINE?__
+     2 00000002 02                  <1> db __?LINE?__
+     4 00000003 90                      nop
+4 bytes
+02020290
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+x 0
+%line 3+0 case.asm
+x 1
+x 2
+%line 9+0 case.asm
+end
+;;;; -f bin -w+all
+exit code 0
+     1                                  %rep 0
+     2                                  db __?LINE?__
+     3                                  %endrep
+     4 00000000 90                      nop
+1 bytes
+90
+;;;; -E -w+all
+exit code 0
+%line 9+1 case.asm
+end
+;;;; -f bin -w+all
+case.asm:1: warning: negative `%rep' count: -1 [-w+pp-rep-negative]
+exit code 0
+     1                                  %rep -1
+     1          ******************       warning: negative `%rep' count: -1 [-w+pp-rep-negative]
+     2                                  db __?LINE?__
+     3                                  %endrep
+     4 00000000 90                      nop
+1 bytes
+90
+;;;; -E -w+all
+case.asm:2: warning: negative `%rep' count: -1 [-w+pp-rep-negative]
+exit code 0
+%line 9+1 case.asm
+end
+;;;; -f bin -w+all
+exit code 0
+     1                                  %rep 1+1
+     2                                  db __?LINE?__
+     3                                  %endrep
+     2 00000000 02                  <1> db __?LINE?__
+     2 00000001 02                  <1> db __?LINE?__
+     4 00000002 90                      nop
+3 bytes
+020290
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+x 0
+%line 3+0 case.asm
+x 1
+%line 9+0 case.asm
+end
+;;;; -f bin -w+all
+case.asm:1: error: symbol `x' not defined before use
+case.asm:3: error: `%endrep': no matching `%rep'
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: symbol references not supported in preprocess-only mode
+case.asm:2: error: non-constant value given to `%rep'
+case.asm:8: error: `%endrep': no matching `%rep'
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: error: `%rep' expects a repeat count
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: `%rep' expects a repeat count
+exit code 1
+;;;; -f bin -w+all
+exit code 0
+     1                                  %rep .nolist 2
+     2                                  db __?LINE?__
+     3 00000000 0202                    %endrep
+     4 00000002 90                      nop
+3 bytes
+020290
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+x 0
+%line 3+0 case.asm
+x 1
+%line 9+0 case.asm
+end
+;;;; -f bin -w+all
+case.asm:1: error: `%rep' expects a repeat count
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: `%rep' expects a repeat count
+exit code 1
+;;;; -f bin -w+all
+exit code 0
+     1                                  %rep .NOLIST 2
+     2                                  db __?LINE?__
+     3 00000000 0202                    %endrep
+     4 00000002 90                      nop
+3 bytes
+020290
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+x 0
+%line 3+0 case.asm
+x 1
+%line 9+0 case.asm
+end
+;;;; -f bin -w+all
+case.asm:1: error: symbol `x' not defined before use
+case.asm:3: error: `%endrep': no matching `%rep'
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: symbol references not supported in preprocess-only mode
+case.asm:2: error: non-constant value given to `%rep'
+case.asm:8: error: `%endrep': no matching `%rep'
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: warning: trailing garbage after expression ignored [-w+pp-trailing]
+exit code 0
+     1                                  %rep 5 5
+     1          ******************       warning: trailing garbage after expression ignored [-w+pp-trailing]
+     2                                  db __?LINE?__
+     3                                  %endrep
+     2 00000000 02                  <1> db __?LINE?__
+     2 00000001 02                  <1> db __?LINE?__
+     2 00000002 02                  <1> db __?LINE?__
+     2 00000003 02                  <1> db __?LINE?__
+     2 00000004 02                  <1> db __?LINE?__
+     4 00000005 90                      nop
+6 bytes
+020202020290
+;;;; -E -w+all
+case.asm:2: warning: trailing garbage after expression ignored [-w+pp-trailing]
+exit code 0
+%line 3+1 case.asm
+x 0
+%line 3+0 case.asm
+x 1
+x 2
+x 3
+%line 9+0 case.asm
+end
+;;;; -f bin -w+all
+exit code 0
+     1                                  %rep 65535*0+2
+     2                                  db __?LINE?__
+     3                                  %endrep
+     2 00000000 02                  <1> db __?LINE?__
+     2 00000001 02                  <1> db __?LINE?__
+     4 00000002 90                      nop
+3 bytes
+020290
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+x 0
+%line 3+0 case.asm
+x 1
+%line 9+0 case.asm
+end
+;;;; -f bin -w+all
+case.asm:1: error: `%rep' count 100000000 exceeds limit (currently 1000000)
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: `%rep' count 100000000 exceeds limit (currently 1000000)
+exit code 1
+;;;; -f bin -w+all
+exit code 0
+     1                                  %rep 3 ; c
+     2                                  db __?LINE?__
+     3                                  %endrep
+     2 00000000 02                  <1> db __?LINE?__
+     2 00000001 02                  <1> db __?LINE?__
+     2 00000002 02                  <1> db __?LINE?__
+     4 00000003 90                      nop
+4 bytes
+02020290
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+x 0
+%line 3+0 case.asm
+x 1
+x 2
+%line 9+0 case.asm
+end
+;;;; -f bin -w+all
+exit code 0
+     1                                  %rep __?BITS?__/8
+     2                                  db __?LINE?__
+     3                                  %endrep
+     2 00000000 02                  <1> db __?LINE?__
+     2 00000001 02                  <1> db __?LINE?__
+     4 00000002 90                      nop
+3 bytes
+020290
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+x 0
+%line 3+0 case.asm
+x 1
+%line 9+0 case.asm
+end
+;;;; -f bin -w+all
+exit code 0
+     1                                  %rep .nolist 0
+     2                                  db __?LINE?__
+     3                                  %endrep
+     4 00000000 90                      nop
+1 bytes
+90
+;;;; -E -w+all
+exit code 0
+%line 9+1 case.asm
+end
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+['b']
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+x 'bcdef' y
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+['bcd']
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+x 'bcd' y
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+['bcdef']
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+x 'bcdef' y
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+['bcde']
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+x 'bcde' y
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+['a']
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+x 'a' y
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+['ab']
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+x 'ab' y
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+['']
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+x '' y
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+['']
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+x '' y
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+['b']
+;;;; -E -w+all
+case.asm:1: error: invalid expression in parameter 2 of function `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant expression in parameter 2 of function `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `$' not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `$' not supported in preprocess-only mode
+case.asm:1: error: non-constant expression in parameter 2 of function `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `$' not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `$' not supported in preprocess-only mode
+case.asm:1: error: non-constant expression in parameter 3 of function `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%substr' requires a starting index
+exit code 1
+;;;; -E -w+all
+case.asm:1: warning: single-line macro `%substr' exists, but not taking 1 parameter [-w+pp-macro-params-single]
+exit code 0
+%line 1+1 case.asm
+x %substr('abcdef') y
+;;;; -E -w+all
+case.asm:1: error: `%substr' requires a string as parameter
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+x 'abc' y
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+['bc']
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+x 'bc' y
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+['b']
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+['b']
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+x 'bcdef' y
+;;;; -E -w+all
+case.asm:1: error: expecting `)'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: macro call expects terminating `)'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: division by zero
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: division by zero
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: division by zero
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: division by zero
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+['a']
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+x 'abcdef' y
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+['cdef']
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+x 'cdef' y
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+['bcd']
+;;;; -E -w+all
+case.asm:1: error: invalid expression in parameter 3 of function `%substr'
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+case.asm:9: error: `%ifidn' expects two comma-separated arguments
+exit code 1
+;;;; -E -w+all
+case.asm:9: error: `%ifnidn' expects two comma-separated arguments
+exit code 1
+;;;; -E -w+all
+case.asm:9: error: `%ifidn' expects two comma-separated arguments
+exit code 1
+;;;; -E -w+all
+case.asm:9: error: `%ifnidn' expects two comma-separated arguments
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+case.asm:9: error: `%iffile' expects a file name
+exit code 1
+;;;; -E -w+all
+case.asm:9: error: `%ifnfile' expects a file name
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+case.asm:9: error: `%iffile' expects a file name
+exit code 1
+;;;; -E -w+all
+case.asm:9: error: `%ifnfile' expects a file name
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+case.asm:9: error: `%ifusable' expects a package name, got end of line
+exit code 1
+;;;; -E -w+all
+case.asm:9: error: `%ifnusable' expects a package name, got end of line
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+case.asm:9: error: `%ifenv' expects environment variable names
+exit code 1
+;;;; -E -w+all
+case.asm:9: error: `%ifnenv' expects environment variable names
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+case.asm:9: error: `%ifmacro' expects a macro name
+exit code 1
+;;;; -E -w+all
+case.asm:9: error: `%ifnmacro' expects a macro name
+exit code 1
+;;;; -E -w+all
+case.asm:9: error: `%ifmacro' expects a parameter count or nothing
+exit code 1
+;;;; -E -w+all
+case.asm:9: error: `%ifnmacro' expects a parameter count or nothing
+exit code 1
+;;;; -E -w+all
+case.asm:9: error: minimum parameter count exceeds maximum
+exit code 1
+;;;; -E -w+all
+case.asm:9: error: minimum parameter count exceeds maximum
+exit code 1
+;;;; -E -w+all
+case.asm:9: warning: trailing garbage after `%ifmacro' ignored [-w+pp-trailing]
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+case.asm:9: warning: trailing garbage after `%ifnmacro' ignored [-w+pp-trailing]
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+case.asm:9: error: `%ifmacro' expects a macro name
+exit code 1
+;;;; -E -w+all
+case.asm:9: error: `%ifnmacro' expects a macro name
+exit code 1
+;;;; -E -w+all
+case.asm:9: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:9: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+case.asm:9: error: symbol references not supported in preprocess-only mode
+case.asm:9: error: non-constant value given to `%if'
+exit code 1
+;;;; -E -w+all
+case.asm:9: error: symbol references not supported in preprocess-only mode
+case.asm:9: error: non-constant value given to `%ifn'
+exit code 1
+;;;; -E -w+all
+case.asm:9: warning: trailing garbage after expression ignored [-w+pp-trailing]
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+case.asm:9: warning: trailing garbage after expression ignored [-w+pp-trailing]
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+case.asm:9: error: `$' not supported in preprocess-only mode
+case.asm:9: error: non-constant value given to `%if'
+exit code 1
+;;;; -E -w+all
+case.asm:9: error: `$' not supported in preprocess-only mode
+case.asm:9: error: non-constant value given to `%ifn'
+exit code 1
+;;;; -E -w+all
+case.asm:9: error: division by zero
+exit code 1
+;;;; -E -w+all
+case.asm:9: error: division by zero
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+case.asm:9: error: `%ifdef' expects macro identifiers
+exit code 1
+;;;; -E -w+all
+case.asm:9: error: `%ifndef' expects macro identifiers
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 14+1 case.asm
+no
+;;;; -E -w+all
+case.asm:9: error: `%ifctx' expects context identifiers
+exit code 1
+;;;; -E -w+all
+case.asm:9: error: `%ifnctx' expects context identifiers
+exit code 1
+;;;; -E -w+all
+case.asm:9: error: unknown preprocessor directive `%ifdiropt'
+exit code 1
+;;;; -E -w+all
+case.asm:9: error: unknown preprocessor directive `%ifndiropt'
+exit code 1
+;;;; -E -t
+exit code 0
+%line 2+1 case.asm
+yes
+%line 5+1 case.asm
+yes2
+%line 8+1 case.asm
+yes3
+;;;; -E -w+all
+case.asm:1: warning: trailing garbage after `%else' ignored [-w+pp-trailing]
+case.asm:1: error: `%else': no matching `%if'
+exit code 1
+;;;; -E -w+all
+case.asm:1: warning: trailing garbage after `%endif' ignored [-w+pp-trailing]
+case.asm:1: error: `%endif': no matching `%if'
+exit code 1
+;;;; -E -w+all
+case.asm:2: warning: trailing garbage after `%else' ignored [-w+pp-trailing]
+exit code 0
+%line 4+1 case.asm
+after
+;;;; -E -w+all
+case.asm:2: warning: trailing garbage after `%endif' ignored [-w+pp-trailing]
+exit code 0
+%line 3+1 case.asm
+after
+;;;; -E -w+all
+case.asm:2: warning: trailing garbage after `%else' ignored [-w+pp-trailing]
+case.asm:4: warning: trailing garbage after `%endif' ignored [-w+pp-trailing]
+exit code 0
+%line 3+1 case.asm
+a
+
+after
+;;;; -E -w+all
+case.asm:3: warning: `%else' after `%else', ignoring content [-w+pp-else-else]
+exit code 0
+%line 6+1 case.asm
+after
+;;;; -E -w+all
+case.asm:3: warning: `%elif' after `%else', ignoring content [-w+pp-else-elif]
+exit code 0
+%line 6+1 case.asm
+after
+;;;; -E -w+all
+exit code 0
+%line 6+1 case.asm
+after
+;;;; -E -w+all
+case.asm:1: error: `%elif': no matching `%if'
+exit code 1
+;;;; -E -w+all
+case.asm:3: fatal: expected `%endif' before end of file
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 5+1 case.asm
+after
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+c
+%line 9+1 case.asm
+after
+;;;; -E -w+all
+case.asm:1: error: `%macro' expects a parameter count
+case.asm:8: error: `%{1:-1}': macro parameters out of range
+case.asm:2: ... from macro `m' defined here
+case.asm:8: error: `%rotate' invoked within macro without parameters
+case.asm:3: ... from macro `m' defined here
+case.asm:8: error: `%rotate' invoked within macro without parameters
+case.asm:5: ... from macro `m' defined here
+case.asm:9: warning: multi-line macro `m' exists, but not taking 1 parameter [-w+pp-macro-params-multi]
+case.asm:10: warning: multi-line macro `m' exists, but not taking 2 parameters [-w+pp-macro-params-multi]
+case.asm:11: warning: multi-line macro `m' exists, but not taking 3 parameters [-w+pp-macro-params-multi]
+exit code 1
+;;;; -f bin -w+all -l case.lst
+case.bin: fatal: more than one listing file specified: case.lst
+
+exit code 1
+;;;; -E -w+all
+case.asm:8: warning: multi-line macro `m' exists, but not taking 0 parameters [-w+pp-macro-params-multi]
+case.asm:10: warning: multi-line macro `m' exists, but not taking 2 parameters [-w+pp-macro-params-multi]
+case.asm:11: warning: multi-line macro `m' exists, but not taking 3 parameters [-w+pp-macro-params-multi]
+exit code 0
+%line 8+1 case.asm
+m
+%line 2+1 case.asm
+body [1] [p] [] [p]
+
+[p] []
+
+[p]
+%line 10+1 case.asm
+m p,q
+m p,q,r
+;;;; -f bin -w+all -l case.lst
+case.bin: fatal: more than one listing file specified: case.lst
+
+exit code 1
+;;;; -E -w+all
+case.asm:8: warning: multi-line macro `m' exists, but not taking 0 parameters [-w+pp-macro-params-multi]
+case.asm:11: warning: multi-line macro `m' exists, but not taking 3 parameters [-w+pp-macro-params-multi]
+exit code 0
+%line 8+1 case.asm
+m
+%line 2+1 case.asm
+body [1] [p] [] [p]
+
+[p] []
+
+[p]
+%line 2+1 case.asm
+body [2] [p] [q] [p,q]
+
+[q] [p]
+
+[q]
+%line 11+1 case.asm
+m p,q,r
+;;;; -f bin -w+all -l case.lst
+case.bin: fatal: more than one listing file specified: case.lst
+
+exit code 1
+;;;; -E -w+all
+case.asm:8: warning: multi-line macro `m' exists, but not taking 0 parameters [-w+pp-macro-params-multi]
+exit code 0
+%line 8+1 case.asm
+m
+%line 2+1 case.asm
+body [1] [p] [] [p]
+
+[p] []
+
+[p]
+%line 2+1 case.asm
+body [2] [p] [q] [p,q]
+
+[q] [p]
+
+[q]
+%line 2+1 case.asm
+body [3] [p] [q] [p,q,r]
+
+[q] [r]
+
+[r]
+;;;; -f bin -w+all -l case.lst
+case.bin: fatal: more than one listing file specified: case.lst
+
+exit code 1
+;;;; -E -w+all
+case.asm:8: warning: multi-line macro `m' exists, but not taking 0 parameters [-w+pp-macro-params-multi]
+exit code 0
+%line 8+1 case.asm
+m
+%line 2+1 case.asm
+body [1] [p] [] [p]
+
+[p] []
+
+[p]
+%line 2+1 case.asm
+body [1] [p,q] [] [p,q]
+
+[p,q] []
+
+[p,q]
+%line 2+1 case.asm
+body [1] [p,q,r] [] [p,q,r]
+
+[p,q,r] []
+
+[p,q,r]
+;;;; -f bin -w+all -l case.lst
+case.bin: fatal: more than one listing file specified: case.lst
+
+exit code 1
+;;;; -E -w+all
+case.asm:8: warning: multi-line macro `m' exists, but not taking 0 parameters [-w+pp-macro-params-multi]
+exit code 0
+%line 8+1 case.asm
+m
+body [1] [p] [] [p]
+%line 9+0 case.asm
+[p] []
+[p]
+%line 10+1 case.asm
+body [1] [p,q] [] [p,q]
+%line 10+0 case.asm
+[p,q] []
+[p,q]
+%line 11+1 case.asm
+body [1] [p,q,r] [] [p,q,r]
+%line 11+0 case.asm
+[p,q,r] []
+[p,q,r]
+;;;; -f bin -w+all -l case.lst
+case.bin: fatal: more than one listing file specified: case.lst
+
+exit code 1
+;;;; -E -w+all
+case.asm:8: warning: multi-line macro `m' exists, but not taking 0 parameters [-w+pp-macro-params-multi]
+case.asm:10: warning: multi-line macro `m' exists, but not taking 2 parameters [-w+pp-macro-params-multi]
+case.asm:11: warning: multi-line macro `m' exists, but not taking 3 parameters [-w+pp-macro-params-multi]
+exit code 0
+%line 8+1 case.asm
+m
+body [1] [p] [] [p]
+%line 9+0 case.asm
+[p] []
+[p]
+%line 10+1 case.asm
+m p,q
+m p,q,r
+;;;; -f bin -w+all -l case.lst
+case.bin: fatal: more than one listing file specified: case.lst
+
+exit code 1
+;;;; -E -w+all
+case.asm:1: warning: too many default macro parameters in macro `m' [-w+pp-macro-defaults]
+case.asm:8: warning: multi-line macro `m' exists, but not taking 0 parameters [-w+pp-macro-params-multi]
+case.asm:10: warning: multi-line macro `m' exists, but not taking 2 parameters [-w+pp-macro-params-multi]
+case.asm:11: warning: multi-line macro `m' exists, but not taking 3 parameters [-w+pp-macro-params-multi]
+exit code 0
+%line 8+1 case.asm
+m
+%line 2+1 case.asm
+body [2] [p] [.nolist] [p,.nolist]
+
+[.nolist] [p]
+
+[.nolist]
+%line 10+1 case.asm
+m p,q
+m p,q,r
+;;;; -f bin -w+all -l case.lst
+case.bin: fatal: more than one listing file specified: case.lst
+
+exit code 1
+;;;; -E -w+all
+case.asm:8: warning: multi-line macro `m' exists, but not taking 0 parameters [-w+pp-macro-params-multi]
+case.asm:11: warning: multi-line macro `m' exists, but not taking 3 parameters [-w+pp-macro-params-multi]
+exit code 0
+%line 8+1 case.asm
+m
+%line 2+1 case.asm
+body [2] [p] [.nolist a] [p,.nolist a]
+
+[.nolist a] [p]
+
+[.nolist a]
+%line 2+1 case.asm
+body [2] [p] [q] [p,q]
+
+[q] [p]
+
+[q]
+%line 11+1 case.asm
+m p,q,r
+;;;; -f bin -w+all -l case.lst
+case.bin: fatal: more than one listing file specified: case.lst
+
+exit code 1
+;;;; -E -w+all
+case.asm:8: warning: multi-line macro `m' exists, but not taking 0 parameters [-w+pp-macro-params-multi]
+case.asm:11: warning: multi-line macro `m' exists, but not taking 3 parameters [-w+pp-macro-params-multi]
+exit code 0
+%line 8+1 case.asm
+m
+%line 2+1 case.asm
+body [2] [p] [a] [p,a]
+
+[a] [p]
+
+[a]
+%line 2+1 case.asm
+body [2] [p] [q] [p,q]
+
+[q] [p]
+
+[q]
+%line 11+1 case.asm
+m p,q,r
+;;;; -f bin -w+all -l case.lst
+case.bin: fatal: more than one listing file specified: case.lst
+
+exit code 1
+;;;; -E -w+all
+case.asm:1: warning: too many default macro parameters in macro `m' [-w+pp-macro-defaults]
+case.asm:8: warning: multi-line macro `m' exists, but not taking 0 parameters [-w+pp-macro-params-multi]
+case.asm:11: warning: multi-line macro `m' exists, but not taking 3 parameters [-w+pp-macro-params-multi]
+exit code 0
+%line 8+1 case.asm
+m
+%line 2+1 case.asm
+body [3] [p] [a] [p,a,b]
+
+[a] [b]
+
+[b]
+%line 2+1 case.asm
+body [3] [p] [q] [p,q,b]
+
+[q] [b]
+
+[b]
+%line 11+1 case.asm
+m p,q,r
+;;;; -f bin -w+all -l case.lst
+case.bin: fatal: more than one listing file specified: case.lst
+
+exit code 1
+;;;; -E -w+all
+case.asm:1: warning: too many default macro parameters in macro `m' [-w+pp-macro-defaults]
+case.asm:8: warning: multi-line macro `m' exists, but not taking 0 parameters [-w+pp-macro-params-multi]
+case.asm:11: warning: multi-line macro `m' exists, but not taking 3 parameters [-w+pp-macro-params-multi]
+exit code 0
+%line 8+1 case.asm
+m
+%line 2+1 case.asm
+body [4] [p] [a] [p,a,b,c]
+
+[a] [b]
+
+[c]
+%line 2+1 case.asm
+body [4] [p] [q] [p,q,b,c]
+
+[q] [b]
+
+[c]
+%line 11+1 case.asm
+m p,q,r
+;;;; -f bin -w+all -l case.lst
+case.bin: fatal: more than one listing file specified: case.lst
+
+exit code 1
+;;;; -E -w+all
+case.asm:1: warning: dropping trailing empty default parameter in definition of multi-line macro `m' [-w+pp-macro-params-legacy]
+case.asm:10: warning: multi-line macro `m' exists, but not taking 2 parameters [-w+pp-macro-params-multi]
+case.asm:11: warning: multi-line macro `m' exists, but not taking 3 parameters [-w+pp-macro-params-multi]
+exit code 0
+%line 2+1 case.asm
+body [1] [a] [] [a]
+
+[a] []
+
+[a]
+%line 2+1 case.asm
+body [1] [p] [] [p]
+
+[p] []
+
+[p]
+%line 10+1 case.asm
+m p,q
+m p,q,r
+;;;; -f bin -w+all -l case.lst
+case.bin: fatal: more than one listing file specified: case.lst
+
+exit code 1
+;;;; -E -w+all
+case.asm:8: error: `%{1:-1}': macro parameters out of range
+case.asm:2: ... from macro `m' defined here
+case.asm:8: error: `%rotate' invoked within macro without parameters
+case.asm:3: ... from macro `m' defined here
+case.asm:8: error: `%rotate' invoked within macro without parameters
+case.asm:5: ... from macro `m' defined here
+case.asm:10: warning: multi-line macro `m' exists, but not taking 2 parameters [-w+pp-macro-params-multi]
+case.asm:11: warning: multi-line macro `m' exists, but not taking 3 parameters [-w+pp-macro-params-multi]
+exit code 1
+;;;; -f bin -w+all -l case.lst
+case.bin: fatal: more than one listing file specified: case.lst
+
+exit code 1
+;;;; -E -w+all
+case.asm:1: warning: too many default macro parameters in macro `m' [-w+pp-macro-defaults]
+case.asm:8: warning: multi-line macro `m' exists, but not taking 0 parameters [-w+pp-macro-params-multi]
+case.asm:10: warning: multi-line macro `m' exists, but not taking 2 parameters [-w+pp-macro-params-multi]
+case.asm:11: warning: multi-line macro `m' exists, but not taking 3 parameters [-w+pp-macro-params-multi]
+exit code 0
+%line 8+1 case.asm
+m
+%line 2+1 case.asm
+body [2] [p] [a] [p,a]
+
+[a] [p]
+
+[a]
+%line 10+1 case.asm
+m p,q
+m p,q,r
+;;;; -f bin -w+all -l case.lst
+case.bin: fatal: more than one listing file specified: case.lst
+
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: minimum parameter count exceeds maximum
+case.asm:8: warning: multi-line macro `m' exists, but not taking 0 parameters [-w+pp-macro-params-multi]
+case.asm:9: warning: multi-line macro `m' exists, but not taking 1 parameter [-w+pp-macro-params-multi]
+case.asm:11: warning: multi-line macro `m' exists, but not taking 3 parameters [-w+pp-macro-params-multi]
+exit code 1
+;;;; -f bin -w+all -l case.lst
+case.bin: fatal: more than one listing file specified: case.lst
+
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%macro' expects a parameter count
+case.asm:8: error: `%{1:-1}': macro parameters out of range
+case.asm:2: ... from macro `m' defined here
+case.asm:8: error: `%rotate' invoked within macro without parameters
+case.asm:3: ... from macro `m' defined here
+case.asm:8: error: `%rotate' invoked within macro without parameters
+case.asm:5: ... from macro `m' defined here
+case.asm:9: warning: multi-line macro `m' exists, but not taking 1 parameter [-w+pp-macro-params-multi]
+case.asm:10: warning: multi-line macro `m' exists, but not taking 2 parameters [-w+pp-macro-params-multi]
+case.asm:11: warning: multi-line macro `m' exists, but not taking 3 parameters [-w+pp-macro-params-multi]
+exit code 1
+;;;; -f bin -w+all -l case.lst
+case.bin: fatal: more than one listing file specified: case.lst
+
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%macro' expects a parameter count after `-'
+case.asm:8: warning: multi-line macro `m' exists, but not taking 0 parameters [-w+pp-macro-params-multi]
+case.asm:10: warning: multi-line macro `m' exists, but not taking 2 parameters [-w+pp-macro-params-multi]
+case.asm:11: warning: multi-line macro `m' exists, but not taking 3 parameters [-w+pp-macro-params-multi]
+exit code 1
+;;;; -f bin -w+all -l case.lst
+case.bin: fatal: more than one listing file specified: case.lst
+
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%macro' expects a parameter count
+case.asm:1: warning: too many default macro parameters in macro `m' [-w+pp-macro-defaults]
+case.asm:9: warning: multi-line macro `m' exists, but not taking 1 parameter [-w+pp-macro-params-multi]
+case.asm:10: warning: multi-line macro `m' exists, but not taking 2 parameters [-w+pp-macro-params-multi]
+case.asm:11: warning: multi-line macro `m' exists, but not taking 3 parameters [-w+pp-macro-params-multi]
+exit code 1
+;;;; -f bin -w+all -l case.lst
+case.bin: fatal: more than one listing file specified: case.lst
+
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: parameter count `1000000000' is too large (max 16383)
+case.asm:8: error: `%{1:-1}': macro parameters out of range
+case.asm:2: ... from macro `m' defined here
+case.asm:8: error: `%rotate' invoked within macro without parameters
+case.asm:3: ... from macro `m' defined here
+case.asm:8: error: `%rotate' invoked within macro without parameters
+case.asm:5: ... from macro `m' defined here
+case.asm:9: warning: multi-line macro `m' exists, but not taking 1 parameter [-w+pp-macro-params-multi]
+case.asm:10: warning: multi-line macro `m' exists, but not taking 2 parameters [-w+pp-macro-params-multi]
+case.asm:11: warning: multi-line macro `m' exists, but not taking 3 parameters [-w+pp-macro-params-multi]
+exit code 1
+;;;; -f bin -w+all -l case.lst
+case.bin: fatal: more than one listing file specified: case.lst
+
+exit code 1
+;;;; -E -w+all
+case.asm:1: warning: dropping trailing empty default parameter in definition of multi-line macro `m' [-w+pp-macro-params-legacy]
+exit code 0
+%line 2+1 case.asm
+body [2] [a] [b] [a,b]
+
+[b] [a]
+
+[b]
+%line 2+1 case.asm
+body [2] [p] [b] [p,b]
+
+[b] [p]
+
+[b]
+%line 2+1 case.asm
+body [2] [p] [q] [p,q]
+
+[q] [p]
+
+[q]
+%line 2+1 case.asm
+body [3] [p] [q] [p,q,r]
+
+[q] [r]
+
+[r]
+;;;; -f bin -w+all -l case.lst
+case.bin: fatal: more than one listing file specified: case.lst
+
+exit code 1
+;;;; -E -w+all
+case.asm:8: warning: multi-line macro `m' exists, but not taking 0 parameters [-w+pp-macro-params-multi]
+case.asm:10: warning: multi-line macro `m' exists, but not taking 2 parameters [-w+pp-macro-params-multi]
+case.asm:11: warning: multi-line macro `m' exists, but not taking 3 parameters [-w+pp-macro-params-multi]
+exit code 0
+%line 8+1 case.asm
+m
+%line 2+1 case.asm
+body [1] [p] [] [p]
+
+[p] []
+
+[p]
+%line 10+1 case.asm
+m p,q
+m p,q,r
+;;;; -f bin -w+all -l case.lst
+case.bin: fatal: more than one listing file specified: case.lst
+
+exit code 1
+;;;; -E -w+all
+case.asm:8: error: `%{1:-1}': macro parameters out of range
+case.asm:2: ... from macro `m' defined here
+case.asm:8: error: `%rotate' invoked within macro without parameters
+case.asm:3: ... from macro `m' defined here
+case.asm:8: error: `%rotate' invoked within macro without parameters
+case.asm:5: ... from macro `m' defined here
+case.asm:9: warning: multi-line macro `m' exists, but not taking 1 parameter [-w+pp-macro-params-multi]
+case.asm:10: warning: multi-line macro `m' exists, but not taking 2 parameters [-w+pp-macro-params-multi]
+case.asm:11: warning: multi-line macro `m' exists, but not taking 3 parameters [-w+pp-macro-params-multi]
+exit code 1
+;;;; -f bin -w+all -l case.lst
+case.bin: fatal: more than one listing file specified: case.lst
+
+exit code 1
+;;;; -E -w+all
+case.asm:8: warning: multi-line macro `m' exists, but not taking 0 parameters [-w+pp-macro-params-multi]
+case.asm:11: warning: multi-line macro `m' exists, but not taking 3 parameters [-w+pp-macro-params-multi]
+exit code 0
+%line 8+1 case.asm
+m
+body [2] [p] [x] [p,x]
+%line 9+0 case.asm
+[x] [p]
+[x]
+%line 10+1 case.asm
+body [2] [p] [q] [p,q]
+%line 10+0 case.asm
+[q] [p]
+[q]
+%line 11+1 case.asm
+m p,q,r
+;;;; -f bin -w+all -l case.lst
+case.bin: fatal: more than one listing file specified: case.lst
+
+exit code 1
+;;;; -E -w+all
+case.asm:1: warning: too many default macro parameters in macro `m' [-w+pp-macro-defaults]
+case.asm:8: warning: multi-line macro `m' exists, but not taking 0 parameters [-w+pp-macro-params-multi]
+case.asm:10: warning: multi-line macro `m' exists, but not taking 2 parameters [-w+pp-macro-params-multi]
+case.asm:11: warning: multi-line macro `m' exists, but not taking 3 parameters [-w+pp-macro-params-multi]
+exit code 0
+%line 8+1 case.asm
+m
+%line 2+1 case.asm
+body [2] [p] [x y] [p,x y]
+
+[x y] [p]
+
+[x y]
+%line 10+1 case.asm
+m p,q
+m p,q,r
+;;;; -f bin -w+all -l case.lst
+case.bin: fatal: more than one listing file specified: case.lst
+
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%macro' expects a macro name
+case.asm:2: error: `%0': not in a macro call
+case.asm:2: error: `%1': not in a macro call
+case.asm:2: error: `%2': not in a macro call
+case.asm:2: error: `%1:-1': not in a macro call
+case.asm:3: error: `%rotate' invoked outside a macro call
+case.asm:4: error: `%1': not in a macro call
+case.asm:4: error: `%2': not in a macro call
+case.asm:5: error: `%rotate' invoked outside a macro call
+case.asm:6: error: `%1': not in a macro call
+case.asm:7: error: `%endmacro': not defining a macro
+exit code 1
+;;;; -f bin -w+all -l case.lst
+case.bin: fatal: more than one listing file specified: case.lst
+
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%macro' expects a macro name
+case.asm:2: error: `%0': not in a macro call
+case.asm:2: error: `%1': not in a macro call
+case.asm:2: error: `%2': not in a macro call
+case.asm:2: error: `%1:-1': not in a macro call
+case.asm:3: error: `%rotate' invoked outside a macro call
+case.asm:4: error: `%1': not in a macro call
+case.asm:4: error: `%2': not in a macro call
+case.asm:5: error: `%rotate' invoked outside a macro call
+case.asm:6: error: `%1': not in a macro call
+case.asm:7: error: `%endmacro': not defining a macro
+exit code 1
+;;;; -f bin -w+all -l case.lst
+case.bin: fatal: more than one listing file specified: case.lst
+
+exit code 1
+;;;; -E -w+all
+case.asm:8: warning: multi-line macro `m' exists, but not taking 0 parameters [-w+pp-macro-params-multi]
+exit code 0
+%line 8+1 case.asm
+m
+%line 2+1 case.asm
+body [2] [p] [a,b] [p,a,b]
+
+[a,b] [p]
+
+[a,b]
+%line 2+1 case.asm
+body [2] [p] [q] [p,q]
+
+[q] [p]
+
+[q]
+%line 2+1 case.asm
+body [2] [p] [q,r] [p,q,r]
+
+[q,r] [p]
+
+[q,r]
+;;;; -f bin -w+all -l case.lst
+case.bin: fatal: more than one listing file specified: case.lst
+
+exit code 1
+;;;; -E -w+all
+case.asm:11: warning: multi-line macro `m' exists, but not taking 3 parameters [-w+pp-macro-params-multi]
+exit code 0
+%line 2+1 case.asm
+body [1] [.nolistx] [] [.nolistx]
+
+[.nolistx] []
+
+[.nolistx]
+%line 2+1 case.asm
+body [1] [p] [] [p]
+
+[p] []
+
+[p]
+%line 2+1 case.asm
+body [2] [p] [q] [p,q]
+
+[q] [p]
+
+[q]
+%line 11+1 case.asm
+m p,q,r
+;;;; -f bin -w+all -l case.lst
+case.bin: fatal: more than one listing file specified: case.lst
+
+exit code 1
