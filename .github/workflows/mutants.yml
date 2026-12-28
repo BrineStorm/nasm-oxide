@@ -71,14 +71,19 @@ jobs:
         run: |
           set -f
           # A change that asks for memory or writes without end fails its test instead of the machine.
+          # Only the tests are in this group, so the tool goes on with the next change.
           group=/sys/fs/cgroup/mutants
           sudo mkdir "$group"
-          echo 12G | sudo tee "$group/memory.max"
+          echo 6G | sudo tee "$group/memory.max"
           echo 0 | sudo tee "$group/memory.swap.max"
-          echo $$ | sudo tee "$group/cgroup.procs"
-          ulimit -f 2000000
-          # One program stops before the whole group runs out of memory.
-          ulimit -v 5000000
+          cat > "$RUNNER_TEMP/limited" <<EOF
+          #!/bin/sh
+          echo \$\$ | sudo tee $group/cgroup.procs > /dev/null || exit 1
+          exec "\$@"
+          EOF
+          chmod +x "$RUNNER_TEMP/limited"
+          export CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER="$RUNNER_TEMP/limited"
+          ulimit -f 500000
           files=
           for file in $FILES; do files="$files --file crates/nasm-oxide/src/$file"; done
           status=0
