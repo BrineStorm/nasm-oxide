@@ -333,6 +333,16 @@ fn not_clear(source: &str) -> Vec<String> {
     names.collect()
 }
 
+/// Checks a call that never returns. With an `int3` after it the tables are these. Without one it
+/// counts as a call that returns, so there are warnings about these functions.
+fn check_last_call(source: &str, call: &str, lines: &[&str], names: &[&str]) {
+    assert_eq!(source.matches(call).count(), 1, "{source}");
+    let ended = call.replacen("call other\n", "call other\nint3\n", 1);
+    check(&source.replace(call, &ended), lines);
+    let source = format!("default rel\nglobal f, g\nextern other\nsection .text\n{source}");
+    assert_eq!(not_clear(&source), names, "{source}");
+}
+
 /// A function gets the address of the place where it goes on in a register.
 #[test]
 fn label_for_a_helper() {
@@ -565,7 +575,7 @@ fn label_after_a_call_with_the_same_size() {
         .back:\nxor ebx, ebx\nxor r13d, r13d\nadd rsp, 40\npop r13\npop rbx\nret\n\
         g:\npush r12\npush rsi\nsub rsp, 40\ntest ecx, ecx\njz .bad\n\
         add rsp, 40\npop rsi\npop r12\nret\n\
-        .bad:\ncall other\nlater:\njmp f.back\n";
+        .bad:\ncall other\nint3\nlater:\njmp f.back\n";
     let (object, messages) = assemble(
         "-f win64 --unwind",
         &format!("global f, g\nextern other\nsection .text\n{source}"),
@@ -580,8 +590,11 @@ fn label_after_a_call_with_the_same_size() {
         );
     };
     has("7..25,", "add 40, pop r13, pop rbx");
-    has("48..53,", "add 40, pop rsi, pop r12");
-    has("53..55,", "add 40, pop r13, pop rbx");
+    has("48..54,", "add 40, pop rsi, pop r12");
+    has("54..56,", "add 40, pop r13, pop rbx");
+    let source = source.replace("int3\n", "");
+    let source = format!("global f, g\nextern other\nsection .text\n{source}");
+    assert_eq!(not_clear(&source), ["f"]);
 }
 
 /// The code after a call that never returns leads back to the call, every time with less on the
@@ -597,10 +610,10 @@ fn call_without_a_return_in_a_loop() {
         "5..9, pop rbx, pop rbp, after 0",
         "9..17, add 56, pop rbx, pop rbp, after 0",
         "17..26, add 48, pop rbx, pop rbp, after 0",
-        "27..32, add 48, pop rbx, pop rbp, after 0",
-        "32..36, add 56, pop rbx, pop rbp, after 0",
+        "27..33, add 48, pop rbx, pop rbp, after 0",
+        "33..37, add 56, pop rbx, pop rbp, after 0",
     ];
-    check(source, &lines);
+    check_last_call(source, ".bad:\ncall other\n", &lines, &["f"]);
 }
 
 /// The code after the `int3` of a helper has nothing to do with it, so it says nothing about the
@@ -689,10 +702,10 @@ fn stacks_of_the_same_size_after_a_call() {
         "41..49, add 120, pop rdi, pop r13, after 0",
         "49..50, pop rdi, pop r13, after 0",
         "50..52, pop r13, after 0",
-        "53..58, add 120, pop rdi, pop r13, after 0",
-        "58..62, add 96, pop rbp, add 32, after 0",
+        "53..59, add 120, pop rdi, pop r13, after 0",
+        "59..63, add 96, pop rbp, add 32, after 0",
     ];
-    check(source, &lines);
+    check_last_call(source, ".bad:\ncall other\n", &lines, &["f", "f.helper"]);
 }
 
 /// The stack has another size at the label after a call that never returns, and `rbp` is right for
@@ -711,10 +724,97 @@ fn frame_register_at_a_label_after_a_call() {
         "25..34, add 72, pop r12, add 56, pop rbp, after 0",
         "34..42, add 32, pop r12, add 56, pop rbp, after 0",
         "42..43, pop rbp, after 0",
-        "44..49, add 32, pop r12, add 56, pop rbp, after 0",
-        "49..51, add 72, pop r12, add 56, pop rbp, after 0",
+        "44..50, add 32, pop r12, add 56, pop rbp, after 0",
+        "50..52, add 72, pop r12, add 56, pop rbp, after 0",
+    ];
+    check_last_call(source, ".fail:\ncall other\n", &lines, &["f"]);
+}
+
+/// The arguments on the stack stay there after the call, and `rbp` has the address of the frame.
+#[test]
+fn label_after_a_call_with_arguments() {
+    let source = "f:\npush rbp\nmov rbp, rsp\nsub rsp, 32\ntest ecx, ecx\njz .done\nsub rsp, 48\n\
+        mov [rsp+32], rax\nmov [rsp+40], rax\ncall other\n.done:\ncall other\nleave\nret\n";
+    let lines = [
+        "0..1, first",
+        "1..8, pop rbp, after 0",
+        "8..16, add 32, pop rbp, after 0",
+        "16..31, add 80, pop rbp, after 0",
+        "31..37, frame rbp-0, pop rbp, after 0",
     ];
     check(source, &lines);
+    let source = "f:\npush rbp\nmov rbp, rsp\nmov [rbp+16], ecx\njmp .check\n\
+        .next:\npush rax\ncall other\n.check:\ndec dword [rbp+16]\njns .next\nleave\nret\n";
+    let lines = [
+        "0..1, first",
+        "1..9, pop rbp, after 0",
+        "9..21, frame rbp-0, pop rbp, after 0",
+    ];
+    check(source, &lines);
+}
+
+/// Every round of the loop leaves less on the stack, and the first one skips the call.
+#[test]
+fn call_in_a_loop_with_less_on_the_stack() {
+    let source = "f:\npush rbp\nmov rbp, rsp\npush rbx\nsub rsp, 264\nmov ebx, 8\ntest ecx, ecx\n\
+        jz .skip\n.next:\ncall other\n.skip:\nadd rsp, 16\ndec ebx\njnz .next\n\
+        mov rbx, [rbp-8]\nleave\nret\n";
+    let lines = [
+        "0..1, first",
+        "1..5, pop rbp, after 0",
+        "5..12, pop rbx, pop rbp, after 0",
+        "12..21, add 264, pop rbx, pop rbp, after 0",
+        "21..39, frame rbp-16, add 8, pop rbx, pop rbp, after 0",
+    ];
+    check(source, &lines);
+}
+
+/// The first label after an `int3` is one of a table of jumps.
+#[test]
+fn label_of_a_table_after_an_int3() {
+    let source = "f:\npush rbp\nmov rbp, rsp\nsub rsp, 32\nlea rax, [.table]\n\
+        movsxd rcx, dword [rax+rcx*4]\nadd rax, rcx\njmp rax\n\
+        .table:\ndd .one - .table, .two - .table\n\
+        .one:\nsub rsp, 32\ncall other\nint3\n.two:\ncall other\nleave\nret\n";
+    let lines = [
+        "0..1, first",
+        "1..8, pop rbp, after 0",
+        "8..24, add 32, pop rbp, after 0",
+        "32..36, add 32, pop rbp, after 0",
+        "36..42, add 64, pop rbp, after 0",
+        "42..48, add 32, pop rbp, after 0",
+    ];
+    check(source, &lines);
+}
+
+/// Only one of the ways saves the register, and the code after both of them can not tell which one
+/// it was.
+#[test]
+fn register_on_one_way_only() {
+    let head = "default rel\nglobal f, g\nextern other\nsection .text\n";
+    for call in ["", "call other\n"] {
+        let source = format!(
+            "{head}f:\nsub rsp, 56\nmov [rsp+40], ecx\ntest ecx, ecx\njz .skip\n\
+             mov [rsp+48], rbx\nxor ebx, ebx\n{call}.skip:\ncall other\n\
+             cmp dword [rsp+40], 0\nje .end\nmov rbx, [rsp+48]\n.end:\nadd rsp, 56\nret\n"
+        );
+        assert_eq!(not_clear(&source), ["f"], "{call}");
+        // The same in a loop.
+        let source = source.replace("mov [rsp+40], ecx", ".next:\nmov [rsp+40], ecx");
+        let source = source.replace(".end:\n", ".end:\ndec dword [rsp+44]\njnz .next\n");
+        assert_eq!(not_clear(&source), ["f"], "{call}");
+    }
+}
+
+/// Many ways save different registers and meet after calls.
+#[test]
+fn registers_on_some_ways_with_calls() {
+    let source = "global f\nextern other\nsection .text\nf:\nsub rsp, 56\ntest ecx, ecx\njz .bad2\n\
+        mov [rsp+48], r13\ntest edx, edx\njz .bad1\nmov [rsp+40], r12\ntest r8d, r8d\njz .one\n\
+        js .two\nxor r12d, r12d\ncall other\nmov r12, [rsp+40]\n\
+        .back:\nxor r13d, r13d\ncall other\nmov r13, [rsp+48]\nadd rsp, 56\nret\n\
+        .bad1:\ncall other\n.one:\njmp .back\n.bad2:\ncall other\n.two:\njmp .back\n";
+    assert_eq!(not_clear(source), ["f"]);
 }
 
 /// The function starts with a `nop`, and the one before it ends with a call that never returns.
@@ -740,7 +840,7 @@ fn label_after_a_call_in_a_loop() {
         .l2:\nadd rsp, 40\njmp rax\n.table:\ndd .l12 - .table\n\
         .l12:\ntest ecx, ecx\npush r15\njz .l15\npop r14\njnz .l12\n\
         mov r12, [rbp-144]\nadd rsp, 80\npop rbp\nret\n\
-        .l15:\ncall other\n.l3:\ncall other\n.l1:\njmp .l2\n";
+        .l15:\ncall other\nint3\n.l3:\ncall other\nint3\n.l1:\njmp .l2\n";
     let lines = [
         "0..1, first",
         "1..13, pop rbp, after 0",
@@ -752,10 +852,17 @@ fn label_after_a_call_in_a_loop() {
         "58..62, pop r15, add 64, pop r12, add 8, pop rbp, after 0",
         "62..75, add 64, pop r12, add 8, pop rbp, after 0",
         "75..76, pop rbp, after 0",
-        "77..82, pop r15, add 64, pop r12, add 8, pop rbp, after 0",
-        "82..89, add 104, pop r12, add 8, pop rbp, after 0",
+        "77..83, pop r15, add 64, pop r12, add 8, pop rbp, after 0",
+        "83..91, add 104, pop r12, add 8, pop rbp, after 0",
     ];
     check(source, &lines);
+    let source = source.replace("int3\n", "");
+    assert_eq!(
+        not_clear(&format!(
+            "default rel\nglobal f, g\nextern other\nsection .text\n{source}"
+        )),
+        ["f"]
+    );
 }
 
 /// An aligned label in the middle of a function.

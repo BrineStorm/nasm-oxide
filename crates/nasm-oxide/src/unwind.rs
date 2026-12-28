@@ -30,7 +30,7 @@ use crate::x86::opflags::IMMEDIATE;
 use crate::x86::tables::Template;
 use bytes::Bytes;
 use decode::{Op, RSP, Target, VOLATILE, bit, decode};
-use state::{Groups, Info, KEPT, Labels, Split, State};
+use state::{Groups, Info, KEPT, Labels, State};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 /// Version 1 with the flag of a chained entry.
@@ -443,7 +443,7 @@ struct Entries {
     changes: BTreeMap<i64, u16>,
     /// Those that a call of any other place in the section may change, apart from the usual ones.
     lost: u16,
-    /// The code before these labels ends there, although its last instruction goes on.
+    /// The code before these labels ends there with an `int3`.
     ended: BTreeSet<i64>,
 }
 
@@ -497,6 +497,8 @@ fn find_points(code: &Code, labels: &[Label], entries: &Entries) -> Vec<Point> {
 struct Flow<'a> {
     code: &'a Code,
     entries: &'a Entries,
+    /// The global labels where functions start, in order.
+    globals: Vec<i64>,
     points: Vec<Point>,
     /// The points to look at, with the numbers of their states.
     work: Vec<(usize, usize)>,
@@ -505,14 +507,14 @@ struct Flow<'a> {
     taken: BTreeMap<(i64, usize), Option<Labels>>,
     /// The states at jumps to places that only the program knows, and at jumps to other functions.
     leaving: BTreeMap<(i64, usize), State>,
-    /// The states after an `int3` or a call at the end of a point, for the label that follows. The
-    /// numbers are the turn, that of the label and that of the state.
-    stopped: BTreeMap<(u8, usize, usize), State>,
-    /// The labels that nothing else led to, so the code before them goes on.
+    /// The states after an `int3` at the end of a point, for the label that follows. The first value
+    /// is true for labels that turned out to be the end of the code before them. The numbers are that
+    /// of the label and that of the state.
+    stopped: BTreeMap<(bool, usize, usize), State>,
+    /// The labels after an `int3` that nothing else led to, so the code before them goes on.
     resumed: BTreeSet<usize>,
-    /// Those of them that have something to do with another stack as well. If only the code after an
-    /// `int3` shows that for a label after a call, this is the label after the `int3`.
-    ended: BTreeMap<i64, Option<usize>>,
+    /// Those of them that have something to do with another stack as well.
+    ended: BTreeSet<i64>,
     /// The places in other sections that jumps go to, and whether something is on the stack.
     outside: BTreeSet<(i32, i64, bool)>,
     /// Global labels that the instruction before them goes on to with something on the stack.
@@ -523,10 +525,6 @@ struct Flow<'a> {
     guessed: BTreeSet<(i64, usize)>,
     /// Guesses that lead to a `ret` without the return address at the top of the stack.
     wrong: BTreeSet<usize>,
-    /// Guesses that lead to a `ret` with the right stack.
-    right: BTreeSet<usize>,
-    /// The labels after an `int3` or a call that lead to a `ret` with a wrong stack, with the guess.
-    dead: BTreeSet<(usize, Option<usize>)>,
     /// Pairs of guesses that lead to the same place with the same stack.
     joined: BTreeSet<(usize, usize)>,
 }
@@ -578,25 +576,8 @@ impl Flow<'_> {
         let Some(known) = known else {
             return;
         };
-        // A call before the label may never return, and then only one of the states is right.
-        let label = (same.is_some() && self.code.may_end(point.offset)).then(|| {
-            let after = state.int3.or(known.int3);
-            Split::new(index, after.filter(|_| !self.code.stops(point.offset)))
-        });
-        if known.merge(state, label, &mut self.groups) {
+        if known.merge(state, &mut self.groups) {
             self.work.push((index, number));
-        }
-        let proof = known.take_proof();
-        self.prove(proof);
-    }
-
-    /// Notes the end of the code before a label if what follows shows it.
-    fn prove(&mut self, proof: Option<Split>) {
-        let Some(split) = proof else {
-            return;
-        };
-        if let Some(label) = self.points.get(split.label).map(|point| point.offset) {
-            self.end(label, split.after);
         }
     }
 
@@ -667,7 +648,7 @@ impl Flow<'_> {
 
     /// Goes from a point to the next one with one of its states.
     fn follow(&mut self, cx: &mut Core, index: usize, number: usize) -> Result<(), Halt> {
-        let code = self.code;
+        let (code, entries) = (self.code, self.entries);
         let end = self.next(index);
         let Some(point) = self.points.get(index) else {
             return Ok(());
@@ -709,9 +690,6 @@ impl Flow<'_> {
                 Op::Return | Op::Release => {
                     if state.uses_stack() {
                         self.wrong.extend(state.guess);
-                        self.dead.extend(state.stop.map(|stop| (stop, state.guess)));
-                    } else if !state.may_use_stack() {
-                        self.right.extend(state.guess);
                     }
                     self.give_back(index, None, &state);
                 }
@@ -750,8 +728,6 @@ impl Flow<'_> {
                 _ => {}
             }
             self.apply(&mut state, step);
-            let proof = state.take_proof();
-            self.prove(proof);
         }
         let next = index.saturating_add(1);
         if self.falls(index) {
@@ -762,81 +738,47 @@ impl Flow<'_> {
             if state.uses_stack() {
                 self.inner.extend(entry.map(|point| point.offset));
             }
-            // A call may never return, and then the next label has nothing to do with it. With other
-            // instructions after it, it does return.
+            let label = self.next(index);
+            let stops = code.stops(label);
             let call = matches!(steps.last(), Some(step) if matches!(step.op, Op::Call(_)));
-            if call && code.may_end(self.next(index)) || code.stops(self.next(index)) {
-                if self.rises(next, &state) {
-                    self.end(self.next(index), None);
-                }
+            if stops || call && code.may_end(label) {
                 state.guess.get_or_insert(next);
-                state.stop.get_or_insert(next);
-                if code.stops(self.next(index)) {
-                    state.int3.get_or_insert(next);
+            }
+            state.int3 |= stops;
+            if stops && !self.resumed.contains(&next) {
+                let place = (entries.ended.contains(&label), next, number);
+                if self.stopped.insert(place, state.clone()).is_none() {
+                    cx.meter.keep(state.size());
                 }
-                if !self.resumed.contains(&next) {
-                    let turn = self.turn(self.next(index));
-                    let place = (turn, next, number);
-                    if self.stopped.insert(place, state.clone()).is_none() {
-                        cx.meter.keep(state.size());
-                    }
-                    return Ok(());
-                }
+                return Ok(());
             }
             self.arrive(next, &state);
         }
         Ok(())
     }
 
-    /// Whether the code after a call leads to the same call again with less on the stack, while
-    /// something else leads to the label after it. Then the call never returns.
-    fn rises(&self, next: usize, state: &State) -> bool {
-        let point = self.points.get(next).filter(|_| state.stop == Some(next));
-        point.is_some_and(|point| {
-            let mut states = point.states.iter();
-            let higher = |known: &State| known.stop == Some(next) && state.is_above(known);
-            states.any(|known| known.stop.is_none()) && point.states.iter().any(higher)
-        })
-    }
-
-    /// When to go on to a label. Those that something else may lead to come last.
-    fn turn(&self, label: i64) -> u8 {
-        if self.entries.ended.contains(&label) {
-            2
-        } else {
-            u8::from(self.code.stops(label))
-        }
-    }
-
-    /// Goes on after an `int3` or a call to the label that follows. If something else leads there,
-    /// an `int3` is an end, and so is a call that does not fit. The labels with a later turn than
-    /// `last` still wait.
-    fn resume(&mut self, cx: &mut Core, last: u8) -> Result<(), Halt> {
-        while let Some((&(turn, next, _), _)) = self.stopped.first_key_value() {
-            if turn > last {
+    /// Goes on after an `int3` to the label that follows if nothing else leads there. The labels that
+    /// ended the code before them in the last round come last.
+    fn resume(&mut self, cx: &mut Core, last: bool) -> Result<(), Halt> {
+        while let Some((&(ended, next, _), _)) = self.stopped.first_key_value() {
+            if ended && !last {
                 break;
             }
             let mut states = Vec::new();
             while let Some(entry) = self.stopped.first_entry() {
-                if (entry.key().0, entry.key().1) != (turn, next) {
+                if (entry.key().0, entry.key().1) != (ended, next) {
                     break;
                 }
                 states.push(entry.remove());
             }
-            let Some(point) = self.points.get(next) else {
-                continue;
-            };
-            let known = point.states.len().saturating_add(1);
-            cx.meter
-                .step(states.len().saturating_mul(known).saturating_mul(16));
+            cx.meter.step(states.len().saturating_add(8));
             cx.check_budget()?;
-            if self.resumed.contains(&next) || point.states.is_empty() {
-                self.resumed.insert(next);
-            } else if turn > 0 {
+            let point = self.points.get(next);
+            let reached = point.is_none_or(|point| !point.states.is_empty());
+            if !self.resumed.contains(&next) && (reached || self.has_table(cx, next)?) {
                 continue;
-            } else {
-                states.retain(|state| !point.states.iter().any(|known| known.excludes(state)));
             }
+            self.resumed.insert(next);
             for state in &states {
                 self.arrive(next, state);
             }
@@ -845,19 +787,30 @@ impl Flow<'_> {
         Ok(())
     }
 
-    /// Notes the labels where the code after a call leads to a `ret` with a wrong stack, if
-    /// something else leads there too. A guess in between must be right for another stack.
-    fn find_ends(&mut self) {
-        for (index, guess) in &self.dead {
-            let point = self.points.get(*index);
-            let point = point.filter(|point| {
-                let stopped = |state: &State| state.stop == Some(*index);
-                let sure = guess.is_none_or(|guess| guess == *index || self.right.contains(&guess));
-                sure && point.states.len() > 1 && point.states.iter().any(stopped)
-            });
-            let label = point.map(|point| point.offset);
-            self.ended.extend(label.map(|label| (label, None)));
+    /// Whether the function around a point has a jump that may lead to any of its labels.
+    fn has_table(&self, cx: &mut Core, index: usize) -> Result<bool, Halt> {
+        let Some(point) = self.points.get(index) else {
+            return Ok(false);
+        };
+        let next = self
+            .globals
+            .partition_point(|global| *global <= point.offset);
+        let start = next
+            .checked_sub(1)
+            .and_then(|start| self.globals.get(start));
+        let start = start.copied().unwrap_or(0);
+        let end = self.globals.get(next).copied();
+        let end = end.unwrap_or_else(|| self.code.end()).max(start);
+        for (place, _) in self.leaving.range((start, 0)..(end, 0)) {
+            cx.meter.step(8);
+            cx.check_budget()?;
+            let step = self.code.steps.partition_point(|step| step.start < place.0);
+            let step = self.code.steps.get(step);
+            if step.is_some_and(|step| matches!(step.op, Op::Indirect(_))) {
+                return Ok(true);
+            }
         }
+        Ok(false)
     }
 
     /// Notes the end of the code before a label if a new state there does not fit to it.
@@ -865,37 +818,10 @@ impl Flow<'_> {
         let Some(point) = self.points.get(index) else {
             return;
         };
-        let label = point.offset;
-        let stops = self.code.stops(label);
-        let after = |state: &State| state.int3.filter(|_| !stops);
-        let others = point.states.iter().filter(|one| one.excludes(state));
-        let mut found: Vec<_> = others.map(|one| after(state).or(after(one))).collect();
-        // Another way to get to a label after an `int3` is enough to make that one an end.
-        if stops && state.int3.is_none() {
-            found.push(None);
+        // Another way to get to the label is enough to make the `int3` an end.
+        if !state.int3 || point.states.iter().any(|one| one.excludes(state)) {
+            self.ended.insert(point.offset);
         }
-        for after in found {
-            self.end(label, after);
-        }
-    }
-
-    /// Notes that the code before a label ends there. Only the code after the `int3` before another
-    /// label may show that.
-    fn end(&mut self, label: i64, after: Option<usize>) {
-        let known = self.ended.entry(label).or_insert(after);
-        *known = known.and(after);
-    }
-
-    /// Whether the code before a label turned out to end there. The next round looks again at what
-    /// the code after an `int3` shows if that code has nothing to do with the `int3`.
-    fn has_ended(&self, label: i64) -> bool {
-        self.ended.get(&label).is_some_and(|after| {
-            let after = after.and_then(|after| self.points.get(after));
-            after.is_none_or(|point| {
-                !self.ended.contains_key(&point.offset)
-                    || self.entries.ended.contains(&point.offset)
-            })
-        })
     }
 
     /// Whether the code after a point goes on to the next one in the same function without a jump.
@@ -905,10 +831,10 @@ impl Flow<'_> {
         !apart && self.falls(index)
     }
 
-    /// Whether the code after a point ends with an `int3` or a call that never returns.
+    /// Whether the code after a point ends with an `int3`.
     fn is_end(&self, index: usize) -> bool {
         let (next, label) = (index.saturating_add(1), self.next(index));
-        self.has_ended(label)
+        self.ended.contains(&label)
             || self.entries.ended.contains(&label) && !self.resumed.contains(&next)
     }
 
@@ -1068,6 +994,14 @@ impl Flow<'_> {
                 break;
             }
         }
+        // With another way to the label, only the call before it is in doubt.
+        let sure = |index: &usize| {
+            let point = self.points.get(*index);
+            let after_call = |place| self.code.may_end(place) && !self.code.stops(place);
+            let point = point.filter(|point| after_call(point.offset));
+            point.is_some_and(|point| point.states.iter().any(|state| state.guess.is_none()))
+        };
+        wrong.retain(|index| !sure(index));
         for index in wrong {
             self.arrive(index, &State::unknown());
         }
@@ -1120,35 +1054,35 @@ impl Flow<'_> {
         Ok(states)
     }
 
-    /// Guesses the states of all labels that nothing leads to, apart from those that still wait for
-    /// a turn after `last`.
-    fn guess_all(&mut self, cx: &mut Core, labels: &[Label], last: u8) -> Result<(), Halt> {
-        let (code, entries) = (self.code, self.entries);
-        let mut globals = labels
-            .iter()
-            .filter(|label| label.global && !entries.inner.contains(&label.offset))
-            .map(|label| label.offset)
-            .peekable();
+    /// Guesses the states of all labels that nothing leads to. Those that wait for the last turn are
+    /// left out before it.
+    fn guess_all(&mut self, cx: &mut Core, last: bool) -> Result<(), Halt> {
+        let code = self.code;
+        let mut next = 0;
         let mut start = 0;
         for index in 0..self.points.len() {
             let Some(point) = self.points.get(index) else {
                 continue;
             };
             let offset = point.offset;
-            while let Some(global) = globals.next_if(|global| *global <= offset) {
-                start = global;
+            while let Some(global) = self.globals.get(next).filter(|global| **global <= offset) {
+                start = *global;
+                next = next.saturating_add(1);
             }
             if !point.states.is_empty() || code.run(offset).is_none() {
                 continue;
             }
-            let turn = self.turn(offset);
             let mut waiting = self
                 .stopped
-                .range((turn, index, 0)..=(turn, index, usize::MAX));
-            if turn > last && waiting.next().is_some() {
+                .range((true, index, 0)..=(true, index, usize::MAX));
+            if !last && waiting.next().is_some() {
                 continue;
             }
-            let end = globals.peek().copied().unwrap_or_else(|| code.end());
+            let end = self
+                .globals
+                .get(next)
+                .copied()
+                .unwrap_or_else(|| code.end());
             for mut state in self.guess(cx, start..end, index, offset)? {
                 state.guess = Some(index);
                 self.arrive(index, &state);
@@ -1173,9 +1107,14 @@ fn find_states<'a>(
     cx.check_budget()?;
     let work = points.iter().enumerate().rev();
     let work = work.flat_map(|(index, point)| (0..point.states.len()).map(move |one| (index, one)));
+    let globals = labels.iter().filter(|label| label.global);
+    let globals = globals.map(|label| label.offset);
     let mut flow = Flow {
         code,
         entries,
+        globals: globals
+            .filter(|offset| !entries.inner.contains(offset))
+            .collect(),
         work: work.collect(),
         points,
         groups: Groups::default(),
@@ -1183,24 +1122,21 @@ fn find_states<'a>(
         leaving: BTreeMap::new(),
         stopped: BTreeMap::new(),
         resumed: BTreeSet::new(),
-        ended: BTreeMap::new(),
+        ended: BTreeSet::new(),
         outside: BTreeSet::new(),
         inner: BTreeSet::new(),
         lost: BTreeMap::new(),
         guessed: BTreeSet::new(),
         wrong: BTreeSet::new(),
-        right: BTreeSet::new(),
-        dead: BTreeSet::new(),
         joined: BTreeSet::new(),
     };
     flow.spread(cx)?;
-    // A table may lead to a label after an `int3` or a call, so those that something else led to in
-    // the round before wait for the guesses.
-    for last in [1, 2] {
+    // A table may lead to a label after an `int3`, so those that something else led to in the round
+    // before wait for the guesses.
+    for last in [false, true] {
         flow.resume(cx, last)?;
-        flow.guess_all(cx, labels, last)?;
+        flow.guess_all(cx, last)?;
     }
-    flow.find_ends();
     flow.drop_wrong(cx)?;
     Ok(flow)
 }
@@ -1241,9 +1177,7 @@ fn analyse(
         let inner = flow.inner.iter().filter(|place| !called.contains(place));
         let inner = known.inner.iter().chain(inner).copied().collect();
         let changes = flow.find_changes(cx)?;
-        let ended = flow.ended.keys().copied();
-        let ended = ended.filter(|label| flow.has_ended(*label));
-        let ended = known.ended.iter().copied().chain(ended).collect();
+        let ended = known.ended.union(&flow.ended).copied().collect();
         let same = (&called, &inner, &changes) == (&known.called, &known.inner, &known.changes)
             && ended == known.ended;
         // Without a list a call changes everything that it can, which is always right.
@@ -1441,18 +1375,23 @@ fn find_ranges(
 
 /// The table that is right for all of these states.
 fn describe(states: &[State]) -> Option<Info> {
-    let mut tables = states.iter().map(State::describe);
-    let first = tables.next()??;
-    if tables.all(|table| table.as_ref() == Some(&first)) {
+    let (common, others) = states.split_first()?;
+    if states.iter().any(State::is_uncertain) {
+        return None;
+    }
+    let first = common.describe()?;
+    if others
+        .iter()
+        .all(|state| state.describe().as_ref() == Some(&first))
+    {
         return Some(first);
     }
     // A register may still have the address of the frame in all of them.
-    let (common, others) = states.split_first()?;
     let mut common = common.clone();
     for other in others {
-        common.merge(other, None, &mut Groups::default());
+        common.merge(other, &mut Groups::default());
     }
-    common.describe()
+    common.describe().filter(|_| !common.is_uncertain())
 }
 
 fn add_range(ranges: &mut Vec<Range>, start: i64, end: i64, info: Info, call: bool) {

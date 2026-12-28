@@ -81,6 +81,10 @@ class Function:
         self.free = []
         self.clobbers = []
         self.vectors = []
+        # Places for registers that only some ways through the function save.
+        self.lazy = []
+        # The registers that are there now, with the place of the condition.
+        self.active = []
         self.switched = inner
         # Whether vectors may be wrong in the callers, as the documentation says.
         self.inexact = False
@@ -167,6 +171,9 @@ class Function:
             chunks.append(("vector", number, 16))
         for _ in range(rng.choice([0, 1, 2, 4])):
             chunks.append(("free", None, 8 * rng.randrange(1, 6)))
+        others = [register for register in KEPT if register not in saved]
+        for register in rng.sample(others, min(len(others), rng.choice([0, 0, 0, 1, 2]))):
+            chunks.append(("lazy", register, 16))
         if self.align and not (self.frame and self.chance(60)):
             # Without a table for the parts where only rax has the address.
             tops = VOLATILE if self.chance(10) else VOLATILE[1:]
@@ -181,6 +188,8 @@ class Function:
             layout.append((kind, value, size))
             if kind == "free":
                 self.free.append((size, length))
+            elif kind == "lazy":
+                self.lazy.append((value, size))
             size += length
         size += rng.choice([0, 0, 0, 8, 64, 240, 4096])
         size = (size + 7) // 8 * 8
@@ -281,6 +290,8 @@ class Function:
         """Restores all registers and returns. The state for the code after it stays the same."""
         rng = self.rng
         assert self.extra == 0
+        for register, offset, condition in reversed(self.active):
+            self.load_lazy(register, offset, condition)
         depth = self.depth
         order = [item for item in self.layout if item[0] in ("slot", "vector")]
         rng.shuffle(order)
@@ -356,6 +367,14 @@ class Function:
             self.add("jmp tail")
         else:
             self.add("ret")
+
+    def load_lazy(self, register, offset, condition):
+        end = self.label()
+        if condition:
+            self.add(f"cmp dword {self.at(offset + 8)}, 0")
+            self.add(f"je {end}")
+        self.add(f"mov {register}, {self.at(offset)}")
+        self.place(end)
 
     # The code between them.
 
@@ -486,6 +505,10 @@ class Function:
             kinds += ["branch", "branch", "loop", "far"]
             if not self.switched:
                 kinds += ["switch"]
+            if self.lazy:
+                kinds += ["lazy", "lazy"]
+        if level == 0 and self.frame and not self.align and self.local:
+            kinds += ["loose"]
         getattr(self, "do_" + self.rng.choice(kinds))(level)
 
     def do_filler(self, _level):
@@ -548,23 +571,108 @@ class Function:
         self.add(f"{self.rng.choice(['jc', 'jnc'])} {other}")
         self.body(level + 1)
         self.place(end)
-        extra = self.extra
+        extra, active = self.extra, list(self.active)
 
         def block():
             now, self.extra = self.extra, extra
+            before, self.active = self.active, active
             self.place(other)
             self.body(level + 1)
             self.finish(end)
             self.extra = now
+            self.active = before
 
         self.late.append(block)
+
+    def do_lazy(self, level):
+        """Only one way saves a register. The code after both ways may not know which one it was."""
+        register, offset = self.lazy.pop()
+        skip = self.label()
+        condition = self.chance(40)
+        self.toss()
+        if condition:
+            self.add("setc al")
+            self.add("movzx eax, al")
+            self.add(f"mov {self.at(offset + 8)}, eax")
+            self.add("test eax, eax")
+            self.add(f"jz {skip}")
+        else:
+            self.add(f"{self.rng.choice(['jc', 'jnc'])} {skip}")
+        self.add(f"mov {self.at(offset)}, {register}")
+        self.active.append((register, offset, False))
+        self.clobbers.append(register)
+        self.add(f"mov {register}, 0x5A5A5A5A")
+        self.body(level + 1)
+        self.clobbers.remove(register)
+        self.active.pop()
+        if condition:
+            if self.chance(30):
+                self.straight_call()
+            self.place(skip)
+            self.active.append((register, offset, True))
+            self.body(level + 1)
+            self.active.pop()
+            self.load_lazy(register, offset, True)
+        else:
+            self.load_lazy(register, offset, False)
+            self.place(skip)
+
+    def straight_call(self):
+        """A call without any instruction after it."""
+        if self.extra or not self.local:
+            self.call()
+        else:
+            self.add("call [callback]")
+
+    def do_loose(self, level):
+        """The code after it only knows the frame, as the stack may have more on it."""
+        # Every address comes from the frame now.
+        self.dynamic = True
+        count = self.rng.randrange(1, 4)
+        kind = self.rng.choice(["arguments", "down", "check", "up"])
+        if kind == "arguments":
+            end = self.label()
+            self.toss()
+            self.add(f"{self.rng.choice(['jc', 'jnc'])} {end}")
+            self.add(self.lowering(16 * count))
+            self.add("mov [rsp], rax")
+            self.straight_call()
+            self.place(end)
+            return
+        self.labels[1] += 1
+        if self.labels[1] >= 64:
+            return
+        counter = f"dword [counters+{self.labels[1] * 4}]"
+        again, check = self.label(), self.label()
+        if kind == "up":
+            self.add(self.lowering(16 * count))
+        self.add(f"mov {counter}, {count}")
+        if kind == "check":
+            self.add(f"jmp {check}")
+        elif kind == "up":
+            self.toss()
+            self.add(f"jc {check}")
+        self.place(again)
+        if kind != "up":
+            self.add("push rax")
+            self.add("push rcx")
+        if self.chance(50):
+            self.body(level + 1)
+        self.straight_call()
+        self.place(check)
+        if kind == "up":
+            self.add(self.raising(16))
+        self.add(f"dec {counter}")
+        self.add(f"{'jns' if kind == 'check' else 'jnz'} {again}")
 
     def do_dead(self, _level):
         """The end of a path that never runs."""
         label = self.label()
         self.add("test rsp, rsp")
         self.add(f"jz {label}")
-        end = self.rng.choice(["int 0x29", "int3", "ud2", "call [callback]", "call [callback]\n    int3"])
+        ends = ["int 0x29", "int3", "ud2", "call [callback]\n    int3"]
+        # Without an instruction after it, a call counts as one that returns.
+        end = "call [callback]" if self.chance(5) else self.rng.choice(ends)
         self.late.append(lambda: (self.place(label), self.add(end)))
 
     def do_loop(self, level):
@@ -590,13 +698,20 @@ class Function:
         self.add("movsxd rcx, dword [rax+rcx*4]")
         self.add("add rax, rcx")
         self.add("jmp rax")
-        lines = [f"    dd {case} - {table}" for case in cases]
+        # A case that never runs, with a call that would not return.
+        dead = [self.label()] if self.chance(40) else []
+        lines = [f"    dd {case} - {table}" for case in cases + dead]
         self.place(table)
         self.out.extend(lines)
-        order = list(cases)
+        order = cases + dead
         self.rng.shuffle(order)
         for case in order:
             self.place(case)
+            if case in dead:
+                self.add(self.lowering(8 * self.rng.randrange(1, 9)))
+                self.add("call [callback]")
+                self.add("int3")
+                continue
             self.body(level + 1)
             self.finish(end)
         self.place(end)
@@ -636,10 +751,10 @@ def run(seed, indexes, rounds, folder):
 
 
 def warnings(nasm, folder):
-    """The functions with a warning about parts without tables."""
+    """The functions with a warning about parts without tables, or about all of the function."""
     command = [nasm, "-f", "win64", "--unwind", "functions.asm", "-o", "functions.obj"]
     done = subprocess.run(command, cwd=folder, capture_output=True, text=True, check=True)
-    return {int(index) for index in re.findall(r"a part of `f(\d+)", done.stderr)}
+    return {int(index) for index in re.findall(r"for (?:a part of )?`f(\d+)", done.stderr)}
 
 
 def crashing(seed, indexes, rounds, folder):

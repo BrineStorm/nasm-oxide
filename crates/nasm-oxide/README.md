@@ -90,8 +90,13 @@ before it goes on to with something on the stack belongs to the same function. T
   jump in the same function that goes to an unknown place or to another function. A jump to another
   function with nothing on the stack comes last. Without any such jump the label counts as the start of
   a function.
-- A label after a `call` gets the stack of that call. A part of a function that starts with one of these
-  two guesses has no tables if it returns with something on the stack.
+- Every `call` counts as one that returns, so a label after it gets the stack of that call too. When
+  other jumps reach the label with a different stack, the code there gets its tables from the frame
+  register or has none. An `int3` or a `ud2` after a call that never returns avoids this.
+- A part of a function that starts at a label with a guess has no tables if it returns with something on
+  the stack.
+- Code that runs both with and without a register saved on the stack has no tables while the register is
+  different, also with a warning.
 - Code after a `call` or an `int3`, with or without padding between them, counts as a new function if it
   has a global label or if something calls it.
 - A `jmp` to a function in another file or to code without tables looks like the end of the function to
@@ -99,8 +104,9 @@ before it goes on to with something on the stack belongs to the same function. T
   a `pop` or an `add` to `rsp` right before such a `jmp`.
 - A file that has `.pdata` or `.xdata` itself, functions in COMDAT sections and other formats stay as
   they are, also with a warning.
-- In a function that aligns the stack or needs another register for the address of the frame, `xmm6` to
-  `xmm15` can have a wrong value in the callers that a debugger shows.
+- In a function that aligns the stack, needs another register for the address of the frame, or saves
+  them on some of its ways only, `xmm6` to `xmm15` can have a wrong value in the callers that a debugger
+  shows.
 
 ## WebAssembly
 

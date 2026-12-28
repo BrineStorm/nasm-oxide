@@ -11,6 +11,8 @@ const KEPT_VECTORS: u16 = 0xFFC0;
 /// The registers for the address of the frame, the best ones first. The number 0 means that there
 /// is none, so `rax` can not be one.
 const FRAMES: [u8; 14] = [RBP, 3, 6, 7, 12, 13, 14, 15, 1, 2, 8, 9, 10, 11];
+/// Where the arguments on the stack start. The caller leaves the places before them to the function.
+const ARGUMENTS: i64 = 40;
 /// The most values on the stack to remember.
 const MOST_SLOTS: usize = 40;
 /// The most addresses of labels to remember for a register.
@@ -164,27 +166,6 @@ struct Slot {
     value: Saved,
 }
 
-/// Registers that only some of the ways to a label after a call have on the stack.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) struct Split {
-    /// The point of the label.
-    pub(super) label: usize,
-    /// The label after an `int3` that one of the ways goes through.
-    pub(super) after: Option<usize>,
-    /// Those of them that are still in place, with the ones of vectors in the upper half.
-    registers: u32,
-}
-
-impl Split {
-    pub(super) fn new(label: usize, after: Option<usize>) -> Split {
-        Split {
-            label,
-            after,
-            registers: 0,
-        }
-    }
-}
-
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct State {
     registers: [Value; 16],
@@ -199,13 +180,11 @@ pub(super) struct State {
     passed: u16,
     /// The point where this state started as a guess. Nothing if there is another way to get here.
     pub(super) guess: Option<usize>,
-    /// The first label where this state went on after an `int3` or a call at the end of a point.
-    /// Nothing if there is another way to get here.
-    pub(super) stop: Option<usize>,
-    /// The first of these labels that comes after an `int3`. The state may have gone on after calls
-    /// before that.
-    pub(super) int3: Option<usize>,
-    split: Option<Split>,
+    /// Whether every way to get here goes on after an `int3` at the end of a point.
+    pub(super) int3: bool,
+    /// The general registers that were on the stack on some of the ways to get here only, or that
+    /// came from a place on the stack where nobody knows the value.
+    forgotten: u16,
 }
 
 /// The table for a range without a prologue.
@@ -290,9 +269,8 @@ impl State {
             doubt: 0,
             passed: 0,
             guess: None,
-            stop: None,
-            int3: None,
-            split: None,
+            int3: false,
+            forgotten: 0,
         }
     }
 
@@ -305,9 +283,8 @@ impl State {
             doubt: 0,
             passed: 0,
             guess: None,
-            stop: None,
-            int3: None,
-            split: None,
+            int3: false,
+            forgotten: 0,
         }
     }
 
@@ -352,26 +329,18 @@ impl State {
         (u32::from(self.changed()) | vectors) & !self.on_stack()
     }
 
-    /// The label where only some of the ways had a register on the stack, if that register is gone
-    /// now. No function does that, so the call before the label never returns.
-    pub(super) fn take_proof(&mut self) -> Option<Split> {
-        let split = self.split?;
-        if split.registers & self.gone() == 0 {
-            return None;
-        }
-        self.split.take()
+    /// Whether a general register may only be on the stack, and only on some of the ways to get here.
+    /// No table is right for all of them.
+    pub(super) fn is_uncertain(&self) -> bool {
+        u32::from(self.forgotten) & self.gone() != 0
     }
 
     /// Whether no code can go on from both states, because together they lose the caller or a
-    /// register that each of them still has. The top of the stack is at one place at every label. The
-    /// same place with different registers in it means two functions with stacks of the same size.
+    /// register that each of them still has. The same place with different registers in it means
+    /// two functions with stacks of the same size.
     pub(super) fn excludes(&self, other: &State) -> bool {
         if self == other {
             return false;
-        }
-        let tops = self.address(RSP).zip(other.address(RSP));
-        if tops.is_some_and(|(top, other)| top != other) {
-            return true;
         }
         let differs = |slot: &Slot| {
             let mut others = other.slots.iter();
@@ -386,7 +355,7 @@ impl State {
             return true;
         }
         let mut both = self.clone();
-        both.merge(other, None, &mut Groups::default());
+        both.merge(other, &mut Groups::default());
         both.missing() & !(self.missing() | other.missing()) != 0
             || both.describe().is_none() && self.describe().is_some() && other.describe().is_some()
     }
@@ -394,12 +363,6 @@ impl State {
     /// Whether the top of the stack is at the same place in both states.
     pub(super) fn same_top(&self, other: &State) -> bool {
         self.get(RSP) == other.get(RSP)
-    }
-
-    /// Whether there is less on the stack than in the other state.
-    pub(super) fn is_above(&self, other: &State) -> bool {
-        let tops = self.address(RSP).zip(other.address(RSP));
-        tops.is_some_and(|(top, other)| top.from(other).is_some_and(|distance| distance > 0))
     }
 
     fn get(&self, register: u8) -> Value {
@@ -479,16 +442,9 @@ impl State {
             })
     }
 
-    /// Keeps only what is true in both states. At a label after a call it notes the registers that
-    /// only one of them has on the stack. Returns whether something is different now.
-    pub(super) fn merge(
-        &mut self,
-        other: &State,
-        label: Option<Split>,
-        groups: &mut Groups,
-    ) -> bool {
+    /// Keeps only what is true in both states. Returns whether something is different now.
+    pub(super) fn merge(&mut self, other: &State, groups: &mut Groups) -> bool {
         let mut changed = false;
-        let gone = self.gone() | other.gone();
         let on_stack = self.on_stack() | other.on_stack();
         for (value, other) in self.registers.iter_mut().zip(&other.registers) {
             changed |= value.join(*other, groups).unwrap_or_else(|| {
@@ -505,6 +461,7 @@ impl State {
         for (mask, other) in [
             (&mut self.doubt, other.doubt),
             (&mut self.passed, other.passed),
+            (&mut self.forgotten, other.forgotten),
         ] {
             changed |= other & !*mask != 0;
             *mask |= other;
@@ -512,36 +469,16 @@ impl State {
         if other.guess.is_none() {
             changed |= self.guess.take().is_some();
         }
-        if other.stop.is_none() {
-            changed |= self.stop.take().is_some();
-        }
-        if other.int3.is_none() {
-            changed |= self.int3.take().is_some();
-        }
+        changed |= self.int3 && !other.int3;
+        self.int3 &= other.int3;
         let count = self.slots.len();
         self.slots.retain(|slot| other.slots.contains(slot));
         changed |= count != self.slots.len();
-        let registers = on_stack & !self.on_stack();
-        let label = label.filter(|_| registers & !gone != 0);
-        let label = label.map(|label| Split { registers, ..label });
-        changed | self.join_splits([other.split, label], gone)
-    }
-
-    /// Adds registers of the same label, without those that are gone in one of the states.
-    fn join_splits(&mut self, others: [Option<Split>; 2], gone: u32) -> bool {
-        let old = self.split;
-        for other in others.into_iter().flatten() {
-            let split = self.split.get_or_insert(other);
-            if split.label == other.label {
-                split.registers |= other.registers;
-                split.after = split.after.and(other.after);
-            }
-        }
-        self.split = self.split.and_then(|split| {
-            let registers = split.registers & !gone;
-            (registers != 0).then_some(Split { registers, ..split })
-        });
-        old != self.split
+        // The upper half is for vectors.
+        let forgotten = (on_stack & !self.on_stack()) as u16;
+        changed |= forgotten & !self.forgotten != 0;
+        self.forgotten |= forgotten;
+        changed
     }
 
     /// The memory has something else now.
@@ -572,6 +509,8 @@ impl State {
         };
         if self.slots.len() < MOST_SLOTS {
             self.slots.push(slot);
+        } else if let Saved::General(register) = slot.value {
+            self.forgotten |= bit(register);
         }
     }
 
@@ -598,6 +537,17 @@ impl State {
         }
     }
 
+    /// Sets a register to a value from the memory. If nobody knows what is at a place of the
+    /// function, the value may be the one of the caller on some of the ways to get here.
+    fn restore(&mut self, register: u8, address: Option<Address>, value: Value) {
+        let own = address
+            .is_some_and(|address| address.base != Base::Entry || address.offset < ARGUMENTS);
+        if own && value == Value::Unknown {
+            self.forgotten |= bit(register) & KEPT;
+        }
+        self.set(register, value);
+    }
+
     fn add(&mut self, register: u8, value: i64) {
         let address = self.address(register);
         let value = address.map_or(Value::Unknown, |old| Value::Address(old.plus(value)));
@@ -610,11 +560,12 @@ impl State {
     }
 
     fn pop(&mut self, register: Option<u8>, size: i64) {
-        let value = self.load(self.address(RSP));
+        let address = self.address(RSP);
+        let value = self.load(address);
         self.add(RSP, size);
         if let Some(register) = register {
             let value = if size == 8 { value } else { Value::Unknown };
-            self.set(register, value);
+            self.restore(register, address, value);
         }
     }
 
@@ -672,7 +623,10 @@ impl State {
                 self.set(to, value);
             }
             Op::Label(to, target) => self.set(to, Value::Label(Labels::One(target))),
-            Op::Load(to, place) => self.set(to, self.load(at(self, place))),
+            Op::Load(to, place) => {
+                let address = at(self, place);
+                self.restore(to, address, self.load(address));
+            }
             Op::Store(from, place) => {
                 self.store(at(self, place), 8, self.saved(from));
             }
