@@ -695,6 +695,28 @@ fn stacks_of_the_same_size_after_a_call() {
     check(source, &lines);
 }
 
+/// The stack has another size at the label after a call that never returns, and `rbp` is right for
+/// both.
+#[test]
+fn frame_register_at_a_label_after_a_call() {
+    let source = "f:\npush rbp\nmov rbp, rsp\nsub rsp, 96\nmov [rbp-64], r12\n\
+        test ecx, ecx\njz .fail\nlea r12, [rsp+8]\nsub rsp, 40\ntest edx, edx\njnz .out\nnop\n\
+        .back:\nadd rsp, 40\nmov r12, [rsp+32]\nmov rsp, rbp\npop rbp\nret\n\
+        .fail:\ncall other\n.out:\njmp .back\n";
+    let lines = [
+        "0..1, first",
+        "1..8, pop rbp, after 0",
+        "8..12, add 96, pop rbp, after 0",
+        "12..25, add 32, pop r12, add 56, pop rbp, after 0",
+        "25..34, add 72, pop r12, add 56, pop rbp, after 0",
+        "34..42, add 32, pop r12, add 56, pop rbp, after 0",
+        "42..43, pop rbp, after 0",
+        "44..49, add 32, pop r12, add 56, pop rbp, after 0",
+        "49..51, add 72, pop r12, add 56, pop rbp, after 0",
+    ];
+    check(source, &lines);
+}
+
 /// The function starts with a `nop`, and the one before it ends with a call that never returns.
 #[test]
 fn nop_at_the_start() {

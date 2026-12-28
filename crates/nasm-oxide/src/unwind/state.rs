@@ -363,11 +363,15 @@ impl State {
     }
 
     /// Whether no code can go on from both states, because together they lose the caller or a
-    /// register that each of them still has. The same place with different registers in it means
-    /// two functions with stacks of the same size.
+    /// register that each of them still has. The top of the stack is at one place at every label. The
+    /// same place with different registers in it means two functions with stacks of the same size.
     pub(super) fn excludes(&self, other: &State) -> bool {
         if self == other {
             return false;
+        }
+        let tops = self.address(RSP).zip(other.address(RSP));
+        if tops.is_some_and(|(top, other)| top != other) {
+            return true;
         }
         let differs = |slot: &Slot| {
             let mut others = other.slots.iter();
