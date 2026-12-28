@@ -1,0 +1,906 @@
+;;;; -E -w+all
+exit code 0
+%line 24+1 case.asm
+1 1(1) <1> <1> <1,2> <12> <1{2> <(1,2)> <(> <)>
+<1|2> <1|2|3> <1,2|3> <|> <||> <1 2| 3 4> <(1,2)|3>
+<1|> <1|2> <1|2,3> <1|2 , 3> <1|2,3> <1|(2,3),4>
+<1> <1,2> <1 , 2> <1,2,3> <>
+'a b' 'a b' '"a"' 'a,b' '' "a" 'a' '"a" b' '' 'a'
+< a > <{a}> < {a,b} > <a b> ' a ' '{a}' ' {a,b} '
+3 -1 5 16 -9223372036854775808
+0xff 0xff 0XFF -0xff 0xffffffffffffffff -0x1 0HAB 0XAB
+0q10 0o1777777777777777777770 0y101 0b101 0t12 0d18446744073709551615
+'0xff' '0xffffffffffffffff' '0x2'
+;;;; -E -w+all
+case.asm:2: error: symbol references not supported in preprocess-only mode
+case.asm:2: error: non-constant expression in parameter 1 of macro `num'
+case.asm:3: error: invalid expression in parameter 1 of macro `num'
+case.asm:4: error: expression syntax error
+case.asm:5: error: expression syntax error
+case.asm:6: error: `$' not supported in preprocess-only mode
+case.asm:6: error: non-constant expression in parameter 1 of macro `num'
+exit code 1
+;;;; -f bin -w+all
+case.asm:3: error: non-constant expression in parameter 1 of macro `num'
+case.asm:3: warning: no operand for data declaration [-w+db-empty]
+case.asm:4: error: invalid expression in parameter 1 of macro `num'
+case.asm:4: warning: no operand for data declaration [-w+db-empty]
+case.asm:5: error: non-constant expression in parameter 1 of macro `num'
+case.asm:5: warning: no operand for data declaration [-w+db-empty]
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: greedy parameter must be last
+case.asm:2: error: greedy parameter must be last
+case.asm:3: error: radix specifier for parameter without `='
+case.asm:3: error: radix specifier for parameter without `='
+case.asm:4: error: invalid radix specifier `/z'
+case.asm:4: error: invalid radix specifier `/z'
+case.asm:5: error: invalid radix specifier `/xz'
+case.asm:5: error: invalid radix specifier `/xz'
+case.asm:6: error: garbage `5' in macro parameter list
+case.asm:6: error: garbage `5' in macro parameter list
+case.asm:7: error: garbage `b' in macro parameter list
+case.asm:7: error: garbage `b' in macro parameter list
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 9+1 case.asm
+<x> <2>
+<x> b1 <1|2> (a) <a>(1) <x> <x> <1> <1> <1> <1|>
+;;;; -E
+case.asm:1: error: `)' expected to terminate macro template
+exit code 1
+;;;; -E
+case.asm:1: error: parameter identifier expected
+exit code 1
+;;;; -E
+case.asm:1: error: `)' expected to terminate macro template
+exit code 1
+;;;; -E
+case.asm:1: error: parameter identifier expected
+case.asm:1: error: parameter identifier expected
+exit code 1
+;;;; -E
+case.asm:2: error: macro call expects terminating `)'
+case.asm:3: error: macro call expects terminating `)'
+case.asm:4: error: macro call expects terminating `)'
+exit code 1
+;;;; -E -w+all
+case.asm:5: error: macro `same' defined both with and without parameters [-w+error=pp-macro-def-param-single]
+case.asm:7: error: macro `other' defined both with and without parameters [-w+error=pp-macro-def-param-single]
+case.asm:11: warning: defining macro `fourth' shadows previous greedy definition [-w+pp-macro-def-greedy-single]
+case.asm:13: warning: single-line macro `fourth' exists, but not taking 3 parameters [-w+pp-macro-params-single]
+exit code 1
+;;;; -E -w-pp-macro-def-param-single
+case.asm:11: warning: defining macro `fourth' shadows previous greedy definition [-w+pp-macro-def-greedy-single]
+case.asm:13: warning: single-line macro `fourth' exists, but not taking 3 parameters [-w+pp-macro-params-single]
+exit code 0
+%line 13+1 case.asm
+1 1(1) 1(1,2) other <1> 2 2 2 3 2 fourth(1,2,3)
+
+same same(1) same(1,2)
+
+fourth(1) fourth(1,2)
+;;;; -E -w+all
+exit code 0
+%line 5+1 case.asm
+<1> <2> 1 1 2 3 EXACT
+%line 9+1 case.asm
+name NAME 2 exact
+
+low(1) LOW(2)
+%line 15+1 case.asm
+no
+%line 18+1 case.asm
+yes
+;;;; -E -w+all
+exit code 0
+%line 5+1 case.asm
+5 5 5 5
+
+6 6 6
+
+7 7 7
+
+target target target target
+
+al1 al1 al1
+
+yes
+%line 22+1 case.asm
+no
+%line 27+1 case.asm
+no
+%line 31+1 case.asm
+al1 al2 al3 8
+%line 34+1 case.asm
+9
+
+al1 9 9 8
+;;;; -E -w+all
+case.asm:4: error: macro alias loop
+case.asm:5: error: macro alias loop
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+target(1) target <2>
+
+yes
+%line 8+1 case.asm
+target(1) target(1)
+;;;; -E -w+all
+exit code 0
+%line 10+1 case.asm
+1 <1> 1 3 1
+%line 5+1 case.asm
+in m1
+%line 13+1 case.asm
+1 <1> a1 3 1
+%line 5+1 case.asm
+in m1
+%line 16+1 case.asm
+1 <1> a1 3
+%line 5+1 case.asm
+in m1
+%line 19+1 case.asm
+d1 d2(1) a1 3
+%line 5+1 case.asm
+in m1
+%line 22+1 case.asm
+m1
+;;;; -E -w+all
+exit code 0
+%line 13+1 case.asm
+1 <1> 1
+%line 5+1 case.asm
+in m1
+%line 16+1 case.asm
+d1 d2(1) d1
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+d1
+;;;; -E -w+all
+exit code 0
+%line 9+1 case.asm
+1 1
+
+1 d1x
+;;;; -f bin -Lds
+exit code 0
+     0                                   ;;; %define __?FILE?__ 
+     0                                   ;;; %define __?LINE?__ 
+     0                                   ;;; %define __?BITS?__ 
+     0                                   ;;; %define __?PTR?__ 
+     0                                   ;;; %define __?DEFAULT?__ 
+     0                                   ;;; %define __?LIST_OPTIONS?__ 
+     0                                   ;;; %idefine %abs(=) 
+     0                                   ;;; %idefine %chr(=+) 
+     0                                   ;;; %idefine %count(+) 
+     0                                   ;;; %idefine %depend() 
+     0                                   ;;; %idefine %eval(=+) 
+     0                                   ;;; %idefine %hs2b(&&+) 
+     0                                   ;;; %idefine %map(+) 
+     0                                   ;;; %idefine %null(+) 
+     0                                   ;;; %idefine %pathsearch() 
+     0                                   ;;; %idefine %realpath() 
+     0                                   ;;; %idefine %selbits(+) 
+     0                                   ;;; %idefine %str(&+) 
+     0                                   ;;; %idefine %strcat(&&+) 
+     0                                   ;;; %idefine %strlen(&&) 
+     0                                   ;;; %idefine %tok(&&) 
+     0                                   ;;; %idefine %is(+) 
+     0                                   ;;; %idefine %isctx(+) 
+     0                                   ;;; %idefine %isdef(+) 
+     0                                   ;;; %idefine %isdefalias(+) 
+     0                                   ;;; %idefine %isdifi(+) 
+     0                                   ;;; %idefine %isdirective(+) 
+     0                                   ;;; %idefine %isempty(+) 
+     0                                   ;;; %idefine %isenv(+) 
+     0                                   ;;; %idefine %isfile(+) 
+     0                                   ;;; %idefine %isid(+) 
+     0                                   ;;; %idefine %isidn(+) 
+     0                                   ;;; %idefine %isidni(+) 
+     0                                   ;;; %idefine %ismacro(+) 
+     0                                   ;;; %idefine %isnum(+) 
+     0                                   ;;; %idefine %isstr(+) 
+     0                                   ;;; %idefine %istoken(+) 
+     0                                   ;;; %idefine %isusable(+) 
+     0                                   ;;; %idefine %isusing(+) 
+     0                                   ;;; %idefine %isn(+) 
+     0                                   ;;; %idefine %isnctx(+) 
+     0                                   ;;; %idefine %isndef(+) 
+     0                                   ;;; %idefine %isndefalias(+) 
+     0                                   ;;; %idefine %isndifi(+) 
+     0                                   ;;; %idefine %isndirective(+) 
+     0                                   ;;; %idefine %isnempty(+) 
+     0                                   ;;; %idefine %isnenv(+) 
+     0                                   ;;; %idefine %isnfile(+) 
+     0                                   ;;; %idefine %isnid(+) 
+     0                                   ;;; %idefine %isnidn(+) 
+     0                                   ;;; %idefine %isnidni(+) 
+     0                                   ;;; %idefine %isnmacro(+) 
+     0                                   ;;; %idefine %isnnum(+) 
+     0                                   ;;; %idefine %isnstr(+) 
+     0                                   ;;; %idefine %isntoken(+) 
+     0                                   ;;; %idefine %isnusable(+) 
+     0                                   ;;; %idefine %isnusing(+) 
+     0                                   ;;; %idefine %hex(=+/ux) 
+     0                                   ;;; %idefine %sel(=,+) 
+     0                                   ;;; %idefine %cond(=,,) 
+     0                                   ;;; %idefine %num(=,=,=) 
+     0                                   ;;; %idefine %substr(&&,=,=) 
+     0                                   ;;; %idefine %ord(&&,=,=) 
+     0                                   ;;; %idefine %b2hs(&&,&&) 
+     0                                   ;;; %idefine %limit(&&,&&) 
+     0                                   ;;; %idefine %env(&&) 
+     0                                   ;;; %idefine %env(&&,+) 
+     0                                   ;;; %idefine %findi(&&,+) 
+     0                                   ;;; %idefine %find(&&,+) 
+     0                                   ;;; %define __?NASM_LIMITS?__ 'passes','stalled-passes','macro-levels','macro-tokens','mmacros','rep','eval','lines','params'
+     0                                   ;;; %define __?LIST_OPTIONS_DEFAULT?__ 'ds'
+     0                                   ;;; %define __?PASS?__ 2
+     0                                   ;;; %define __?SECT?__ 
+     0                                   ;;; %defalias __SECT__ __?SECT?__
+     0                                   ;;; %define __?SECTALIGN_ALIGN_UPDATES_SECTION?__ 0
+     0                                   ;;; %defalias __SECTALIGN_ALIGN_UPDATES_SECTION__ __?SECTALIGN_ALIGN_UPDATES_SECTION?__
+     0                                   ;;; %define __?FLOAT_DAZ?__ nodaz
+     0                                   ;;; %define __?FLOAT_ROUND?__ near
+     0                                   ;;; %define __?FLOAT?__ __?FLOAT_DAZ?__,__?FLOAT_ROUND?__
+     0                                   ;;; %defalias __FLOAT_DAZ__ __?FLOAT_DAZ?__
+     0                                   ;;; %defalias __FLOAT_ROUND__ __?FLOAT_ROUND?__
+     0                                   ;;; %defalias __FLOAT__ __?FLOAT?__
+     0                                   ;;; %defalias __NASM_MAJOR__ __?NASM_MAJOR?__
+     0                                   ;;; %defalias __NASM_MINOR__ __?NASM_MINOR?__
+     0                                   ;;; %defalias __NASM_SUBMINOR__ __?NASM_SUBMINOR?__
+     0                                   ;;; %defalias __NASM_PATCHLEVEL__ __?NASM_PATCHLEVEL?__
+     0                                   ;;; %defalias __NASM_SNAPSHOT__ __?NASM_SNAPSHOT?__
+     0                                   ;;; %defalias __NASM_VERSION_ID__ __?NASM_VERSION_ID?__
+     0                                   ;;; %defalias __NASM_VER__ __?NASM_VER?__
+     0                                   ;;; %defalias __OUTPUT_FORMAT__ __?OUTPUT_FORMAT?__
+     0                                   ;;; %defalias __DEBUG_FORMAT__ __?DEBUG_FORMAT?__
+     0                                   ;;; %defalias __DATE__ __?DATE?__
+     0                                   ;;; %defalias __DATE_NUM__ __?DATE_NUM?__
+     0                                   ;;; %defalias __TIME__ __?TIME?__
+     0                                   ;;; %defalias __TIME_NUM__ __?TIME_NUM?__
+     0                                   ;;; %defalias __UTC_DATE__ __?UTC_DATE?__
+     0                                   ;;; %defalias __UTC_DATE_NUM__ __?UTC_DATE_NUM?__
+     0                                   ;;; %defalias __UTC_TIME__ __?UTC_TIME?__
+     0                                   ;;; %defalias __UTC_TIME_NUM__ __?UTC_TIME_NUM?__
+     0                                   ;;; %defalias __POSIX_TIME__ __?POSIX_TIME?__
+     0                                   ;;; %defalias __FILE__ __?FILE?__
+     0                                   ;;; %defalias __LINE__ __?LINE?__
+     0                                   ;;; %defalias __BITS__ __?BITS?__
+     0                                   ;;; %defalias __PTR__ __?PTR?__
+     0                                   ;;; %defalias __PASS__ __?PASS?__
+     0                                   ;;; %idefine __?infinity?__ %?
+     0                                   ;;; %idefine __?nan?__ %?
+     0                                   ;;; %idefine __?qnan?__ %?
+     0                                   ;;; %idefine __?snan?__ %?
+     0                                   ;;; %idefine __?float8?__ %?
+     0                                   ;;; %idefine __?float16?__ %?
+     0                                   ;;; %idefine __?float32?__ %?
+     0                                   ;;; %idefine __?float64?__ %?
+     0                                   ;;; %idefine __?float80m?__ %?
+     0                                   ;;; %idefine __?float80e?__ %?
+     0                                   ;;; %idefine __?float128l?__ %?
+     0                                   ;;; %idefine __?float128h?__ %?
+     0                                   ;;; %idefine __?utf16?__ %?
+     0                                   ;;; %idefine __?utf16le?__ %?
+     0                                   ;;; %idefine __?utf16be?__ %?
+     0                                   ;;; %idefine __?utf32?__ %?
+     0                                   ;;; %idefine __?utf32le?__ %?
+     0                                   ;;; %idefine __?utf32be?__ %?
+     0                                   ;;; %idefine __?ilog2e?__ %?
+     0                                   ;;; %idefine __?ilog2w?__ %?
+     0                                   ;;; %idefine __?ilog2f?__ %?
+     0                                   ;;; %idefine __?ilog2c?__ %?
+     0                                   ;;; %idefalias __infinity__ __?infinity?__
+     0                                   ;;; %idefalias __nan__ __?nan?__
+     0                                   ;;; %idefalias __qnan__ __?qnan?__
+     0                                   ;;; %idefalias __snan__ __?snan?__
+     0                                   ;;; %idefalias __float8__ __?float8?__
+     0                                   ;;; %idefalias __float16__ __?float16?__
+     0                                   ;;; %idefalias __float32__ __?float32?__
+     0                                   ;;; %idefalias __float64__ __?float64?__
+     0                                   ;;; %idefalias __float80m__ __?float80m?__
+     0                                   ;;; %idefalias __float80e__ __?float80e?__
+     0                                   ;;; %idefalias __float128l__ __?float128l?__
+     0                                   ;;; %idefalias __float128h__ __?float128h?__
+     0                                   ;;; %idefalias __utf16__ __?utf16?__
+     0                                   ;;; %idefalias __utf16le__ __?utf16le?__
+     0                                   ;;; %idefalias __utf16be__ __?utf16be?__
+     0                                   ;;; %idefalias __utf32__ __?utf32?__
+     0                                   ;;; %idefalias __utf32le__ __?utf32le?__
+     0                                   ;;; %idefalias __utf32be__ __?utf32be?__
+     0                                   ;;; %idefalias __ilog2e__ __?ilog2e?__
+     0                                   ;;; %idefalias __ilog2w__ __?ilog2w?__
+     0                                   ;;; %idefalias __ilog2f__ __?ilog2f?__
+     0                                   ;;; %idefalias __ilog2c__ __?ilog2c?__
+     0                                   ;;; %define __?NASM_HAS_IFDIRECTIVE?__ 1
+     0                                   ;;; %define __?NASM_MAJOR?__ 3
+     0                                   ;;; %define __?NASM_MINOR?__ 2
+     0                                   ;;; %define __?NASM_SUBMINOR?__ 0
+     0                                   ;;; %define __?NASM_PATCHLEVEL?__ 0
+     0                                   ;;; %define __?NASM_VERSION_ID?__ 003020000h
+     0                                   ;;; %define __?NASM_VER?__ "3.02"
+     0                                   ;;; %define __?SECT?__ [section .text]
+     0                                   ;;; %define __?DATE?__ "0000-00-00"
+     0                                   ;;; %define __?DATE_NUM?__ 00000000
+     0                                   ;;; %define __?TIME?__ "00:00:00"
+     0                                   ;;; %define __?TIME_NUM?__ 000000
+     0                                   ;;; %define __?UTC_DATE?__ "0000-00-00"
+     0                                   ;;; %define __?UTC_DATE_NUM?__ 00000000
+     0                                   ;;; %define __?UTC_TIME?__ "00:00:00"
+     0                                   ;;; %define __?UTC_TIME_NUM?__ 000000
+     0                                   ;;; %define __?POSIX_TIME?__ 0000000000
+     0                                   ;;; %define __?OUTPUT_FORMAT?__ bin
+     1                                  %define d1 1
+     1                                   ;;; %define d1 1
+     2                                  %define d2(a,b) a b
+     2                                   ;;; %define d2(a,b) a b
+     3                                  %define d3(=a/ux,&b,&&c,!d,e+) a b c d e
+     3                                   ;;; %define d3(=a/ux,&b,&&c,!d,e+) a b c d e
+     4                                  %define d4(=a/x,=b/u,=c/b,=d) a b c d
+     4                                   ;;; %define d4(=a/x,=b/u,=c/b,=d) a b c d
+     5                                  %idefine d5(a) a
+     5                                   ;;; %idefine d5(a) a
+     6                                  %defalias d6 d1
+     6                                   ;;; %defalias d6 d1
+     7                                  %idefalias d7 d2
+     7                                   ;;; %idefalias d7 d2
+     8                                  %push ctx
+     9                                  %define %$d8 1
+     9                                   ;;; %define [ctx::0] %$d8 1
+    10                                  %push inner
+    11                                  %define %$$d9(a) a
+    11                                   ;;; %define [ctx::0] %$$d9(a) a
+    12                                  %define %$d9 2
+    12                                   ;;; %define [inner::1] %$d9 2
+    13                                  %undef %$d9
+    13                                   ;;; %undef [inner::1] %$d9 2
+    14                                  %undef %$$d9
+    14                                   ;;; %undef [ctx::0] %$$d9(a) a
+    15                                  %undefalias d6
+    15                                   ;;; %undefalias d6 d1
+    16                                  %undef d2
+    16                                   ;;; %undef d2(a,b) a b
+    17                                  %undefalias d7
+    17                                   ;;; %undefalias d7 d2
+    18                                  %xdefine e1 d1 + 1
+    18                                   ;;; %define e1 1 + 1
+    19                                  %assign e2 1+1
+    19                                   ;;; %define e2 2
+    20                                  %strlen e3 "abc"
+    20                                   ;;; %define e3 3
+    21                                  %pop
+    22                                  %pop
+    23 00000000 01020203                db d1, e1, e2, e3
+    24                                  %undef d1
+    24                                   ;;; %undef d1 1
+4 bytes
+01020203
+;;;; -f bin -Lds
+exit code 0
+     0                                   ;;; %define __?FILE?__ 
+     0                                   ;;; %define __?LINE?__ 
+     0                                   ;;; %define __?BITS?__ 
+     0                                   ;;; %define __?PTR?__ 
+     0                                   ;;; %define __?DEFAULT?__ 
+     0                                   ;;; %define __?LIST_OPTIONS?__ 
+     0                                   ;;; %idefine %abs(=) 
+     0                                   ;;; %idefine %chr(=+) 
+     0                                   ;;; %idefine %count(+) 
+     0                                   ;;; %idefine %depend() 
+     0                                   ;;; %idefine %eval(=+) 
+     0                                   ;;; %idefine %hs2b(&&+) 
+     0                                   ;;; %idefine %map(+) 
+     0                                   ;;; %idefine %null(+) 
+     0                                   ;;; %idefine %pathsearch() 
+     0                                   ;;; %idefine %realpath() 
+     0                                   ;;; %idefine %selbits(+) 
+     0                                   ;;; %idefine %str(&+) 
+     0                                   ;;; %idefine %strcat(&&+) 
+     0                                   ;;; %idefine %strlen(&&) 
+     0                                   ;;; %idefine %tok(&&) 
+     0                                   ;;; %idefine %is(+) 
+     0                                   ;;; %idefine %isctx(+) 
+     0                                   ;;; %idefine %isdef(+) 
+     0                                   ;;; %idefine %isdefalias(+) 
+     0                                   ;;; %idefine %isdifi(+) 
+     0                                   ;;; %idefine %isdirective(+) 
+     0                                   ;;; %idefine %isempty(+) 
+     0                                   ;;; %idefine %isenv(+) 
+     0                                   ;;; %idefine %isfile(+) 
+     0                                   ;;; %idefine %isid(+) 
+     0                                   ;;; %idefine %isidn(+) 
+     0                                   ;;; %idefine %isidni(+) 
+     0                                   ;;; %idefine %ismacro(+) 
+     0                                   ;;; %idefine %isnum(+) 
+     0                                   ;;; %idefine %isstr(+) 
+     0                                   ;;; %idefine %istoken(+) 
+     0                                   ;;; %idefine %isusable(+) 
+     0                                   ;;; %idefine %isusing(+) 
+     0                                   ;;; %idefine %isn(+) 
+     0                                   ;;; %idefine %isnctx(+) 
+     0                                   ;;; %idefine %isndef(+) 
+     0                                   ;;; %idefine %isndefalias(+) 
+     0                                   ;;; %idefine %isndifi(+) 
+     0                                   ;;; %idefine %isndirective(+) 
+     0                                   ;;; %idefine %isnempty(+) 
+     0                                   ;;; %idefine %isnenv(+) 
+     0                                   ;;; %idefine %isnfile(+) 
+     0                                   ;;; %idefine %isnid(+) 
+     0                                   ;;; %idefine %isnidn(+) 
+     0                                   ;;; %idefine %isnidni(+) 
+     0                                   ;;; %idefine %isnmacro(+) 
+     0                                   ;;; %idefine %isnnum(+) 
+     0                                   ;;; %idefine %isnstr(+) 
+     0                                   ;;; %idefine %isntoken(+) 
+     0                                   ;;; %idefine %isnusable(+) 
+     0                                   ;;; %idefine %isnusing(+) 
+     0                                   ;;; %idefine %hex(=+/ux) 
+     0                                   ;;; %idefine %sel(=,+) 
+     0                                   ;;; %idefine %cond(=,,) 
+     0                                   ;;; %idefine %num(=,=,=) 
+     0                                   ;;; %idefine %substr(&&,=,=) 
+     0                                   ;;; %idefine %ord(&&,=,=) 
+     0                                   ;;; %idefine %b2hs(&&,&&) 
+     0                                   ;;; %idefine %limit(&&,&&) 
+     0                                   ;;; %idefine %env(&&) 
+     0                                   ;;; %idefine %env(&&,+) 
+     0                                   ;;; %idefine %findi(&&,+) 
+     0                                   ;;; %idefine %find(&&,+) 
+     0                                   ;;; %define __?NASM_LIMITS?__ 'passes','stalled-passes','macro-levels','macro-tokens','mmacros','rep','eval','lines','params'
+     0                                   ;;; %define __?LIST_OPTIONS_DEFAULT?__ 'ds'
+     0                                   ;;; %define __?PASS?__ 2
+     0                                   ;;; %define __?SECT?__ 
+     0                                   ;;; %defalias __SECT__ __?SECT?__
+     0                                   ;;; %define __?SECTALIGN_ALIGN_UPDATES_SECTION?__ 0
+     0                                   ;;; %defalias __SECTALIGN_ALIGN_UPDATES_SECTION__ __?SECTALIGN_ALIGN_UPDATES_SECTION?__
+     0                                   ;;; %define __?FLOAT_DAZ?__ nodaz
+     0                                   ;;; %define __?FLOAT_ROUND?__ near
+     0                                   ;;; %define __?FLOAT?__ __?FLOAT_DAZ?__,__?FLOAT_ROUND?__
+     0                                   ;;; %defalias __FLOAT_DAZ__ __?FLOAT_DAZ?__
+     0                                   ;;; %defalias __FLOAT_ROUND__ __?FLOAT_ROUND?__
+     0                                   ;;; %defalias __FLOAT__ __?FLOAT?__
+     0                                   ;;; %defalias __NASM_MAJOR__ __?NASM_MAJOR?__
+     0                                   ;;; %defalias __NASM_MINOR__ __?NASM_MINOR?__
+     0                                   ;;; %defalias __NASM_SUBMINOR__ __?NASM_SUBMINOR?__
+     0                                   ;;; %defalias __NASM_PATCHLEVEL__ __?NASM_PATCHLEVEL?__
+     0                                   ;;; %defalias __NASM_SNAPSHOT__ __?NASM_SNAPSHOT?__
+     0                                   ;;; %defalias __NASM_VERSION_ID__ __?NASM_VERSION_ID?__
+     0                                   ;;; %defalias __NASM_VER__ __?NASM_VER?__
+     0                                   ;;; %defalias __OUTPUT_FORMAT__ __?OUTPUT_FORMAT?__
+     0                                   ;;; %defalias __DEBUG_FORMAT__ __?DEBUG_FORMAT?__
+     0                                   ;;; %defalias __DATE__ __?DATE?__
+     0                                   ;;; %defalias __DATE_NUM__ __?DATE_NUM?__
+     0                                   ;;; %defalias __TIME__ __?TIME?__
+     0                                   ;;; %defalias __TIME_NUM__ __?TIME_NUM?__
+     0                                   ;;; %defalias __UTC_DATE__ __?UTC_DATE?__
+     0                                   ;;; %defalias __UTC_DATE_NUM__ __?UTC_DATE_NUM?__
+     0                                   ;;; %defalias __UTC_TIME__ __?UTC_TIME?__
+     0                                   ;;; %defalias __UTC_TIME_NUM__ __?UTC_TIME_NUM?__
+     0                                   ;;; %defalias __POSIX_TIME__ __?POSIX_TIME?__
+     0                                   ;;; %defalias __FILE__ __?FILE?__
+     0                                   ;;; %defalias __LINE__ __?LINE?__
+     0                                   ;;; %defalias __BITS__ __?BITS?__
+     0                                   ;;; %defalias __PTR__ __?PTR?__
+     0                                   ;;; %defalias __PASS__ __?PASS?__
+     0                                   ;;; %idefine __?infinity?__ %?
+     0                                   ;;; %idefine __?nan?__ %?
+     0                                   ;;; %idefine __?qnan?__ %?
+     0                                   ;;; %idefine __?snan?__ %?
+     0                                   ;;; %idefine __?float8?__ %?
+     0                                   ;;; %idefine __?float16?__ %?
+     0                                   ;;; %idefine __?float32?__ %?
+     0                                   ;;; %idefine __?float64?__ %?
+     0                                   ;;; %idefine __?float80m?__ %?
+     0                                   ;;; %idefine __?float80e?__ %?
+     0                                   ;;; %idefine __?float128l?__ %?
+     0                                   ;;; %idefine __?float128h?__ %?
+     0                                   ;;; %idefine __?utf16?__ %?
+     0                                   ;;; %idefine __?utf16le?__ %?
+     0                                   ;;; %idefine __?utf16be?__ %?
+     0                                   ;;; %idefine __?utf32?__ %?
+     0                                   ;;; %idefine __?utf32le?__ %?
+     0                                   ;;; %idefine __?utf32be?__ %?
+     0                                   ;;; %idefine __?ilog2e?__ %?
+     0                                   ;;; %idefine __?ilog2w?__ %?
+     0                                   ;;; %idefine __?ilog2f?__ %?
+     0                                   ;;; %idefine __?ilog2c?__ %?
+     0                                   ;;; %idefalias __infinity__ __?infinity?__
+     0                                   ;;; %idefalias __nan__ __?nan?__
+     0                                   ;;; %idefalias __qnan__ __?qnan?__
+     0                                   ;;; %idefalias __snan__ __?snan?__
+     0                                   ;;; %idefalias __float8__ __?float8?__
+     0                                   ;;; %idefalias __float16__ __?float16?__
+     0                                   ;;; %idefalias __float32__ __?float32?__
+     0                                   ;;; %idefalias __float64__ __?float64?__
+     0                                   ;;; %idefalias __float80m__ __?float80m?__
+     0                                   ;;; %idefalias __float80e__ __?float80e?__
+     0                                   ;;; %idefalias __float128l__ __?float128l?__
+     0                                   ;;; %idefalias __float128h__ __?float128h?__
+     0                                   ;;; %idefalias __utf16__ __?utf16?__
+     0                                   ;;; %idefalias __utf16le__ __?utf16le?__
+     0                                   ;;; %idefalias __utf16be__ __?utf16be?__
+     0                                   ;;; %idefalias __utf32__ __?utf32?__
+     0                                   ;;; %idefalias __utf32le__ __?utf32le?__
+     0                                   ;;; %idefalias __utf32be__ __?utf32be?__
+     0                                   ;;; %idefalias __ilog2e__ __?ilog2e?__
+     0                                   ;;; %idefalias __ilog2w__ __?ilog2w?__
+     0                                   ;;; %idefalias __ilog2f__ __?ilog2f?__
+     0                                   ;;; %idefalias __ilog2c__ __?ilog2c?__
+     0                                   ;;; %define __?NASM_HAS_IFDIRECTIVE?__ 1
+     0                                   ;;; %define __?NASM_MAJOR?__ 3
+     0                                   ;;; %define __?NASM_MINOR?__ 2
+     0                                   ;;; %define __?NASM_SUBMINOR?__ 0
+     0                                   ;;; %define __?NASM_PATCHLEVEL?__ 0
+     0                                   ;;; %define __?NASM_VERSION_ID?__ 003020000h
+     0                                   ;;; %define __?NASM_VER?__ "3.02"
+     0                                   ;;; %define __?SECT?__ [section .text]
+     0                                   ;;; %define __?DATE?__ "0000-00-00"
+     0                                   ;;; %define __?DATE_NUM?__ 00000000
+     0                                   ;;; %define __?TIME?__ "00:00:00"
+     0                                   ;;; %define __?TIME_NUM?__ 000000
+     0                                   ;;; %define __?UTC_DATE?__ "0000-00-00"
+     0                                   ;;; %define __?UTC_DATE_NUM?__ 00000000
+     0                                   ;;; %define __?UTC_TIME?__ "00:00:00"
+     0                                   ;;; %define __?UTC_TIME_NUM?__ 000000
+     0                                   ;;; %define __?POSIX_TIME?__ 0000000000
+     0                                   ;;; %define __?OUTPUT_FORMAT?__ bin
+     1                                  %define d1 1
+     1                                   ;;; %define d1 1
+     2                                  %define d2(a) a + 1
+     2                                   ;;; %define d2(a) a + 1
+     3                                  %macro m 1
+     4                                  %define d3 %1
+     5                                  db d2(d3)
+     6                                  %endmacro
+     7                                  m 5
+     4                              <1> %define d3 %1
+     4                              <1>  ;;; %define d3 5
+     5 00000000 06                  <1> db d2(d3)
+     8 00000001 01                      db d1
+2 bytes
+0601
+;;;; -E
+case.asm:12: warning: single-line macro `cat' exists, but not taking 1 parameter [-w+pp-macro-params-single]
+case.asm:13: warning: single-line macro `cat' exists, but not taking 1 parameter [-w+pp-macro-params-single]
+exit code 0
+%line 10+1 case.asm
+12 cd cd 12 c1 1cc c
+cde 123 cee cdc ccc
+"a""b" += << <= && cat(%,define) $$ $$x c de f
+cat(%,%) %%x 0x1f 1.5 1.5 .x ..@x ?x x?
+
+12c
+
+12 12 cde5
+;;;; -E
+case.asm:9: warning: nonexistent environment variable `NAME' [-w+pp-environment]
+case.asm:5: ... from macro `m' defined here
+case.asm:10: warning: nonexistent environment variable `NAME' [-w+pp-environment]
+case.asm:5: ... from macro `m' defined here
+case.asm:11: warning: nonexistent environment variable `NAME' [-w+pp-environment]
+case.asm:5: ... from macro `m' defined here
+case.asm:12: warning: nonexistent environment variable `NAME' [-w+pp-environment]
+case.asm:5: ... from macro `m' defined here
+case.asm:13: warning: nonexistent environment variable `NAME' [-w+pp-environment]
+case.asm:5: ... from macro `m' defined here
+case.asm:14: warning: nonexistent environment variable `NAME' [-w+pp-environment]
+case.asm:5: ... from macro `m' defined here
+exit code 0
+%line 2+1 case.asm
+a5 ab xa ax xa5 1a a.1 a$ $a ?a a? a:5
+a 5 b
+a5 ax a5 a5 a5 a5
+..@0.xa ..@1.laba a ab
+a+5 -a aaa
+%line 2+1 case.asm
+12 13 x1 1x x12 11 1.1 1$ $1 ?1 1? 1:2
+1 2 3
+12 1x 15 12 12 15
+..@0.x1 ..@2.lab1 1 ab
+1+2 -1 111
+%line 2+1 case.asm
+1.5x 1.5"s" x1.5 1.5x x1.5x 11.5 1.5.1 1.5$ $1.5 ?1.5 1.5? 1.5:x
+1.5 x "s"
+1.5x 1.5x 1.55 1.5x 1.5x 1.55
+..@0.x1.5 ..@3.lab1.5 1.5 ab
+1.5+x -1.5 1.51.51.5
+%line 2+1 case.asm
++- +* x+ +x x+- 1+ +.1 +$ $+ ?+ +? +:-
++ - *
++- +x +5 +- +- +5
+..@0.x+ ..@4.lab+ + ab
+++- -+ +++
+%line 2+1 case.asm
+eax0x eax1f xeax eaxx xeax0x 1eax eax.1 eax$ $eax ?eax eax? eax:0x
+eax 0x 1f
+eax0x eaxx eax5 eax0x eax0x eax5
+..@0.xeax ..@5.labeax eax ab
+eax+0x -eax eaxeaxeax
+%line 2+1 case.asm
+$.y $? x$ $x x$.y 1$ $.1 $$ $$ ?$ $? $:.y
+$ .y ?
+$.y $x $5 $.y $.y $5
+..@0.x$ ..@6.lab$ $ ab
+$+.y -$ $$$
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+<1,2> <,2> <1> <> <1,x> <,x> <,x> call 1 call 1 , 2 call 1 , 2,3 call , 2 ,1 , x 11 , 21 , 2
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+f f 1 MIXED Mixed 1 mixed Mixed 2 s s 1 MIXEDs MixedS 1 mixeds MixedS 1
+%line 9+1 case.asm
+..@0.loc ..@0.loc ..@0.locp ..@0.locp 1
+
+..@0.loc ..@0.loc ..@0.locp ..@0.locp 2
+;;;; -E
+exit code 0
+%line 8+1 case.asm
+rec + 1 a1 b1 1 + recf(1) recf(2) + recf(recf(2)) <out(1)> out(1) out (2) in <in(in(3))>
+;;;; -E
+exit code 0
+%line 6+1 case.asm
+3 3 rr(1) 0 3 rr(1) rr(2) 3 rr(1) 3 rx 1 3 4 3
+;;;; -E
+exit code 0
+%line 2+1 case.asm
+rr(2) 3 end
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+'bcdef' 'bcd' 'ab' 'f' '' 'f'
+'f' 'cde' 'cdef' 'c' '' ''
+'' 'ab' '' '' 'a' '' 'bc'
+97 98 98,99 97,98,99 99 
+'A' 'AB' '' 'AB' 'A' `\0` `\377` `\n`
+'616263' '61:62:63' '' '' '000ff0ff' '9a, a9' '61' '3132'
+'abc' 'ab' `\6\1` 'ab' `\6\1` '' 'JK' `\4` `\4A`
+0 3 3 2 'abc' '' 'ab' 'a' `'"`
+'a b' '"a"' 'a,b' '' a b + 1 "a" abc 2
+1 1 2 2 2 1
+5 5 0 9223372036854775808 4
+3 3,12 -1 0xff 0xff,0xffffffffffffffff 0x0
+ x
+1 1 1
+[bits 32]
+1 1 1 word 16
+[bits 64]
+1 1 1 word 16
+[bits 16]
+1 1 1 word 16
+;;;; -f bin -w+all
+exit code 0
+     1                                  [bits 32]
+     2 00000000 20020201                db __?BITS?__, %selbits(1,2,3), %selbits(1,2), %selbits(1)
+     3 00000004 FF00                    inc __?PTR?__ [eax]
+     4                                  [bits 64]
+     5 00000006 40030201                db __?BITS?__, %selbits(1,2,3), %selbits(1,2), %selbits(1)
+     6 0000000A 48FF00                  inc __?PTR?__ [rax]
+     7                                  [bits 16]
+     8 0000000D 10010101                db __?BITS?__, %selbits(1,2,3), %selbits(1,2), %selbits(1)
+     9 00000011 FF07                    inc __?PTR?__ [bx]
+19 bytes
+20020201ff004003020148ff0010010101ff07
+;;;; -E -w+all
+case.asm:1: warning: %sel(3) exceeds the number of arguments [-w+pp-sel-range]
+case.asm:1: warning: %sel(0) is not a valid selector [-w+pp-sel-range]
+case.asm:1: warning: %sel(-1) is not a valid selector [-w+pp-sel-range]
+case.asm:1: warning: single-line macro `%sel' exists, but not taking 1 parameter [-w+pp-macro-params-single]
+exit code 0
+%line 1+1 case.asm
+a b %sel(1) a 2
+a b a a 2 b
+2 0 0 0 2 0 2 2
+1 2 1 2
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+'5' '18446744073709551615' '005' '101' '005' 'ff' 'f' '0ff' '00ff'
+'0xff' '0x00ff' '0b101' '0q5' '0d5' '0d000005' '0q0011' '0b001001'
+'0' '' '' '0x1' '' '0x0' '1' '0b000' '0q0'
+'2s' '2q' '1A' '_' '12' '0d5'
+'000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005' '000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005'
+'101' '5'
+;;;; -E -w+all
+case.asm:1: error: digit count 257 specified to %num() too large
+case.asm:2: error: digit count -257 specified to %num() too large
+case.asm:3: error: invalid base 65 in %num()
+
+case.asm:4: error: invalid base 1 in %num()
+
+case.asm:5: error: invalid base 0 in %num()
+
+case.asm:6: error: invalid base -1 in %num()
+
+case.asm:7: error: invalid base -3 in %num()
+
+case.asm:8: error: invalid base -64 in %num()
+
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+4611686018427387903 4611686018427387903 4611686018427387903 4611686018427387903 4611686018427387903 4611686018427387903
+4611686018427387903 4611686018427387903 4611686018427387903 4611686018427387903 4611686018427387903 0 4611686018427387903 4611686018427387903 4611686018427387903
+1000000 1000000 2000000000 1000 10000 10000000 100000 8192
+[pragma limit rep 77]
+[pragma limit rep 78]
+1000000 1000000 1000000
+[pragma limit rep default]
+1000000
+[pragma limit rep reset]
+1000000
+[pragma limit rep unlimited]
+1000000
+;;;; -E
+case.asm:1: error: invalid second argument `other' to %limit()
+exit code 1
+;;;; -E
+case.asm:1: error: invalid second argument `other' to %limit()
+exit code 1
+;;;; -E -w+all --limit-rep 500 --limit-lines=900
+exit code 0
+%line 1+1 case.asm
+500 500 1000000 900 900
+[pragma limit rep 78]
+500 500 500 1000000
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+abs,fs:abs,gs:abs,nobnd
+;;;; -f bin -w+all
+exit code 0
+     1                                  %define show %str(__?DEFAULT?__)
+     2 00000000 6162732C66733A6162-     db show
+     2 00000009 732C67733A6162732C-
+     2 00000012 6E6F626E64         
+     3                                  default rel
+     4 00000017 72656C2C66733A6162-     db show
+     4 00000020 732C67733A6162732C-
+     4 00000029 6E6F626E64         
+     5                                  default abs
+     6 0000002E 6162732C66733A6162-     db show
+     6 00000037 732C67733A6162732C-
+     6 00000040 6E6F626E64         
+     7                                  default rel, fs:rel
+     8 00000045 72656C2C66733A7265-     db show
+     8 0000004E 6C2C67733A6162732C-
+     8 00000057 6E6F626E64         
+     9                                  default gs:rel, fs:abs
+    10 0000005C 72656C2C66733A6162-     db show
+    10 00000065 732C67733A72656C2C-
+    10 0000006E 6E6F626E64         
+    11                                  default bnd
+    12 00000073 72656C2C66733A6162-     db show
+    12 0000007C 732C67733A72656C2C-
+    12 00000085 626E64             
+    13                                  default nobnd, abs
+    14 00000088 6162732C66733A6162-     db show
+    14 00000091 732C67733A72656C2C-
+    14 0000009A 6E6F626E64         
+    15                                  default fs:rel, gs:rel, abs
+    16 0000009F 6162732C66733A7265-     db show
+    16 000000A8 6C2C67733A72656C2C-
+    16 000000B1 6E6F626E64         
+    17                                  default __?DEFAULT?__
+    18 000000B6 6162732C66733A7265-     db show
+    18 000000BF 6C2C67733A72656C2C-
+    18 000000C8 6E6F626E64         
+205 bytes
+6162732c66733a6162732c67733a6162732c6e6f626e6472656c2c66733a6162
+732c67733a6162732c6e6f626e646162732c66733a6162732c67733a6162732c
+6e6f626e6472656c2c66733a72656c2c67733a6162732c6e6f626e6472656c2c
+66733a6162732c67733a72656c2c6e6f626e6472656c2c66733a6162732c6773
+3a72656c2c626e646162732c66733a6162732c67733a72656c2c6e6f626e6461
+62732c66733a72656c2c67733a72656c2c6e6f626e646162732c66733a72656c
+2c67733a72656c2c6e6f626e64
+;;;; -E -w+all
+exit code 0
+%line 9+1 case.asm
+<1> <1>,<2> <1>,<2>,<3> < 1>,< 2> 
+<1,2>,<3> <2>
+<5|1>,<5|2> <5|6|1>,<5|6|2> <1|2>,<3|4> <1|2> <1|2>,<3|4> <5|1|2>,<5|3|4>
+<5|1>,<5|2> <1|2|3> <5| 1>,<5| 2>
+<1|2>,<1|3> <1|2,3>,<1|2,4> <1|2>,<3|4> <1|2,3>,<4|5,6> <1|2,3>,<1|4,5> <1|2,3,4,5>,<1|2,3,6,7>
+<1>,<2> <1,2>,<1,3> <1,2>,<3,4> <1,2,3,4>
+%line 18+1 case.asm
+[1],[2] [1:2] [1:1],[1:2]
+
+[1],[2]
+;;;; -E
+case.asm:3: error: macro `nm' taking 1 parameter not found in function %map
+exit code 1
+;;;; -E
+case.asm:1: error: `%map' expects a macro identifier
+exit code 1
+;;;; -E
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:4: error: macro `two' taking 1 parameter not found in function %map
+case.asm:5: error: %map expected a multiple of 2 expansion parameters, got 3
+
+case.asm:6: error: macro `one' taking 2 parameters not found in function %map
+case.asm:7: error: macro `one' taking 2 parameters not found in function %map
+case.asm:8: error: macro `none' taking 1 parameter not found in function %map
+case.asm:9: error: macro `none' taking 2 parameters not found in function %map
+case.asm:10: error: macro `var' taking 1 parameter not found in function %map
+case.asm:11: error: invalid parameter count for `one' in function %map
+case.asm:12: error: invalid parameter count for `one' in function %map
+case.asm:13: error: symbol references not supported in preprocess-only mode
+case.asm:13: error: non-constant expression in parameter count for `one' in function %map
+case.asm:14: error: invalid expression in parameter count for `one' in function %map
+case.asm:15: error: expression syntax error
+case.asm:15: error: invalid expression in parameter count for `one' in function %map
+case.asm:16: error: expression syntax error
+case.asm:16: error: invalid expression in parameter count for `one' in function %map
+case.asm:17: error: `%map' expects a macro identifier
+case.asm:18: error: `%map' expects a macro identifier
+case.asm:19: error: `%map' expects a macro identifier
+case.asm:20: error: %map expected a multiple of 2 expansion parameters, got 1
+
+case.asm:21: error: macro call expects terminating `)'
+case.asm:22: error: macro `two' taking 1 parameter not found in function %map
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: macro `self' taking 1 parameter not found in function %map
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+<"1">,<'1x'> "1" <"1">,<'1x'> "1",<"2">,<'2x'> "2"
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+1 0 1 0 1 0 1 0 1 0 0 1
+0 0 0 0 1 1 0 0 1 0 0 1
+0 0 1 0 0 1 0 1 0 0 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+'' a a,b 2
+"none.inc" "none.inc" "none.inc"
+;;;; -E
+case.asm:1: error: `%pathsearch' expects a file name
+exit code 1
+;;;; -E
+case.asm:1: error: `%depend' expects a file name
+exit code 1
+;;;; -f bin -w+all --limit-rep 500
+case.asm:1: warning: dword exceeds bounds [-w+number-overflow]
+case.asm:9: warning: dword exceeds bounds [-w+number-overflow]
+case.asm:9: warning: dword exceeds bounds [-w+number-overflow]
+case.asm:11: warning: dword exceeds bounds [-w+number-overflow]
+exit code 0
+     1 00000000 FFFFFFFFF401000040-     dd %limit("rep"), %limit("rep","*"), %limit("rep","default")
+     1          ******************       warning: dword exceeds bounds [-w+number-overflow]
+     1 00000009 420F00             
+     2                                  %pragma limit rep 78
+     3 0000000C 4E000000F401000040-     dd %limit("rep"), %limit("rep","reset"), %limit("rep","default")
+     3 00000015 420F00             
+     4                                  %pragma limit rep default
+     5 00000018 40420F00F401000040-     dd %limit("rep"), %limit("rep","init"), %limit("rep","default")
+     5 00000021 420F00             
+     6                                  %pragma limit rep reset
+     7 00000024 F4010000                dd %limit("rep")
+     8                                  %pragma limit rep unlimited
+     9 00000028 FFFFFFFFFFFFFFFF        dd %limit("rep"), %limit("rep","max")
+     9          ******************       warning: dword exceeds bounds [-w+number-overflow]
+     9          ******************       warning: dword exceeds bounds [-w+number-overflow]
+    10                                  %pragma limit rep maximum
+    11 00000030 FFFFFFFF                dd %limit("rep")
+    11          ******************       warning: dword exceeds bounds [-w+number-overflow]
+    12                                  
+52 bytes
+fffffffff401000040420f004e000000f401000040420f0040420f00f4010000
+40420f00f4010000ffffffffffffffffffffffff
