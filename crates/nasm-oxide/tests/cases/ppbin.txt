@@ -1,0 +1,5248 @@
+;;;; -f bin
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000100
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+             100               100               102  00000002  progbits  .text
+             108               108               10B  00000003  progbits  .data
+             100               10C               112  00000006  progbits  extra
+             108               108               10F  00000007  nobits    .bss
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                  100
+align:     not defined
+follows:   not defined
+vstart:                 100
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                  108
+align:                    8
+follows:   not defined
+vstart:                 108
+valign:    not defined
+vfollows:  not defined
+
+---- Section extra ------------------------------------------------------------
+
+class:     progbits
+length:                   6
+start:                  10C
+align:                    4
+follows:   .data
+vstart:                 100
+valign:    not defined
+vfollows:  not defined
+
+---- Section .bss -------------------------------------------------------------
+
+class:     nobits
+length:                   7
+start:                  108
+align:     not defined
+follows:   not defined
+vstart:                 108
+valign:                   4
+vfollows:  not defined
+
+-- Symbols --------------------------------------------------------------------
+
+---- No Section ---------------------------------------------------------------
+
+Value     Name
+00000005  extern_none
+
+
+---- Section .text ------------------------------------------------------------
+
+Real              Virtual           Name
+             100               100  first
+             101               101  first.local
+
+---- Section extra ------------------------------------------------------------
+
+Real              Virtual           Name
+             10C               100  x
+
+---- Section .bss -------------------------------------------------------------
+
+Real              Virtual           Name
+             108               108  buf
+
+exit code 0
+     1                                  [map all]
+     2                                  org 0x100
+     3                                  extern_none equ 5
+     4                                  section .text
+     5 00000000 90                      first: nop
+     6 00000001 90                      .local: nop
+     7                                  section .data align=8
+     8 00000000 010203                  db 1,2,3
+     9                                  section .bss
+    10 00000000 ??????????????          buf: resb 7
+    11                                  section extra follows=.data vstart=0x100
+    12 00000000 [0000][0000][0000]      x: dw first, x, buf
+18 bytes
+909000000000000001020300000100010801
+;;;; -f bin
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000100
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+             100               100               102  00000002  progbits  .text
+             108               108               10B  00000003  progbits  .data
+             100               10C               112  00000006  progbits  extra
+             108               108               10F  00000007  nobits    .bss
+
+exit code 0
+     1                                  [map brief]
+     2                                  org 0x100
+     3                                  extern_none equ 5
+     4                                  section .text
+     5 00000000 90                      first: nop
+     6 00000001 90                      .local: nop
+     7                                  section .data align=8
+     8 00000000 010203                  db 1,2,3
+     9                                  section .bss
+    10 00000000 ??????????????          buf: resb 7
+    11                                  section extra follows=.data vstart=0x100
+    12 00000000 [0000][0000][0000]      x: dw first, x, buf
+18 bytes
+909000000000000001020300000100010801
+;;;; -f bin
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000100
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+             100               100               102  00000002  progbits  .text
+             108               108               10B  00000003  progbits  .data
+             100               10C               112  00000006  progbits  extra
+             108               108               10F  00000007  nobits    .bss
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                  100
+align:     not defined
+follows:   not defined
+vstart:                 100
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                  108
+align:                    8
+follows:   not defined
+vstart:                 108
+valign:    not defined
+vfollows:  not defined
+
+---- Section extra ------------------------------------------------------------
+
+class:     progbits
+length:                   6
+start:                  10C
+align:                    4
+follows:   .data
+vstart:                 100
+valign:    not defined
+vfollows:  not defined
+
+---- Section .bss -------------------------------------------------------------
+
+class:     nobits
+length:                   7
+start:                  108
+align:     not defined
+follows:   not defined
+vstart:                 108
+valign:                   4
+vfollows:  not defined
+
+exit code 0
+     1                                  [map sections]
+     2                                  org 0x100
+     3                                  extern_none equ 5
+     4                                  section .text
+     5 00000000 90                      first: nop
+     6 00000001 90                      .local: nop
+     7                                  section .data align=8
+     8 00000000 010203                  db 1,2,3
+     9                                  section .bss
+    10 00000000 ??????????????          buf: resb 7
+    11                                  section extra follows=.data vstart=0x100
+    12 00000000 [0000][0000][0000]      x: dw first, x, buf
+18 bytes
+909000000000000001020300000100010801
+;;;; -f bin
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000100
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+             100               100               102  00000002  progbits  .text
+             108               108               10B  00000003  progbits  .data
+             100               10C               112  00000006  progbits  extra
+             108               108               10F  00000007  nobits    .bss
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                  100
+align:     not defined
+follows:   not defined
+vstart:                 100
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                  108
+align:                    8
+follows:   not defined
+vstart:                 108
+valign:    not defined
+vfollows:  not defined
+
+---- Section extra ------------------------------------------------------------
+
+class:     progbits
+length:                   6
+start:                  10C
+align:                    4
+follows:   .data
+vstart:                 100
+valign:    not defined
+vfollows:  not defined
+
+---- Section .bss -------------------------------------------------------------
+
+class:     nobits
+length:                   7
+start:                  108
+align:     not defined
+follows:   not defined
+vstart:                 108
+valign:                   4
+vfollows:  not defined
+
+exit code 0
+     1                                  [map segments]
+     2                                  org 0x100
+     3                                  extern_none equ 5
+     4                                  section .text
+     5 00000000 90                      first: nop
+     6 00000001 90                      .local: nop
+     7                                  section .data align=8
+     8 00000000 010203                  db 1,2,3
+     9                                  section .bss
+    10 00000000 ??????????????          buf: resb 7
+    11                                  section extra follows=.data vstart=0x100
+    12 00000000 [0000][0000][0000]      x: dw first, x, buf
+18 bytes
+909000000000000001020300000100010801
+;;;; -f bin
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Symbols --------------------------------------------------------------------
+
+---- No Section ---------------------------------------------------------------
+
+Value     Name
+00000005  extern_none
+
+
+---- Section .text ------------------------------------------------------------
+
+Real              Virtual           Name
+             100               100  first
+             101               101  first.local
+
+---- Section extra ------------------------------------------------------------
+
+Real              Virtual           Name
+             10C               100  x
+
+---- Section .bss -------------------------------------------------------------
+
+Real              Virtual           Name
+             108               108  buf
+
+exit code 0
+     1                                  [map symbols]
+     2                                  org 0x100
+     3                                  extern_none equ 5
+     4                                  section .text
+     5 00000000 90                      first: nop
+     6 00000001 90                      .local: nop
+     7                                  section .data align=8
+     8 00000000 010203                  db 1,2,3
+     9                                  section .bss
+    10 00000000 ??????????????          buf: resb 7
+    11                                  section extra follows=.data vstart=0x100
+    12 00000000 [0000][0000][0000]      x: dw first, x, buf
+18 bytes
+909000000000000001020300000100010801
+;;;; -f bin
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000100
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+             100               100               102  00000002  progbits  .text
+             108               108               10B  00000003  progbits  .data
+             100               10C               112  00000006  progbits  extra
+             108               108               10F  00000007  nobits    .bss
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                  100
+align:     not defined
+follows:   not defined
+vstart:                 100
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                  108
+align:                    8
+follows:   not defined
+vstart:                 108
+valign:    not defined
+vfollows:  not defined
+
+---- Section extra ------------------------------------------------------------
+
+class:     progbits
+length:                   6
+start:                  10C
+align:                    4
+follows:   .data
+vstart:                 100
+valign:    not defined
+vfollows:  not defined
+
+---- Section .bss -------------------------------------------------------------
+
+class:     nobits
+length:                   7
+start:                  108
+align:     not defined
+follows:   not defined
+vstart:                 108
+valign:                   4
+vfollows:  not defined
+
+-- Symbols --------------------------------------------------------------------
+
+---- No Section ---------------------------------------------------------------
+
+Value     Name
+00000005  extern_none
+
+
+---- Section .text ------------------------------------------------------------
+
+Real              Virtual           Name
+             100               100  first
+             101               101  first.local
+
+---- Section extra ------------------------------------------------------------
+
+Real              Virtual           Name
+             10C               100  x
+
+---- Section .bss -------------------------------------------------------------
+
+Real              Virtual           Name
+             108               108  buf
+
+exit code 0
+     1                                  [map ALL]
+     2                                  org 0x100
+     3                                  extern_none equ 5
+     4                                  section .text
+     5 00000000 90                      first: nop
+     6 00000001 90                      .local: nop
+     7                                  section .data align=8
+     8 00000000 010203                  db 1,2,3
+     9                                  section .bss
+    10 00000000 ??????????????          buf: resb 7
+    11                                  section extra follows=.data vstart=0x100
+    12 00000000 [0000][0000][0000]      x: dw first, x, buf
+18 bytes
+909000000000000001020300000100010801
+;;;; -f bin
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000100
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+             100               100               102  00000002  progbits  .text
+             108               108               10B  00000003  progbits  .data
+             100               10C               112  00000006  progbits  extra
+             108               108               10F  00000007  nobits    .bss
+
+exit code 0
+     1                                  [map Brief stdout]
+     2                                  org 0x100
+     3                                  extern_none equ 5
+     4                                  section .text
+     5 00000000 90                      first: nop
+     6 00000001 90                      .local: nop
+     7                                  section .data align=8
+     8 00000000 010203                  db 1,2,3
+     9                                  section .bss
+    10 00000000 ??????????????          buf: resb 7
+    11                                  section extra follows=.data vstart=0x100
+    12 00000000 [0000][0000][0000]      x: dw first, x, buf
+18 bytes
+909000000000000001020300000100010801
+;;;; -f bin
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000100
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+             100               100               102  00000002  progbits  .text
+             108               108               10B  00000003  progbits  .data
+             100               10C               112  00000006  progbits  extra
+             108               108               10F  00000007  nobits    .bss
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                  100
+align:     not defined
+follows:   not defined
+vstart:                 100
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                  108
+align:                    8
+follows:   not defined
+vstart:                 108
+valign:    not defined
+vfollows:  not defined
+
+---- Section extra ------------------------------------------------------------
+
+class:     progbits
+length:                   6
+start:                  10C
+align:                    4
+follows:   .data
+vstart:                 100
+valign:    not defined
+vfollows:  not defined
+
+---- Section .bss -------------------------------------------------------------
+
+class:     nobits
+length:                   7
+start:                  108
+align:     not defined
+follows:   not defined
+vstart:                 108
+valign:                   4
+vfollows:  not defined
+
+-- Symbols --------------------------------------------------------------------
+
+---- No Section ---------------------------------------------------------------
+
+Value     Name
+00000005  extern_none
+
+
+---- Section .text ------------------------------------------------------------
+
+Real              Virtual           Name
+             100               100  first
+             101               101  first.local
+
+---- Section extra ------------------------------------------------------------
+
+Real              Virtual           Name
+             10C               100  x
+
+---- Section .bss -------------------------------------------------------------
+
+Real              Virtual           Name
+             108               108  buf
+
+exit code 0
+     1                                  [map all stdout]
+     2                                  org 0x100
+     3                                  extern_none equ 5
+     4                                  section .text
+     5 00000000 90                      first: nop
+     6 00000001 90                      .local: nop
+     7                                  section .data align=8
+     8 00000000 010203                  db 1,2,3
+     9                                  section .bss
+    10 00000000 ??????????????          buf: resb 7
+    11                                  section extra follows=.data vstart=0x100
+    12 00000000 [0000][0000][0000]      x: dw first, x, buf
+18 bytes
+909000000000000001020300000100010801
+;;;; -f bin
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000100
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+             100               100               102  00000002  progbits  .text
+             108               108               10B  00000003  progbits  .data
+             100               10C               112  00000006  progbits  extra
+             108               108               10F  00000007  nobits    .bss
+
+exit code 0
+     1                                  [map stdout]
+     2                                  org 0x100
+     3                                  extern_none equ 5
+     4                                  section .text
+     5 00000000 90                      first: nop
+     6 00000001 90                      .local: nop
+     7                                  section .data align=8
+     8 00000000 010203                  db 1,2,3
+     9                                  section .bss
+    10 00000000 ??????????????          buf: resb 7
+    11                                  section extra follows=.data vstart=0x100
+    12 00000000 [0000][0000][0000]      x: dw first, x, buf
+18 bytes
+909000000000000001020300000100010801
+;;;; -f bin
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000100
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+             100               100               102  00000002  progbits  .text
+             108               108               10B  00000003  progbits  .data
+             100               10C               112  00000006  progbits  extra
+             108               108               10F  00000007  nobits    .bss
+
+-- Symbols --------------------------------------------------------------------
+
+---- No Section ---------------------------------------------------------------
+
+Value     Name
+00000005  extern_none
+
+
+---- Section .text ------------------------------------------------------------
+
+Real              Virtual           Name
+             100               100  first
+             101               101  first.local
+
+---- Section extra ------------------------------------------------------------
+
+Real              Virtual           Name
+             10C               100  x
+
+---- Section .bss -------------------------------------------------------------
+
+Real              Virtual           Name
+             108               108  buf
+
+exit code 0
+     1                                  [map symbols brief]
+     2                                  org 0x100
+     3                                  extern_none equ 5
+     4                                  section .text
+     5 00000000 90                      first: nop
+     6 00000001 90                      .local: nop
+     7                                  section .data align=8
+     8 00000000 010203                  db 1,2,3
+     9                                  section .bss
+    10 00000000 ??????????????          buf: resb 7
+    11                                  section extra follows=.data vstart=0x100
+    12 00000000 [0000][0000][0000]      x: dw first, x, buf
+18 bytes
+909000000000000001020300000100010801
+;;;; -f bin
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000100
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+             100               100               102  00000002  progbits  .text
+             108               108               10B  00000003  progbits  .data
+             100               10C               112  00000006  progbits  extra
+             108               108               10F  00000007  nobits    .bss
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                  100
+align:     not defined
+follows:   not defined
+vstart:                 100
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                  108
+align:                    8
+follows:   not defined
+vstart:                 108
+valign:    not defined
+vfollows:  not defined
+
+---- Section extra ------------------------------------------------------------
+
+class:     progbits
+length:                   6
+start:                  10C
+align:                    4
+follows:   .data
+vstart:                 100
+valign:    not defined
+vfollows:  not defined
+
+---- Section .bss -------------------------------------------------------------
+
+class:     nobits
+length:                   7
+start:                  108
+align:     not defined
+follows:   not defined
+vstart:                 108
+valign:                   4
+vfollows:  not defined
+
+-- Symbols --------------------------------------------------------------------
+
+---- No Section ---------------------------------------------------------------
+
+Value     Name
+00000005  extern_none
+
+
+---- Section .text ------------------------------------------------------------
+
+Real              Virtual           Name
+             100               100  first
+             101               101  first.local
+
+---- Section extra ------------------------------------------------------------
+
+Real              Virtual           Name
+             10C               100  x
+
+---- Section .bss -------------------------------------------------------------
+
+Real              Virtual           Name
+             108               108  buf
+
+exit code 0
+     1                                  [map symbols sections]
+     2                                  org 0x100
+     3                                  extern_none equ 5
+     4                                  section .text
+     5 00000000 90                      first: nop
+     6 00000001 90                      .local: nop
+     7                                  section .data align=8
+     8 00000000 010203                  db 1,2,3
+     9                                  section .bss
+    10 00000000 ??????????????          buf: resb 7
+    11                                  section extra follows=.data vstart=0x100
+    12 00000000 [0000][0000][0000]      x: dw first, x, buf
+18 bytes
+909000000000000001020300000100010801
+;;;; -f bin
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000100
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+             100               100               102  00000002  progbits  .text
+             108               108               10B  00000003  progbits  .data
+             100               10C               112  00000006  progbits  extra
+             108               108               10F  00000007  nobits    .bss
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                  100
+align:     not defined
+follows:   not defined
+vstart:                 100
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                  108
+align:                    8
+follows:   not defined
+vstart:                 108
+valign:    not defined
+vfollows:  not defined
+
+---- Section extra ------------------------------------------------------------
+
+class:     progbits
+length:                   6
+start:                  10C
+align:                    4
+follows:   .data
+vstart:                 100
+valign:    not defined
+vfollows:  not defined
+
+---- Section .bss -------------------------------------------------------------
+
+class:     nobits
+length:                   7
+start:                  108
+align:     not defined
+follows:   not defined
+vstart:                 108
+valign:                   4
+vfollows:  not defined
+
+-- Symbols --------------------------------------------------------------------
+
+---- No Section ---------------------------------------------------------------
+
+Value     Name
+00000005  extern_none
+
+
+---- Section .text ------------------------------------------------------------
+
+Real              Virtual           Name
+             100               100  first
+             101               101  first.local
+
+---- Section extra ------------------------------------------------------------
+
+Real              Virtual           Name
+             10C               100  x
+
+---- Section .bss -------------------------------------------------------------
+
+Real              Virtual           Name
+             108               108  buf
+
+exit code 0
+     1                                  [map all stdout stderr]
+     2                                  org 0x100
+     3                                  extern_none equ 5
+     4                                  section .text
+     5 00000000 90                      first: nop
+     6 00000001 90                      .local: nop
+     7                                  section .data align=8
+     8 00000000 010203                  db 1,2,3
+     9                                  section .bss
+    10 00000000 ??????????????          buf: resb 7
+    11                                  section extra follows=.data vstart=0x100
+    12 00000000 [0000][0000][0000]      x: dw first, x, buf
+18 bytes
+909000000000000001020300000100010801
+;;;; -f bin
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000100
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+             100               100               102  00000002  progbits  .text
+             108               108               10B  00000003  progbits  .data
+             100               10C               112  00000006  progbits  extra
+             108               108               10F  00000007  nobits    .bss
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                  100
+align:     not defined
+follows:   not defined
+vstart:                 100
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                  108
+align:                    8
+follows:   not defined
+vstart:                 108
+valign:    not defined
+vfollows:  not defined
+
+---- Section extra ------------------------------------------------------------
+
+class:     progbits
+length:                   6
+start:                  10C
+align:                    4
+follows:   .data
+vstart:                 100
+valign:    not defined
+vfollows:  not defined
+
+---- Section .bss -------------------------------------------------------------
+
+class:     nobits
+length:                   7
+start:                  108
+align:     not defined
+follows:   not defined
+vstart:                 108
+valign:                   4
+vfollows:  not defined
+
+-- Symbols --------------------------------------------------------------------
+
+---- No Section ---------------------------------------------------------------
+
+Value     Name
+00000005  extern_none
+
+
+---- Section .text ------------------------------------------------------------
+
+Real              Virtual           Name
+             100               100  first
+             101               101  first.local
+
+---- Section extra ------------------------------------------------------------
+
+Real              Virtual           Name
+             10C               100  x
+
+---- Section .bss -------------------------------------------------------------
+
+Real              Virtual           Name
+             108               108  buf
+
+exit code 0
+     1                                  [map all stdout stdout]
+     2                                  org 0x100
+     3                                  extern_none equ 5
+     4                                  section .text
+     5 00000000 90                      first: nop
+     6 00000001 90                      .local: nop
+     7                                  section .data align=8
+     8 00000000 010203                  db 1,2,3
+     9                                  section .bss
+    10 00000000 ??????????????          buf: resb 7
+    11                                  section extra follows=.data vstart=0x100
+    12 00000000 [0000][0000][0000]      x: dw first, x, buf
+18 bytes
+909000000000000001020300000100010801
+;;;; -f bin
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000100
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+             100               100               102  00000002  progbits  .text
+             108               108               10B  00000003  progbits  .data
+             100               10C               112  00000006  progbits  extra
+             108               108               10F  00000007  nobits    .bss
+
+exit code 0
+     1                                  [map ]
+     2                                  org 0x100
+     3                                  extern_none equ 5
+     4                                  section .text
+     5 00000000 90                      first: nop
+     6 00000001 90                      .local: nop
+     7                                  section .data align=8
+     8 00000000 010203                  db 1,2,3
+     9                                  section .bss
+    10 00000000 ??????????????          buf: resb 7
+    11                                  section extra follows=.data vstart=0x100
+    12 00000000 [0000][0000][0000]      x: dw first, x, buf
+18 bytes
+909000000000000001020300000100010801
+;;;; -f bin
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000100
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+             100               100               102  00000002  progbits  .text
+             108               108               10B  00000003  progbits  .data
+             100               10C               112  00000006  progbits  extra
+             108               108               10F  00000007  nobits    .bss
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                  100
+align:     not defined
+follows:   not defined
+vstart:                 100
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                  108
+align:                    8
+follows:   not defined
+vstart:                 108
+valign:    not defined
+vfollows:  not defined
+
+---- Section extra ------------------------------------------------------------
+
+class:     progbits
+length:                   6
+start:                  10C
+align:                    4
+follows:   .data
+vstart:                 100
+valign:    not defined
+vfollows:  not defined
+
+---- Section .bss -------------------------------------------------------------
+
+class:     nobits
+length:                   7
+start:                  108
+align:     not defined
+follows:   not defined
+vstart:                 108
+valign:                   4
+vfollows:  not defined
+
+-- Symbols --------------------------------------------------------------------
+
+---- No Section ---------------------------------------------------------------
+
+Value     Name
+00000005  extern_none
+
+
+---- Section .text ------------------------------------------------------------
+
+Real              Virtual           Name
+             100               100  first
+             101               101  first.local
+
+---- Section extra ------------------------------------------------------------
+
+Real              Virtual           Name
+             10C               100  x
+
+---- Section .bss -------------------------------------------------------------
+
+Real              Virtual           Name
+             108               108  buf
+
+exit code 0
+     1                                  [map   all]
+     2                                  org 0x100
+     3                                  extern_none equ 5
+     4                                  section .text
+     5 00000000 90                      first: nop
+     6 00000001 90                      .local: nop
+     7                                  section .data align=8
+     8 00000000 010203                  db 1,2,3
+     9                                  section .bss
+    10 00000000 ??????????????          buf: resb 7
+    11                                  section extra follows=.data vstart=0x100
+    12 00000000 [0000][0000][0000]      x: dw first, x, buf
+18 bytes
+909000000000000001020300000100010801
+;;;; -f bin
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000100
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+             100               100               102  00000002  progbits  .text
+             108               108               10B  00000003  progbits  .data
+             100               10C               112  00000006  progbits  extra
+             108               108               10F  00000007  nobits    .bss
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                  100
+align:     not defined
+follows:   not defined
+vstart:                 100
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                  108
+align:                    8
+follows:   not defined
+vstart:                 108
+valign:    not defined
+vfollows:  not defined
+
+---- Section extra ------------------------------------------------------------
+
+class:     progbits
+length:                   6
+start:                  10C
+align:                    4
+follows:   .data
+vstart:                 100
+valign:    not defined
+vfollows:  not defined
+
+---- Section .bss -------------------------------------------------------------
+
+class:     nobits
+length:                   7
+start:                  108
+align:     not defined
+follows:   not defined
+vstart:                 108
+valign:                   4
+vfollows:  not defined
+
+-- Symbols --------------------------------------------------------------------
+
+---- No Section ---------------------------------------------------------------
+
+Value     Name
+00000005  extern_none
+
+
+---- Section .text ------------------------------------------------------------
+
+Real              Virtual           Name
+             100               100  first
+             101               101  first.local
+
+---- Section extra ------------------------------------------------------------
+
+Real              Virtual           Name
+             10C               100  x
+
+---- Section .bss -------------------------------------------------------------
+
+Real              Virtual           Name
+             108               108  buf
+
+exit code 0
+     1                                  [map all  symbols]
+     2                                  org 0x100
+     3                                  extern_none equ 5
+     4                                  section .text
+     5 00000000 90                      first: nop
+     6 00000001 90                      .local: nop
+     7                                  section .data align=8
+     8 00000000 010203                  db 1,2,3
+     9                                  section .bss
+    10 00000000 ??????????????          buf: resb 7
+    11                                  section extra follows=.data vstart=0x100
+    12 00000000 [0000][0000][0000]      x: dw first, x, buf
+18 bytes
+909000000000000001020300000100010801
+;;;; -f bin
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Symbols --------------------------------------------------------------------
+
+---- No Section ---------------------------------------------------------------
+
+Value     Name
+00000005  extern_none
+
+
+---- Section .text ------------------------------------------------------------
+
+Real              Virtual           Name
+             100               100  first
+             101               101  first.local
+
+---- Section extra ------------------------------------------------------------
+
+Real              Virtual           Name
+             10C               100  x
+
+---- Section .bss -------------------------------------------------------------
+
+Real              Virtual           Name
+             108               108  buf
+
+exit code 0
+     1                                  [map stdout symbols]
+     2                                  org 0x100
+     3                                  extern_none equ 5
+     4                                  section .text
+     5 00000000 90                      first: nop
+     6 00000001 90                      .local: nop
+     7                                  section .data align=8
+     8 00000000 010203                  db 1,2,3
+     9                                  section .bss
+    10 00000000 ??????????????          buf: resb 7
+    11                                  section extra follows=.data vstart=0x100
+    12 00000000 [0000][0000][0000]      x: dw first, x, buf
+18 bytes
+909000000000000001020300000100010801
+;;;; -f bin
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 0  00000000  progbits  .text
+               0                 0                 0  00000000  progbits  a
+               5                 0                 1  00000001  progbits  b
+              10                10                11  00000001  progbits  d
+               8                 8                 E  00000006  nobits    c
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   0
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section a ----------------------------------------------------------------
+
+class:     progbits
+length:                   0
+start:                    0
+align:                    4
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section b ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                    0
+align:                    4
+follows:   not defined
+vstart:                   5
+valign:    not defined
+vfollows:  not defined
+
+---- Section d ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                   10
+align:                   10
+follows:   not defined
+vstart:                  10
+valign:    not defined
+vfollows:  not defined
+
+---- Section c ----------------------------------------------------------------
+
+class:     nobits
+length:                   6
+start:                    8
+align:     not defined
+follows:   not defined
+vstart:                   8
+valign:                   4
+vfollows:  not defined
+
+-- Symbols --------------------------------------------------------------------
+
+---- No Section ---------------------------------------------------------------
+
+Value     Name
+00000007  k
+
+
+---- Section b ----------------------------------------------------------------
+
+Real              Virtual           Name
+               0                 5  l1
+
+---- Section c ----------------------------------------------------------------
+
+Real              Virtual           Name
+               8                 8  l2
+               D                 D  longlonglonglonglonglabel
+
+exit code 0
+     1                                  [map all]
+     2                                  section a
+     3                                  section b vstart=5
+     4 00000000 90                      l1: nop
+     5                                  section c nobits
+     6 00000000 ??????????              l2: resb 5
+     7 00000005 ??                      longlonglonglonglonglabel: resb 1
+     8                                  k equ 7
+     9                                  section d align=16
+    10 00000000 90                      nop
+17 bytes
+9000000000000000000000000000000090
+;;;; -f bin
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 1  00000001  progbits  .text
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+-- Symbols --------------------------------------------------------------------
+
+exit code 0
+     1                                  [map all]
+     2 00000000 90                      nop
+1 bytes
+90
+;;;; -f bin
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 0  00000000  progbits  .text
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   0
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+-- Symbols --------------------------------------------------------------------
+
+exit code 0
+     1                                  [map all]
+0 bytes
+;;;; -f bin
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 0  00000000  progbits  .text
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   0
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+-- Symbols --------------------------------------------------------------------
+
+---- No Section ---------------------------------------------------------------
+
+Value     Name
+00000007  k
+
+
+exit code 0
+     1                                  [map all]
+     2                                  k equ 7
+0 bytes
+;;;; -f bin
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Symbols --------------------------------------------------------------------
+
+---- No Section ---------------------------------------------------------------
+
+Value     Name
+00000007  k
+
+
+---- Section b ----------------------------------------------------------------
+
+Real              Virtual           Name
+               0                 5  l1
+
+---- Section c ----------------------------------------------------------------
+
+Real              Virtual           Name
+               8                 8  l2
+               D                 D  longlonglonglonglonglabel
+
+exit code 0
+     1                                  [map symbols]
+     2                                  section a
+     3                                  section b vstart=5
+     4 00000000 90                      l1: nop
+     5                                  section c nobits
+     6 00000000 ??????????              l2: resb 5
+     7 00000005 ??                      longlonglonglonglonglabel: resb 1
+     8                                  k equ 7
+     9                                  section d align=16
+    10 00000000 90                      nop
+17 bytes
+9000000000000000000000000000000090
+;;;; -f bin
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Symbols --------------------------------------------------------------------
+
+exit code 0
+     1                                  [map symbols]
+     2 00000000 90                      nop
+1 bytes
+90
+;;;; -f bin
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Symbols --------------------------------------------------------------------
+
+exit code 0
+     1                                  [map symbols]
+0 bytes
+;;;; -f bin
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Symbols --------------------------------------------------------------------
+
+---- No Section ---------------------------------------------------------------
+
+Value     Name
+00000007  k
+
+
+exit code 0
+     1                                  [map symbols]
+     2                                  k equ 7
+0 bytes
+;;;; -f bin -w+all
+case.asm:8: warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 3  00000003  progbits  .text
+               4                 4                 5  00000001  progbits  b
+              20                20                23  00000003  progbits  a
+              24                24                26  00000002  progbits  .data
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section b ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                    4
+align:                    4
+follows:   not defined
+vstart:                   4
+valign:    not defined
+vfollows:  not defined
+
+---- Section a ----------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                   20
+align:     not defined
+follows:   not defined
+vstart:                  20
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                   24
+align:                    4
+follows:   not defined
+vstart:                  24
+valign:    not defined
+vfollows:  not defined
+
+exit code 0
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a start=0x20
+     8 00000000 ??????                  y: resb 3
+     8          ******************       warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+38 bytes
+0102030004000000000000000000000000000000000000000000000000000000
+000000002000
+;;;; -f bin -w+all
+case.asm:8: warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 3  00000003  progbits  .text
+               4                 4                 5  00000001  progbits  b
+              10                10                13  00000003  progbits  a
+              14                14                16  00000002  progbits  .data
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section b ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                    4
+align:                    4
+follows:   not defined
+vstart:                   4
+valign:    not defined
+vfollows:  not defined
+
+---- Section a ----------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                   10
+align:     not defined
+follows:   not defined
+vstart:                  10
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                   14
+align:                    4
+follows:   not defined
+vstart:                  14
+valign:    not defined
+vfollows:  not defined
+
+exit code 0
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a start=16
+     8 00000000 ??????                  y: resb 3
+     8          ******************       warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+22 bytes
+01020300040000000000000000000000000000001000
+;;;; -f bin -w+all
+case.asm:8: warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 3  00000003  progbits  .text
+               4                 4                 5  00000001  progbits  b
+               8                 8                 B  00000003  progbits  a
+               C                 C                 E  00000002  progbits  .data
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section b ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                    4
+align:                    4
+follows:   not defined
+vstart:                   4
+valign:    not defined
+vfollows:  not defined
+
+---- Section a ----------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    8
+align:                    4
+follows:   not defined
+vstart:                   8
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                    C
+align:                    4
+follows:   not defined
+vstart:                   C
+valign:    not defined
+vfollows:  not defined
+
+exit code 0
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a align=4
+     8 00000000 ??????                  y: resb 3
+     8          ******************       warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+14 bytes
+0102030004000000000000000800
+;;;; -f bin -w+all
+case.asm:8: warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 3  00000003  progbits  .text
+               4                 4                 5  00000001  progbits  b
+              10                10                13  00000003  progbits  a
+              14                14                16  00000002  progbits  .data
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section b ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                    4
+align:                    4
+follows:   not defined
+vstart:                   4
+valign:    not defined
+vfollows:  not defined
+
+---- Section a ----------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                   10
+align:                   10
+follows:   not defined
+vstart:                  10
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                   14
+align:                    4
+follows:   not defined
+vstart:                  14
+valign:    not defined
+vfollows:  not defined
+
+exit code 0
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a align=16
+     8 00000000 ??????                  y: resb 3
+     8          ******************       warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+22 bytes
+01020300040000000000000000000000000000001000
+;;;; -f bin -w+all
+case.asm:8: warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 3  00000003  progbits  .text
+               4                 4                 7  00000003  progbits  a
+               8                 8                 A  00000002  progbits  .data
+               C                 C                 D  00000001  progbits  b
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section a ----------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    4
+align:                    4
+follows:   .text
+vstart:                   4
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                    8
+align:                    4
+follows:   not defined
+vstart:                   8
+valign:    not defined
+vfollows:  not defined
+
+---- Section b ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                    C
+align:                    4
+follows:   not defined
+vstart:                   C
+valign:    not defined
+vfollows:  not defined
+
+exit code 0
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a follows=.text
+     8 00000000 ??????                  y: resb 3
+     8          ******************       warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+13 bytes
+01020300000000000400000004
+;;;; -f bin -w+all
+case.asm:8: warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 3  00000003  progbits  .text
+               4                 4                 5  00000001  progbits  b
+               8                 8                 B  00000003  progbits  a
+               C                 C                 E  00000002  progbits  .data
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section b ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                    4
+align:                    4
+follows:   not defined
+vstart:                   4
+valign:    not defined
+vfollows:  not defined
+
+---- Section a ----------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    8
+align:                    4
+follows:   b
+vstart:                   8
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                    C
+align:                    4
+follows:   not defined
+vstart:                   C
+valign:    not defined
+vfollows:  not defined
+
+exit code 0
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a follows=b
+     8 00000000 ??????                  y: resb 3
+     8          ******************       warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+14 bytes
+0102030004000000000000000800
+;;;; -f bin -w+all
+case.asm:8: warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 3  00000003  progbits  .text
+               4                 4                 5  00000001  progbits  b
+             100                 8                 B  00000003  progbits  a
+               C                 C                 E  00000002  progbits  .data
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section b ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                    4
+align:                    4
+follows:   not defined
+vstart:                   4
+valign:    not defined
+vfollows:  not defined
+
+---- Section a ----------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    8
+align:                    4
+follows:   not defined
+vstart:                 100
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                    C
+align:                    4
+follows:   not defined
+vstart:                   C
+valign:    not defined
+vfollows:  not defined
+
+exit code 0
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a vstart=0x100
+     8 00000000 ??????                  y: resb 3
+     8          ******************       warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+14 bytes
+0102030004000000000000000001
+;;;; -f bin -w+all
+case.asm:8: warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 3  00000003  progbits  .text
+               4                 4                 5  00000001  progbits  b
+              20                 8                 B  00000003  progbits  a
+               C                 C                 E  00000002  progbits  .data
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section b ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                    4
+align:                    4
+follows:   not defined
+vstart:                   4
+valign:    not defined
+vfollows:  not defined
+
+---- Section a ----------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    8
+align:                    4
+follows:   not defined
+vstart:                  20
+valign:                  20
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                    C
+align:                    4
+follows:   not defined
+vstart:                   C
+valign:    not defined
+vfollows:  not defined
+
+exit code 0
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a valign=32
+     8 00000000 ??????                  y: resb 3
+     8          ******************       warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+14 bytes
+0102030004000000000000002000
+;;;; -f bin -w+all
+case.asm:8: warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 3  00000003  progbits  .text
+               4                 4                 5  00000001  progbits  b
+               4                 8                 B  00000003  progbits  a
+               C                 C                 E  00000002  progbits  .data
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section b ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                    4
+align:                    4
+follows:   not defined
+vstart:                   4
+valign:    not defined
+vfollows:  not defined
+
+---- Section a ----------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    8
+align:                    4
+follows:   not defined
+vstart:                   4
+valign:                   4
+vfollows:  .text
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                    C
+align:                    4
+follows:   not defined
+vstart:                   C
+valign:    not defined
+vfollows:  not defined
+
+exit code 0
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a vfollows=.text
+     8 00000000 ??????                  y: resb 3
+     8          ******************       warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+14 bytes
+0102030004000000000000000400
+;;;; -f bin -w+all
+case.asm:8: warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 3  00000003  progbits  .text
+               4                 4                 5  00000001  progbits  b
+               8                 8                 B  00000003  progbits  a
+               C                 C                 E  00000002  progbits  .data
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section b ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                    4
+align:                    4
+follows:   not defined
+vstart:                   4
+valign:    not defined
+vfollows:  not defined
+
+---- Section a ----------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    8
+align:                    4
+follows:   not defined
+vstart:                   8
+valign:                   4
+vfollows:  b
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                    C
+align:                    4
+follows:   not defined
+vstart:                   C
+valign:    not defined
+vfollows:  not defined
+
+exit code 0
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a vfollows=b
+     8 00000000 ??????                  y: resb 3
+     8          ******************       warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+14 bytes
+0102030004000000000000000800
+;;;; -f bin -w+all
+case.asm:8: warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 3  00000003  progbits  .text
+               4                 4                 5  00000001  progbits  b
+               8                 8                 B  00000003  progbits  a
+               C                 C                 E  00000002  progbits  .data
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section b ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                    4
+align:                    4
+follows:   not defined
+vstart:                   4
+valign:    not defined
+vfollows:  not defined
+
+---- Section a ----------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    8
+align:                    4
+follows:   not defined
+vstart:                   8
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                    C
+align:                    4
+follows:   not defined
+vstart:                   C
+valign:    not defined
+vfollows:  not defined
+
+exit code 0
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a progbits
+     8 00000000 ??????                  y: resb 3
+     8          ******************       warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+14 bytes
+0102030004000000000000000800
+;;;; -f bin -w+all
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 3  00000003  progbits  .text
+               4                 4                 5  00000001  progbits  b
+               8                 8                 A  00000002  progbits  .data
+               8                 8                 B  00000003  nobits    a
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section b ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                    4
+align:                    4
+follows:   not defined
+vstart:                   4
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                    8
+align:                    4
+follows:   not defined
+vstart:                   8
+valign:    not defined
+vfollows:  not defined
+
+---- Section a ----------------------------------------------------------------
+
+class:     nobits
+length:                   3
+start:                    8
+align:     not defined
+follows:   not defined
+vstart:                   8
+valign:                   4
+vfollows:  not defined
+
+exit code 0
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a nobits
+     8 00000000 ??????                  y: resb 3
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+10 bytes
+01020300040000000800
+;;;; -f bin -w+all
+case.asm:8: warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 3  00000003  progbits  .text
+               4                 4                 5  00000001  progbits  b
+               8                 8                 B  00000003  progbits  a
+               C                 C                 E  00000002  progbits  .data
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section b ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                    4
+align:                    4
+follows:   not defined
+vstart:                   4
+valign:    not defined
+vfollows:  not defined
+
+---- Section a ----------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    8
+align:     not defined
+follows:   not defined
+vstart:                   8
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                    C
+align:                    4
+follows:   not defined
+vstart:                   C
+valign:    not defined
+vfollows:  not defined
+
+exit code 0
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a start=(5+3)
+     8 00000000 ??????                  y: resb 3
+     8          ******************       warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+14 bytes
+0102030004000000000000000800
+;;;; -f bin -w+all
+case.asm:8: warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 3  00000003  progbits  .text
+               4                 4                 5  00000001  progbits  b
+              61                61                64  00000003  progbits  a
+              64                64                66  00000002  progbits  .data
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section b ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                    4
+align:                    4
+follows:   not defined
+vstart:                   4
+valign:    not defined
+vfollows:  not defined
+
+---- Section a ----------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                   61
+align:     not defined
+follows:   not defined
+vstart:                  61
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                   64
+align:                    4
+follows:   not defined
+vstart:                  64
+valign:    not defined
+vfollows:  not defined
+
+exit code 0
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a start=("a")
+     8 00000000 ??????                  y: resb 3
+     8          ******************       warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+102 bytes
+0102030004000000000000000000000000000000000000000000000000000000
+0000000000000000000000000000000000000000000000000000000000000000
+0000000000000000000000000000000000000000000000000000000000000000
+000000006100
+;;;; -f bin -w+all
+case.asm:8: warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 3  00000003  progbits  .text
+               4                 4                 5  00000001  progbits  b
+              62                62                65  00000003  progbits  a
+              68                68                6A  00000002  progbits  .data
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section b ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                    4
+align:                    4
+follows:   not defined
+vstart:                   4
+valign:    not defined
+vfollows:  not defined
+
+---- Section a ----------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                   62
+align:     not defined
+follows:   not defined
+vstart:                  62
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                   68
+align:                    4
+follows:   not defined
+vstart:                  68
+valign:    not defined
+vfollows:  not defined
+
+exit code 0
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a start=('b')
+     8 00000000 ??????                  y: resb 3
+     8          ******************       warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+106 bytes
+0102030004000000000000000000000000000000000000000000000000000000
+0000000000000000000000000000000000000000000000000000000000000000
+0000000000000000000000000000000000000000000000000000000000000000
+00000000000000006200
+;;;; -f bin -w+all
+case.asm:8: warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 3  00000003  progbits  .text
+               4                 4                 5  00000001  progbits  b
+               9                 9                 C  00000003  progbits  a
+               C                 C                 E  00000002  progbits  .data
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section b ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                    4
+align:                    4
+follows:   not defined
+vstart:                   4
+valign:    not defined
+vfollows:  not defined
+
+---- Section a ----------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    9
+align:     not defined
+follows:   not defined
+vstart:                   9
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                    C
+align:                    4
+follows:   not defined
+vstart:                   C
+valign:    not defined
+vfollows:  not defined
+
+exit code 0
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a start=((1+2)*3)
+     8 00000000 ??????                  y: resb 3
+     8          ******************       warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+14 bytes
+0102030004000000000000000900
+;;;; -f bin -w+all
+case.asm:7: error: expecting `)'
+exit code 1
+;;;; -f bin -w+all
+case.asm:7: warning: unterminated string (missing `"') [-w+pp-open-string]
+case.asm:7: error: invalid directive line
+exit code 1
+;;;; -f bin -w+all
+case.asm:7: error: symbol `x' not defined
+case.asm:7: error: Invalid attribute value specified in `section' directive.
+exit code 1
+;;;; -f bin -w+all
+case.asm:7: error: argument to `align' is not a power of two
+exit code 1
+;;;; -f bin -w+all
+case.asm:7: error: argument to `align' is not a power of two
+exit code 1
+;;;; -f bin -w+all
+case.asm:7: error: symbol `x' not defined
+case.asm:7: error: Invalid attribute value specified in `section' directive.
+exit code 1
+;;;; -f bin -w+all
+case.asm:7: error: argument to `valign' is not a power of two
+exit code 1
+;;;; -f bin -w+all
+case.asm:7: error: argument to `valign' is not a power of two
+exit code 1
+;;;; -f bin -w+all
+case.asm:7: warning: ignoring unknown section attribute: "other" [-w+other]
+case.asm:8: warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 3  00000003  progbits  .text
+               4                 4                 5  00000001  progbits  b
+               8                 8                 B  00000003  progbits  a
+               C                 C                 E  00000002  progbits  .data
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section b ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                    4
+align:                    4
+follows:   not defined
+vstart:                   4
+valign:    not defined
+vfollows:  not defined
+
+---- Section a ----------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    8
+align:                    4
+follows:   not defined
+vstart:                   8
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                    C
+align:                    4
+follows:   not defined
+vstart:                   C
+valign:    not defined
+vfollows:  not defined
+
+exit code 0
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a other
+     7          ******************       warning: ignoring unknown section attribute: "other" [-w+other]
+     8 00000000 ??????                  y: resb 3
+     8          ******************       warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+14 bytes
+0102030004000000000000000800
+;;;; -f bin -w+all
+case.asm:7: warning: No value given to attribute in `section' directive [-w+other]
+case.asm:8: warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 3  00000003  progbits  .text
+               4                 4                 5  00000001  progbits  b
+               8                 8                 B  00000003  progbits  a
+               C                 C                 E  00000002  progbits  .data
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section b ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                    4
+align:                    4
+follows:   not defined
+vstart:                   4
+valign:    not defined
+vfollows:  not defined
+
+---- Section a ----------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    8
+align:                    4
+follows:   not defined
+vstart:                   8
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                    C
+align:                    4
+follows:   not defined
+vstart:                   C
+valign:    not defined
+vfollows:  not defined
+
+exit code 0
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a start=
+     7          ******************       warning: No value given to attribute in `section' directive [-w+other]
+     8 00000000 ??????                  y: resb 3
+     8          ******************       warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+14 bytes
+0102030004000000000000000800
+;;;; -f bin -w+all
+case.asm:7: warning: ignoring unknown section attribute: "start" [-w+other]
+case.asm:8: warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 3  00000003  progbits  .text
+               4                 4                 5  00000001  progbits  b
+               8                 8                 B  00000003  progbits  a
+               C                 C                 E  00000002  progbits  .data
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section b ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                    4
+align:                    4
+follows:   not defined
+vstart:                   4
+valign:    not defined
+vfollows:  not defined
+
+---- Section a ----------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    8
+align:                    4
+follows:   not defined
+vstart:                   8
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                    C
+align:                    4
+follows:   not defined
+vstart:                   C
+valign:    not defined
+vfollows:  not defined
+
+exit code 0
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a start
+     7          ******************       warning: ignoring unknown section attribute: "start" [-w+other]
+     8 00000000 ??????                  y: resb 3
+     8          ******************       warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+14 bytes
+0102030004000000000000000800
+;;;; -f bin -w+all
+case.asm:7: error: expecting section name for `follows' attribute
+exit code 1
+;;;; -f bin -w+all
+case.asm:8: warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm: fatal: section a follows an invalid or unknown section (none)
+exit code 1
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a follows=none
+     8 00000000 ??????                  y: resb 3
+     8          ******************       warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+;;;; -f bin -w+all
+case.asm:8: warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm: fatal: section a vfollows unknown section (none)
+exit code 1
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a vfollows=none
+     8 00000000 ??????                  y: resb 3
+     8          ******************       warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+;;;; -f bin -w+all
+case.asm:7: error: `align' value conflicts with section start address
+exit code 1
+;;;; -f bin -w+all
+case.asm:8: warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 3  00000003  progbits  .text
+               4                 4                 5  00000001  progbits  b
+               8                 8                 B  00000003  progbits  a
+               C                 C                 E  00000002  progbits  .data
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section b ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                    4
+align:                    4
+follows:   not defined
+vstart:                   4
+valign:    not defined
+vfollows:  not defined
+
+---- Section a ----------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    8
+align:                    4
+follows:   not defined
+vstart:                   8
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                    C
+align:                    4
+follows:   not defined
+vstart:                   C
+valign:    not defined
+vfollows:  not defined
+
+exit code 0
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a start=8 align=4
+     8 00000000 ??????                  y: resb 3
+     8          ******************       warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+14 bytes
+0102030004000000000000000800
+;;;; -f bin -w+all
+case.asm:8: warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 3  00000003  progbits  .text
+               4                 4                 5  00000001  progbits  b
+               0                20                23  00000003  progbits  a
+              24                24                26  00000002  progbits  .data
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section b ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                    4
+align:                    4
+follows:   not defined
+vstart:                   4
+valign:    not defined
+vfollows:  not defined
+
+---- Section a ----------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                   20
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                   24
+align:                    4
+follows:   not defined
+vstart:                  24
+valign:    not defined
+vfollows:  not defined
+
+exit code 0
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a start=0x20 vstart=0
+     8 00000000 ??????                  y: resb 3
+     8          ******************       warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+38 bytes
+0102030004000000000000000000000000000000000000000000000000000000
+000000000000
+;;;; -f bin -w+all
+case.asm:8: warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 3  00000003  progbits  .text
+               4                 4                 5  00000001  progbits  b
+              10                 8                 B  00000003  progbits  a
+               C                 C                 E  00000002  progbits  .data
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section b ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                    4
+align:                    4
+follows:   not defined
+vstart:                   4
+valign:    not defined
+vfollows:  not defined
+
+---- Section a ----------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    8
+align:                    8
+follows:   not defined
+vstart:                  10
+valign:                  10
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                    C
+align:                    4
+follows:   not defined
+vstart:                   C
+valign:    not defined
+vfollows:  not defined
+
+exit code 0
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a align=8 valign=16
+     8 00000000 ??????                  y: resb 3
+     8          ******************       warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+14 bytes
+0102030004000000000000001000
+;;;; -f bin -w+all
+case.asm:8: warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 3  00000003  progbits  .text
+               4                 4                 5  00000001  progbits  b
+               8                 8                 B  00000003  progbits  a
+               C                 C                 E  00000002  progbits  .data
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section b ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                    4
+align:                    4
+follows:   not defined
+vstart:                   4
+valign:    not defined
+vfollows:  not defined
+
+---- Section a ----------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    8
+align:                    4
+follows:   not defined
+vstart:                   8
+valign:                   8
+vfollows:  .text
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                    C
+align:                    4
+follows:   not defined
+vstart:                   C
+valign:    not defined
+vfollows:  not defined
+
+exit code 0
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a valign=8 vfollows=.text
+     8 00000000 ??????                  y: resb 3
+     8          ******************       warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+14 bytes
+0102030004000000000000000800
+;;;; -f bin -w+all
+case.asm:7: error: `valign' value conflicts with `vstart' address
+exit code 1
+;;;; -f bin -w+all
+case.asm:8: warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 3  00000003  progbits  .text
+               4                 4                 5  00000001  progbits  b
+               8                 8                 B  00000003  progbits  a
+               C                 C                 E  00000002  progbits  .data
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section b ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                    4
+align:                    4
+follows:   not defined
+vstart:                   4
+valign:    not defined
+vfollows:  not defined
+
+---- Section a ----------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    8
+align:                    4
+follows:   not defined
+vstart:                   8
+valign:                   4
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                    C
+align:                    4
+follows:   not defined
+vstart:                   C
+valign:    not defined
+vfollows:  not defined
+
+exit code 0
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a vstart=8 valign=4
+     8 00000000 ??????                  y: resb 3
+     8          ******************       warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+14 bytes
+0102030004000000000000000800
+;;;; -f bin -w+all
+case.asm:7: error: cannot combine `start' and `follows' section attributes
+exit code 1
+;;;; -f bin -w+all
+case.asm:7: error: cannot combine `vstart' and `vfollows' section attributes
+exit code 1
+;;;; -f bin -w+all
+case.asm:7: error: attempt to change section type from progbits to nobits
+exit code 1
+;;;; -f bin -w+all
+case.asm:7: error: attempt to change section type from nobits to progbits
+exit code 1
+;;;; -f bin -w+all
+case.asm:7: error: section start address redefined
+exit code 1
+;;;; -f bin -w+all
+case.asm:8: warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 3  00000003  progbits  .text
+               4                 4                 5  00000001  progbits  b
+               8                 8                 B  00000003  progbits  a
+               C                 C                 E  00000002  progbits  .data
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section b ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                    4
+align:                    4
+follows:   not defined
+vstart:                   4
+valign:    not defined
+vfollows:  not defined
+
+---- Section a ----------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    8
+align:                    8
+follows:   not defined
+vstart:                   8
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                    C
+align:                    4
+follows:   not defined
+vstart:                   C
+valign:    not defined
+vfollows:  not defined
+
+exit code 0
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a align=4 align=8
+     8 00000000 ??????                  y: resb 3
+     8          ******************       warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+14 bytes
+0102030004000000000000000800
+;;;; -f bin -w+all
+case.asm:8: warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm: fatal: section a is self following
+exit code 1
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a follows=a
+     8 00000000 ??????                  y: resb 3
+     8          ******************       warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+;;;; -f bin -w+all
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 3  00000003  progbits  .text
+               4                 4                 5  00000001  progbits  b
+               8                 8                 A  00000002  progbits  .data
+               8                 8                 B  00000003  nobits    a
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section b ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                    4
+align:                    4
+follows:   not defined
+vstart:                   4
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                    8
+align:                    4
+follows:   not defined
+vstart:                   8
+valign:    not defined
+vfollows:  not defined
+
+---- Section a ----------------------------------------------------------------
+
+class:     nobits
+length:                   3
+start:                    8
+align:                    4
+follows:   not defined
+vstart:                   8
+valign:                   4
+vfollows:  not defined
+
+exit code 0
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a nobits align=4
+     8 00000000 ??????                  y: resb 3
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+10 bytes
+01020300040000000800
+;;;; -f bin -w+all
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 3  00000003  progbits  .text
+               4                 4                 5  00000001  progbits  b
+               8                 8                 A  00000002  progbits  .data
+              40                40                43  00000003  nobits    a
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section b ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                    4
+align:                    4
+follows:   not defined
+vstart:                   4
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                    8
+align:                    4
+follows:   not defined
+vstart:                   8
+valign:    not defined
+vfollows:  not defined
+
+---- Section a ----------------------------------------------------------------
+
+class:     nobits
+length:                   3
+start:                   40
+align:     not defined
+follows:   not defined
+vstart:                  40
+valign:    not defined
+vfollows:  not defined
+
+exit code 0
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a nobits start=0x40
+     8 00000000 ??????                  y: resb 3
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+10 bytes
+01020300040000004000
+;;;; -f bin -w+all
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 3  00000003  progbits  .text
+               4                 4                 5  00000001  progbits  b
+               8                 8                 A  00000002  progbits  .data
+              40                40                43  00000003  nobits    a
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section b ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                    4
+align:                    4
+follows:   not defined
+vstart:                   4
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                    8
+align:                    4
+follows:   not defined
+vstart:                   8
+valign:    not defined
+vfollows:  not defined
+
+---- Section a ----------------------------------------------------------------
+
+class:     nobits
+length:                   3
+start:                   40
+align:     not defined
+follows:   not defined
+vstart:                  40
+valign:    not defined
+vfollows:  not defined
+
+exit code 0
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a nobits vstart=0x40
+     8 00000000 ??????                  y: resb 3
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+10 bytes
+01020300040000004000
+;;;; -f bin -w+all
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm: fatal: cannot mix real and virtual attributes in nobits section (a)
+exit code 1
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a nobits align=4 valign=4
+     8 00000000 ??????                  y: resb 3
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+;;;; -f bin -w+all
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 3  00000003  progbits  .text
+               4                 4                 5  00000001  progbits  b
+               8                 8                 A  00000002  progbits  .data
+               4                 4                 7  00000003  nobits    a
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section b ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                    4
+align:                    4
+follows:   not defined
+vstart:                   4
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                    8
+align:                    4
+follows:   not defined
+vstart:                   8
+valign:    not defined
+vfollows:  not defined
+
+---- Section a ----------------------------------------------------------------
+
+class:     nobits
+length:                   3
+start:                    4
+align:     not defined
+follows:   not defined
+vstart:                   4
+valign:                   4
+vfollows:  .text
+
+exit code 0
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a nobits follows=.text
+     8 00000000 ??????                  y: resb 3
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+10 bytes
+01020300040000000400
+;;;; -f bin -w+all
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 3  00000003  progbits  .text
+               4                 4                 5  00000001  progbits  b
+               8                 8                 A  00000002  progbits  .data
+               4                 4                 7  00000003  nobits    a
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section b ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                    4
+align:                    4
+follows:   not defined
+vstart:                   4
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                    8
+align:                    4
+follows:   not defined
+vstart:                   8
+valign:    not defined
+vfollows:  not defined
+
+---- Section a ----------------------------------------------------------------
+
+class:     nobits
+length:                   3
+start:                    4
+align:     not defined
+follows:   not defined
+vstart:                   4
+valign:                   4
+vfollows:  .text
+
+exit code 0
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a nobits vfollows=.text
+     8 00000000 ??????                  y: resb 3
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+10 bytes
+01020300040000000400
+;;;; -f bin -w+all
+case.asm:7: warning: ignoring unknown section attribute: "start" [-w+other]
+case.asm:7: warning: ignoring unknown section attribute: "=" [-w+other]
+case.asm:7: warning: ignoring unknown section attribute: "5" [-w+other]
+case.asm:8: warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 3  00000003  progbits  .text
+               4                 4                 5  00000001  progbits  b
+               8                 8                 B  00000003  progbits  a
+               C                 C                 E  00000002  progbits  .data
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section b ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                    4
+align:                    4
+follows:   not defined
+vstart:                   4
+valign:    not defined
+vfollows:  not defined
+
+---- Section a ----------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    8
+align:                    4
+follows:   not defined
+vstart:                   8
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                    C
+align:                    4
+follows:   not defined
+vstart:                   C
+valign:    not defined
+vfollows:  not defined
+
+exit code 0
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a start = 5
+     7          ******************       warning: ignoring unknown section attribute: "start" [-w+other]
+     7          ******************       warning: ignoring unknown section attribute: "=" [-w+other]
+     7          ******************       warning: ignoring unknown section attribute: "5" [-w+other]
+     8 00000000 ??????                  y: resb 3
+     8          ******************       warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+14 bytes
+0102030004000000000000000800
+;;;; -f bin -w+all
+case.asm:8: warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 3  00000003  progbits  .text
+               4                 4                 5  00000001  progbits  b
+              20                20                23  00000003  progbits  a
+              24                24                26  00000002  progbits  .data
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section b ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                    4
+align:                    4
+follows:   not defined
+vstart:                   4
+valign:    not defined
+vfollows:  not defined
+
+---- Section a ----------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                   20
+align:                    4
+follows:   not defined
+vstart:                  20
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                   24
+align:                    4
+follows:   not defined
+vstart:                  24
+valign:    not defined
+vfollows:  not defined
+
+exit code 0
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a START=0x20 ALIGN=4
+     8 00000000 ??????                  y: resb 3
+     8          ******************       warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+38 bytes
+0102030004000000000000000000000000000000000000000000000000000000
+000000002000
+;;;; -f bin -w+all
+case.asm:8: warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 3  00000003  progbits  .text
+               4                 4                 5  00000001  progbits  b
+FFFFFFFFFFFFFFFF  FFFFFFFFFFFFFFFF                 2  00000003  progbits  a
+               4                 4                 6  00000002  progbits  .data
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section b ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                    4
+align:                    4
+follows:   not defined
+vstart:                   4
+valign:    not defined
+vfollows:  not defined
+
+---- Section a ----------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:     FFFFFFFFFFFFFFFF
+align:     not defined
+follows:   not defined
+vstart:    FFFFFFFFFFFFFFFF
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                    4
+align:                    4
+follows:   not defined
+vstart:                   4
+valign:    not defined
+vfollows:  not defined
+
+exit code 0
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a start=-1
+     8 00000000 ??????                  y: resb 3
+     8          ******************       warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+12 bytes
+01020300040000000000ffff
+;;;; -f bin -w+all
+case.asm:8: warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm: fatal: sections .text and a overlap!
+exit code 1
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a start=0
+     8 00000000 ??????                  y: resb 3
+     8          ******************       warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+;;;; -f bin -w+all
+case.asm:8: warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 3  00000003  progbits  .text
+               4                 4                 5  00000001  progbits  b
+               6                 8                 B  00000003  progbits  a
+               C                 C                 E  00000002  progbits  .data
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section b ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                    4
+align:                    4
+follows:   not defined
+vstart:                   4
+valign:    not defined
+vfollows:  not defined
+
+---- Section a ----------------------------------------------------------------
+
+class:     progbits
+length:                   3
+start:                    8
+align:                    4
+follows:   not defined
+vstart:                   6
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   2
+start:                    C
+align:                    4
+follows:   not defined
+vstart:                   C
+valign:    not defined
+vfollows:  not defined
+
+exit code 0
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a vstart=(first)
+     8 00000000 ??????                  y: resb 3
+     8          ******************       warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+14 bytes
+0102030004000000000000000600
+;;;; -f bin -w+all
+case.asm:7: error: cannot combine `start' and `follows' section attributes
+exit code 1
+;;;; -f bin -w+all
+case.asm:10: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm: fatal: cannot mix real and virtual attributes in nobits section (a)
+exit code 1
+     1                                  [map sections]
+     2                                  first equ 6
+     3                                  section .text
+     4 00000000 010203                  db 1,2,3
+     5                                  section b
+     6 00000000 04                      db 4
+     7                                  section a align=4 nobits valign=8
+     8 00000000 ??????                  y: resb 3
+     9                                  section .data
+    10 00000000 [0000]                  dw y
+    10          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+;;;; -f bin -w+all
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000005
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               5                 5                 6  00000001  progbits  .text
+               8                 8                 9  00000001  progbits  .data
+
+exit code 0
+     1                                  [map brief]
+     2                                  org 5
+     3                                  org 5
+     4 00000000 90                      nop
+     5                                  section .data
+     6 00000000 01                      x: db 1
+4 bytes
+90000001
+;;;; -f bin -w+all
+case.asm:3: error: program origin redefined
+exit code 1
+;;;; -f bin -w+all
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+FFFFFFFFFFFFFFFF
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+FFFFFFFFFFFFFFFF  FFFFFFFFFFFFFFFF                 0  00000001  progbits  .text
+               0                 0                 1  00000001  progbits  .data
+
+exit code 0
+     1                                  [map brief]
+     2                                  org -1
+     3 00000000 90                      nop
+     4                                  section .data
+     5 00000000 01                      x: db 1
+2 bytes
+9001
+;;;; -f bin -w+all
+case.asm:2: error: symbol `x' not defined before use
+case.asm:2: error: No or invalid offset specified in ORG directive.
+exit code 1
+;;;; -f bin -w+all
+case.asm:2: warning: multi-line macro `org' exists, but not taking 0 parameters [-w+pp-macro-params-multi]
+case.asm:2: warning: label `org' alone on a line without a colon might be in error [-w+label-orphan]
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 1  00000001  progbits  .text
+               4                 4                 5  00000001  progbits  .data
+
+exit code 0
+     1                                  [map brief]
+     2                                  org
+     2          ******************       warning: multi-line macro `org' exists, but not taking 0 parameters [-w+pp-macro-params-multi]
+     2          ******************       warning: label `org' alone on a line without a colon might be in error [-w+label-orphan]
+     3 00000000 90                      nop
+     4                                  section .data
+     5 00000000 01                      x: db 1
+5 bytes
+9000000001
+;;;; -f bin -w+all
+case.asm: fatal: section .text begins before program origin
+exit code 1
+     1                                  [map brief]
+     2                                  org 0x100
+     3                                  section .text start=0x80
+     4 00000000 90                      nop
+     5                                  section .data
+     6 00000000 01                      x: db 1
+;;;; -f bin -w+all
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000100
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+             180               180               181  00000001  progbits  .text
+             184               184               185  00000001  progbits  .data
+
+exit code 0
+     1                                  [map brief]
+     2                                  org 0x100
+     3                                  section .text start=0x180
+     4 00000000 90                      nop
+     5                                  section .data
+     6 00000000 01                      x: db 1
+133 bytes
+0000000000000000000000000000000000000000000000000000000000000000
+0000000000000000000000000000000000000000000000000000000000000000
+0000000000000000000000000000000000000000000000000000000000000000
+0000000000000000000000000000000000000000000000000000000000000000
+9000000001
+;;;; -f bin -w+all
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000103
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+             110               110               111  00000001  progbits  .text
+             114               114               115  00000001  progbits  .data
+
+exit code 0
+     1                                  [map brief]
+     2                                  org 0x103
+     3                                  section .text align=16
+     4 00000000 90                      nop
+     5                                  section .data
+     6 00000000 01                      x: db 1
+18 bytes
+000000000000000000000000009000000001
+;;;; -f bin -w+all
+case.asm: fatal: sections c and d overlap!
+exit code 1
+     1                                  [map all]
+     2                                  section a start=0x30
+     3 00000000 01                      db 1
+     4                                  section b start=0x10
+     5 00000000 02                      db 2
+     6                                  section c start=0x20
+     7 00000000 03                      db 3
+     8                                  section d start=0x20
+     9 00000000 04                      db 4
+;;;; -f bin -w+all
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 0  00000000  progbits  .text
+              10                10                11  00000001  progbits  b
+              14                14                15  00000001  progbits  e
+              18                18                19  00000001  progbits  f
+              1C                1C                1D  00000001  progbits  g
+              20                20                21  00000001  progbits  c
+              30                30                31  00000001  progbits  a
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   0
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section b ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                   10
+align:     not defined
+follows:   not defined
+vstart:                  10
+valign:    not defined
+vfollows:  not defined
+
+---- Section e ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                   14
+align:                    4
+follows:   b
+vstart:                  14
+valign:    not defined
+vfollows:  not defined
+
+---- Section f ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                   18
+align:                    4
+follows:   e
+vstart:                  18
+valign:    not defined
+vfollows:  not defined
+
+---- Section g ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                   1C
+align:                    4
+follows:   not defined
+vstart:                  1C
+valign:    not defined
+vfollows:  not defined
+
+---- Section c ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                   20
+align:     not defined
+follows:   not defined
+vstart:                  20
+valign:    not defined
+vfollows:  not defined
+
+---- Section a ----------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                   30
+align:     not defined
+follows:   not defined
+vstart:                  30
+valign:    not defined
+vfollows:  not defined
+
+-- Symbols --------------------------------------------------------------------
+
+exit code 0
+     1                                  [map all]
+     2                                  section a start=0x30
+     3 00000000 01                      db 1
+     4                                  section b start=0x10
+     5 00000000 02                      db 2
+     6                                  section c start=0x20
+     7 00000000 03                      db 3
+     8                                  section e follows=b
+     9 00000000 05                      db 5
+    10                                  section f follows=e align=4
+    11 00000000 06                      db 6
+    12                                  section g
+    13 00000000 07                      db 7
+49 bytes
+0000000000000000000000000000000002000000050000000600000007000000
+0300000000000000000000000000000001
+;;;; -f bin -w+all
+case.asm: fatal: sections a and b overlap!
+exit code 1
+     1                                  section a start=0x10
+     2 00000000 01<rep 20h>             times 32 db 1
+     3                                  section b start=0x20
+     4 00000000 02                      db 2
+;;;; -f bin -w+all
+case.asm: error: cannot compute vstart for section a
+case.asm: error: cannot compute vstart for section b
+case.asm: fatal: circular vfollows path detected
+exit code 1
+     1                                  section a vfollows=b
+     2 00000000 90                      nop
+     3                                  section b vfollows=a
+     4 00000000 90                      nop
+;;;; -f bin -w+all
+case.asm: fatal: section c vfollows unknown section (none)
+exit code 1
+     1                                  section a vfollows=b
+     2 00000000 90                      nop
+     3                                  section b vfollows=c
+     4 00000000 90                      nop
+     5                                  section c vfollows=none
+     6 00000000 90                      nop
+;;;; -f bin -w+all
+case.asm:9: error: symbol `section.a.length' not defined
+exit code 1
+     1                                  [map all]
+     2                                  section a vfollows=b
+     3 00000000 90                      nop
+     4                                  section b vfollows=c valign=8
+     5 00000000 90                      nop
+     6                                  section c vstart=0x55
+     7 00000000 90                      x: nop
+     8                                  section .text
+     9                                  dd section.a.start, section.a.vstart, section.a.length, section.b.vstart, section.c.vstart, section.c.start, x
+     9          ******************       error: symbol `section.a.length' not defined
+;;;; -f bin -w+all
+case.asm:9: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm:9: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm:9: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm:9: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000000
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+               0                 0                 0  00000000  progbits  .text
+               0                 0                 8  00000008  progbits  .data
+               0                 0                 5  00000005  nobits    a
+              10                10                15  00000005  nobits    b
+               8                 8                 D  00000005  nobits    c
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   0
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   8
+start:                    0
+align:                    4
+follows:   not defined
+vstart:                   0
+valign:    not defined
+vfollows:  not defined
+
+---- Section a ----------------------------------------------------------------
+
+class:     nobits
+length:                   5
+start:                    0
+align:     not defined
+follows:   not defined
+vstart:                   0
+valign:                   4
+vfollows:  not defined
+
+---- Section b ----------------------------------------------------------------
+
+class:     nobits
+length:                   5
+start:                   10
+align:                   10
+follows:   not defined
+vstart:                  10
+valign:                  10
+vfollows:  not defined
+
+---- Section c ----------------------------------------------------------------
+
+class:     nobits
+length:                   5
+start:                    8
+align:     not defined
+follows:   not defined
+vstart:                   8
+valign:                   4
+vfollows:  a
+
+-- Symbols --------------------------------------------------------------------
+
+---- Section a ----------------------------------------------------------------
+
+Real              Virtual           Name
+               0                 0  x
+
+---- Section b ----------------------------------------------------------------
+
+Real              Virtual           Name
+              10                10  y
+
+---- Section c ----------------------------------------------------------------
+
+Real              Virtual           Name
+               8                 8  z
+
+exit code 0
+     1                                  [map all]
+     2                                  section a nobits
+     3 00000000 ??????????              x: resb 5
+     4                                  section b nobits align=16
+     5 00000000 ??????????              y: resb 5
+     6                                  section c nobits follows=a
+     7 00000000 ??????????              z: resb 5
+     8                                  section .data
+     9 00000000 [0000][0000][0000]-     dw x, y, z, section.c.vstart
+     9          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+     9          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+     9          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+     9          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+     9 00000006 [0000]             
+8 bytes
+0000100008000800
+;;;; -f bin -w+all
+case.asm:3: error: attempt to change section type from nobits to progbits
+exit code 1
+;;;; -f bin -w+all
+case.asm:2: warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+case.asm:7: warning: uninitialized space declared in b section: zeroing [-w+zeroing]
+exit code 0
+     1                                  section a
+     2 00000000 ??????????              resb 5
+     2          ******************       warning: uninitialized space declared in a section: zeroing [-w+zeroing]
+     3                                  section a
+     4 00000005 01                      db 1
+     5                                  section b
+     6 00000000 01                      db 1
+     7 00000001 ??????                  resb 3
+     7          ******************       warning: uninitialized space declared in b section: zeroing [-w+zeroing]
+     8 00000004 01                      db 1
+13 bytes
+00000000000100000100000001
+;;;; -f bin -w+all
+exit code 0
+     1                                  section a align=8
+     2 00000000 90                      nop
+     3                                  section a align=16
+     4 00000001 90                      nop
+     5                                  section a start=0x20
+     6 00000002 90                      nop
+35 bytes
+0000000000000000000000000000000000000000000000000000000000000000
+909090
+;;;; -f bin -w+all
+case.asm:3: warning: 8-bit absolute section-crossing relocation [-w+reloc-abs-byte]
+case.asm:5: warning: 8-bit absolute section-crossing relocation [-w+reloc-abs-byte]
+case.asm:5: error: binary output format does not support external references
+case.asm:6: error: binary output format does not support segment base references
+case.asm:8: warning: 8-bit absolute section-crossing relocation [-w+reloc-abs-byte]
+case.asm:9: error: invalid right-hand operand to WRT
+exit code 1
+     1                                  extern e
+     2                                  section .data
+     3 00000000 [00]                    x: db x
+     3          ******************       warning: 8-bit absolute section-crossing relocation [-w+reloc-abs-byte]
+     4 00000001 FF                      db x-$
+     5 00000002 [00]                    db e
+     5          ******************       warning: 8-bit absolute section-crossing relocation [-w+reloc-abs-byte]
+     5          ******************       error: binary output format does not support external references
+     6 00000003 [ss]                    db seg x
+     6          ******************       error: binary output format does not support segment base references
+     7 00000004 04                      db $-x
+     8 00000005 [05]                    db x+5
+     8          ******************       warning: 8-bit absolute section-crossing relocation [-w+reloc-abs-byte]
+     9                                  db x wrt x
+     9          ******************       error: invalid right-hand operand to WRT
+;;;; -f bin -w+all
+case.asm:3: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm:5: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm:5: error: binary output format does not support external references
+case.asm:6: error: binary output format does not support segment base references
+case.asm:8: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm:9: error: invalid right-hand operand to WRT
+exit code 1
+     1                                  extern e
+     2                                  section .data
+     3 00000000 [0000]                  x: dw x
+     3          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+     4 00000002 FEFF                    dw x-$
+     5 00000004 [0000]                  dw e
+     5          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+     5          ******************       error: binary output format does not support external references
+     6 00000006 [ssss]                  dw seg x
+     6          ******************       error: binary output format does not support segment base references
+     7 00000008 0800                    dw $-x
+     8 0000000A [0500]                  dw x+5
+     8          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+     9                                  dw x wrt x
+     9          ******************       error: invalid right-hand operand to WRT
+;;;; -f bin -w+all
+case.asm:3: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:5: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:5: error: binary output format does not support external references
+case.asm:6: warning: 32-bit segment relocation zero-extended from 16 bits [-w+zext-reloc]
+case.asm:6: error: binary output format does not support segment base references
+case.asm:8: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: error: invalid right-hand operand to WRT
+exit code 1
+     1                                  extern e
+     2                                  section .data
+     3 00000000 [00000000]              x: dd x
+     3          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     4 00000004 FCFFFFFF                dd x-$
+     5 00000008 [00000000]              dd e
+     5          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     5          ******************       error: binary output format does not support external references
+     6 0000000C [ssss]0000              dd seg x
+     6          ******************       warning: 32-bit segment relocation zero-extended from 16 bits [-w+zext-reloc]
+     6          ******************       error: binary output format does not support segment base references
+     7 00000010 10000000                dd $-x
+     8 00000014 [05000000]              dd x+5
+     8          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9                                  dd x wrt x
+     9          ******************       error: invalid right-hand operand to WRT
+;;;; -f bin -w+all
+case.asm:3: warning: 64-bit absolute section-crossing relocation [-w+reloc-abs-qword]
+case.asm:5: warning: 64-bit absolute section-crossing relocation [-w+reloc-abs-qword]
+case.asm:5: error: binary output format does not support external references
+case.asm:6: warning: 64-bit segment relocation zero-extended from 16 bits [-w+zext-reloc]
+case.asm:6: error: binary output format does not support segment base references
+case.asm:8: warning: 64-bit absolute section-crossing relocation [-w+reloc-abs-qword]
+case.asm:9: error: invalid right-hand operand to WRT
+exit code 1
+     1                                  extern e
+     2                                  section .data
+     3 00000000 [0000000000000000]      x: dq x
+     3          ******************       warning: 64-bit absolute section-crossing relocation [-w+reloc-abs-qword]
+     4 00000008 F8FFFFFFFFFFFFFF        dq x-$
+     5 00000010 [0000000000000000]      dq e
+     5          ******************       warning: 64-bit absolute section-crossing relocation [-w+reloc-abs-qword]
+     5          ******************       error: binary output format does not support external references
+     6 00000018 [ssss]000000000000      dq seg x
+     6          ******************       warning: 64-bit segment relocation zero-extended from 16 bits [-w+zext-reloc]
+     6          ******************       error: binary output format does not support segment base references
+     7 00000020 2000000000000000        dq $-x
+     8 00000028 [0500000000000000]      dq x+5
+     8          ******************       warning: 64-bit absolute section-crossing relocation [-w+reloc-abs-qword]
+     9                                  dq x wrt x
+     9          ******************       error: invalid right-hand operand to WRT
+;;;; -f bin -w+all
+case.asm:3: error: integer supplied as 128-bit data
+case.asm:4: error: integer supplied as 128-bit data
+case.asm:5: error: integer supplied as 128-bit data
+case.asm:6: error: integer supplied as 128-bit data
+case.asm:7: error: integer supplied as 128-bit data
+case.asm:8: error: integer supplied as 128-bit data
+case.asm:9: error: invalid right-hand operand to WRT
+exit code 1
+     1                                  extern e
+     2                                  section .data
+     3                                  x: do x
+     3          ******************       error: integer supplied as 128-bit data
+     4                                  do x-$
+     4          ******************       error: integer supplied as 128-bit data
+     5                                  do e
+     5          ******************       error: integer supplied as 128-bit data
+     6                                  do seg x
+     6          ******************       error: integer supplied as 128-bit data
+     7                                  do $-x
+     7          ******************       error: integer supplied as 128-bit data
+     8                                  do x+5
+     8          ******************       error: integer supplied as 128-bit data
+     9                                  do x wrt x
+     9          ******************       error: invalid right-hand operand to WRT
+;;;; -f bin -w+all
+case.asm:6: warning: 32-bit relative section-crossing relocation [-w+reloc-rel-dword]
+case.asm:7: warning: 32-bit relative section-crossing relocation [-w+reloc-rel-dword]
+case.asm:7: error: binary output format does not support external references
+case.asm:8: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:8: error: binary output format does not support segment base references
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:10: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:11: warning: 8-bit absolute section-crossing relocation [-w+reloc-abs-byte]
+case.asm:12: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:15: warning: attempt to initialize memory in a nobits section: ignored [-w+other]
+case.asm:15: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:15: warning: attempt to initialize memory in a nobits section: ignored [-w+other]
+exit code 1
+     1                                  extern e
+     2                                  bits 32
+     3                                  section .data
+     4 00000000 01                      x: db 1
+     5                                  section .text
+     6 00000000 E8(00000000)            call x
+     6          ******************       warning: 32-bit relative section-crossing relocation [-w+reloc-rel-dword]
+     7 00000005 E8(00000000)            call e
+     7          ******************       warning: 32-bit relative section-crossing relocation [-w+reloc-rel-dword]
+     7          ******************       error: binary output format does not support external references
+     8 0000000A EA[00000000][ssss]      jmp far x
+     8          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     8          ******************       error: binary output format does not support segment base references
+     9 00000011 A1[00000000]            mov eax, [x]
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+    10 00000016 66A1[00000000]          mov ax, [x]
+    10          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+    11 0000001C B0[00]                  mov al, x
+    11          ******************       warning: 8-bit absolute section-crossing relocation [-w+reloc-abs-byte]
+    12 0000001E FF15[00000000]          call near [x]
+    12          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+    13                                  section .bss
+    14 00000000 ????????                resd 1
+    15 00000004 B8[00000000]            mov eax, x
+    15          ******************       warning: attempt to initialize memory in a nobits section: ignored [-w+other]
+    15          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+    15          ******************       warning: attempt to initialize memory in a nobits section: ignored [-w+other]
+;;;; -f bin -w+all
+case.asm:6: warning: 32-bit relative section-crossing relocation [-w+reloc-rel-dword]
+case.asm:7: warning: 64-bit absolute section-crossing relocation [-w+reloc-abs-qword]
+case.asm:8: warning: 32-bit relative section-crossing relocation [-w+reloc-rel-dword]
+case.asm:9: warning: 32-bit relative section-crossing relocation [-w+reloc-rel-dword]
+case.asm:10: warning: 8-bit relative section-crossing relocation [-w+reloc-rel-byte]
+case.asm:11: warning: 8-bit relative section-crossing relocation [-w+reloc-rel-byte]
+exit code 0
+     1                                  bits 64
+     2                                  default rel
+     3                                  section .data
+     4 00000000 01                      x: db 1
+     5                                  section .text
+     6 00000000 488D05(00000000)        lea rax, [x]
+     6          ******************       warning: 32-bit relative section-crossing relocation [-w+reloc-rel-dword]
+     7 00000007 48B8-                   mov rax, x
+     7          ******************       warning: 64-bit absolute section-crossing relocation [-w+reloc-abs-qword]
+     7 00000009 [0000000000000000] 
+     8 00000011 8B05(00000000)          mov eax, [x]
+     8          ******************       warning: 32-bit relative section-crossing relocation [-w+reloc-rel-dword]
+     9 00000017 E9(00000000)            jmp x
+     9          ******************       warning: 32-bit relative section-crossing relocation [-w+reloc-rel-dword]
+    10 0000001C EB(00)                  jmp short x
+    10          ******************       warning: 8-bit relative section-crossing relocation [-w+reloc-rel-byte]
+    11 0000001E E2(00)                  loop x
+    11          ******************       warning: 8-bit relative section-crossing relocation [-w+reloc-rel-byte]
+33 bytes
+488d051900000048b820000000000000008b0509000000e904000000eb02e200
+01
+;;;; -f bin -w+all
+case.asm:5: warning: 8-bit absolute section-crossing relocation [-w+reloc-abs-byte]
+case.asm:6: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm:6: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm:7: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+exit code 0
+     1                                  org 0xfff0
+     2                                  section .data
+     3 00000000 01                      x: db 1
+     4 00000001 00<rep 20h>             times 32 db 0
+     5 00000021 [00]                    y: db x
+     5          ******************       warning: 8-bit absolute section-crossing relocation [-w+reloc-abs-byte]
+     6 00000022 [2100][0000]            dw y, x
+     6          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+     6          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+     7 00000026 [21000000]              dd y
+     7          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+42 bytes
+0100000000000000000000000000000000000000000000000000000000000000
+00f01100f0ff11000100
+;;;; -f bin -w+all
+case.asm:1: error: binary output format does not support common variables
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: warning: multi-line macro `section' exists, but not taking 0 parameters [-w+pp-macro-params-multi]
+case.asm:1: warning: label `section' alone on a line without a colon might be in error [-w+label-orphan]
+exit code 0
+     1                                  section
+     1          ******************       warning: multi-line macro `section' exists, but not taking 0 parameters [-w+pp-macro-params-multi]
+     1          ******************       warning: label `section' alone on a line without a colon might be in error [-w+label-orphan]
+     2 00000000 90                      nop
+     3                                  section .text
+     4 00000001 90                      nop
+2 bytes
+9090
+;;;; -f bin -w+all
+exit code 0
+     1                                  [section .data]
+     2 00000000 90                      nop
+     3                                  __?SECT?__
+     4 00000000 90                      nop
+     5                                  section .data
+     6 00000001 90                      nop
+     7                                  [section .text]
+6 bytes
+900000009090
+;;;; -f bin -w+all
+exit code 0
+     1                                  [map none.map]
+     2 00000000 90                      nop
+1 bytes
+90
+;;;; -f bin -w+all
+exit code 0
+     1                                  [map all none.map]
+     2 00000000 90                      nop
+     3                                  
+1 bytes
+90

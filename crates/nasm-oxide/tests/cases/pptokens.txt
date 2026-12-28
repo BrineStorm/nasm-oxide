@@ -1,0 +1,1736 @@
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[Foo] 1 2
+Bar
+%line 3+1 case.asm
+in bar end
+%line 11+1 case.asm
+BAR 7
+out %? end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[foo] [FOO] [Foo]
+%line 3+1 case.asm
+in Bar end Bar
+%line 3+0 case.asm
+in BAR end BAR
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[Foo] 1 2
+Bar
+%line 3+1 case.asm
+in bar end
+%line 11+1 case.asm
+BAR 7
+out %?? end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[Foo] [Foo] [Foo]
+%line 3+1 case.asm
+in bar end bar
+%line 3+0 case.asm
+in bar end bar
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[Foo] 1 2
+Bar
+%line 3+1 case.asm
+in %*? end
+%line 11+1 case.asm
+BAR 7
+out %*? end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[foo] [FOO] [Foo]
+%line 3+1 case.asm
+in %*? end %*?
+%line 3+0 case.asm
+in %*? end %*?
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[Foo] 1 2
+Bar
+%line 3+1 case.asm
+in %*?? end
+%line 11+1 case.asm
+BAR 7
+out %*?? end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[Foo] [Foo] [Foo]
+%line 3+1 case.asm
+in %*?? end %*??
+%line 3+0 case.asm
+in %*?? end %*??
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[Foo?] 1 2
+Bar
+%line 3+1 case.asm
+in bar? end
+%line 11+1 case.asm
+BAR 7
+out %??? end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[Foo?] [Foo?] [Foo?]
+%line 3+1 case.asm
+in bar? end bar?
+%line 3+0 case.asm
+in bar? end bar?
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[Foo?] 1 2
+Bar
+%line 3+1 case.asm
+in %*??? end
+%line 11+1 case.asm
+BAR 7
+out %*??? end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[Foo?] [Foo?] [Foo?]
+%line 3+1 case.asm
+in %*??? end %*???
+%line 3+0 case.asm
+in %*??? end %*???
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[%*] 1 2
+Bar
+%line 3+1 case.asm
+in %* end
+%line 11+1 case.asm
+BAR 7
+out %* end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[%*] [%*] [%*]
+%line 3+1 case.asm
+in %* end %*
+%line 3+0 case.asm
+in %* end %*
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[%*1] 1 2
+Bar
+%line 3+1 case.asm
+in %*x end
+%line 11+1 case.asm
+BAR 7
+out %*x end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[%*x] [%*x] [%*x]
+%line 3+1 case.asm
+in %*x end %*x
+%line 3+0 case.asm
+in %*x end %*x
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[%!] 1 2
+Bar
+%line 3+1 case.asm
+in %! end
+%line 11+1 case.asm
+BAR 7
+out %! end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[%!] [%!] [%!]
+%line 3+1 case.asm
+in %! end %!
+%line 3+0 case.asm
+in %! end %!
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[%$] 1 2
+Bar
+%line 3+1 case.asm
+in %$ end
+%line 11+1 case.asm
+BAR 7
+out %$ end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[%$] [%$] [%$]
+%line 3+1 case.asm
+in %$ end %$
+%line 3+0 case.asm
+in %$ end %$
+;;;; -E
+case.asm:8: error: `': context stack is only 1 level deep
+case.asm:8: error: `': context stack is only 1 level deep
+case.asm:10: error: `': context stack is only 1 level deep
+case.asm:3: ... from macro `bar' defined here
+case.asm:10: error: `': context stack is only 1 level deep
+case.asm:3: ... from macro `bar' defined here
+case.asm:12: error: `': context stack is only 1 level deep
+case.asm:12: error: `': context stack is only 1 level deep
+exit code 1
+;;;; -E
+case.asm:5: error: `%$$': context stack is empty
+case.asm:5: error: `%$$': context stack is empty
+case.asm:5: error: `%$$': context stack is empty
+case.asm:5: error: `%$$': context stack is empty
+case.asm:5: error: `%$$': context stack is empty
+case.asm:5: error: `%$$': context stack is empty
+case.asm:6: error: `%$$': context stack is empty
+case.asm:3: ... from macro `bar' defined here
+case.asm:6: error: `%$$': context stack is empty
+case.asm:3: ... from macro `bar' defined here
+case.asm:6: error: `%$$': context stack is empty
+case.asm:3: ... from macro `bar' defined here
+case.asm:6: error: `%$$': context stack is empty
+case.asm:3: ... from macro `bar' defined here
+case.asm:7: error: `%$$': context stack is empty
+case.asm:3: ... from macro `bar' defined here
+case.asm:7: error: `%$$': context stack is empty
+case.asm:3: ... from macro `bar' defined here
+case.asm:7: error: `%$$': context stack is empty
+case.asm:3: ... from macro `bar' defined here
+case.asm:7: error: `%$$': context stack is empty
+case.asm:3: ... from macro `bar' defined here
+exit code 1
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[..@0.x] 1 2
+Bar
+%line 3+1 case.asm
+in ..@0.x end
+%line 11+1 case.asm
+BAR 7
+out ..@0.x end
+;;;; -E
+case.asm:5: error: `%$x': context stack is empty
+case.asm:5: error: `%$x': context stack is empty
+case.asm:5: error: `%$x': context stack is empty
+case.asm:5: error: `%$x': context stack is empty
+case.asm:5: error: `%$x': context stack is empty
+case.asm:5: error: `%$x': context stack is empty
+case.asm:6: error: `%$x': context stack is empty
+case.asm:3: ... from macro `bar' defined here
+case.asm:6: error: `%$x': context stack is empty
+case.asm:3: ... from macro `bar' defined here
+case.asm:6: error: `%$x': context stack is empty
+case.asm:3: ... from macro `bar' defined here
+case.asm:6: error: `%$x': context stack is empty
+case.asm:3: ... from macro `bar' defined here
+case.asm:7: error: `%$x': context stack is empty
+case.asm:3: ... from macro `bar' defined here
+case.asm:7: error: `%$x': context stack is empty
+case.asm:3: ... from macro `bar' defined here
+case.asm:7: error: `%$x': context stack is empty
+case.asm:3: ... from macro `bar' defined here
+case.asm:7: error: `%$x': context stack is empty
+case.asm:3: ... from macro `bar' defined here
+exit code 1
+;;;; -E
+case.asm:8: error: `x': context stack is only 1 level deep
+case.asm:8: error: `x': context stack is only 1 level deep
+case.asm:10: error: `x': context stack is only 1 level deep
+case.asm:3: ... from macro `bar' defined here
+case.asm:10: error: `x': context stack is only 1 level deep
+case.asm:3: ... from macro `bar' defined here
+case.asm:12: error: `x': context stack is only 1 level deep
+case.asm:12: error: `x': context stack is only 1 level deep
+exit code 1
+;;;; -E
+case.asm:5: error: `%$$x': context stack is empty
+case.asm:5: error: `%$$x': context stack is empty
+case.asm:5: error: `%$$x': context stack is empty
+case.asm:5: error: `%$$x': context stack is empty
+case.asm:5: error: `%$$x': context stack is empty
+case.asm:5: error: `%$$x': context stack is empty
+case.asm:6: error: `%$$x': context stack is empty
+case.asm:3: ... from macro `bar' defined here
+case.asm:6: error: `%$$x': context stack is empty
+case.asm:3: ... from macro `bar' defined here
+case.asm:6: error: `%$$x': context stack is empty
+case.asm:3: ... from macro `bar' defined here
+case.asm:6: error: `%$$x': context stack is empty
+case.asm:3: ... from macro `bar' defined here
+case.asm:7: error: `%$$x': context stack is empty
+case.asm:3: ... from macro `bar' defined here
+case.asm:7: error: `%$$x': context stack is empty
+case.asm:3: ... from macro `bar' defined here
+case.asm:7: error: `%$$x': context stack is empty
+case.asm:3: ... from macro `bar' defined here
+case.asm:7: error: `%$$x': context stack is empty
+case.asm:3: ... from macro `bar' defined here
+exit code 1
+;;;; -E
+case.asm:8: warning: nonexistent environment variable `PATHNONE' [-w+pp-environment]
+case.asm:10: warning: nonexistent environment variable `PATHNONE' [-w+pp-environment]
+case.asm:3: ... from macro `bar' defined here
+case.asm:12: warning: nonexistent environment variable `PATHNONE' [-w+pp-environment]
+exit code 0
+%line 7+1 case.asm
+foo
+[] 1 2
+Bar
+%line 3+1 case.asm
+in  end
+%line 11+1 case.asm
+BAR 7
+out  end
+;;;; -E
+case.asm:5: warning: nonexistent environment variable `PATHNONE' [-w+pp-environment]
+case.asm:5: warning: nonexistent environment variable `PATHNONE' [-w+pp-environment]
+case.asm:5: warning: nonexistent environment variable `PATHNONE' [-w+pp-environment]
+case.asm:6: warning: nonexistent environment variable `PATHNONE' [-w+pp-environment]
+case.asm:3: ... from macro `bar' defined here
+case.asm:6: warning: nonexistent environment variable `PATHNONE' [-w+pp-environment]
+case.asm:3: ... from macro `bar' defined here
+case.asm:7: warning: nonexistent environment variable `PATHNONE' [-w+pp-environment]
+case.asm:3: ... from macro `bar' defined here
+case.asm:7: warning: nonexistent environment variable `PATHNONE' [-w+pp-environment]
+case.asm:3: ... from macro `bar' defined here
+exit code 0
+%line 5+1 case.asm
+[] [] []
+%line 3+1 case.asm
+in  end 
+%line 3+0 case.asm
+in  end 
+;;;; -E
+case.asm:8: warning: nonexistent environment variable `NONE X' [-w+pp-environment]
+case.asm:10: warning: nonexistent environment variable `NONE X' [-w+pp-environment]
+case.asm:3: ... from macro `bar' defined here
+case.asm:12: warning: nonexistent environment variable `NONE X' [-w+pp-environment]
+exit code 0
+%line 7+1 case.asm
+foo
+[] 1 2
+Bar
+%line 3+1 case.asm
+in  end
+%line 11+1 case.asm
+BAR 7
+out  end
+;;;; -E
+case.asm:5: warning: nonexistent environment variable `NONE X' [-w+pp-environment]
+case.asm:5: warning: nonexistent environment variable `NONE X' [-w+pp-environment]
+case.asm:5: warning: nonexistent environment variable `NONE X' [-w+pp-environment]
+case.asm:6: warning: nonexistent environment variable `NONE X' [-w+pp-environment]
+case.asm:3: ... from macro `bar' defined here
+case.asm:6: warning: nonexistent environment variable `NONE X' [-w+pp-environment]
+case.asm:3: ... from macro `bar' defined here
+case.asm:7: warning: nonexistent environment variable `NONE X' [-w+pp-environment]
+case.asm:3: ... from macro `bar' defined here
+case.asm:7: warning: nonexistent environment variable `NONE X' [-w+pp-environment]
+case.asm:3: ... from macro `bar' defined here
+exit code 0
+%line 5+1 case.asm
+[] [] []
+%line 3+1 case.asm
+in  end 
+%line 3+0 case.asm
+in  end 
+;;;; -E
+case.asm:8: warning: nonexistent environment variable `NONE' [-w+pp-environment]
+case.asm:10: warning: nonexistent environment variable `NONE' [-w+pp-environment]
+case.asm:3: ... from macro `bar' defined here
+case.asm:12: warning: nonexistent environment variable `NONE' [-w+pp-environment]
+exit code 0
+%line 7+1 case.asm
+foo
+[] 1 2
+Bar
+%line 3+1 case.asm
+in  end
+%line 11+1 case.asm
+BAR 7
+out  end
+;;;; -E
+case.asm:5: warning: nonexistent environment variable `NONE' [-w+pp-environment]
+case.asm:5: warning: nonexistent environment variable `NONE' [-w+pp-environment]
+case.asm:5: warning: nonexistent environment variable `NONE' [-w+pp-environment]
+case.asm:6: warning: nonexistent environment variable `NONE' [-w+pp-environment]
+case.asm:3: ... from macro `bar' defined here
+case.asm:6: warning: nonexistent environment variable `NONE' [-w+pp-environment]
+case.asm:3: ... from macro `bar' defined here
+case.asm:7: warning: nonexistent environment variable `NONE' [-w+pp-environment]
+case.asm:3: ... from macro `bar' defined here
+case.asm:7: warning: nonexistent environment variable `NONE' [-w+pp-environment]
+case.asm:3: ... from macro `bar' defined here
+exit code 0
+%line 5+1 case.asm
+[] [] []
+%line 3+1 case.asm
+in  end 
+%line 3+0 case.asm
+in  end 
+;;;; -E
+case.asm:8: warning: nonexistent environment variable `NONE?' [-w+pp-environment]
+case.asm:10: warning: nonexistent environment variable `NONE?' [-w+pp-environment]
+case.asm:3: ... from macro `bar' defined here
+case.asm:12: warning: nonexistent environment variable `NONE?' [-w+pp-environment]
+exit code 0
+%line 7+1 case.asm
+foo
+[] 1 2
+Bar
+%line 3+1 case.asm
+in  end
+%line 11+1 case.asm
+BAR 7
+out  end
+;;;; -E
+case.asm:5: warning: nonexistent environment variable `NONE?' [-w+pp-environment]
+case.asm:5: warning: nonexistent environment variable `NONE?' [-w+pp-environment]
+case.asm:5: warning: nonexistent environment variable `NONE?' [-w+pp-environment]
+case.asm:6: warning: nonexistent environment variable `NONE?' [-w+pp-environment]
+case.asm:3: ... from macro `bar' defined here
+case.asm:6: warning: nonexistent environment variable `NONE?' [-w+pp-environment]
+case.asm:3: ... from macro `bar' defined here
+case.asm:7: warning: nonexistent environment variable `NONE?' [-w+pp-environment]
+case.asm:3: ... from macro `bar' defined here
+case.asm:7: warning: nonexistent environment variable `NONE?' [-w+pp-environment]
+case.asm:3: ... from macro `bar' defined here
+exit code 0
+%line 5+1 case.asm
+[] [] []
+%line 3+1 case.asm
+in  end 
+%line 3+0 case.asm
+in  end 
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[,] 1 2
+Bar
+%line 3+1 case.asm
+in %, end
+%line 11+1 case.asm
+BAR 7
+out %, end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[,] [,] [,]
+%line 3+1 case.asm
+in %, end %,
+%line 3+0 case.asm
+in %, end %,
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[,,] 1 2
+Bar
+%line 3+1 case.asm
+in %,, end
+%line 11+1 case.asm
+BAR 7
+out %,, end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[,,] [,,] [,,]
+%line 3+1 case.asm
+in %,, end %,,
+%line 3+0 case.asm
+in %,, end %,,
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[%%] 1 2
+Bar
+%line 3+1 case.asm
+in %% end
+%line 11+1 case.asm
+BAR 7
+out %% end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[%%] [%%] [%%]
+%line 3+1 case.asm
+in %% end %%
+%line 3+0 case.asm
+in %% end %%
+;;;; -E
+case.asm:1: error: `%%x': not in a macro call
+case.asm:12: error: `%%x': not in a macro call
+exit code 1
+;;;; -E
+case.asm:1: error: `%%x': not in a macro call
+exit code 1
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[%%%] 1 2
+Bar
+%line 3+1 case.asm
+in %%% end
+%line 11+1 case.asm
+BAR 7
+out %%% end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[%%%] [%%%] [%%%]
+%line 3+1 case.asm
+in %%% end %%%
+%line 3+0 case.asm
+in %%% end %%%
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[] 1 2
+Bar
+%line 3+1 case.asm
+inend
+%line 11+1 case.asm
+BAR 7
+outend
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[] [] []
+%line 3+1 case.asm
+inend %+
+%line 3+0 case.asm
+inend %+
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[+] 1 2
+Bar
+%line 3+1 case.asm
+in+ end
+%line 11+1 case.asm
+BAR 7
+out+ end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[+] [+] [+]
+%line 3+1 case.asm
+in+ end+
+%line 3+0 case.asm
+in+ end+
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[%-] 1 2
+Bar
+%line 3+1 case.asm
+in %- end
+%line 11+1 case.asm
+BAR 7
+out %- end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[%-] [%-] [%-]
+%line 3+1 case.asm
+in %- end %-
+%line 3+0 case.asm
+in %- end %-
+;;;; -E
+case.asm:1: error: `%-1': not in a macro call
+case.asm:10: error: macro parameter `%-1' is not a condition code
+case.asm:3: ... from macro `bar' defined here
+case.asm:12: error: `%-1': not in a macro call
+exit code 1
+;;;; -E
+case.asm:1: error: `%-1': not in a macro call
+case.asm:6: error: macro parameter `%-1' is not a condition code
+case.asm:3: ... from macro `bar' defined here
+case.asm:6: error: macro parameter `%-1' is not a condition code
+case.asm:3: ... from macro `bar' defined here
+case.asm:7: error: macro parameter `%-1' is not a condition code
+case.asm:3: ... from macro `bar' defined here
+case.asm:7: error: macro parameter `%-1' is not a condition code
+case.asm:3: ... from macro `bar' defined here
+exit code 1
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[%:] 1 2
+Bar
+%line 3+1 case.asm
+in %: end
+%line 11+1 case.asm
+BAR 7
+out %: end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[%:] [%:] [%:]
+%line 3+1 case.asm
+in %: end %:
+%line 3+0 case.asm
+in %: end %:
+;;;; -E
+case.asm:1: error: `%1': not in a macro call
+case.asm:12: error: `%1': not in a macro call
+exit code 1
+;;;; -E
+case.asm:1: error: `%1': not in a macro call
+exit code 1
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[Foo] 1 2
+Bar
+%line 3+1 case.asm
+in bar end
+%line 11+1 case.asm
+BAR 7
+out %? end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[foo] [FOO] [Foo]
+%line 3+1 case.asm
+in Bar end Bar
+%line 3+0 case.asm
+in BAR end BAR
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[Foo] 1 2
+Bar
+%line 3+1 case.asm
+in bar end
+%line 11+1 case.asm
+BAR 7
+out %?? end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[Foo] [Foo] [Foo]
+%line 3+1 case.asm
+in bar end bar
+%line 3+0 case.asm
+in bar end bar
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[Foo] 1 2
+Bar
+%line 3+1 case.asm
+in %*? end
+%line 11+1 case.asm
+BAR 7
+out %*? end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[foo] [FOO] [Foo]
+%line 3+1 case.asm
+in %*? end %*?
+%line 3+0 case.asm
+in %*? end %*?
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[Foo] 1 2
+Bar
+%line 3+1 case.asm
+in %*?? end
+%line 11+1 case.asm
+BAR 7
+out %*?? end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[Foo] [Foo] [Foo]
+%line 3+1 case.asm
+in %*?? end %*??
+%line 3+0 case.asm
+in %*?? end %*??
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[%???] 1 2
+Bar
+%line 3+1 case.asm
+in %??? end
+%line 11+1 case.asm
+BAR 7
+out %??? end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[%???] [%???] [%???]
+%line 3+1 case.asm
+in %??? end %???
+%line 3+0 case.asm
+in %??? end %???
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[%*???] 1 2
+Bar
+%line 3+1 case.asm
+in %*??? end
+%line 11+1 case.asm
+BAR 7
+out %*??? end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[%*???] [%*???] [%*???]
+%line 3+1 case.asm
+in %*??? end %*???
+%line 3+0 case.asm
+in %*??? end %*???
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[%*] 1 2
+Bar
+%line 3+1 case.asm
+in %* end
+%line 11+1 case.asm
+BAR 7
+out %* end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[%*] [%*] [%*]
+%line 3+1 case.asm
+in %* end %*
+%line 3+0 case.asm
+in %* end %*
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[%!] 1 2
+Bar
+%line 3+1 case.asm
+in %! end
+%line 11+1 case.asm
+BAR 7
+out %! end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[%!] [%!] [%!]
+%line 3+1 case.asm
+in %! end %!
+%line 3+0 case.asm
+in %! end %!
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[%$] 1 2
+Bar
+%line 3+1 case.asm
+in %$ end
+%line 11+1 case.asm
+BAR 7
+out %$ end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[%$] [%$] [%$]
+%line 3+1 case.asm
+in %$ end %$
+%line 3+0 case.asm
+in %$ end %$
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[..@0.x] 1 2
+Bar
+%line 3+1 case.asm
+in ..@0.x end
+%line 11+1 case.asm
+BAR 7
+out ..@0.x end
+;;;; -E
+case.asm:5: error: `%$x': context stack is empty
+case.asm:5: error: `%$x': context stack is empty
+case.asm:5: error: `%$x': context stack is empty
+case.asm:5: error: `%$x': context stack is empty
+case.asm:5: error: `%$x': context stack is empty
+case.asm:5: error: `%$x': context stack is empty
+case.asm:6: error: `%$x': context stack is empty
+case.asm:3: ... from macro `bar' defined here
+case.asm:6: error: `%$x': context stack is empty
+case.asm:3: ... from macro `bar' defined here
+case.asm:6: error: `%$x': context stack is empty
+case.asm:3: ... from macro `bar' defined here
+case.asm:6: error: `%$x': context stack is empty
+case.asm:3: ... from macro `bar' defined here
+case.asm:7: error: `%$x': context stack is empty
+case.asm:3: ... from macro `bar' defined here
+case.asm:7: error: `%$x': context stack is empty
+case.asm:3: ... from macro `bar' defined here
+case.asm:7: error: `%$x': context stack is empty
+case.asm:3: ... from macro `bar' defined here
+case.asm:7: error: `%$x': context stack is empty
+case.asm:3: ... from macro `bar' defined here
+exit code 1
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[%%] 1 2
+Bar
+%line 3+1 case.asm
+in %% end
+%line 11+1 case.asm
+BAR 7
+out %% end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[%%] [%%] [%%]
+%line 3+1 case.asm
+in %% end %%
+%line 3+0 case.asm
+in %% end %%
+;;;; -E
+case.asm:1: error: `%%x': not in a macro call
+case.asm:12: error: `%%x': not in a macro call
+exit code 1
+;;;; -E
+case.asm:1: error: `%%x': not in a macro call
+exit code 1
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[,] 1 2
+Bar
+%line 3+1 case.asm
+in %, end
+%line 11+1 case.asm
+BAR 7
+out %, end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[,] [,] [,]
+%line 3+1 case.asm
+in %, end %,
+%line 3+0 case.asm
+in %, end %,
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[] 1 2
+Bar
+%line 3+1 case.asm
+inend
+%line 11+1 case.asm
+BAR 7
+outend
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[] [] []
+%line 3+1 case.asm
+inend %+
+%line 3+0 case.asm
+inend %+
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[% ] 1 2
+Bar
+%line 3+1 case.asm
+in %  end
+%line 11+1 case.asm
+BAR 7
+out %  end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[% ] [% ] [% ]
+%line 3+1 case.asm
+in %  end % 
+%line 3+0 case.asm
+in %  end % 
+;;;; -E
+case.asm:1: warning: empty %{} construct expands to the % operator [-w+pp-empty-braces]
+case.asm:3: warning: empty %{} construct expands to the % operator [-w+pp-empty-braces]
+case.asm:12: warning: empty %{} construct expands to the % operator [-w+pp-empty-braces]
+exit code 0
+%line 7+1 case.asm
+foo
+[%] 1 2
+Bar
+%line 3+1 case.asm
+in % end
+%line 11+1 case.asm
+BAR 7
+out % end
+;;;; -E
+case.asm:1: warning: empty %{} construct expands to the % operator [-w+pp-empty-braces]
+case.asm:3: warning: empty %{} construct expands to the % operator [-w+pp-empty-braces]
+case.asm:3: warning: empty %{} construct expands to the % operator [-w+pp-empty-braces]
+exit code 0
+%line 5+1 case.asm
+[%] [%] [%]
+%line 3+1 case.asm
+in % end %
+%line 3+0 case.asm
+in % end %
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[%(] 1 2
+Bar
+%line 3+1 case.asm
+in %( end
+%line 11+1 case.asm
+BAR 7
+out %( end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[%(] [%(] [%(]
+%line 3+1 case.asm
+in %( end %(
+%line 3+0 case.asm
+in %( end %(
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[%)] 1 2
+Bar
+%line 3+1 case.asm
+in %) end
+%line 11+1 case.asm
+BAR 7
+out %) end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[%)] [%)] [%)]
+%line 3+1 case.asm
+in %) end %)
+%line 3+0 case.asm
+in %) end %)
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[%#] 1 2
+Bar
+%line 3+1 case.asm
+in %# end
+%line 11+1 case.asm
+BAR 7
+out %# end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[%#] [%#] [%#]
+%line 3+1 case.asm
+in %# end %#
+%line 3+0 case.asm
+in %# end %#
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[%x y] 1 2
+Bar
+%line 3+1 case.asm
+in %x y end
+%line 11+1 case.asm
+BAR 7
+out %x y end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[%x y] [%x y] [%x y]
+%line 3+1 case.asm
+in %x y end %x y
+%line 3+0 case.asm
+in %x y end %x y
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[%'a'] 1 2
+Bar
+%line 3+1 case.asm
+in %'a' end
+%line 11+1 case.asm
+BAR 7
+out %'a' end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[%'a'] [%'a'] [%'a']
+%line 3+1 case.asm
+in %'a' end %'a'
+%line 3+0 case.asm
+in %'a' end %'a'
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[%"a"] 1 2
+Bar
+%line 3+1 case.asm
+in %"a" end
+%line 11+1 case.asm
+BAR 7
+out %"a" end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[%"a"] [%"a"] [%"a"]
+%line 3+1 case.asm
+in %"a" end %"a"
+%line 3+0 case.asm
+in %"a" end %"a"
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[%`a`] 1 2
+Bar
+%line 3+1 case.asm
+in %`a` end
+%line 11+1 case.asm
+BAR 7
+out %`a` end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[%`a`] [%`a`] [%`a`]
+%line 3+1 case.asm
+in %`a` end %`a`
+%line 3+0 case.asm
+in %`a` end %`a`
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[%&] 1 2
+Bar
+%line 3+1 case.asm
+in %& end
+%line 11+1 case.asm
+BAR 7
+out %& end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[%&] [%&] [%&]
+%line 3+1 case.asm
+in %& end %&
+%line 3+0 case.asm
+in %& end %&
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[%&&] 1 2
+Bar
+%line 3+1 case.asm
+in %&& end
+%line 11+1 case.asm
+BAR 7
+out %&& end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[%&&] [%&&] [%&&]
+%line 3+1 case.asm
+in %&& end %&&
+%line 3+0 case.asm
+in %&& end %&&
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[%#] 1 2
+Bar
+%line 3+1 case.asm
+in %# end
+%line 11+1 case.asm
+BAR 7
+out %# end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[%#] [%#] [%#]
+%line 3+1 case.asm
+in %# end %#
+%line 3+0 case.asm
+in %# end %#
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[%(] 1 2
+Bar
+%line 3+1 case.asm
+in %( end
+%line 11+1 case.asm
+BAR 7
+out %( end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[%(] [%(] [%(]
+%line 3+1 case.asm
+in %( end %(
+%line 3+0 case.asm
+in %( end %(
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[%)] 1 2
+Bar
+%line 3+1 case.asm
+in %) end
+%line 11+1 case.asm
+BAR 7
+out %) end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[%)] [%)] [%)]
+%line 3+1 case.asm
+in %) end %)
+%line 3+0 case.asm
+in %) end %)
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[%=] 1 2
+Bar
+%line 3+1 case.asm
+in %= end
+%line 11+1 case.asm
+BAR 7
+out %= end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[%=] [%=] [%=]
+%line 3+1 case.asm
+in %= end %=
+%line 3+0 case.asm
+in %= end %=
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[%&] 1 2
+Bar
+%line 3+1 case.asm
+in %& end
+%line 11+1 case.asm
+BAR 7
+out %& end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[%&] [%&] [%&]
+%line 3+1 case.asm
+in %& end %&
+%line 3+0 case.asm
+in %& end %&
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[%~] 1 2
+Bar
+%line 3+1 case.asm
+in %~ end
+%line 11+1 case.asm
+BAR 7
+out %~ end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[%~] [%~] [%~]
+%line 3+1 case.asm
+in %~ end %~
+%line 3+0 case.asm
+in %~ end %~
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[%@] 1 2
+Bar
+%line 3+1 case.asm
+in %@ end
+%line 11+1 case.asm
+BAR 7
+out %@ end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[%@] [%@] [%@]
+%line 3+1 case.asm
+in %@ end %@
+%line 3+0 case.asm
+in %@ end %@
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[%.] 1 2
+Bar
+%line 3+1 case.asm
+in %. end
+%line 11+1 case.asm
+BAR 7
+out %. end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[%.] [%.] [%.]
+%line 3+1 case.asm
+in %. end %.
+%line 3+0 case.asm
+in %. end %.
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[%_] 1 2
+Bar
+%line 3+1 case.asm
+in %_ end
+%line 11+1 case.asm
+BAR 7
+out %_ end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[%_] [%_] [%_]
+%line 3+1 case.asm
+in %_ end %_
+%line 3+0 case.asm
+in %_ end %_
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[%é] 1 2
+Bar
+%line 3+1 case.asm
+in %é end
+%line 11+1 case.asm
+BAR 7
+out %é end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[%é] [%é] [%é]
+%line 3+1 case.asm
+in %é end %é
+%line 3+0 case.asm
+in %é end %é
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[%
+Bar
+%line 3+1 case.asm
+in %
+%line 11+1 case.asm
+BAR 7
+out %
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[% [% [%
+%line 3+1 case.asm
+in %
+%line 3+0 case.asm
+in %
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[%<] 1 2
+Bar
+%line 3+1 case.asm
+in %< end
+%line 11+1 case.asm
+BAR 7
+out %< end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[%<] [%<] [%<]
+%line 3+1 case.asm
+in %< end %<
+%line 3+0 case.asm
+in %< end %<
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[%'a'] 1 2
+Bar
+%line 3+1 case.asm
+in %'a' end
+%line 11+1 case.asm
+BAR 7
+out %'a' end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[%'a'] [%'a'] [%'a']
+%line 3+1 case.asm
+in %'a' end %'a'
+%line 3+0 case.asm
+in %'a' end %'a'
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[%"a"] 1 2
+Bar
+%line 3+1 case.asm
+in %"a" end
+%line 11+1 case.asm
+BAR 7
+out %"a" end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[%"a"] [%"a"] [%"a"]
+%line 3+1 case.asm
+in %"a" end %"a"
+%line 3+0 case.asm
+in %"a" end %"a"
+;;;; -E
+exit code 0
+%line 7+1 case.asm
+foo
+[%`a`] 1 2
+Bar
+%line 3+1 case.asm
+in %`a` end
+%line 11+1 case.asm
+BAR 7
+out %`a` end
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+[%`a`] [%`a`] [%`a`]
+%line 3+1 case.asm
+in %`a` end %`a`
+%line 3+0 case.asm
+in %`a` end %`a`
+;;;; -E
+exit code 0
+%line 4+1 case.asm
+'one two' A aa Aa AA
+'one two'(1) aa(1) Aa(1)
+;;;; -E
+exit code 0
+%line 4+1 case.asm
+a A 'one two' 'one two' 'one two'
+a(1) 'one two'(1) 'one two'(1)
+;;;; -E
+exit code 0
+%line 4+1 case.asm
+one+two A aa Aa AA
+one+two(1) aa(1) Aa(1)
+;;;; -E
+exit code 0
+%line 4+1 case.asm
+a A one+two one+two one+two
+a(1) one+two(1) one+two(1)
+;;;; -E
+exit code 0
+%line 4+1 case.asm
+'xy' A aa Aa AA
+'xy'(1) aa(1) Aa(1)
+;;;; -E
+exit code 0
+%line 4+1 case.asm
+a A 'xy' 'xy' 'xy'
+a(1) 'xy'(1) 'xy'(1)
+;;;; -E
+exit code 0
+%line 4+1 case.asm
+3 A aa Aa AA
+3(1) aa(1) Aa(1)
+;;;; -E
+exit code 0
+%line 4+1 case.asm
+a A 3 3 3
+a(1) 3(1) 3(1)
+;;;; -E
+exit code 0
+%line 4+1 case.asm
+'y' A aa Aa AA
+'y'(1) aa(1) Aa(1)
+;;;; -E
+exit code 0
+%line 4+1 case.asm
+a A 'y' 'y' 'y'
+a(1) 'y'(1) 'y'(1)
+;;;; -E
+exit code 0
+%line 4+1 case.asm
+'none.inc' A aa Aa AA
+'none.inc'(1) aa(1) Aa(1)
+;;;; -E
+exit code 0
+%line 4+1 case.asm
+a A 'none.inc' 'none.inc' 'none.inc'
+a(1) 'none.inc'(1) 'none.inc'(1)
+;;;; -E
+exit code 0
+%line 4+1 case.asm
+5 A aa Aa AA
+5(1) aa(1) Aa(1)
+;;;; -E
+exit code 0
+%line 4+1 case.asm
+a A 5 5 5
+a(1) 5(1) 5(1)
+;;;; -E
+exit code 0
+%line 4+1 case.asm
+a A 6 6 6
+a(1) 6(1) 6(1)
+;;;; -E
+exit code 0
+%line 4+1 case.asm
+6 A aa Aa AA
+6(1) aa(1) Aa(1)
+;;;; -E
+exit code 0
+%line 4+1 case.asm
+a A aa Aa AA
+a(1) 1+6 1+6
+;;;; -E
+exit code 0
+%line 4+1 case.asm
+6 A aa Aa AA
+6(1) aa(1) Aa(1)
+;;;; -E
+exit code 0
+%line 4+1 case.asm
+a A 6 6 6
+a(1) 6(1) 6(1)
+;;;; -E
+exit code 0
+%line 2+1 case.asm
+'a' 'x'
+
+a A aa Aa AA
+a(1) aa(1) Aa(1)
+;;;; -E
+exit code 0
+%line 2+1 case.asm
+1 'x'
+
+a A aa Aa AA
+a(1) aa(1) Aa(1)
+;;;; -E
+case.asm:1: warning: reserved directive `%rmacro', treating as '%macro' [-w+pp-reserved]
+case.asm:9: warning: reserved directive `%irmacro', treating as '%imacro' [-w+pp-reserved]
+exit code 0
+%line 3+1 case.asm
+d3
+m 3-1
+%line 8+1 case.asm
+M 2
+%line 11+1 case.asm
+e3
+mm 3-1
+;;;; -E
+exit code 0
+%line 4+1 case.asm
+b
+
+1 2
+
+b
+;;;; -E
+exit code 0
+%line 4+1 case.asm
+1
+
+2 2
+
+b
+;;;; -E
+exit code 0
+%line 4+1 case.asm
+1
+
+2 2
+
+b
+;;;; -E
+case.asm:3: error: symbol references not supported in preprocess-only mode
+case.asm:3: error: boolean flag expression must be a constant
+exit code 1
+;;;; -E
+exit code 0
+%line 4+1 case.asm
+b
+
+1 2
+
+b
+;;;; -E
+exit code 0
+%line 4+1 case.asm
+1
+
+2 2
+
+b
+;;;; -E
+exit code 0
+%line 5+1 case.asm
+1
+
+2 2
+
+b
+;;;; -E
+exit code 0
+%line 2+1 case.asm
+after
+;;;; -f bin
+exit code 0
+     1                                  %require 'none.inc'
+     2 00000000 90                      nop
+1 bytes
+90
+;;;; -E
+case.asm:1: error: `%require' expects a file name
+exit code 1
+;;;; -f bin
+case.asm:1: error: `%require' expects a file name
+exit code 1
+;;;; -E
+case.asm:1: error: `%require' expects a file name
+exit code 1
+;;;; -f bin
+case.asm:1: error: `%require' expects a file name
+exit code 1
+;;;; -E
+case.asm:1: error: unable to open include file `none.inc': No such file or directory
+exit code 1
+;;;; -f bin
+case.asm:1: error: unable to open include file `none.inc': No such file or directory
+exit code 1
+;;;; -E
+case.asm:1: error: `%include' expects a file name
+exit code 1
+;;;; -f bin
+case.asm:1: error: `%include' expects a file name
+exit code 1
+;;;; -E
+exit code 0
+%line 2+1 case.asm
+after
+;;;; -f bin
+exit code 0
+     1                                  %depend 'x'
+     2 00000000 90                      nop
+1 bytes
+90
+;;;; -E
+case.asm:1: error: `%depend' expects a file name
+exit code 1
+;;;; -f bin
+case.asm:1: error: `%depend' expects a file name
+exit code 1
+;;;; -E
+exit code 0
+%line 2+1 case.asm
+after
+;;;; -f bin
+exit code 0
+     1                                  %null x
+     2 00000000 90                      nop
+1 bytes
+90
+;;;; -E
+exit code 0
+%line 1+1 case.asm
+ 
+after
+;;;; -f bin
+exit code 0
+     1                                  %null(x)
+     2 00000000 90                      nop
+1 bytes
+90
+;;;; -E
+exit code 0
+%line 1+1 case.asm
+3
+after
+;;;; -f bin
+case.asm:1: error: label, instruction or prefix expected at start of line, found `3'
+exit code 1
+;;;; -E
+exit code 0
+%line 1+1 case.asm
+'ab'
+after
+;;;; -f bin
+case.asm:1: error: label, instruction or prefix expected at start of line, found `ab'
+exit code 1
+;;;; -E
+exit code 0
+%line 1+1 case.asm
+'bc'
+after
+;;;; -f bin
+case.asm:1: error: label, instruction or prefix expected at start of line, found `bc'
+exit code 1
+;;;; -E
+exit code 0
+%line 1+1 case.asm
+'x'
+after
+;;;; -f bin
+case.asm:1: error: label, instruction or prefix expected at start of line, found `x'
+exit code 1
+;;;; -E
+exit code 0
+%line 1+1 case.asm
+x 3 y
+after
+;;;; -f bin
+case.asm:1: error: instruction expected, found `x 3'
+exit code 1
+;;;; -E
+exit code 0
+%line 1+1 case.asm
+x 'ab' y
+after
+;;;; -f bin
+case.asm:1: error: instruction expected, found `x ab'
+exit code 1
+;;;; -E
+exit code 0
+%line 1+1 case.asm
+x y
+after
+;;;; -f bin
+case.asm:1: error: instruction expected, found `x y'
+exit code 1
+;;;; -E
+exit code 0
+%line 1+1 case.asm
+x %strlen 'a' y
+after
+;;;; -f bin
+case.asm:1: error: instruction expected, found `x %'
+exit code 1
+;;;; -E
+case.asm:1: error: `%defstr' expects a macro identifier
+exit code 1
+;;;; -f bin
+case.asm:1: error: `%defstr' expects a macro identifier
+exit code 1
+;;;; -E
+exit code 0
+%line 1+1 case.asm
+x %defstr(a) y
+after
+;;;; -f bin
+case.asm:1: error: instruction expected, found `x %'
+exit code 1
+;;;; -E
+exit code 0
+%line 1+1 case.asm
+%unknown(x)
+after
+;;;; -f bin
+case.asm:1: error: label, instruction or prefix expected at start of line, found `%'
+exit code 1
+;;;; -E
+exit code 0
+%line 1+1 case.asm
+%unknown x
+after
+;;;; -f bin
+case.asm:1: error: label, instruction or prefix expected at start of line, found `%'
+exit code 1
+;;;; -E
+exit code 0
+%line 1+1 case.asm
+x %unknown(x) y
+after
+;;;; -f bin
+case.asm:1: error: instruction expected, found `x %'
+exit code 1
+;;;; -E
+exit code 0
+%line 1+1 case.asm
+x %unknown y
+after
+;;;; -f bin
+case.asm:1: error: instruction expected, found `x %'
+exit code 1
