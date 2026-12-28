@@ -1724,3 +1724,230 @@ fn values_that_are_not_whole() {
     assert_eq!(find("mov [rsp+rcx+32], rbx"), (false, false));
     assert_eq!(find("mov [esp+32], rbx"), (false, false));
 }
+
+/// Every form of the long `nop` as bytes, with a displacement that is an instruction on its own.
+#[test]
+fn bytes_of_long_nops() {
+    let forms: [&[u8]; 18] = [
+        &[0x00],
+        &[0x03],
+        &[0x04, 0x00],
+        &[0x04, 0x53],
+        &[0x04, 0x25, 0x53, 0x53, 0x53, 0x53],
+        &[0x05, 0x53, 0x53, 0x53, 0x53],
+        &[0x40, 0x53],
+        &[0x44, 0x00, 0x53],
+        &[0x44, 0x25, 0x53],
+        &[0x45, 0x53],
+        &[0x80, 0x53, 0x53, 0x53, 0x53],
+        &[0x84, 0x00, 0x53, 0x53, 0x53, 0x53],
+        &[0x84, 0x25, 0x53, 0x53, 0x53, 0x53],
+        &[0x85, 0x53, 0x53, 0x53, 0x53],
+        &[0xC0],
+        &[0xC4],
+        &[0xC5],
+        &[0x43, 0x53],
+    ];
+    let source = |bytes: &[u8]| {
+        let bytes: Vec<String> = bytes.iter().map(|byte| byte.to_string()).collect();
+        format!(
+            "global f\nextern other\nf:\npush rbx\ndb 0x0F, 0x1F, {}\ncall other\npop rbx\nret\n",
+            bytes.join(", ")
+        )
+    };
+    for form in forms {
+        assert_eq!(not_clear(&source(form)), [""; 0], "{form:x?}");
+        let last = form.len() - 1;
+        if last > 0 {
+            assert_eq!(not_clear(&source(&form[..last])), ["f"], "{form:x?}");
+        }
+        let longer = [form, &[0x53]].concat();
+        assert_eq!(not_clear(&source(&longer)), ["f"], "{form:x?}");
+    }
+}
+
+/// A new top of the stack from somewhere else may be above the saved registers.
+#[test]
+fn top_from_somewhere_else() {
+    let source = |change: &str| {
+        format!(
+            "global f\nextern other\nf:\npush rbp\nmov rbp, rsp\npush rbx\nsub rsp, 40\n\
+                xor ebx, ebx\n{change}\ncall other\nmov rbx, [rbp-8]\nleave\nret\n"
+        )
+    };
+    let elsewhere = [
+        "mov rsp, rcx",
+        "mov rsp, [rcx]",
+        "pop rsp",
+        "lea rsp, [rcx+8]",
+        "xchg rsp, rcx",
+        "xchg rcx, rsp",
+    ];
+    for change in elsewhere {
+        assert_eq!(not_clear(&source(change)), ["f"], "{change}");
+    }
+    let below = [
+        "sub rsp, rcx",
+        "lea rsp, [rsp-8]",
+        "mov rdi, rcx",
+        "mov rdi, [rcx]",
+        "pop rcx",
+        "lea rdi, [rcx+8]",
+        "xchg rdi, rcx",
+    ];
+    for change in below {
+        let change = format!("sub rsp, rax\n{change}");
+        assert_eq!(not_clear(&source(&change)), [""; 0], "{change}");
+    }
+    let source = "global f\nextern other\nf:\npush r12\npush r13\nmov r13, rsp\nxor r12d, r12d\n\
+        mov rbp, rcx\nleave\ncall other\nint3\n";
+    assert_eq!(not_clear(source), ["f"]);
+}
+
+/// There is a limit for the number of saved values.
+#[test]
+fn many_saved_values() {
+    for (count, names) in [(39, &[][..]), (40, &["f"])] {
+        let copies: String = (0..count)
+            .map(|index| format!("mov [rsp+{}], rbx\n", 40 + 8 * index))
+            .collect();
+        let source = format!(
+            "global f\nextern other\nf:\nsub rsp, 408\n{copies}mov [rsp+32], rsi\n\
+                xor esi, esi\ncall other\nmov rsi, [rsp+32]\nadd rsp, 408\nret\n"
+        );
+        assert_eq!(not_clear(&source), names, "{count}");
+    }
+}
+
+/// A function that saves a register after a helper changed it gives back the value of the helper.
+#[test]
+fn copies_after_a_helper() {
+    let copies = [
+        ("rbx", "push rbx\nmov ebx, 1\npop rbx"),
+        ("rbx", "mov [rsp+8], rbx\nmov ebx, 1\nmov rbx, [rsp+8]"),
+        ("rbx", "mov rcx, rbx\nmov ebx, 1\nmov rbx, rcx"),
+        ("rbx", "xchg rbx, rcx\nxchg rcx, rbx"),
+        ("rbx", "xchg rcx, rbx\nxchg rbx, rcx"),
+        ("rbp", "enter 0, 0\nleave"),
+    ];
+    for (register, copy) in copies {
+        for (changed, names) in [(register, &["f"][..]), ("rdx", &[])] {
+            let source = format!(
+                "global f\nextern other\nf:\npush {register}\nmov {register}, rsp\nsub rsp, rax\n\
+                    call .middle\nmov rsp, {register}\npop {register}\nret\n\
+                    .middle:\ncall .helper\n{copy}\nret\n.helper:\nadd {changed}, 16\nret\n"
+            );
+            assert_eq!(not_clear(&source), names, "{changed}, {copy}");
+        }
+    }
+}
+
+/// Whether a register of vectors still has the value of the caller when the function saves it.
+#[test]
+fn saved_vectors() {
+    let find = |source: &str| {
+        let source = format!(
+            "global f\nextern other\nf:\nsub rsp, 88\n{source}\ncall other\nadd rsp, 88\nret\n"
+        );
+        let (object, messages) = assemble("-f win64 --unwind", &source);
+        assert_eq!(messages, "", "{source}");
+        let last = tables(&object).pop().unwrap();
+        let parts = last.split(", ").filter(|part| part.starts_with("xmm"));
+        parts.map(str::to_string).collect::<Vec<_>>()
+    };
+    let end = "movaps [rsp+32], xmm0\nmovaps [rsp+48], xmm6";
+    let source = format!("movaps [rsp+32], xmm6\nxorps xmm6, xmm6\nmovaps xmm6, [rsp+32]\n{end}");
+    assert_eq!(find(&source), ["xmm6 at 48"]);
+    let source = format!("movaps [rsp+32], xmm7\nmovaps xmm6, [rsp+32]\n{end}");
+    assert_eq!(find(&source), [""; 0]);
+    let source = format!("movaps [rsp+32], xmm7\nmovaps xmm7, [rsp+32]\n{end}");
+    assert_eq!(find(&source), ["xmm6 at 48"]);
+    assert_eq!(find("xorps xmm6, xmm6\nmovaps [rsp+48], xmm6"), [""; 0]);
+    assert_eq!(
+        find("xorps xmm7, xmm7\nmovaps [rsp+48], xmm6"),
+        ["xmm6 at 48"]
+    );
+    assert_eq!(find("movaps [rsp+48], xmm5"), [""; 0]);
+    assert_eq!(find("movaps [rsp+48], xmm15"), ["xmm15 at 48"]);
+    assert_eq!(find("vzeroall\nmovaps [rsp+48], xmm6"), [""; 0]);
+    assert_eq!(find("vzeroupper\nmovaps [rsp+48], xmm6"), ["xmm6 at 48"]);
+    assert_eq!(find("fxrstor [rcx]\nmovaps [rsp+48], xmm6"), [""; 0]);
+    let gather = "vpgatherdd xmm1, [rax+xmm2], xmm6\nmovaps [rsp+48], xmm6";
+    assert_eq!(find(gather), [""; 0]);
+}
+
+/// Memory of an unknown size right after a saved register, and one byte into it.
+#[test]
+fn unknown_size_after_a_saved_register() {
+    for (offset, names) in [(56, &[][..]), (55, &["f"])] {
+        let source = format!(
+            "global f\nextern other\nf:\npush rbx\nsub rsp, 48\nxor ebx, ebx\n\
+                xsave [rsp+{offset}]\ncall other\nadd rsp, 48\npop rbx\nret\n"
+        );
+        assert_eq!(not_clear(&source), names, "{offset}");
+    }
+}
+
+/// The return address is not where a table could find it.
+#[test]
+fn top_out_of_reach() {
+    for format in ["win64", "elf64"] {
+        let source = "global f\nextern other\nf:\npop rcx\ncall other\npush rcx\nret\n";
+        assert_eq!(not_clear_in(format, source), ["f"], "{format}");
+    }
+    let source = "global f\nextern other\nf:\nsub rsp, 4\ncall other\nadd rsp, 4\nret\n";
+    assert_eq!(not_clear(source), ["f"]);
+    check_linux(
+        &source["global f\nextern other\n".len()..],
+        &["0, rsp+8", "4, rsp+12", "13, rsp+8", "14, end"],
+    );
+}
+
+/// A register that calls do not change is the better frame on Linux.
+#[test]
+fn linux_best_frame_register() {
+    let source = "f:\npush r12\nmov rsi, rsp\nmov r12, rsp\nand rsp, -32\ncall other\n\
+        mov rsp, r12\npop r12\nret\n";
+    let lines = [
+        "0, rsp+8",
+        "2, rsp+16, r12 at -16",
+        "12, r12+16, r12 at -16",
+        "20, rsp+16, r12 at -16",
+        "22, rsp+8",
+        "23, end",
+    ];
+    check_linux(source, &lines);
+}
+
+/// A saved register in the aligned part of the stack needs a register that knows where it is.
+#[test]
+fn linux_saved_after_an_alignment() {
+    let source = |first: &str, last: &str| {
+        format!(
+            "global f\nextern other\nf:\npush rbp\nmov rbp, rsp\n{first}\nand rsp, -32\n\
+                sub rsp, 32\nmov [rsp+8], rbx\nxor ebx, ebx\n{last}\ncall other\nint3\n"
+        )
+    };
+    let find = |first, last| not_clear_in("elf64", &source(first, last));
+    assert_eq!(find("nop", "nop"), [""; 0]);
+    assert_eq!(find("nop", "sub rsp, rcx"), ["f"]);
+    assert_eq!(find("push rbx", "sub rsp, rcx"), [""; 0]);
+    assert_eq!(find("nop", "mov r13, rsp\nsub rsp, rcx"), [""; 0]);
+}
+
+/// The old top of the stack comes back from the memory.
+#[test]
+fn top_in_the_memory() {
+    let source = |saved: &str| {
+        format!(
+            "global f\nextern other\nf:\npush rbp\nmov rbp, rsp\nand rsp, -32\nsub rsp, 64\n\
+                mov [rsp+32], {saved}\nmov rsp, [rsp+32]\nxor ebp, ebp\ncall other\npop rbp\nret\n"
+        )
+    };
+    assert_eq!(not_clear(&source("rbp")), [""; 0]);
+    assert_eq!(not_clear(&source("rcx")), ["f"]);
+    // The call changes the only register with the old top.
+    let source = "global f\nextern other\nf:\npush rbx\nmov rax, rsp\nand rsp, -32\nsub rsp, 64\n\
+        mov [rsp+32], rax\ncall other\nmov rsp, [rsp+32]\npop rbx\nret\n";
+    assert_eq!(not_clear(source), ["f"]);
+}
