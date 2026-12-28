@@ -276,3 +276,49 @@ jobs:
           cargo install --locked --path crates/nasm-oxide
           nasm -v
           cargo run --locked --release --manifest-path tests/image/Cargo.toml
+
+  aws-lc:
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [x86_64-pc-windows-msvc, i686-pc-windows-msvc]
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      # The crate has to call `nasm` instead of taking its prebuilt objects.
+      AWS_LC_SYS_PREBUILT_NASM: "0"
+      RUSTUP_TOOLCHAIN: stable
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: rustup toolchain install stable --profile minimal --target ${{ matrix.target }}
+      - name: NASM is not installed
+        run: |
+          strawberry=/c/Strawberry/c/bin/nasm.exe
+          if [ -e $strawberry ]; then mv $strawberry $strawberry.away; fi
+          ! command -v nasm
+      - run: cargo install --locked --path crates/nasm-oxide
+      - name: The crates aws-lc-sys and aws-lc-rs
+        run: |
+          mkdir -p target/aws-lc && cd target/aws-lc
+          curl -sSfLO https://static.crates.io/crates/aws-lc-sys/aws-lc-sys-0.48.0.crate
+          curl -sSfLO https://static.crates.io/crates/aws-lc-rs/aws-lc-rs-1.20.0.crate
+          sha256sum -c <<'EOF'
+          82ec955e13eec806cd038e664fd67b891ed5df90d973b525ce6b61464f0e2563  aws-lc-sys-0.48.0.crate
+          2dbbdc8722ddc7f6da71858a981715a41419aec33c97fee383567cece1b67ba8  aws-lc-rs-1.20.0.crate
+          EOF
+          tar -xzf aws-lc-sys-0.48.0.crate
+          tar -xzf aws-lc-rs-1.20.0.crate
+      - name: The objects are those of the original
+        run: |
+          sh maint/assemble-aws-lc.sh "$(command -v nasm)" target/aws-lc/aws-lc-sys-0.48.0 target/aws-lc/objects
+          cd target/aws-lc/objects
+          sha256sum --quiet -c ../../../tests/aws-lc.sha256
+      - name: aws-lc-rs builds and its tests pass
+        run: |
+          cd target/aws-lc/aws-lc-rs-1.20.0
+          printf '\n[workspace]\n' >> Cargo.toml
+          cargo update aws-lc-sys --precise 0.48.0
+          cargo test --release --lib --target ${{ matrix.target }}

@@ -28,6 +28,8 @@ All 301 `travis` tests pass.
 
 CI builds rav1e and rav1d with `nasm-oxide-rs` on Linux, Windows and macOS without NASM and runs the tests
 of the rav1e assembly. The program in `tests/link` links and calls a small library.
+The job `aws-lc` builds aws-lc-rs on Windows for x64 and x86 with the `nasm` of the port and runs its tests.
+It also checks the objects of aws-lc-sys 0.48.0 with `tests/aws-lc.sha256`, which has the sums of those of NASM 3.02.
 The program in `tests/image` encodes an AVIF picture with the crate `image` and the `nasm` of the port.
 It also does so without `nasm`, with `nasm-oxide-rs` in place of `nasm-rs`.
 The targets in `fuzz` run every day.
