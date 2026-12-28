@@ -1,0 +1,677 @@
+;;;; -f bin -w+all
+case.asm:20: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:7: ... from macro `numbers' defined here
+case.asm:20: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:7: ... from macro `numbers' defined here
+case.asm:20: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:7: ... from macro `numbers' defined here
+case.asm:20: warning: underflow in floating-point constant [-w+float-underflow]
+case.asm:7: ... from macro `numbers' defined here
+case.asm:20: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:7: ... from macro `numbers' defined here
+case.asm:20: warning: underflow in floating-point constant [-w+float-underflow]
+case.asm:7: ... from macro `numbers' defined here
+case.asm:20: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:8: ... from macro `numbers' defined here
+case.asm:20: warning: overflow in floating-point constant [-w+float-overflow]
+case.asm:8: ... from macro `numbers' defined here
+case.asm:20: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:11: ... from macro `numbers' defined here
+case.asm:20: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:11: ... from macro `numbers' defined here
+case.asm:20: warning: overflow in floating-point constant [-w+float-overflow]
+case.asm:11: ... from macro `numbers' defined here
+case.asm:20: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:13: ... from macro `numbers' defined here
+case.asm:20: warning: overflow in floating-point constant [-w+float-overflow]
+case.asm:13: ... from macro `numbers' defined here
+case.asm:20: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:16: ... from macro `numbers' defined here
+case.asm:20: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:16: ... from macro `numbers' defined here
+case.asm:20: warning: overflow in floating-point constant [-w+float-overflow]
+case.asm:16: ... from macro `numbers' defined here
+case.asm:20: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:18: ... from macro `numbers' defined here
+case.asm:20: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:18: ... from macro `numbers' defined here
+case.asm:20: warning: overflow in floating-point constant [-w+float-overflow]
+case.asm:18: ... from macro `numbers' defined here
+case.asm:22: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:7: ... from macro `numbers' defined here
+case.asm:22: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:7: ... from macro `numbers' defined here
+case.asm:22: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:7: ... from macro `numbers' defined here
+case.asm:22: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:7: ... from macro `numbers' defined here
+case.asm:22: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:7: ... from macro `numbers' defined here
+case.asm:22: warning: underflow in floating-point constant [-w+float-underflow]
+case.asm:7: ... from macro `numbers' defined here
+case.asm:22: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:8: ... from macro `numbers' defined here
+case.asm:22: warning: overflow in floating-point constant [-w+float-overflow]
+case.asm:8: ... from macro `numbers' defined here
+case.asm:22: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:11: ... from macro `numbers' defined here
+case.asm:22: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:11: ... from macro `numbers' defined here
+case.asm:22: warning: overflow in floating-point constant [-w+float-overflow]
+case.asm:11: ... from macro `numbers' defined here
+case.asm:22: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:13: ... from macro `numbers' defined here
+case.asm:22: warning: overflow in floating-point constant [-w+float-overflow]
+case.asm:13: ... from macro `numbers' defined here
+case.asm:22: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:16: ... from macro `numbers' defined here
+case.asm:22: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:16: ... from macro `numbers' defined here
+case.asm:22: warning: overflow in floating-point constant [-w+float-overflow]
+case.asm:16: ... from macro `numbers' defined here
+case.asm:22: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:18: ... from macro `numbers' defined here
+case.asm:22: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:18: ... from macro `numbers' defined here
+case.asm:22: warning: overflow in floating-point constant [-w+float-overflow]
+case.asm:18: ... from macro `numbers' defined here
+case.asm:24: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:7: ... from macro `numbers' defined here
+case.asm:24: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:7: ... from macro `numbers' defined here
+case.asm:24: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:7: ... from macro `numbers' defined here
+case.asm:24: warning: underflow in floating-point constant [-w+float-underflow]
+case.asm:7: ... from macro `numbers' defined here
+case.asm:24: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:7: ... from macro `numbers' defined here
+case.asm:24: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:7: ... from macro `numbers' defined here
+case.asm:24: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:8: ... from macro `numbers' defined here
+case.asm:24: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:8: ... from macro `numbers' defined here
+case.asm:24: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:11: ... from macro `numbers' defined here
+case.asm:24: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:11: ... from macro `numbers' defined here
+case.asm:24: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:11: ... from macro `numbers' defined here
+case.asm:24: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:13: ... from macro `numbers' defined here
+case.asm:24: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:13: ... from macro `numbers' defined here
+case.asm:24: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:16: ... from macro `numbers' defined here
+case.asm:24: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:16: ... from macro `numbers' defined here
+case.asm:24: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:18: ... from macro `numbers' defined here
+case.asm:24: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:18: ... from macro `numbers' defined here
+case.asm:24: warning: overflow in floating-point constant [-w+float-overflow]
+case.asm:18: ... from macro `numbers' defined here
+case.asm:26: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:7: ... from macro `numbers' defined here
+case.asm:26: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:7: ... from macro `numbers' defined here
+case.asm:26: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:7: ... from macro `numbers' defined here
+case.asm:26: warning: underflow in floating-point constant [-w+float-underflow]
+case.asm:7: ... from macro `numbers' defined here
+case.asm:26: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:7: ... from macro `numbers' defined here
+case.asm:26: warning: underflow in floating-point constant [-w+float-underflow]
+case.asm:7: ... from macro `numbers' defined here
+case.asm:26: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:8: ... from macro `numbers' defined here
+case.asm:26: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:8: ... from macro `numbers' defined here
+case.asm:26: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:11: ... from macro `numbers' defined here
+case.asm:26: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:11: ... from macro `numbers' defined here
+case.asm:26: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:11: ... from macro `numbers' defined here
+case.asm:26: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:13: ... from macro `numbers' defined here
+case.asm:26: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:13: ... from macro `numbers' defined here
+case.asm:26: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:16: ... from macro `numbers' defined here
+case.asm:26: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:16: ... from macro `numbers' defined here
+case.asm:26: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:18: ... from macro `numbers' defined here
+case.asm:26: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:18: ... from macro `numbers' defined here
+case.asm:26: warning: overflow in floating-point constant [-w+float-overflow]
+case.asm:18: ... from macro `numbers' defined here
+case.asm:30: warning: underflow in floating-point constant [-w+float-underflow]
+case.asm:30: warning: underflow in floating-point constant [-w+float-underflow]
+case.asm:30: warning: underflow in floating-point constant [-w+float-underflow]
+case.asm:32: warning: denormal floating-point constant [-w+float-denorm]
+exit code 0
+     1                                  %macro numbers 0
+     2                                  dd 0x1.000001p0, -0x1.000001p0, 0x1.000003p0, -0x1.000003p0
+     3                                  dd 0x1.0000008p0, -0x1.0000008p0, 0x1.0000018p0, -0x1.0000018p0
+     4                                  dd 0x1.00000000000000000000001p0, -0x1.00000000000000000000001p0
+     5                                  dd 0x1.00000100000000000000001p0, -0x1.00000100000000000000001p0
+     6                                  dd 0x1.ffffffp0, -0x1.ffffffp0, 0x1.fffffep0, 1.5, -1.5
+     7                                  dd 0x1p-149, 0x1p-150, 0x1.8p-150, 0x1p-151, -0x1p-150, -0x1p-151
+     8                                  dd 0x1.fffffep-127, 0x1.fffffcp-127, 0x1p-126, 0x1p127, 0x1.ffffffp127
+     9                                  dq 0x1.00000000000008p0, -0x1.00000000000008p0, 0x1.00000000000018p0
+    10                                  dq 0x1.fffffffffffff8p0, -0x1.fffffffffffff8p0, 0x1.00000000000004p0
+    11                                  dq 0x1.fffffffffffffp-1023, 0x1p-1075, 0x1.8p-1075, 0x1.fffffffffffff8p1023
+    12                                  dt 0x1.ffffffffffffffffp0, 0x1.0000000000000001p0, 0x1.0000000000000003p0
+    13                                  dt 0x1.fffffffffffffffep-16383, 0x1p-16446, 0x1.ffffffffffffffffp16383
+    14                                  do 0x1.ffffffffffffffffffffffffffff8p0, 0x1.00000000000000000000000000008p0
+    15                                  do 0x1.ffffffffp0, 0x1.00000000000000000000000000018p0
+    16                                  dw 0x1.002p0, 0x1.006p0, 0x1.ffep0, 0x1p-24, 0x1p-25, 0x1.ffep15, -0x1.002p0
+    17                                  db __?float8?__(0x1.1p0), __?float8?__(0x1.fp0), __?float8?__(-0x1.3p0)
+    18                                  dd 0.1, -0.1, 0.3, 1.0e-40, -1.0e-40, 1.0e10, 1.0e38, 1.0e39
+    19                                  %endmacro
+    20                                  numbers
+     2 00000000 0000803F000080BF02- <1> dd 0x1.000001p0, -0x1.000001p0, 0x1.000003p0, -0x1.000003p0
+     2 00000009 00803F020080BF      <1>
+     3 00000010 0000803F000080BF01- <1> dd 0x1.0000008p0, -0x1.0000008p0, 0x1.0000018p0, -0x1.0000018p0
+     3 00000019 00803F010080BF      <1>
+     4 00000020 0000803F000080BF    <1> dd 0x1.00000000000000000000001p0, -0x1.00000000000000000000001p0
+     5 00000028 0100803F010080BF    <1> dd 0x1.00000100000000000000001p0, -0x1.00000100000000000000001p0
+     6 00000030 00000040000000C0FF- <1> dd 0x1.ffffffp0, -0x1.ffffffp0, 0x1.fffffep0, 1.5, -1.5
+     6 00000039 FFFF3F0000C03F0000- <1>
+     6 00000042 C0BF                <1>
+     7 00000044 010000000000000001- <1> dd 0x1p-149, 0x1p-150, 0x1.8p-150, 0x1p-151, -0x1p-150, -0x1p-151
+     7          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+     7          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+     7          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+     7          ******************  <1>  warning: underflow in floating-point constant [-w+float-underflow]
+     7          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+     7          ******************  <1>  warning: underflow in floating-point constant [-w+float-underflow]
+     7 0000004D 000000000000000000- <1>
+     7 00000056 008000000080        <1>
+     8 0000005C 00008000FFFF7F0000- <1> dd 0x1.fffffep-127, 0x1.fffffcp-127, 0x1p-126, 0x1p127, 0x1.ffffffp127
+     8          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+     8          ******************  <1>  warning: overflow in floating-point constant [-w+float-overflow]
+     8 00000065 0080000000007F0000- <1>
+     8 0000006E 807F                <1>
+     9 00000070 000000000000F03F00- <1> dq 0x1.00000000000008p0, -0x1.00000000000008p0, 0x1.00000000000018p0
+     9 00000079 0000000000F0BF0200- <1>
+     9 00000082 00000000F03F        <1>
+    10 00000088 000000000000004000- <1> dq 0x1.fffffffffffff8p0, -0x1.fffffffffffff8p0, 0x1.00000000000004p0
+    10 00000091 000000000000C00000- <1>
+    10 0000009A 00000000F03F        <1>
+    11 000000A0 000000000000100000- <1> dq 0x1.fffffffffffffp-1023, 0x1p-1075, 0x1.8p-1075, 0x1.fffffffffffff8p1023
+    11          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+    11          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+    11          ******************  <1>  warning: overflow in floating-point constant [-w+float-overflow]
+    11 000000A9 000000000000000100- <1>
+    11 000000B2 000000000000000000- <1>
+    11 000000BB 000000F07F          <1>
+    12 000000C0 000000000000008000- <1> dt 0x1.ffffffffffffffffp0, 0x1.0000000000000001p0, 0x1.0000000000000003p0
+    12 000000C9 400000000000000080- <1>
+    12 000000D2 FF3F02000000000000- <1>
+    12 000000DB 80FF3F              <1>
+    13 000000DE 000000000000008001- <1> dt 0x1.fffffffffffffffep-16383, 0x1p-16446, 0x1.ffffffffffffffffp16383
+    13          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+    13          ******************  <1>  warning: overflow in floating-point constant [-w+float-overflow]
+    13 000000E7 000000000000000000- <1>
+    13 000000F0 000000000000000000- <1>
+    13 000000F9 80FF7F              <1>
+    14 000000FC 000000000000000000- <1> do 0x1.ffffffffffffffffffffffffffff8p0, 0x1.00000000000000000000000000008p0
+    14 00000105 000000000000400000- <1>
+    14 0000010E 000000000000000000- <1>
+    14 00000117 000000FF3F          <1>
+    15 0000011C 000000000000000000- <1> do 0x1.ffffffffp0, 0x1.00000000000000000000000000018p0
+    15 00000125 00FFFFFFFFFF3F0200- <1>
+    15 0000012E 000000000000000000- <1>
+    15 00000137 000000FF3F          <1>
+    16 0000013C 003C023C0040010000- <1> dw 0x1.002p0, 0x1.006p0, 0x1.ffep0, 0x1p-24, 0x1p-25, 0x1.ffep15, -0x1.002p0
+    16          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+    16          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+    16          ******************  <1>  warning: overflow in floating-point constant [-w+float-overflow]
+    16 00000145 00007C00BC          <1>
+    17 0000014A 3840BA              <1> db __?float8?__(0x1.1p0), __?float8?__(0x1.fp0), __?float8?__(-0x1.3p0)
+    18 0000014D CDCCCC3DCDCCCCBD9A- <1> dd 0.1, -0.1, 0.3, 1.0e-40, -1.0e-40, 1.0e10, 1.0e38, 1.0e39
+    18          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+    18          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+    18          ******************  <1>  warning: overflow in floating-point constant [-w+float-overflow]
+    18 00000156 99993EC2160100C216- <1>
+    18 0000015F 0180F9021550997696- <1>
+    18 00000168 7E0000807F          <1>
+    21                                  float up
+    22                                  numbers
+     2 0000016D 0100803F000080BF02- <1> dd 0x1.000001p0, -0x1.000001p0, 0x1.000003p0, -0x1.000003p0
+     2 00000176 00803F010080BF      <1>
+     3 0000017D 0000803F000080BF01- <1> dd 0x1.0000008p0, -0x1.0000008p0, 0x1.0000018p0, -0x1.0000018p0
+     3 00000186 00803F000080BF      <1>
+     4 0000018D 0000803F000080BF    <1> dd 0x1.00000000000000000000001p0, -0x1.00000000000000000000001p0
+     5 00000195 0100803F000080BF    <1> dd 0x1.00000100000000000000001p0, -0x1.00000100000000000000001p0
+     6 0000019D 00000040FFFFFFBFFF- <1> dd 0x1.ffffffp0, -0x1.ffffffp0, 0x1.fffffep0, 1.5, -1.5
+     6 000001A6 FFFF3F0000C03FFFFF- <1>
+     6 000001AF BFBF                <1>
+     7 000001B1 010000000100000001- <1> dd 0x1p-149, 0x1p-150, 0x1.8p-150, 0x1p-151, -0x1p-150, -0x1p-151
+     7          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+     7          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+     7          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+     7          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+     7          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+     7          ******************  <1>  warning: underflow in floating-point constant [-w+float-underflow]
+     7 000001BA 000000000000000000- <1>
+     7 000001C3 008000000080        <1>
+     8 000001C9 00008000FFFF7F0000- <1> dd 0x1.fffffep-127, 0x1.fffffcp-127, 0x1p-126, 0x1p127, 0x1.ffffffp127
+     8          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+     8          ******************  <1>  warning: overflow in floating-point constant [-w+float-overflow]
+     8 000001D2 0080000000007F0000- <1>
+     8 000001DB 807F                <1>
+     9 000001DD 010000000000F03F00- <1> dq 0x1.00000000000008p0, -0x1.00000000000008p0, 0x1.00000000000018p0
+     9 000001E6 0000000000F0BF0200- <1>
+     9 000001EF 00000000F03F        <1>
+    10 000001F5 0000000000000040FF- <1> dq 0x1.fffffffffffff8p0, -0x1.fffffffffffff8p0, 0x1.00000000000004p0
+    10 000001FE FFFFFFFFFFFFBF0000- <1>
+    10 00000207 00000000F03F        <1>
+    11 0000020D 000000000000100001- <1> dq 0x1.fffffffffffffp-1023, 0x1p-1075, 0x1.8p-1075, 0x1.fffffffffffff8p1023
+    11          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+    11          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+    11          ******************  <1>  warning: overflow in floating-point constant [-w+float-overflow]
+    11 00000216 000000000000000100- <1>
+    11 0000021F 000000000000000000- <1>
+    11 00000228 000000F07F          <1>
+    12 0000022D 000000000000008000- <1> dt 0x1.ffffffffffffffffp0, 0x1.0000000000000001p0, 0x1.0000000000000003p0
+    12 00000236 400100000000000080- <1>
+    12 0000023F FF3F02000000000000- <1>
+    12 00000248 80FF3F              <1>
+    13 0000024B 000000000000008001- <1> dt 0x1.fffffffffffffffep-16383, 0x1p-16446, 0x1.ffffffffffffffffp16383
+    13          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+    13          ******************  <1>  warning: overflow in floating-point constant [-w+float-overflow]
+    13 00000254 000100000000000000- <1>
+    13 0000025D 000000000000000000- <1>
+    13 00000266 80FF7F              <1>
+    14 00000269 000000000000000000- <1> do 0x1.ffffffffffffffffffffffffffff8p0, 0x1.00000000000000000000000000008p0
+    14 00000272 000000000000400100- <1>
+    14 0000027B 000000000000000000- <1>
+    14 00000284 000000FF3F          <1>
+    15 00000289 000000000000000000- <1> do 0x1.ffffffffp0, 0x1.00000000000000000000000000018p0
+    15 00000292 00FFFFFFFFFF3F0200- <1>
+    15 0000029B 000000000000000000- <1>
+    15 000002A4 000000FF3F          <1>
+    16 000002A9 013C023C0040010001- <1> dw 0x1.002p0, 0x1.006p0, 0x1.ffep0, 0x1p-24, 0x1p-25, 0x1.ffep15, -0x1.002p0
+    16          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+    16          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+    16          ******************  <1>  warning: overflow in floating-point constant [-w+float-overflow]
+    16 000002B2 00007C00BC          <1>
+    17 000002B7 3940B9              <1> db __?float8?__(0x1.1p0), __?float8?__(0x1.fp0), __?float8?__(-0x1.3p0)
+    18 000002BA CDCCCC3DCCCCCCBD9A- <1> dd 0.1, -0.1, 0.3, 1.0e-40, -1.0e-40, 1.0e10, 1.0e38, 1.0e39
+    18          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+    18          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+    18          ******************  <1>  warning: overflow in floating-point constant [-w+float-overflow]
+    18 000002C3 99993EC2160100C216- <1>
+    18 000002CC 0180F9021550997696- <1>
+    18 000002D5 7E0000807F          <1>
+    23                                  float down
+    24                                  numbers
+     2 000002DA 0000803F010080BF01- <1> dd 0x1.000001p0, -0x1.000001p0, 0x1.000003p0, -0x1.000003p0
+     2 000002E3 00803F020080BF      <1>
+     3 000002EA 0000803F000080BF00- <1> dd 0x1.0000008p0, -0x1.0000008p0, 0x1.0000018p0, -0x1.0000018p0
+     3 000002F3 00803F010080BF      <1>
+     4 000002FA 0000803F000080BF    <1> dd 0x1.00000000000000000000001p0, -0x1.00000000000000000000001p0
+     5 00000302 0000803F010080BF    <1> dd 0x1.00000100000000000000001p0, -0x1.00000100000000000000001p0
+     6 0000030A FFFFFF3F000000C0FF- <1> dd 0x1.ffffffp0, -0x1.ffffffp0, 0x1.fffffep0, 1.5, -1.5
+     6 00000313 FFFF3FFFFFBF3F0000- <1>
+     6 0000031C C0BF                <1>
+     7 0000031E 010000000000000000- <1> dd 0x1p-149, 0x1p-150, 0x1.8p-150, 0x1p-151, -0x1p-150, -0x1p-151
+     7          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+     7          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+     7          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+     7          ******************  <1>  warning: underflow in floating-point constant [-w+float-underflow]
+     7          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+     7          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+     7 00000327 000000000000000100- <1>
+     7 00000330 008000000080        <1>
+     8 00000336 FFFF7F00FFFF7F0000- <1> dd 0x1.fffffep-127, 0x1.fffffcp-127, 0x1p-126, 0x1p127, 0x1.ffffffp127
+     8          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+     8          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+     8 0000033F 0080000000007FFFFF- <1>
+     8 00000348 7F7F                <1>
+     9 0000034A 000000000000F03F01- <1> dq 0x1.00000000000008p0, -0x1.00000000000008p0, 0x1.00000000000018p0
+     9 00000353 0000000000F0BF0100- <1>
+     9 0000035C 00000000F03F        <1>
+    10 00000362 FFFFFFFFFFFFFF3F00- <1> dq 0x1.fffffffffffff8p0, -0x1.fffffffffffff8p0, 0x1.00000000000004p0
+    10 0000036B 000000000000C00000- <1>
+    10 00000374 00000000F03F        <1>
+    11 0000037A FFFFFFFFFFFF0F0000- <1> dq 0x1.fffffffffffffp-1023, 0x1p-1075, 0x1.8p-1075, 0x1.fffffffffffff8p1023
+    11          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+    11          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+    11          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+    11 00000383 000000000000000000- <1>
+    11 0000038C 000000000000FFFFFF- <1>
+    11 00000395 FFFFFFEF7F          <1>
+    12 0000039A FFFFFFFFFFFFFFFFFF- <1> dt 0x1.ffffffffffffffffp0, 0x1.0000000000000001p0, 0x1.0000000000000003p0
+    12 000003A3 3F0000000000000080- <1>
+    12 000003AC FF3F01000000000000- <1>
+    12 000003B5 80FF3F              <1>
+    13 000003B8 FFFFFFFFFFFFFF7F00- <1> dt 0x1.fffffffffffffffep-16383, 0x1p-16446, 0x1.ffffffffffffffffp16383
+    13          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+    13          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+    13 000003C1 000000000000000000- <1>
+    13 000003CA 0000FFFFFFFFFFFFFF- <1>
+    13 000003D3 FFFE7F              <1>
+    14 000003D6 FFFFFFFFFFFFFFFFFF- <1> do 0x1.ffffffffffffffffffffffffffff8p0, 0x1.00000000000000000000000000008p0
+    14 000003DF FFFFFFFFFFFF3F0000- <1>
+    14 000003E8 000000000000000000- <1>
+    14 000003F1 000000FF3F          <1>
+    15 000003F6 000000000000000000- <1> do 0x1.ffffffffp0, 0x1.00000000000000000000000000018p0
+    15 000003FF 00FFFFFFFFFF3F0100- <1>
+    15 00000408 000000000000000000- <1>
+    15 00000411 000000FF3F          <1>
+    16 00000416 003C013CFF3F010000- <1> dw 0x1.002p0, 0x1.006p0, 0x1.ffep0, 0x1p-24, 0x1p-25, 0x1.ffep15, -0x1.002p0
+    16          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+    16          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+    16 0000041F 00FF7B01BC          <1>
+    17 00000424 383FBA              <1> db __?float8?__(0x1.1p0), __?float8?__(0x1.fp0), __?float8?__(-0x1.3p0)
+    18 00000427 CCCCCC3DCDCCCCBD99- <1> dd 0.1, -0.1, 0.3, 1.0e-40, -1.0e-40, 1.0e10, 1.0e38, 1.0e39
+    18          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+    18          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+    18          ******************  <1>  warning: overflow in floating-point constant [-w+float-overflow]
+    18 00000430 99993EC2160100C216- <1>
+    18 00000439 0180F8021550997696- <1>
+    18 00000442 7E0000807F          <1>
+    25                                  float zero
+    26                                  numbers
+     2 00000447 0000803F000080BF01- <1> dd 0x1.000001p0, -0x1.000001p0, 0x1.000003p0, -0x1.000003p0
+     2 00000450 00803F010080BF      <1>
+     3 00000457 0000803F000080BF00- <1> dd 0x1.0000008p0, -0x1.0000008p0, 0x1.0000018p0, -0x1.0000018p0
+     3 00000460 00803F000080BF      <1>
+     4 00000467 0000803F000080BF    <1> dd 0x1.00000000000000000000001p0, -0x1.00000000000000000000001p0
+     5 0000046F 0000803F000080BF    <1> dd 0x1.00000100000000000000001p0, -0x1.00000100000000000000001p0
+     6 00000477 FFFFFF3FFFFFFFBFFF- <1> dd 0x1.ffffffp0, -0x1.ffffffp0, 0x1.fffffep0, 1.5, -1.5
+     6 00000480 FFFF3FFFFFBF3FFFFF- <1>
+     6 00000489 BFBF                <1>
+     7 0000048B 010000000000000000- <1> dd 0x1p-149, 0x1p-150, 0x1.8p-150, 0x1p-151, -0x1p-150, -0x1p-151
+     7          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+     7          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+     7          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+     7          ******************  <1>  warning: underflow in floating-point constant [-w+float-underflow]
+     7          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+     7          ******************  <1>  warning: underflow in floating-point constant [-w+float-underflow]
+     7 00000494 000000000000000000- <1>
+     7 0000049D 008000000080        <1>
+     8 000004A3 FFFF7F00FFFF7F0000- <1> dd 0x1.fffffep-127, 0x1.fffffcp-127, 0x1p-126, 0x1p127, 0x1.ffffffp127
+     8          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+     8          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+     8 000004AC 0080000000007FFFFF- <1>
+     8 000004B5 7F7F                <1>
+     9 000004B7 000000000000F03F00- <1> dq 0x1.00000000000008p0, -0x1.00000000000008p0, 0x1.00000000000018p0
+     9 000004C0 0000000000F0BF0100- <1>
+     9 000004C9 00000000F03F        <1>
+    10 000004CF FFFFFFFFFFFFFF3FFF- <1> dq 0x1.fffffffffffff8p0, -0x1.fffffffffffff8p0, 0x1.00000000000004p0
+    10 000004D8 FFFFFFFFFFFFBF0000- <1>
+    10 000004E1 00000000F03F        <1>
+    11 000004E7 FFFFFFFFFFFF0F0000- <1> dq 0x1.fffffffffffffp-1023, 0x1p-1075, 0x1.8p-1075, 0x1.fffffffffffff8p1023
+    11          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+    11          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+    11          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+    11 000004F0 000000000000000000- <1>
+    11 000004F9 000000000000FFFFFF- <1>
+    11 00000502 FFFFFFEF7F          <1>
+    12 00000507 FFFFFFFFFFFFFFFFFF- <1> dt 0x1.ffffffffffffffffp0, 0x1.0000000000000001p0, 0x1.0000000000000003p0
+    12 00000510 3F0000000000000080- <1>
+    12 00000519 FF3F01000000000000- <1>
+    12 00000522 80FF3F              <1>
+    13 00000525 FFFFFFFFFFFFFF7F00- <1> dt 0x1.fffffffffffffffep-16383, 0x1p-16446, 0x1.ffffffffffffffffp16383
+    13          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+    13          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+    13 0000052E 000000000000000000- <1>
+    13 00000537 0000FFFFFFFFFFFFFF- <1>
+    13 00000540 FFFE7F              <1>
+    14 00000543 FFFFFFFFFFFFFFFFFF- <1> do 0x1.ffffffffffffffffffffffffffff8p0, 0x1.00000000000000000000000000008p0
+    14 0000054C FFFFFFFFFFFF3F0000- <1>
+    14 00000555 000000000000000000- <1>
+    14 0000055E 000000FF3F          <1>
+    15 00000563 000000000000000000- <1> do 0x1.ffffffffp0, 0x1.00000000000000000000000000018p0
+    15 0000056C 00FFFFFFFFFF3F0100- <1>
+    15 00000575 000000000000000000- <1>
+    15 0000057E 000000FF3F          <1>
+    16 00000583 003C013CFF3F010000- <1> dw 0x1.002p0, 0x1.006p0, 0x1.ffep0, 0x1p-24, 0x1p-25, 0x1.ffep15, -0x1.002p0
+    16          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+    16          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+    16 0000058C 00FF7B00BC          <1>
+    17 00000591 383FB9              <1> db __?float8?__(0x1.1p0), __?float8?__(0x1.fp0), __?float8?__(-0x1.3p0)
+    18 00000594 CCCCCC3DCCCCCCBD99- <1> dd 0.1, -0.1, 0.3, 1.0e-40, -1.0e-40, 1.0e10, 1.0e38, 1.0e39
+    18          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+    18          ******************  <1>  warning: denormal floating-point constant [-w+float-denorm]
+    18          ******************  <1>  warning: overflow in floating-point constant [-w+float-overflow]
+    18 0000059D 99993EC2160100C216- <1>
+    18 000005A6 0180F8021550997696- <1>
+    18 000005AF 7E0000807F          <1>
+    27                                  float near
+    28 000005B4 0000803F                dd 0x1.000001p0
+    29                                  float daz
+    30 000005B8 000000000000000000-     dd 0x1p-149, 0x1p-150, 0x1p-126, 1.0e-40, 0.0
+    30          ******************       warning: underflow in floating-point constant [-w+float-underflow]
+    30          ******************       warning: underflow in floating-point constant [-w+float-underflow]
+    30          ******************       warning: underflow in floating-point constant [-w+float-underflow]
+    30 000005C1 008000000000000000-
+    30 000005CA 0000               
+    31                                  float nodaz
+    32 000005CC 01000000                dd 0x1p-149
+    32          ******************       warning: denormal floating-point constant [-w+float-denorm]
+    33                                  float default
+1488 bytes
+0000803f000080bf0200803f020080bf0000803f000080bf0100803f010080bf
+0000803f000080bf0100803f010080bf00000040000000c0ffffff3f0000c03f
+0000c0bf01000000000000000100000000000000000000800000008000008000
+ffff7f00000080000000007f0000807f000000000000f03f000000000000f0bf
+020000000000f03f000000000000004000000000000000c0000000000000f03f
+000000000000100000000000000000000100000000000000000000000000f07f
+000000000000008000400000000000000080ff3f0200000000000080ff3f0000
+0000000000800100000000000000000000000000000000000080ff7f00000000
+0000000000000000000000400000000000000000000000000000ff3f00000000
+000000000000ffffffffff3f0200000000000000000000000000ff3f003c023c
+004001000000007c00bc3840bacdcccc3dcdccccbd9a99993ec2160100c21601
+80f90215509976967e0000807f0100803f000080bf0200803f010080bf000080
+3f000080bf0100803f000080bf0000803f000080bf0100803f000080bf000000
+40ffffffbfffffff3f0000c03fffffbfbf010000000100000001000000000000
+00000000800000008000008000ffff7f00000080000000007f0000807f010000
+000000f03f000000000000f0bf020000000000f03f0000000000000040ffffff
+ffffffffbf000000000000f03f00000000000010000100000000000000010000
+0000000000000000000000f07f000000000000008000400100000000000080ff
+3f0200000000000080ff3f000000000000008001000100000000000000000000
+00000000000080ff7f0000000000000000000000000000004001000000000000
+00000000000000ff3f00000000000000000000ffffffffff3f02000000000000
+00000000000000ff3f013c023c004001000100007c00bc3940b9cdcccc3dcccc
+ccbd9a99993ec2160100c2160180f90215509976967e0000807f0000803f0100
+80bf0100803f020080bf0000803f000080bf0000803f010080bf0000803f0000
+80bf0000803f010080bfffffff3f000000c0ffffff3fffffbf3f0000c0bf0100
+00000000000000000000000000000100008000000080ffff7f00ffff7f000000
+80000000007fffff7f7f000000000000f03f010000000000f0bf010000000000
+f03fffffffffffffff3f00000000000000c0000000000000f03fffffffffffff
+0f0000000000000000000000000000000000ffffffffffffef7fffffffffffff
+ffffff3f0000000000000080ff3f0100000000000080ff3fffffffffffffff7f
+000000000000000000000000fffffffffffffffffe7fffffffffffffffffffff
+ffffffffff3f0000000000000000000000000000ff3f00000000000000000000
+ffffffffff3f0100000000000000000000000000ff3f003c013cff3f01000000
+ff7b01bc383fbacccccc3dcdccccbd9999993ec2160100c2160180f802155099
+76967e0000807f0000803f000080bf0100803f010080bf0000803f000080bf00
+00803f000080bf0000803f000080bf0000803f000080bfffffff3fffffffbfff
+ffff3fffffbf3fffffbfbf010000000000000000000000000000000000008000
+000080ffff7f00ffff7f00000080000000007fffff7f7f000000000000f03f00
+0000000000f0bf010000000000f03fffffffffffffff3fffffffffffffffbf00
+0000000000f03fffffffffffff0f0000000000000000000000000000000000ff
+ffffffffffef7fffffffffffffffffff3f0000000000000080ff3f0100000000
+000080ff3fffffffffffffff7f000000000000000000000000ffffffffffffff
+fffe7fffffffffffffffffffffffffffffff3f00000000000000000000000000
+00ff3f00000000000000000000ffffffffff3f01000000000000000000000000
+00ff3f003c013cff3f01000000ff7b00bc383fb9cccccc3dccccccbd9999993e
+c2160100c2160180f80215509976967e0000807f0000803f0000000000000000
+00008000000000000000000001000000
+;;;; -f bin -w+all
+case.asm:10: error: unknown 'float' directive: sideways
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: warning: floating-point constant significand contains more than 52 digits [-w+float-toolong]
+case.asm:2: warning: floating-point constant significand contains more than 52 digits [-w+float-toolong]
+case.asm:3: warning: floating-point constant significand contains more than 52 digits [-w+float-toolong]
+case.asm:7: warning: denormal floating-point constant [-w+float-denorm]
+case.asm:7: warning: underflow in floating-point constant [-w+float-underflow]
+case.asm:8: warning: overflow in floating-point constant [-w+float-overflow]
+case.asm:8: warning: underflow in floating-point constant [-w+float-underflow]
+case.asm:8: warning: overflow in floating-point constant [-w+float-overflow]
+case.asm:9: warning: overflow in floating-point constant [-w+float-overflow]
+case.asm:9: warning: underflow in floating-point constant [-w+float-underflow]
+case.asm:9: warning: underflow in floating-point constant [-w+float-underflow]
+case.asm:10: warning: underflow in floating-point constant [-w+float-underflow]
+case.asm:10: warning: underflow in floating-point constant [-w+float-underflow]
+exit code 0
+     1 00000000 FB598C42CAC0F33F        dq 1.2345678901234567890123456789012345678901234567890123
+     1          ******************       warning: floating-point constant significand contains more than 52 digits [-w+float-toolong]
+     2 00000008 FB598C42CAC0F33F        dq 1.23456789012345678901234567890123456789012345678901234
+     2          ******************       warning: floating-point constant significand contains more than 52 digits [-w+float-toolong]
+     3 00000010 FB598C42CAC0F33F        dq 1.2345678901234567890123456789012345678901234567890123456789
+     3          ******************       warning: floating-point constant significand contains more than 52 digits [-w+float-toolong]
+     4 00000018 151DF60E2AFFFF8AD4-     dt 0.0000000000001234567890123456789012345678901234567890123
+     4 00000021 3F                 
+     5 00000022 151DF60E2AFFFF8AD4-     dt 0.00000000000012345678901234567890123456789012345678901234567890
+     5 0000002B 3F                 
+     6 0000002C 01B395BF6C1AC1E28A-     dt 0000000000000001234567890123456789012345678901234567890123.0
+     6 00000035 40                 
+     7 00000036 000000000000594000-     dq 100.0, 1000000.0, 1.0e22, 1.0e23, 5.0e-324, 2.0e-324, 0.5, 0.25, 0.75
+     7          ******************       warning: denormal floating-point constant [-w+float-denorm]
+     7          ******************       warning: underflow in floating-point constant [-w+float-underflow]
+     7 0000003F 00000080842E4192D5-
+     7 00000048 4D06CFF08044F64AE1-
+     7 00000051 C7022DB54401000000-
+     7 0000005A 000000000000000000-
+     7 00000063 000000000000000000-
+     7 0000006C E03F000000000000D0-
+     7 00000075 3F000000000000E83F 
+     8 0000007E 00000000006AF840F1-     dq 1.0e+5, 1.0e-5, 1.0e, 1.0e0, 1_000.5, 1.0e4999, 1.0e-4999, 1.0e6000
+     8          ******************       warning: overflow in floating-point constant [-w+float-overflow]
+     8          ******************       warning: underflow in floating-point constant [-w+float-underflow]
+     8          ******************       warning: overflow in floating-point constant [-w+float-overflow]
+     8 00000087 68E388B5F8E43E0000-
+     8 00000090 00000000F03F000000-
+     8 00000099 000000F03F00000000-
+     8 000000A2 00448F400000000000-
+     8 000000AB 00F07F000000000000-
+     8 000000B4 0000000000000000F0-
+     8 000000BD 7F                 
+     9 000000BE 00000000000000A002-     dt 10.0, 0.1, 1.0e4932, 1.0e4933, 1.0e-4951, 1.0e-4952
+     9          ******************       warning: overflow in floating-point constant [-w+float-overflow]
+     9          ******************       warning: underflow in floating-point constant [-w+float-underflow]
+     9          ******************       warning: underflow in floating-point constant [-w+float-underflow]
+     9 000000C7 40CDCCCCCCCCCCCCCC-
+     9 000000D0 FB3FCDF67E5CA9B22C-
+     9 000000D9 D7FE7F000000000000-
+     9 000000E2 0080FF7F0000000000-
+     9 000000EB 000000000000000000-
+     9 000000F4 000000000000       
+    10 000000FA 000000000000000000-     do 10.0, 0.1, 1.0e4932, 1.0e-4966, 1.0e-4967
+    10          ******************       warning: underflow in floating-point constant [-w+float-underflow]
+    10          ******************       warning: underflow in floating-point constant [-w+float-underflow]
+    10 00000103 000000004002409A99-
+    10 0000010C 999999999999999999-
+    10 00000115 999999FB3F754BD0E3-
+    10 0000011E 37D099EDFDB8526559-
+    10 00000127 AEFE7F000000000000-
+    10 00000130 000000000000000000-
+    10 00000139 000000000000000000-
+    10 00000142 0000000000000000   
+330 bytes
+fb598c42cac0f33ffb598c42cac0f33ffb598c42cac0f33f151df60e2affff8a
+d43f151df60e2affff8ad43f01b395bf6c1ac1e28a4000000000000059400000
+000080842e4192d54d06cff08044f64ae1c7022db54401000000000000000000
+000000000000000000000000e03f000000000000d03f000000000000e83f0000
+0000006af840f168e388b5f8e43e000000000000f03f000000000000f03f0000
+000000448f40000000000000f07f0000000000000000000000000000f07f0000
+0000000000a00240cdccccccccccccccfb3fcdf67e5ca9b22cd7fe7f00000000
+00000080ff7f0000000000000000000000000000000000000000000000000000
+000000000000004002409a99999999999999999999999999fb3f754bd0e337d0
+99edfdb8526559aefe7f00000000000000000000000000000000000000000000
+00000000000000000000
+;;;; -f bin -w+all
+case.asm:1: error: too many periods in floating-point constant
+case.asm:2: error: too many periods in floating-point constant
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: warning: packed BCD truncated to 18 digits [-w+other]
+case.asm:2: warning: packed BCD truncated to 18 digits [-w+other]
+case.asm:2: warning: packed BCD truncated to 18 digits [-w+other]
+case.asm:3: warning: packed BCD truncated to 18 digits [-w+other]
+case.asm:3: warning: packed BCD truncated to 18 digits [-w+other]
+exit code 0
+     1 00000000 674523018967452301-     dt 12345678901234567p, 123456789012345678p, 1234567890123456789p
+     1          ******************       warning: packed BCD truncated to 18 digits [-w+other]
+     1 00000009 007856341290785634-
+     1 00000012 120089674523018967-
+     1 0000001B 452300             
+     2 0000001E 907856341290785634-     dt 12345678901234567890p, 123456789012345678901p, -12p, 0p1234, 7p
+     2          ******************       warning: packed BCD truncated to 18 digits [-w+other]
+     2          ******************       warning: packed BCD truncated to 18 digits [-w+other]
+     2 00000027 000189674523018967-
+     2 00000030 450012000000000000-
+     2 00000039 000080341200000000-
+     2 00000042 000000000700000000-
+     2 0000004B 0000000000         
+     3 00000050 230100000000000000-     dt 1_2_3p, 0p99, 00000000000000000012p, 000000000000000000012p
+     3          ******************       warning: packed BCD truncated to 18 digits [-w+other]
+     3          ******************       warning: packed BCD truncated to 18 digits [-w+other]
+     3 00000059 009900000000000000-
+     3 00000062 000012000000000000-
+     3 0000006B 000000120000000000-
+     3 00000074 00000000           
+120 bytes
+6745230189674523010078563412907856341200896745230189674523009078
+5634129078563400018967452301896745001200000000000000008034120000
+0000000000000700000000000000000023010000000000000000990000000000
+000000001200000000000000000012000000000000000000
+;;;; -f bin -w+all
+case.asm:1: error: packed BCD requires an 80-bit format
+case.asm:2: error: invalid character `.' in packed BCD constant
+exit code 1
+;;;; -f bin -w+all
+case.asm:6: warning: $ prefix for hexadecimal is deprecated [-w+number-deprecated-hex]
+exit code 0
+     1 00000000 0000807F000080FF00-     dd __?Infinity?__, -__?Infinity?__, __?QNaN?__, __?SNaN?__, __?NaN?__
+     1 00000009 00C07F0100807F0000-
+     1 00000012 C07F               
+     2 00000014 000000000000F07F01-     dq __?Infinity?__, -__?SNaN?__, __?QNaN?__
+     2 0000001D 0000000000F0FF0000-
+     2 00000026 00000000F87F       
+     3 0000002C 0000000000000080FF-     dt __?Infinity?__, __?QNaN?__, __?SNaN?__
+     3 00000035 7F00000000000000C0-
+     3 0000003E FF7F01000000000000-
+     3 00000047 80FF7F             
+     4 0000004A 000000000000000000-     do __?Infinity?__, __?QNaN?__
+     4 00000053 0000000000FF7F0000-
+     4 0000005C 000000000000000000-
+     4 00000065 000080FF7F         
+     5 0000006A 007C007E017C            dw __?Infinity?__, __?QNaN?__, __?SNaN?__
+     6 00000070 000000000000008000-     dd 0.0, -0.0, 0x0p0, 0b1.1, 0o7.4, 0y1.01p1, $1.8, 0h1.8, 0q1.4, 0d1.5, 0t1.5
+     6          ******************       warning: $ prefix for hexadecimal is deprecated [-w+number-deprecated-hex]
+     6 00000079 0000000000C03F0000-
+     6 00000082 F040000020400000C0-
+     6 0000008B 3F0000C03F0000C03F-
+     6 00000094 0000C03F0000C03F   
+     7                                  bits 64
+     8 0000009C B80000C03F              mov eax, __?float32?__(1.5)
+     9 000000A1 48B8000000000000F8-     mov rax, __?float64?__(-1.5)
+     9 000000AA BF                 
+    10 000000AB 48B800000000000000-     mov rax, __?float80m?__(1.5)
+    10 000000B4 C0                 
+    11 000000B5 66B8FFBF                mov ax, __?float80e?__(-1.5)
+    12 000000B9 48B89A999999999999-     mov rax, __?float128l?__(0.1)
+    12 000000C2 99                 
+    13 000000C3 48B8999999999999FB-     mov rax, __?float128h?__(0.1)
+    13 000000CC 3F                 
+    14 000000CD 66B8662E                mov ax, __?float16?__(0.1)
+    15 000000D1 66B8CD3D                mov ax, __?bfloat16?__(0.1)
+    16                                  
+213 bytes
+0000807f000080ff0000c07f0100807f0000c07f000000000000f07f01000000
+0000f0ff000000000000f87f0000000000000080ff7f00000000000000c0ff7f
+0100000000000080ff7f0000000000000000000000000000ff7f000000000000
+0000000000000080ff7f007c007e017c0000000000000080000000000000c03f
+0000f040000020400000c03f0000c03f0000c03f0000c03f0000c03fb80000c0
+3f48b8000000000000f8bf48b800000000000000c066b8ffbf48b89a99999999
+99999948b8999999999999fb3f66b8662e66b8cd3d
