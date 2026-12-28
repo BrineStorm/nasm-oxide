@@ -1951,3 +1951,273 @@ fn top_in_the_memory() {
         mov [rsp+32], rax\ncall other\nmov rsp, [rsp+32]\npop rbx\nret\n";
     assert_eq!(not_clear(source), ["f"]);
 }
+
+/// The debug information and the symbols are the same with the option.
+#[test]
+fn debug_information() {
+    let source = "global f:function (f.end - f), table:data 4\nextern other\nsection .text\n\
+        f:\npush rbx\ncall other\npop rbx\nret\n.end:\n\
+        section .data\ntable:\ndd 1\nplain:\ndq 2, 3\n";
+    for format in ["dwarf", "stabs"] {
+        let options = format!("-f elf64 -g -F {format}");
+        let (plain, _) = assemble(&options, source);
+        let (object, messages) = assemble(&format!("{options} --unwind"), source);
+        assert_eq!(messages, "");
+        assert!(!elf_section(&object, ".eh_frame").is_empty());
+        let names = match format {
+            "dwarf" => [".debug_line", ".debug_info", ".debug_aranges"],
+            _ => [".stab", ".stabstr", ".rela.stab"],
+        };
+        for name in names {
+            assert!(!elf_section(&plain, name).is_empty(), "{name}");
+            let size = |object| elf_section(object, name).len();
+            assert_eq!(size(&object), size(&plain), "{name}");
+        }
+        for name in [".debug_line", ".debug_info", ".stabstr"] {
+            assert_eq!(elf_section(&object, name), elf_section(&plain, name));
+        }
+        // The name, the type and the size of every symbol that is not a section.
+        let symbols = |object| {
+            let symbols = elf_section(object, ".symtab").chunks(24);
+            let symbols = symbols.filter(|symbol| symbol[4] & 15 != 3);
+            let symbols = symbols.map(|symbol| (symbol[..5].to_vec(), symbol[8..].to_vec()));
+            symbols.collect::<Vec<_>>()
+        };
+        assert_eq!(symbols(&object), symbols(&plain), "{format}");
+    }
+    let source = "global f\nextern other\nsection .text\nf:\npush rbx\ncall other\npop rbx\nret\n\
+        section .data\ntable:\ndd 1\n";
+    let (plain, _) = assemble("-f win64 -g -F cv8", source);
+    let (object, _) = assemble("-f win64 -g -F cv8 --unwind", source);
+    assert!(!section(&object, ".pdata").is_empty());
+    for name in [".debug$S", ".debug$T"] {
+        assert!(!section(&plain, name).is_empty(), "{name}");
+        assert_eq!(section(&object, name), section(&plain, name), "{name}");
+    }
+}
+
+/// Alignment, bases of segments and unknown pragmas do the same with the option.
+#[test]
+fn same_directives() {
+    let source =
+        "global f\nsection .text\nf:\nret\nalign 64\nsection .data\ndd 1\nalign 128\ndd 2\n";
+    let (plain, _) = assemble("-f elf64", source);
+    let (object, _) = assemble("-f elf64 --unwind", source);
+    let alignment = |object: &[u8], address: u64| {
+        let header = |index| &object[number(object, 40, 8) + 64 * index..][..64];
+        let headers = (1..number(object, 60, 2)).map(header);
+        let mut found = headers.filter(|header| number(header, 48, 8) as u64 == address);
+        found.next().is_some()
+    };
+    for address in [64, 128] {
+        assert!(alignment(&plain, address), "{address}");
+        assert!(alignment(&object, address), "{address}");
+    }
+    for format in ["win64", "elf64"] {
+        for facility in ["win", "coff", "elf", "macho", format] {
+            let source = format!("%pragma {facility} nothing\nsection .text\n");
+            let options = format!("-f {format} -w+all");
+            let (_, plain) = assemble(&options, &source);
+            let (_, messages) = assemble(&format!("{options} --unwind"), &source);
+            assert_eq!(messages, plain, "{format}, {facility}");
+        }
+    }
+}
+
+/// Only some interrupts end the code before a label.
+#[test]
+fn numbers_of_interrupts() {
+    let source = |line: &str| {
+        format!(
+            "global f\nextern other\nf:\npush rbx\ntest ecx, ecx\njz .label\nsub rsp, 8\n{line}\n\
+                .label:\ncall other\npop rbx\nret\n"
+        )
+    };
+    for line in ["int3", "int 3", "int 0x29", "int3\nnop", "db 0xCC"] {
+        assert_eq!(not_clear(&source(line)), [""; 0], "{line}");
+    }
+    let others = [
+        "nop",
+        "int 0x80",
+        "int 4",
+        "push 3",
+        "push 0x29",
+        "mov eax, 3",
+        "db 0x90",
+    ];
+    for line in others {
+        assert_eq!(not_clear(&source(line)), ["f"], "{line}");
+    }
+    assert_eq!(not_clear_in("elf64", &source("int other+3")), ["f"]);
+    assert_eq!(not_clear_in("elf64", &source("int 3")), [""; 0]);
+    // The `int3` is at the end of other code.
+    let source = "global f\nextern other\nf:\npush rbx\ntest ecx, ecx\njz .next\nint3\n.next:\n\
+        jz .label\nsub rsp, 8\nnop\n.label:\ncall other\npop rbx\nret\n";
+    assert_eq!(not_clear(source), ["f"]);
+}
+
+/// Bytes in the source are instructions for a 64-bit processor only.
+#[test]
+fn bytes_in_other_modes() {
+    for (bits, names) in [(64, &[][..]), (32, &["f"]), (16, &["f"])] {
+        let source = format!(
+            "global f\nextern other\nf:\npush rbx\n[bits {bits}]\ndb 0x90\n[bits 64]\n\
+                call other\npop rbx\nret\n"
+        );
+        assert_eq!(not_clear(&source), names, "{bits}");
+    }
+}
+
+/// The warning has the name of the global label.
+#[test]
+fn name_of_a_global_label() {
+    let source = "global f\nextern other\none:\nf:\ntwo:\npop rcx\ncall other\npush rcx\nret\n";
+    assert_eq!(not_clear(source), ["f"]);
+}
+
+/// A table with a global label has no code, also right before a function.
+#[test]
+fn global_table_before_a_function() {
+    let source = "global f, g, table\nextern other\nf:\nsub rsp, 40\ncall other\nadd rsp, 40\nret\n\
+        table:\ndd 5\ng:\nsub rsp, 40\ncall other\nadd rsp, 40\nret\n";
+    assert_eq!(not_clear(source), [""; 0]);
+}
+
+/// A jump goes back to a section that comes earlier.
+#[test]
+fn jump_to_an_earlier_section() {
+    let source = |first: &str, last: &str| {
+        format!(
+            "global g\nextern other\nsection .text\nnop\ncold:\n{last}\ncall other\n\
+                add rsp, 40\nret\nsection .text$b code\ng:\nsub rsp, 40\n{first}\njmp cold\n"
+        )
+    };
+    assert_eq!(not_clear(&source("nop", "nop")), ["cold"]);
+    let clean = source("add rsp, 40", "sub rsp, 40");
+    let (object, messages) = assemble("-f win64 --unwind", &clean);
+    assert_eq!(messages, "");
+    let lines = [
+        "1..5, first",
+        "5..14, add 40, after 1",
+        "0..4, first",
+        "4..8, add 40, after 0",
+    ];
+    assert_eq!(tables(&object), lines);
+}
+
+/// A jump to a place without a label.
+#[test]
+fn jump_over_data() {
+    let source = "f:\nsub rsp, 40\njmp short $+3\ndb 6\ncall other\nadd rsp, 40\nret\n";
+    check(
+        source,
+        &[
+            "0..4, first",
+            "4..6, add 40, after 0",
+            "7..16, add 40, after 0",
+        ],
+    );
+}
+
+/// What a helper may change, with the address of the frame in a register that calls change.
+#[test]
+fn changes_of_a_helper() {
+    let find = |frame: &str, helper: &str| {
+        let source = format!(
+            "default rel\nglobal f\nextern other\nf:\npush rbx\nmov {frame}, rsp\nsub rsp, rax\ncall .helper\n\
+                mov rsp, {frame}\npop rbx\nret\n.helper:\n{helper}\nret\n"
+        );
+        not_clear(&source).iter().any(|name| name == "f")
+    };
+    let changes = [
+        "call other",
+        "call rcx",
+        "call [rcx]",
+        "jmp rcx",
+        "jmp [rcx]",
+        "jmp other",
+        "jz other",
+        "call $+100",
+        "xor r11d, r11d",
+        "call .leaf\nret\n.leaf:\nxor r11d, r11d",
+        "jmp .leaf\nret\n.leaf:\nxor r11d, r11d",
+        "lea rcx, [.leaf]\ncall rcx\nret\n.leaf:\nxor r11d, r11d",
+        "lea rcx, [.leaf]\njmp rcx\nret\n.leaf:\nxor r11d, r11d",
+    ];
+    for helper in changes {
+        assert!(find("r11", helper), "{helper}");
+    }
+    let others = [
+        "nop",
+        "xor r10d, r10d",
+        "call .leaf\nret\n.leaf:\nxor r10d, r10d",
+        "lea rcx, [.leaf]\ncall rcx\nret\n.leaf:\nxor r10d, r10d",
+        "lea rcx, [.leaf]\njmp rcx\nret\n.leaf:\nxor r10d, r10d",
+    ];
+    for helper in others {
+        assert!(!find("r11", helper), "{helper}");
+    }
+    assert!(!find("rbx", "call other"));
+    assert!(find("rbx", "db 6"));
+}
+
+/// A call of one of two helpers changes what any of them changes.
+#[test]
+fn call_of_two_helpers() {
+    let (one, two) = ("xor r11d, r11d", "nop");
+    for (first, last, names) in [(one, two, &["f"][..]), (two, one, &["f"]), (two, two, &[])] {
+        let source = format!(
+            "default rel\nglobal f\nextern other\nf:\npush rbx\nmov r11, rsp\nsub rsp, rax\n\
+                lea rax, [.first]\ntest ecx, ecx\njz .call\nlea rax, [.last]\n.call:\ncall rax\n\
+                mov rsp, r11\npop rbx\nret\n.first:\n{first}\nret\n.last:\n{last}\nret\n"
+        );
+        assert_eq!(not_clear(&source), names, "{first}, {last}");
+    }
+}
+
+/// Only a last jump into the middle of another function makes one chain.
+#[test]
+fn jumps_between_functions() {
+    let find = |jump: &str| {
+        let source = format!(
+            "global f, g, h\nextern other\nf:\nsub rsp, 40\ncall other\nadd rsp, 40\n{jump}\nret\n\
+                g:\nsub rsp, 40\ncall other\nadd rsp, 40\nret\n\
+                h:\nmov eax, ecx\n.middle:\nsub rsp, 40\ncall other\nadd rsp, 40\nret\n"
+        );
+        let (object, messages) = assemble("-f win64 --unwind", &source);
+        assert_eq!(messages, "", "{jump}");
+        let first = |line: &String| line.ends_with("first");
+        tables(&object).iter().filter(|line| first(line)).count()
+    };
+    assert_eq!(find("nop"), 3);
+    assert_eq!(find("jmp h.middle"), 2);
+    assert_eq!(find("jz h.middle"), 3);
+    assert_eq!(find("jmp h"), 3);
+    assert_eq!(find("jmp g"), 3);
+    // The function between them has no part in it.
+    let source = "global f, g, h\nextern other\nf:\nsub rsp, 40\ncall other\nadd rsp, 40\nret\n\
+        g:\njmp h.middle\nh:\nmov eax, ecx\n.middle:\nsub rsp, 40\ncall other\nadd rsp, 40\nret\n";
+    let (object, _) = assemble("-f win64 --unwind", source);
+    let lines = tables(&object);
+    let first = lines.iter().filter(|line| line.ends_with("first"));
+    assert_eq!(first.count(), 2, "{lines:?}");
+}
+
+/// Nothing calls `_start` on Linux.
+#[test]
+fn linux_start_of_a_program() {
+    let find = |labels: &str| {
+        let source = format!(
+            "global f, g, _start\nextern other\nf:\ncall other\nret\n{labels}\ncall other\nud2\n\
+                g:\ncall other\nret\n"
+        );
+        let (object, _) = assemble("-f elf64 --unwind", &source);
+        let data = elf_section(&object, ".eh_frame");
+        data.windows(2).filter(|codes| *codes == [7, 16]).count()
+    };
+    assert_eq!(find("_start:"), 1);
+    assert_eq!(find("one:\n_start:"), 1);
+    assert_eq!(find("_start:\none:"), 1);
+    assert_eq!(find("_start equ 5\none:"), 0);
+    assert_eq!(find("one:\nnop\n_start.not:"), 0);
+}
