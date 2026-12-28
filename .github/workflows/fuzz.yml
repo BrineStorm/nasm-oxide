@@ -85,8 +85,14 @@ jobs:
 
   # The first seed is random, and the log names the seed of every finding.
   unwind:
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        # The log of a job is there when the job ends, so an hour is in short parts.
+        part: [1, 2, 3, 4, 5, 6]
     runs-on: windows-latest
-    timeout-minutes: 120
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -95,4 +101,4 @@ jobs:
           rustup toolchain install stable --profile minimal
           rustup default stable
       - run: cargo build --release --locked -p nasm-oxide
-      - run: python -I maint/fuzz_unwind.py --nasm target/release/nasm.exe --minutes 60
+      - run: python -I maint/fuzz_unwind.py --nasm target/release/nasm.exe --minutes 10

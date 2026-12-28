@@ -584,6 +584,57 @@ fn label_after_a_call_with_the_same_size() {
     has("53..55,", "add 40, pop r13, pop rbx");
 }
 
+/// The code after a call that never returns leads back to the call, every time with less on the
+/// stack.
+#[test]
+fn call_without_a_return_in_a_loop() {
+    let source = "f:\npush rbp\nmov rbp, rsp\npush rbx\nsub rsp, 56\ntest ecx, ecx\njs .next\n\
+        .back:\nadd rsp, 8\ntest edx, edx\njz .bad\nmov rbx, [rbp-8]\nleave\nret\n\
+        .bad:\ncall other\n.next:\nxor ebx, ebx\njmp .back\n";
+    let lines = [
+        "0..1, first",
+        "1..5, pop rbp, after 0",
+        "5..9, pop rbx, pop rbp, after 0",
+        "9..17, add 56, pop rbx, pop rbp, after 0",
+        "17..26, add 48, pop rbx, pop rbp, after 0",
+        "27..32, add 48, pop rbx, pop rbp, after 0",
+        "32..36, add 56, pop rbx, pop rbp, after 0",
+    ];
+    check(source, &lines);
+}
+
+/// The code after the `int3` of a helper has nothing to do with it, so it says nothing about the
+/// call of the helper.
+#[test]
+fn call_of_a_helper_with_an_int3() {
+    let source = "f:\npush rbx\npush r13\nmov r13, rsp\nsub rsp, 88\nand rsp, -64\n\
+        mov [rsp+56], r13\ncall .helper\n\
+        .next:\nlea rax, [.table]\nmovsxd rcx, dword [rax+rcx*4]\nadd rax, rcx\njmp rax\n\
+        .table:\ndd .one-.table\n\
+        .one:\ntest eax, eax\njs .far\n\
+        .back:\nxor r13d, r13d\ndec dword [rsp+32]\njnz .next\n\
+        mov rsp, [rsp+56]\npop r13\npop rbx\nret\n\
+        .helper:\ntest ecx, ecx\njz .bad\nret\n\
+        .bad:\npush r13\nmov r13, rsp\nsub rsp, rax\nint3\n\
+        .far:\njmp .back\n";
+    let lines = [
+        "0..1, first",
+        "1..3, pop rbx, after 0",
+        "3..10, pop r13, pop rbx, after 0",
+        "10..14, add 88, pop r13, pop rbx, after 0",
+        "14..19, frame r13-0, pop r13, pop rbx, after 0",
+        "19..40, rsp at 56, pop r13, pop rbx, after 0",
+        "44..62, rsp at 56, pop r13, pop rbx, after 0",
+        "62..64, pop r13, pop rbx, after 0",
+        "64..65, pop rbx, after 0",
+        "66..73, after 0",
+        "73..79, pop r13, after 0",
+        "79..80, frame r13-0, pop r13, after 0",
+        "80..82, rsp at 56, pop r13, pop rbx, after 0",
+    ];
+    check(source, &lines);
+}
+
 /// The function starts with a `nop`, and the one before it ends with a call that never returns.
 #[test]
 fn nop_at_the_start() {

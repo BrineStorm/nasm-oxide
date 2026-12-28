@@ -341,6 +341,12 @@ impl State {
         self.get(RSP) == other.get(RSP)
     }
 
+    /// Whether there is less on the stack than in the other state.
+    pub(super) fn is_above(&self, other: &State) -> bool {
+        let tops = self.address(RSP).zip(other.address(RSP));
+        tops.is_some_and(|(top, other)| top.from(other).is_some_and(|distance| distance > 0))
+    }
+
     fn get(&self, register: u8) -> Value {
         let value = self.registers.get(usize::from(register));
         value.copied().unwrap_or(Value::Unknown)

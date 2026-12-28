@@ -510,8 +510,9 @@ struct Flow<'a> {
     stopped: BTreeMap<(u8, usize, usize), State>,
     /// The labels that nothing else led to, so the code before them goes on.
     resumed: BTreeSet<usize>,
-    /// Those of them that have something to do with another stack as well.
-    ended: BTreeSet<i64>,
+    /// Those of them that have something to do with another stack as well. If only the code after an
+    /// `int3` shows that for a label after a call, this is the label after the `int3`.
+    ended: BTreeMap<i64, Option<usize>>,
     /// The places in other sections that jumps go to, and whether something is on the stack.
     outside: BTreeSet<(i32, i64, bool)>,
     /// Global labels that the instruction before them goes on to with something on the stack.
@@ -546,12 +547,7 @@ impl Flow<'_> {
 
     fn arrive(&mut self, index: usize, state: &State) {
         if self.resumed.contains(&index) {
-            let point = self.points.get(index);
-            // Another way to get to a label after an `int3` is enough to make that one an end.
-            let ends = |point: &Point| state.stop.is_none() && self.code.stops(point.offset);
-            let point = point
-                .filter(|point| ends(point) || point.states.iter().any(|one| one.excludes(state)));
-            self.ended.extend(point.map(|point| point.offset));
+            self.compare(index, state);
         }
         let Some(point) = self.points.get_mut(index) else {
             return;
@@ -744,9 +740,13 @@ impl Flow<'_> {
             if state.uses_stack() {
                 self.inner.extend(entry.map(|point| point.offset));
             }
-            // A call may never return, and then the next label has nothing to do with it.
+            // A call may never return, and then the next label has nothing to do with it. With other
+            // instructions after it, it does return.
             let call = matches!(steps.last(), Some(step) if matches!(step.op, Op::Call(_)));
-            if call || code.stops(self.next(index)) {
+            if call && code.may_end(self.next(index)) || code.stops(self.next(index)) {
+                if self.rises(next, &state) {
+                    self.end(self.next(index), None);
+                }
                 state.guess.get_or_insert(next);
                 state.stop.get_or_insert(next);
                 if !self.resumed.contains(&next) {
@@ -761,6 +761,17 @@ impl Flow<'_> {
             self.arrive(next, &state);
         }
         Ok(())
+    }
+
+    /// Whether the code after a call leads to the same call again with less on the stack, while
+    /// something else leads to the label after it. Then the call never returns.
+    fn rises(&self, next: usize, state: &State) -> bool {
+        let point = self.points.get(next).filter(|_| state.stop == Some(next));
+        point.is_some_and(|point| {
+            let mut states = point.states.iter();
+            let higher = |known: &State| known.stop == Some(next) && state.is_above(known);
+            states.any(|known| known.stop.is_none()) && point.states.iter().any(higher)
+        })
     }
 
     /// When to go on to a label. Those that something else may lead to come last.
@@ -819,8 +830,51 @@ impl Flow<'_> {
                 let sure = guess.is_none_or(|guess| guess == *index || self.right.contains(&guess));
                 sure && point.states.len() > 1 && point.states.iter().any(stopped)
             });
-            self.ended.extend(point.map(|point| point.offset));
+            let label = point.map(|point| point.offset);
+            self.ended.extend(label.map(|label| (label, None)));
         }
+    }
+
+    /// Notes the end of the code before a label if a new state there does not fit to it.
+    fn compare(&mut self, index: usize, state: &State) {
+        let Some(point) = self.points.get(index) else {
+            return;
+        };
+        let label = point.offset;
+        let stops = self.code.stops(label);
+        let after = |state: &State| {
+            let place = |stop: &usize| self.points.get(*stop).map(|point| point.offset);
+            let stop = state.stop.filter(|_| !stops);
+            stop.filter(|stop| place(stop).is_some_and(|place| self.code.stops(place)))
+        };
+        let others = point.states.iter().filter(|one| one.excludes(state));
+        let mut found: Vec<_> = others.map(|one| after(state).or(after(one))).collect();
+        // Another way to get to a label after an `int3` is enough to make that one an end.
+        if stops && state.stop.is_none() {
+            found.push(None);
+        }
+        for after in found {
+            self.end(label, after);
+        }
+    }
+
+    /// Notes that the code before a label ends there. Only the code after the `int3` before another
+    /// label may show that.
+    fn end(&mut self, label: i64, after: Option<usize>) {
+        let known = self.ended.entry(label).or_insert(after);
+        *known = known.and(after);
+    }
+
+    /// Whether the code before a label turned out to end there. The next round looks again at what
+    /// the code after an `int3` shows if that code has nothing to do with the `int3`.
+    fn has_ended(&self, label: i64) -> bool {
+        self.ended.get(&label).is_some_and(|after| {
+            let after = after.and_then(|after| self.points.get(after));
+            after.is_none_or(|point| {
+                !self.ended.contains_key(&point.offset)
+                    || self.entries.ended.contains(&point.offset)
+            })
+        })
     }
 
     /// Whether the code after a point goes on to the next one in the same function without a jump.
@@ -828,6 +882,13 @@ impl Flow<'_> {
         let next = self.points.get(index.saturating_add(1));
         let apart = next.is_some_and(|next| next.entry && self.code.may_end(next.offset));
         !apart && self.falls(index)
+    }
+
+    /// Whether the code after a point ends with an `int3` or a call that never returns.
+    fn is_end(&self, index: usize) -> bool {
+        let (next, label) = (index.saturating_add(1), self.next(index));
+        self.has_ended(label)
+            || self.entries.ended.contains(&label) && !self.resumed.contains(&next)
     }
 
     /// Whether the code after a point may run into the next one, in the same function or not.
@@ -921,7 +982,7 @@ impl Flow<'_> {
                 }
             }
             changes |= self.lost.get(&index).copied().unwrap_or(0);
-            if self.falls(index) {
+            if self.falls(index) && !self.is_end(index) {
                 others.push((index.saturating_add(1), u16::MAX));
             }
             cx.meter.keep(others.len().saturating_mul(16));
@@ -1101,7 +1162,7 @@ fn find_states<'a>(
         leaving: BTreeMap::new(),
         stopped: BTreeMap::new(),
         resumed: BTreeSet::new(),
-        ended: BTreeSet::new(),
+        ended: BTreeMap::new(),
         outside: BTreeSet::new(),
         inner: BTreeSet::new(),
         lost: BTreeMap::new(),
@@ -1159,7 +1220,9 @@ fn analyse(
         let inner = flow.inner.iter().filter(|place| !called.contains(place));
         let inner = known.inner.iter().chain(inner).copied().collect();
         let changes = flow.find_changes(cx)?;
-        let ended = known.ended.union(&flow.ended).copied().collect();
+        let ended = flow.ended.keys().copied();
+        let ended = ended.filter(|label| flow.has_ended(*label));
+        let ended = known.ended.iter().copied().chain(ended).collect();
         let same = (&called, &inner, &changes) == (&known.called, &known.inner, &known.changes)
             && ended == known.ended;
         // Without a list a call changes everything that it can, which is always right.

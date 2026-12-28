@@ -702,7 +702,8 @@ def main():
                 continue
             findings += 1
             (options.out / f"finding-{seed}-{index}.asm").write_text(source_text, encoding="ascii")
-            print(f"seed {seed}, function {index}: {[item for item in found if item[0] in kinds]}")
+            text = [item for item in found if item[0] in kinds]
+            print(f"seed {seed}, function {index}: {text}", flush=True)
         seed += 1
     print(f"{programs} programs, {checks} checks, {bare} functions without some tables")
     print(f"{findings} findings, the first seed was {options.seed}")
