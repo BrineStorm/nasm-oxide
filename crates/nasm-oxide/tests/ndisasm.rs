@@ -79,6 +79,31 @@ fn sync_points() {
     assert_eq!(out, expected);
 }
 
+/// The files in `disasm` have one instruction of each kind and codes close to them, as the
+/// original prints them with `-w`. The bytes are taken from the lines.
+#[test]
+fn instructions() {
+    for bits in ["16", "32", "64"] {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("tests/disasm/{bits}.txt"));
+        let expected = std::fs::read_to_string(path).unwrap().replace("\r\n", "\n");
+        let mut data = Vec::new();
+        for line in expected.lines() {
+            let bytes = line.split_whitespace().nth(1).unwrap().as_bytes();
+            data.extend(
+                bytes.chunks(2).map(|pair| {
+                    u8::from_str_radix(std::str::from_utf8(pair).unwrap(), 16).unwrap()
+                }),
+            );
+        }
+        let (code, out, messages) = run(bits, &data, &["-w", "-b", bits, "-"]);
+        assert_eq!((code, messages.as_str()), (0, ""));
+        for (ours, line) in out.lines().zip(expected.lines()) {
+            assert_eq!(ours, line, "{bits} bits");
+        }
+        assert_eq!(out.len(), expected.len(), "{bits} bits");
+    }
+}
+
 #[test]
 fn mistakes() {
     let mistake = |args: &[&str]| {
