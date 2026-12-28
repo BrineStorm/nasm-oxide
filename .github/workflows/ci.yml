@@ -311,6 +311,9 @@ jobs:
           EOF
           tar -xzf aws-lc-sys-0.48.0.crate
           tar -xzf aws-lc-rs-1.20.0.crate
+          # The tests need files that only the repository has.
+          curl -sSfL -o repository.tar.gz https://github.com/aws/aws-lc-rs/archive/e322e42f8a70793b80699be5cfba8addb5ab66f1.tar.gz
+          tar -xzf repository.tar.gz --strip-components=2 -C aws-lc-rs-1.20.0 --wildcards '*/aws-lc-rs/src/*' '*/aws-lc-rs/tests/*' '*/aws-lc-rs/third_party/*'
       - name: The objects are those of the original
         run: |
           sh maint/assemble-aws-lc.sh "$(command -v nasm)" target/aws-lc/aws-lc-sys-0.48.0 target/aws-lc/objects
@@ -320,5 +323,6 @@ jobs:
         run: |
           cd target/aws-lc/aws-lc-rs-1.20.0
           printf '\n[workspace]\n' >> Cargo.toml
+          for file in tests/*.rs; do printf '\n[[test]]\nname = "%s"\n' "$(basename $file .rs)" >> Cargo.toml; done
           cargo update aws-lc-sys --precise 0.48.0
-          cargo test --release --lib --target ${{ matrix.target }}
+          cargo test --release --lib --tests --target ${{ matrix.target }}
