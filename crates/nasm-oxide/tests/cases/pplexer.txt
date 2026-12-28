@@ -1,0 +1,4596 @@
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%?
+%? foo
+ %? foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%?] [%?5] [%?5] [5%?]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[m] [am] [ma]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%??
+%?? foo
+ %?? foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%??] [%??5] [%??5] [5%??]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[m] [am] [ma]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%???
+%??? foo
+ %??? foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%???] [%???5] [%???5] [5%???]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%???] [a%???] [%???a]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%?a
+%?a foo
+ %?a foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%?5] [%?a5] [%?a5] [5%?a]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%?a] [a%?a] [%?aa]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%?1
+%?1 foo
+ %?1 foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%?1] [%?15] [%?15] [5%?1]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%?1] [a%?1] [%?1a]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%*
+%* foo
+ %* foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%*] [%*5] [%*5] [5%*]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%*] [a%*] [%*a]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%*a
+%*a foo
+ %*a foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%*5] [%*a5] [%*a5] [5%*a]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%*a] [a%*a] [%*aa]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%*?
+%*? foo
+ %*? foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%*?] [%*?5] [%*?5] [5%*?]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%*?] [a%*?] [%*?a]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%*??
+%*?? foo
+ %*?? foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%*??] [%*??5] [%*??5] [5%*??]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%*??] [a%*??] [%*??a]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%*???
+%*??? foo
+ %*??? foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%*???] [%*???5] [%*???5] [5%*???]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%*???] [a%*???] [%*???a]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%*?a
+%*?a foo
+ %*?a foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%*?5] [%*?a5] [%*?a5] [5%*?a]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%*?a] [a%*?a] [%*?aa]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%**
+%** foo
+ %** foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%**] [%**5] [%**5] [5%**]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%**] [a%**] [%**a]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%!
+%! foo
+ %! foo
+
+;;;; -E -w+all
+case.asm:3: warning: nonexistent environment variable `5' [-w+pp-environment]
+exit code 0
+%line 3+1 case.asm
+[5%!] [] [%!5] [5%!]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%!] [a%!] [%!a]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+case.asm:1: warning: nonexistent environment variable `a' [-w+pp-environment]
+case.asm:2: warning: nonexistent environment variable `a' [-w+pp-environment]
+case.asm:3: warning: nonexistent environment variable `a' [-w+pp-environment]
+exit code 0
+%line 2+1 case.asm
+ foo
+  foo
+
+;;;; -E -w+all
+case.asm:3: warning: nonexistent environment variable `a' [-w+pp-environment]
+case.asm:3: warning: nonexistent environment variable `a5' [-w+pp-environment]
+case.asm:3: warning: nonexistent environment variable `a5' [-w+pp-environment]
+case.asm:3: warning: nonexistent environment variable `a' [-w+pp-environment]
+exit code 0
+%line 3+1 case.asm
+[5] [] [] [5]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+case.asm:4: warning: nonexistent environment variable `a' [-w+pp-environment]
+case.asm:2: ... from macro `m' defined here
+case.asm:4: warning: nonexistent environment variable `a' [-w+pp-environment]
+case.asm:2: ... from macro `m' defined here
+case.asm:4: warning: nonexistent environment variable `a' [-w+pp-environment]
+case.asm:2: ... from macro `m' defined here
+exit code 0
+%line 2+1 case.asm
+[] [a] [a]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%$
+%$ foo
+ %$ foo
+
+;;;; -E -w+all
+case.asm:3: error: `%$5': context stack is empty
+case.asm:3: error: `%$5': context stack is empty
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%$] [a%$] [%$a]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+case.asm:1: error: `%$a': context stack is empty
+case.asm:1: error: `%$a': context stack is empty
+case.asm:2: error: `%$a': context stack is empty
+case.asm:2: error: `%$a': context stack is empty
+case.asm:3: error: `%$a': context stack is empty
+case.asm:3: error: `%$a': context stack is empty
+exit code 1
+;;;; -E -w+all
+case.asm:3: error: `%$a': context stack is empty
+case.asm:3: error: `%$a5': context stack is empty
+case.asm:3: error: `%$a5': context stack is empty
+case.asm:3: error: `%$a': context stack is empty
+case.asm:3: error: `%$a': context stack is empty
+case.asm:3: error: `%$a5': context stack is empty
+case.asm:3: error: `%$a5': context stack is empty
+case.asm:3: error: `%$a': context stack is empty
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%$a': context stack is empty
+case.asm:6: error: `%$a': context stack is empty
+case.asm:9: error: `%$a': context stack is empty
+case.asm:12: error: `%$a': context stack is empty
+exit code 1
+;;;; -E -w+all
+case.asm:4: error: `%$a': context stack is empty
+case.asm:2: ... from macro `m' defined here
+case.asm:4: error: `%$a': context stack is empty
+case.asm:2: ... from macro `m' defined here
+case.asm:4: error: `%$aa': context stack is empty
+case.asm:2: ... from macro `m' defined here
+case.asm:4: error: `%$a': context stack is empty
+case.asm:2: ... from macro `m' defined here
+case.asm:4: error: `%$a': context stack is empty
+case.asm:2: ... from macro `m' defined here
+case.asm:4: error: `%$aa': context stack is empty
+case.asm:2: ... from macro `m' defined here
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%$$': context stack is empty
+case.asm:1: error: `%$$': context stack is empty
+case.asm:2: error: `%$$': context stack is empty
+case.asm:2: error: `%$$': context stack is empty
+case.asm:3: error: `%$$': context stack is empty
+case.asm:3: error: `%$$': context stack is empty
+exit code 1
+;;;; -E -w+all
+case.asm:3: error: `%$$': context stack is empty
+case.asm:3: error: `%$$5': context stack is empty
+case.asm:3: error: `%$$5': context stack is empty
+case.asm:3: error: `%$$': context stack is empty
+case.asm:3: error: `%$$': context stack is empty
+case.asm:3: error: `%$$5': context stack is empty
+case.asm:3: error: `%$$5': context stack is empty
+case.asm:3: error: `%$$': context stack is empty
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%$$': context stack is empty
+case.asm:6: error: `%$$': context stack is empty
+case.asm:9: error: `%$$': context stack is empty
+case.asm:12: error: `%$$': context stack is empty
+exit code 1
+;;;; -E -w+all
+case.asm:4: error: `%$$': context stack is empty
+case.asm:2: ... from macro `m' defined here
+case.asm:4: error: `%$$': context stack is empty
+case.asm:2: ... from macro `m' defined here
+case.asm:4: error: `%$$a': context stack is empty
+case.asm:2: ... from macro `m' defined here
+case.asm:4: error: `%$$': context stack is empty
+case.asm:2: ... from macro `m' defined here
+case.asm:4: error: `%$$': context stack is empty
+case.asm:2: ... from macro `m' defined here
+case.asm:4: error: `%$$a': context stack is empty
+case.asm:2: ... from macro `m' defined here
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%$$a': context stack is empty
+case.asm:1: error: `%$$a': context stack is empty
+case.asm:2: error: `%$$a': context stack is empty
+case.asm:2: error: `%$$a': context stack is empty
+case.asm:3: error: `%$$a': context stack is empty
+case.asm:3: error: `%$$a': context stack is empty
+exit code 1
+;;;; -E -w+all
+case.asm:3: error: `%$$a': context stack is empty
+case.asm:3: error: `%$$a5': context stack is empty
+case.asm:3: error: `%$$a5': context stack is empty
+case.asm:3: error: `%$$a': context stack is empty
+case.asm:3: error: `%$$a': context stack is empty
+case.asm:3: error: `%$$a5': context stack is empty
+case.asm:3: error: `%$$a5': context stack is empty
+case.asm:3: error: `%$$a': context stack is empty
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%$$a': context stack is empty
+case.asm:6: error: `%$$a': context stack is empty
+case.asm:9: error: `%$$a': context stack is empty
+case.asm:12: error: `%$$a': context stack is empty
+exit code 1
+;;;; -E -w+all
+case.asm:4: error: `%$$a': context stack is empty
+case.asm:2: ... from macro `m' defined here
+case.asm:4: error: `%$$a': context stack is empty
+case.asm:2: ... from macro `m' defined here
+case.asm:4: error: `%$$aa': context stack is empty
+case.asm:2: ... from macro `m' defined here
+case.asm:4: error: `%$$a': context stack is empty
+case.asm:2: ... from macro `m' defined here
+case.asm:4: error: `%$$a': context stack is empty
+case.asm:2: ... from macro `m' defined here
+case.asm:4: error: `%$$aa': context stack is empty
+case.asm:2: ... from macro `m' defined here
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%,
+%, foo
+ %, foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%,] [%,5] [%,5] [5%,]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%,] [a%,] [%,a]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%,a
+%,a foo
+ %,a foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%,5] [%,a5] [%,a5] [5%,a]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%,a] [a%,a] [%,aa]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%,,
+%,, foo
+ %,, foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%,,] [%,,5] [%,,5] [5%,,]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%,,] [a%,,] [%,,a]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%'a'
+%'a' foo
+ %'a' foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%'a'] [%'a'5] [%'a'5] [5%'a']
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%'a'] [a%'a'] [%'a'a]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%"a"
+%"a" foo
+ %"a" foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%"a"] [%"a"5] [%"a"5] [5%"a"]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%"a"] [a%"a"] [%"a"a]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%`a`
+%`a` foo
+ %`a` foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%`a`] [%`a`5] [%`a`5] [5%`a`]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%`a`] [a%`a`] [%`a`a]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%''
+%'' foo
+ %'' foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%''] [%''5] [%''5] [5%'']
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%''] [a%''] [%''a]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%~
+%~ foo
+ %~ foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%~] [%~5] [%~5] [5%~]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%~] [a%~] [%~a]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%~~
+%~~ foo
+ %~~ foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%~~] [%~~5] [%~~5] [5%~~]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%~~] [a%~~] [%~~a]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%~a
+%~a foo
+ %~a foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%~a] [%~a5] [%~a5] [5%~a]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%~a] [a%~a] [%~aa]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%#
+%# foo
+ %# foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%#] [%#5] [%#5] [5%#]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%#] [a%#] [%#a]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%#a
+%#a foo
+ %#a foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%#a] [%#a5] [%#a5] [5%#a]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%#a] [a%#a] [%#aa]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%.
+%. foo
+ %. foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%.] [%.5] [%.5] [5%.]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%.] [a%.] [%.a]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%.a
+%.a foo
+ %.a foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%.a] [%.a5] [%.a5] [5%.a]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%.a] [a%.a] [%.aa]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%..
+%.. foo
+ %.. foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%..] [%..5] [%..5] [5%..]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%..] [a%..] [%..a]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%..@a
+%..@a foo
+ %..@a foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%..@a] [%..@a5] [%..@a5] [5%..@a]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%..@a] [a%..@a] [%..@aa]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%@
+%@ foo
+ %@ foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%@] [%@5] [%@5] [5%@]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%@] [a%@] [%@a]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%@a
+%@a foo
+ %@a foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%@a] [%@a5] [%@a5] [5%@a]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%@a] [a%@a] [%@aa]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%=
+%= foo
+ %= foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%=] [%=5] [%=5] [5%=]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%=] [a%=] [%=a]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%==
+%== foo
+ %== foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%==] [%==5] [%==5] [5%==]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%==] [a%==] [%==a]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%a
+%a foo
+ %a foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%a] [%a5] [%a5] [5%a]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%a] [a%a] [%aa]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+case.asm:1: error: `%1': not in a macro call
+case.asm:2: error: `%1': not in a macro call
+case.asm:3: error: `%1': not in a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:3: error: `%1': not in a macro call
+case.asm:3: error: `%1': not in a macro call
+case.asm:3: error: `%1': not in a macro call
+case.asm:3: error: `%1': not in a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%1': not in a macro call
+case.asm:6: error: `%1': not in a macro call
+case.asm:9: error: `%1': not in a macro call
+case.asm:12: error: `%1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[1] [a1] [1a]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+case.asm:1: error: `%1a': not in a macro call
+case.asm:2: error: `%1a': not in a macro call
+case.asm:3: error: `%1a': not in a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:3: error: `%1a': not in a macro call
+case.asm:3: error: `%1a': not in a macro call
+case.asm:3: error: `%1a': not in a macro call
+case.asm:3: error: `%1a': not in a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%1a': not in a macro call
+case.asm:6: error: `%1a': not in a macro call
+case.asm:9: error: `%1a': not in a macro call
+case.asm:12: error: `%1a': not in a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:4: error: invalid macro parameter: `%1a'
+case.asm:2: ... from macro `m' defined here
+case.asm:4: error: invalid macro parameter: `%1a'
+case.asm:2: ... from macro `m' defined here
+case.asm:4: error: invalid macro parameter: `%1a'
+case.asm:2: ... from macro `m' defined here
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%+
+foo
+foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5] [5] [5] [5]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[] [a] [a]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+case.asm:1: error: `%+1': not in a macro call
+case.asm:2: error: `%+1': not in a macro call
+case.asm:3: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:3: error: `%+1': not in a macro call
+case.asm:3: error: `%+1': not in a macro call
+case.asm:3: error: `%+1': not in a macro call
+case.asm:3: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%+1': not in a macro call
+case.asm:6: error: `%+1': not in a macro call
+case.asm:9: error: `%+1': not in a macro call
+case.asm:12: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:4: error: macro parameter `%+1' is not a condition code
+case.asm:2: ... from macro `m' defined here
+case.asm:4: error: macro parameter `%+1' is not a condition code
+case.asm:2: ... from macro `m' defined here
+case.asm:4: error: macro parameter `%+1' is not a condition code
+case.asm:2: ... from macro `m' defined here
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%+a': not in a macro call
+case.asm:2: error: `%+a': not in a macro call
+case.asm:3: error: `%+a': not in a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:3: error: `%+a': not in a macro call
+case.asm:3: error: `%+a': not in a macro call
+case.asm:3: error: `%+a': not in a macro call
+case.asm:3: error: `%+a': not in a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%+a': not in a macro call
+case.asm:6: error: `%+a': not in a macro call
+case.asm:9: error: `%+a': not in a macro call
+case.asm:12: error: `%+a': not in a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:4: error: invalid macro parameter: `%+a'
+case.asm:2: ... from macro `m' defined here
+case.asm:4: error: invalid macro parameter: `%+a'
+case.asm:2: ... from macro `m' defined here
+case.asm:4: error: invalid macro parameter: `%+a'
+case.asm:2: ... from macro `m' defined here
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%-': not in a macro call
+case.asm:2: error: `%-': not in a macro call
+case.asm:3: error: `%-': not in a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:3: error: `%-': not in a macro call
+case.asm:3: error: `%-': not in a macro call
+case.asm:3: error: `%-': not in a macro call
+case.asm:3: error: `%-': not in a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%-': not in a macro call
+case.asm:6: error: `%-': not in a macro call
+case.asm:9: error: `%-': not in a macro call
+case.asm:12: error: `%-': not in a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:4: error: macro parameter `%-' is not a condition code
+case.asm:2: ... from macro `m' defined here
+case.asm:4: error: macro parameter `%-' is not a condition code
+case.asm:2: ... from macro `m' defined here
+case.asm:4: error: macro parameter `%-' is not a condition code
+case.asm:2: ... from macro `m' defined here
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%-1': not in a macro call
+case.asm:2: error: `%-1': not in a macro call
+case.asm:3: error: `%-1': not in a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:3: error: `%-1': not in a macro call
+case.asm:3: error: `%-1': not in a macro call
+case.asm:3: error: `%-1': not in a macro call
+case.asm:3: error: `%-1': not in a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%-1': not in a macro call
+case.asm:6: error: `%-1': not in a macro call
+case.asm:9: error: `%-1': not in a macro call
+case.asm:12: error: `%-1': not in a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:4: error: macro parameter `%-1' is not a condition code
+case.asm:2: ... from macro `m' defined here
+case.asm:4: error: macro parameter `%-1' is not a condition code
+case.asm:2: ... from macro `m' defined here
+case.asm:4: error: macro parameter `%-1' is not a condition code
+case.asm:2: ... from macro `m' defined here
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%-a': not in a macro call
+case.asm:2: error: `%-a': not in a macro call
+case.asm:3: error: `%-a': not in a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:3: error: `%-a': not in a macro call
+case.asm:3: error: `%-a': not in a macro call
+case.asm:3: error: `%-a': not in a macro call
+case.asm:3: error: `%-a': not in a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%-a': not in a macro call
+case.asm:6: error: `%-a': not in a macro call
+case.asm:9: error: `%-a': not in a macro call
+case.asm:12: error: `%-a': not in a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:4: error: invalid macro parameter: `%-a'
+case.asm:2: ... from macro `m' defined here
+case.asm:4: error: invalid macro parameter: `%-a'
+case.asm:2: ... from macro `m' defined here
+case.asm:4: error: invalid macro parameter: `%-a'
+case.asm:2: ... from macro `m' defined here
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%:': not in a macro call
+case.asm:2: error: `%:': not in a macro call
+case.asm:3: error: `%:': not in a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:3: error: `%:': not in a macro call
+case.asm:3: error: `%:': not in a macro call
+case.asm:3: error: `%:': not in a macro call
+case.asm:3: error: `%:': not in a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%:': not in a macro call
+case.asm:6: error: `%:': not in a macro call
+case.asm:9: error: `%:': not in a macro call
+case.asm:12: error: `%:': not in a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%:a': not in a macro call
+case.asm:2: error: `%:a': not in a macro call
+case.asm:3: error: `%:a': not in a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:3: error: `%:a': not in a macro call
+case.asm:3: error: `%:a': not in a macro call
+case.asm:3: error: `%:a': not in a macro call
+case.asm:3: error: `%:a': not in a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%:a': not in a macro call
+case.asm:6: error: `%:a': not in a macro call
+case.asm:9: error: `%:a': not in a macro call
+case.asm:12: error: `%:a': not in a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%:1': not in a macro call
+case.asm:2: error: `%:1': not in a macro call
+case.asm:3: error: `%:1': not in a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:3: error: `%:1': not in a macro call
+case.asm:3: error: `%:1': not in a macro call
+case.asm:3: error: `%:1': not in a macro call
+case.asm:3: error: `%:1': not in a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%:1': not in a macro call
+case.asm:6: error: `%:1': not in a macro call
+case.asm:9: error: `%:1': not in a macro call
+case.asm:12: error: `%:1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%%
+%% foo
+ %% foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%%] [%%5] [%%5] [5%%]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%%] [a%%] [%%a]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+case.asm:1: error: `%%a': not in a macro call
+case.asm:2: error: `%%a': not in a macro call
+case.asm:3: error: `%%a': not in a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:3: error: `%%a': not in a macro call
+case.asm:3: error: `%%a': not in a macro call
+case.asm:3: error: `%%a': not in a macro call
+case.asm:3: error: `%%a': not in a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%%a': not in a macro call
+case.asm:6: error: `%%a': not in a macro call
+case.asm:9: error: `%%a': not in a macro call
+case.asm:12: error: `%%a': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[..@0.a] [a..@0.a] [..@0.aa]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+case.asm:1: error: `%%%': not in a macro call
+case.asm:2: error: `%%%': not in a macro call
+case.asm:3: error: `%%%': not in a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:3: error: `%%%': not in a macro call
+case.asm:3: error: `%%%': not in a macro call
+case.asm:3: error: `%%%': not in a macro call
+case.asm:3: error: `%%%': not in a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%%%': not in a macro call
+case.asm:6: error: `%%%': not in a macro call
+case.asm:9: error: `%%%': not in a macro call
+case.asm:12: error: `%%%': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[..@0.%] [a..@0.%] [..@0.%a]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%&
+%& foo
+ %& foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%&] [%&5] [%&5] [5%&]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%&] [a%&] [%&a]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%&&
+%&& foo
+ %&& foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%&&] [%&&5] [%&&5] [5%&&]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%&&] [a%&&] [%&&a]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%/a
+%/a foo
+ %/a foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%/5] [%/a5] [%/a5] [5%/a]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%/a] [a%/a] [%/aa]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%_
+%_ foo
+ %_ foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%_] [%_5] [%_5] [5%_]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%_] [a%_] [%_a]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%_a
+%_a foo
+ %_a foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%_a] [%_a5] [%_a5] [5%_a]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%_a] [a%_a] [%_aa]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+% a
+% a foo
+ % a foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5% 5] [% a5] [% a5] [5% a]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[% a] [a% a] [% aa]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+% 
+%  foo
+ %  foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%] [% 5] [% 5] [5% ]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[% ] [a% ] [% a]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+%a b
+%a b foo
+ %a b foo
+
+;;;; -E -w+all
+exit code 0
+%line 3+1 case.asm
+[5%a b] [%a b5] [%a b5] [5%a b]
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 15+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+[%a b] [a%a b] [%a ba]
+%line 5+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+other count
+%line 7+1 case.asm
+a number
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+other count
+%line 7+1 case.asm
+a number
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+other count
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+other count
+%line 7+1 case.asm
+a number
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+other count
+%line 7+1 case.asm
+a number
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+other count
+%line 7+1 case.asm
+a number
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+other count
+%line 7+1 case.asm
+a number
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+other count
+%line 7+1 case.asm
+a number
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 7+1 case.asm
+a number
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+other count
+%line 7+1 case.asm
+a number
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+other count
+%line 7+1 case.asm
+a number
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+other count
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 7+1 case.asm
+a number
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+other count
+%line 7+1 case.asm
+a number
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+other count
+%line 7+1 case.asm
+a number
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 7+1 case.asm
+a number
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 7+1 case.asm
+a number
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+other count
+%line 7+1 case.asm
+a number
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 7+1 case.asm
+a number
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+other count
+%line 7+1 case.asm
+a number
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+other count
+%line 7+1 case.asm
+a number
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 7+1 case.asm
+a number
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+other count
+%line 7+1 case.asm
+a number
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 7+1 case.asm
+a number
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+other count
+%line 7+1 case.asm
+a number
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 7+1 case.asm
+a number
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 7+1 case.asm
+a number
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex off]
+
+one token
+%line 8+1 case.asm
+a number
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex on]
+
+one token
+%line 8+1 case.asm
+a number
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+other count
+%line 7+1 case.asm
+a number
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex off]
+%line 5+1 case.asm
+other count
+%line 8+1 case.asm
+a number
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex on]
+%line 5+1 case.asm
+other count
+%line 8+1 case.asm
+a number
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex off]
+
+one token
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex on]
+
+one token
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex off]
+
+one token
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex on]
+
+one token
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex off]
+
+one token
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex on]
+
+one token
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex off]
+
+one token
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex on]
+
+one token
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 7+1 case.asm
+a number
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex off]
+
+one token
+%line 8+1 case.asm
+a number
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex on]
+
+one token
+%line 8+1 case.asm
+a number
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+other count
+%line 7+1 case.asm
+a number
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex off]
+%line 5+1 case.asm
+other count
+%line 8+1 case.asm
+a number
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex on]
+%line 5+1 case.asm
+other count
+%line 8+1 case.asm
+a number
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+other count
+%line 7+1 case.asm
+a number
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex off]
+%line 5+1 case.asm
+other count
+%line 8+1 case.asm
+a number
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex on]
+%line 5+1 case.asm
+other count
+%line 8+1 case.asm
+a number
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex off]
+
+one token
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex on]
+
+one token
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex off]
+
+one token
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex on]
+
+one token
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 7+1 case.asm
+a number
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex off]
+
+one token
+%line 8+1 case.asm
+a number
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex on]
+
+one token
+%line 8+1 case.asm
+a number
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex off]
+
+one token
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex on]
+
+one token
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+other count
+%line 7+1 case.asm
+a number
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex off]
+%line 5+1 case.asm
+other count
+%line 8+1 case.asm
+a number
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex on]
+%line 5+1 case.asm
+other count
+%line 8+1 case.asm
+a number
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex off]
+
+one token
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex on]
+
+one token
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+other count
+%line 7+1 case.asm
+a number
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex off]
+%line 5+1 case.asm
+other count
+%line 8+1 case.asm
+a number
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex on]
+%line 5+1 case.asm
+other count
+%line 8+1 case.asm
+a number
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 10+1 case.asm
+an id
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex off]
+
+one token
+%line 11+1 case.asm
+an id
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex on]
+
+one token
+%line 11+1 case.asm
+an id
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 10+1 case.asm
+an id
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex off]
+
+one token
+%line 11+1 case.asm
+an id
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex on]
+
+one token
+%line 11+1 case.asm
+an id
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 10+1 case.asm
+an id
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex off]
+
+one token
+%line 11+1 case.asm
+an id
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex on]
+
+one token
+%line 11+1 case.asm
+an id
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 10+1 case.asm
+an id
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex off]
+
+one token
+%line 11+1 case.asm
+an id
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex on]
+
+one token
+%line 11+1 case.asm
+an id
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 10+1 case.asm
+an id
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex off]
+
+one token
+%line 11+1 case.asm
+an id
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex on]
+
+one token
+%line 11+1 case.asm
+an id
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 10+1 case.asm
+an id
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex off]
+
+one token
+%line 11+1 case.asm
+an id
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex on]
+
+one token
+%line 11+1 case.asm
+an id
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex off]
+
+one token
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex on]
+
+one token
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 10+1 case.asm
+an id
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex off]
+
+one token
+%line 11+1 case.asm
+an id
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex on]
+
+one token
+%line 11+1 case.asm
+an id
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 10+1 case.asm
+an id
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex off]
+
+one token
+%line 11+1 case.asm
+an id
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex on]
+
+one token
+%line 11+1 case.asm
+an id
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 10+1 case.asm
+an id
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex off]
+
+one token
+%line 11+1 case.asm
+an id
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex on]
+
+one token
+%line 11+1 case.asm
+an id
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 7+1 case.asm
+a number
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex off]
+
+one token
+%line 8+1 case.asm
+a number
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex on]
+
+one token
+%line 8+1 case.asm
+a number
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 7+1 case.asm
+a number
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex off]
+
+one token
+%line 8+1 case.asm
+a number
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 1+1 case.asm
+[dollarhex on]
+
+one token
+%line 8+1 case.asm
+a number
+%line 14+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:18: error: `%+5': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+0': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+01': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+other count
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+other count
+%line 7+1 case.asm
+a number
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+one token
+%line 13+1 case.asm
+same
+
+
+;;;; -E -w+all
+case.asm:17: error: `%+5': not in a macro call
+case.asm:17: error: `%+1': not in a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:1: warning: $ prefix for hexadecimal is deprecated [-w+number-deprecated-hex]
+exit code 0
+%line 2+1 case.asm
+equal
+%line 6+1 case.asm
+
+;;;; -E -w+all
+case.asm:1: warning: $ prefix for hexadecimal is deprecated [-w+number-deprecated-hex]
+exit code 0
+%line 2+1 case.asm
+32
+
+;;;; -f bin -w+all
+case.asm:1: warning: $ prefix for hexadecimal is deprecated [-w+number-deprecated-hex]
+exit code 0
+     1 00000000 1F                      db $1f
+     1          ******************       warning: $ prefix for hexadecimal is deprecated [-w+number-deprecated-hex]
+     2                                  
+1 bytes
+1f
+;;;; -E -w+all
+case.asm:2: warning: $ prefix for hexadecimal is deprecated [-w+number-deprecated-hex]
+exit code 0
+%line 1+1 case.asm
+[dollarhex off]
+
+equal
+%line 7+1 case.asm
+
+;;;; -E -w+all
+case.asm:2: warning: $ prefix for hexadecimal is deprecated [-w+number-deprecated-hex]
+exit code 0
+%line 1+1 case.asm
+[dollarhex off]
+
+32
+
+;;;; -f bin -w+all
+case.asm:2: error: symbol `1f' not defined
+exit code 1
+     1                                  [dollarhex off]
+     2                                  db $1f
+     2          ******************       error: symbol `1f' not defined
+     3                                  
+;;;; -E -w+all
+case.asm:1: warning: $ prefix for hexadecimal is deprecated [-w+number-deprecated-hex]
+exit code 0
+%line 4+1 case.asm
+other
+
+
+;;;; -E -w+all
+case.asm:1: warning: $ prefix for hexadecimal is deprecated [-w+number-deprecated-hex]
+exit code 0
+%line 2+1 case.asm
+2
+
+;;;; -f bin -w+all
+case.asm:1: warning: $ prefix for hexadecimal is deprecated [-w+number-deprecated-hex]
+exit code 0
+     1 00000000 01                      db $1
+     1          ******************       warning: $ prefix for hexadecimal is deprecated [-w+number-deprecated-hex]
+     2                                  
+1 bytes
+01
+;;;; -E -w+all
+case.asm:2: warning: $ prefix for hexadecimal is deprecated [-w+number-deprecated-hex]
+exit code 0
+%line 1+1 case.asm
+[dollarhex off]
+%line 5+1 case.asm
+other
+
+
+;;;; -E -w+all
+case.asm:2: warning: $ prefix for hexadecimal is deprecated [-w+number-deprecated-hex]
+exit code 0
+%line 1+1 case.asm
+[dollarhex off]
+
+2
+
+;;;; -f bin -w+all
+case.asm:2: error: symbol `1' not defined
+exit code 1
+     1                                  [dollarhex off]
+     2                                  db $1
+     2          ******************       error: symbol `1' not defined
+     3                                  
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%if'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%assign'
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: error: symbol `a1' not defined
+exit code 1
+     1                                  db $a1
+     1          ******************       error: symbol `a1' not defined
+     2                                  
+;;;; -E -w+all
+case.asm:2: error: symbol references not supported in preprocess-only mode
+case.asm:2: error: non-constant value given to `%if'
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: symbol references not supported in preprocess-only mode
+case.asm:2: error: non-constant value given to `%assign'
+exit code 1
+;;;; -f bin -w+all
+case.asm:2: error: symbol `a1' not defined
+exit code 1
+     1                                  [dollarhex off]
+     2                                  db $a1
+     2          ******************       error: symbol `a1' not defined
+     3                                  
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%if'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%assign'
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: error: symbol `_1' not defined
+exit code 1
+     1                                  db $_1
+     1          ******************       error: symbol `_1' not defined
+     2                                  
+;;;; -E -w+all
+case.asm:2: error: symbol references not supported in preprocess-only mode
+case.asm:2: error: non-constant value given to `%if'
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: symbol references not supported in preprocess-only mode
+case.asm:2: error: non-constant value given to `%assign'
+exit code 1
+;;;; -f bin -w+all
+case.asm:2: error: symbol `_1' not defined
+exit code 1
+     1                                  [dollarhex off]
+     2                                  db $_1
+     2          ******************       error: symbol `_1' not defined
+     3                                  
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%if'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%assign'
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: error: symbol `$1' not defined
+exit code 1
+     1                                  db $$1
+     1          ******************       error: symbol `$1' not defined
+     2                                  
+;;;; -E -w+all
+case.asm:2: error: symbol references not supported in preprocess-only mode
+case.asm:2: error: non-constant value given to `%if'
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: symbol references not supported in preprocess-only mode
+case.asm:2: error: non-constant value given to `%assign'
+exit code 1
+;;;; -f bin -w+all
+case.asm:2: error: symbol `$1' not defined
+exit code 1
+     1                                  [dollarhex off]
+     2                                  db $$1
+     2          ******************       error: symbol `$1' not defined
+     3                                  
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%if'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%assign'
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: error: symbol `$a' not defined
+exit code 1
+     1                                  db $$a
+     1          ******************       error: symbol `$a' not defined
+     2                                  
+;;;; -E -w+all
+case.asm:2: error: symbol references not supported in preprocess-only mode
+case.asm:2: error: non-constant value given to `%if'
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: symbol references not supported in preprocess-only mode
+case.asm:2: error: non-constant value given to `%assign'
+exit code 1
+;;;; -f bin -w+all
+case.asm:2: error: symbol `$a' not defined
+exit code 1
+     1                                  [dollarhex off]
+     2                                  db $$a
+     2          ******************       error: symbol `$a' not defined
+     3                                  
+;;;; -E -w+all
+case.asm:1: error: `$$' not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%if'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `$$' not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%assign'
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: warning: 8-bit absolute section-crossing relocation [-w+reloc-abs-byte]
+exit code 0
+     1 00000000 [00]                    db $$
+     1          ******************       warning: 8-bit absolute section-crossing relocation [-w+reloc-abs-byte]
+     2                                  
+1 bytes
+00
+;;;; -E -w+all
+case.asm:2: error: `$$' not supported in preprocess-only mode
+case.asm:2: error: non-constant value given to `%if'
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: `$$' not supported in preprocess-only mode
+case.asm:2: error: non-constant value given to `%assign'
+exit code 1
+;;;; -f bin -w+all
+case.asm:2: warning: 8-bit absolute section-crossing relocation [-w+reloc-abs-byte]
+exit code 0
+     1                                  [dollarhex off]
+     2 00000000 [00]                    db $$
+     2          ******************       warning: 8-bit absolute section-crossing relocation [-w+reloc-abs-byte]
+     3                                  
+1 bytes
+00
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%if'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%assign'
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: error: symbol `.a' not defined
+exit code 1
+     1                                  db $.a
+     1          ******************       error: symbol `.a' not defined
+     2                                  
+;;;; -E -w+all
+case.asm:2: error: symbol references not supported in preprocess-only mode
+case.asm:2: error: non-constant value given to `%if'
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: symbol references not supported in preprocess-only mode
+case.asm:2: error: non-constant value given to `%assign'
+exit code 1
+;;;; -f bin -w+all
+case.asm:2: error: symbol `.a' not defined
+exit code 1
+     1                                  [dollarhex off]
+     2                                  db $.a
+     2          ******************       error: symbol `.a' not defined
+     3                                  
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: warning: $ prefix for hexadecimal is deprecated [-w+number-deprecated-hex]
+exit code 0
+     1 00000000 3A                      db $1.5
+     1          ******************       warning: $ prefix for hexadecimal is deprecated [-w+number-deprecated-hex]
+     2                                  
+1 bytes
+3a
+;;;; -E -w+all
+case.asm:2: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: expression syntax error
+exit code 1
+;;;; -f bin -w+all
+case.asm:2: error: symbol `1.5' not defined
+exit code 1
+     1                                  [dollarhex off]
+     2                                  db $1.5
+     2          ******************       error: symbol `1.5' not defined
+     3                                  
+;;;; -E -w+all
+case.asm:1: warning: $ prefix for hexadecimal is deprecated [-w+number-deprecated-hex]
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: warning: $ prefix for hexadecimal is deprecated [-w+number-deprecated-hex]
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: warning: $ prefix for hexadecimal is deprecated [-w+number-deprecated-hex]
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:2: warning: $ prefix for hexadecimal is deprecated [-w+number-deprecated-hex]
+case.asm:2: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:2: warning: $ prefix for hexadecimal is deprecated [-w+number-deprecated-hex]
+case.asm:2: error: expression syntax error
+exit code 1
+;;;; -f bin -w+all
+case.asm:2: error: symbol `0x1f' not defined
+exit code 1
+     1                                  [dollarhex off]
+     2                                  db $0x1f
+     2          ******************       error: symbol `0x1f' not defined
+     3                                  
+;;;; -E -w+all
+case.asm:1: warning: $ prefix for hexadecimal is deprecated [-w+number-deprecated-hex]
+exit code 0
+%line 2+1 case.asm
+equal
+%line 6+1 case.asm
+
+;;;; -E -w+all
+case.asm:1: warning: $ prefix for hexadecimal is deprecated [-w+number-deprecated-hex]
+exit code 0
+%line 2+1 case.asm
+32
+
+;;;; -f bin -w+all
+case.asm:1: warning: $ prefix for hexadecimal is deprecated [-w+number-deprecated-hex]
+exit code 0
+     1 00000000 1F                      db $1_f
+     1          ******************       warning: $ prefix for hexadecimal is deprecated [-w+number-deprecated-hex]
+     2                                  
+1 bytes
+1f
+;;;; -E -w+all
+case.asm:2: warning: $ prefix for hexadecimal is deprecated [-w+number-deprecated-hex]
+exit code 0
+%line 1+1 case.asm
+[dollarhex off]
+
+equal
+%line 7+1 case.asm
+
+;;;; -E -w+all
+case.asm:2: warning: $ prefix for hexadecimal is deprecated [-w+number-deprecated-hex]
+exit code 0
+%line 1+1 case.asm
+[dollarhex off]
+
+32
+
+;;;; -f bin -w+all
+case.asm:2: error: symbol `1_f' not defined
+exit code 1
+     1                                  [dollarhex off]
+     2                                  db $1_f
+     2          ******************       error: symbol `1_f' not defined
+     3                                  
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%if'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%assign'
+exit code 1
+;;;; -f bin -w+all
+case.asm:1: error: symbol `fg' not defined
+exit code 1
+     1                                  db $fg
+     1          ******************       error: symbol `fg' not defined
+     2                                  
+;;;; -E -w+all
+case.asm:2: error: symbol references not supported in preprocess-only mode
+case.asm:2: error: non-constant value given to `%if'
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: symbol references not supported in preprocess-only mode
+case.asm:2: error: non-constant value given to `%assign'
+exit code 1
+;;;; -f bin -w+all
+case.asm:2: error: symbol `fg' not defined
+exit code 1
+     1                                  [dollarhex off]
+     2                                  db $fg
+     2          ******************       error: symbol `fg' not defined
+     3                                  

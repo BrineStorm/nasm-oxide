@@ -1,0 +1,2140 @@
+;;;; -E -w+all
+case.asm:4: error: `%define' expects a macro identifier
+exit code 1
+;;;; -E -w+all
+case.asm:3: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:4: error: `%define' expects a macro identifier
+exit code 1
+;;;; -E -w+all
+case.asm:3: error: symbol references not supported in preprocess-only mode
+case.asm:3: error: non-constant value given to `%assign'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%assign'
+exit code 1
+;;;; -E -w+all
+case.asm:4: error: `%define' expects a macro identifier
+exit code 1
+;;;; -E -w+all
+case.asm:3: error: symbol references not supported in preprocess-only mode
+case.asm:3: error: non-constant value given to `%assign'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%assign'
+exit code 1
+;;;; -E -w+all
+case.asm:4: error: `%define' expects a macro identifier
+exit code 1
+;;;; -E -w+all
+case.asm:3: error: symbol references not supported in preprocess-only mode
+case.asm:3: error: non-constant value given to `%assign'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%assign'
+exit code 1
+;;;; -E -w+all
+case.asm:4: error: `%define' expects a macro identifier
+exit code 1
+;;;; -E -w+all
+case.asm:3: error: symbol references not supported in preprocess-only mode
+case.asm:3: error: non-constant value given to `%assign'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%assign'
+exit code 1
+;;;; -E -w+all
+case.asm:4: error: `%define' expects a macro identifier
+exit code 1
+;;;; -E -w+all
+case.asm:3: error: symbol references not supported in preprocess-only mode
+case.asm:3: error: non-constant value given to `%assign'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%assign'
+exit code 1
+;;;; -E -w+all
+case.asm:4: error: `%define' expects a macro identifier
+exit code 1
+;;;; -E -w+all
+case.asm:3: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:4: error: `%define' expects a macro identifier
+exit code 1
+;;;; -E -w+all
+case.asm:3: warning: trailing garbage after expression ignored [-w+pp-trailing]
+exit code 0
+%line 4+1 case.asm
+1
+
+;;;; -E -w+all
+case.asm:1: warning: trailing garbage after expression ignored [-w+pp-trailing]
+exit code 0
+%line 2+1 case.asm
+1
+
+;;;; -E -w+all
+case.asm:4: error: `%define' expects a macro identifier
+exit code 1
+;;;; -E -w+all
+case.asm:3: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:4: error: `%define' expects a macro identifier
+exit code 1
+;;;; -E -w+all
+case.asm:3: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:4: error: `%define' expects a macro identifier
+exit code 1
+;;;; -E -w+all
+case.asm:3: error: symbol references not supported in preprocess-only mode
+case.asm:3: error: non-constant value given to `%assign'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%assign'
+exit code 1
+;;;; -E -w+all
+case.asm:4: error: `%define' expects a macro identifier
+exit code 1
+;;;; -E -w+all
+case.asm:3: error: symbol references not supported in preprocess-only mode
+case.asm:3: error: non-constant value given to `%assign'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%assign'
+exit code 1
+;;;; -E -w+all
+case.asm:4: error: `%define' expects a macro identifier
+exit code 1
+;;;; -E -w+all
+case.asm:3: error: symbol references not supported in preprocess-only mode
+case.asm:3: error: non-constant value given to `%assign'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%assign'
+exit code 1
+;;;; -E -w+all
+case.asm:4: error: `%define' expects a macro identifier
+exit code 1
+;;;; -E -w+all
+case.asm:3: error: symbol references not supported in preprocess-only mode
+case.asm:3: error: non-constant value given to `%assign'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%assign'
+exit code 1
+;;;; -E -w+all
+case.asm:4: error: `%define' expects a macro identifier
+exit code 1
+;;;; -E -w+all
+case.asm:3: error: symbol references not supported in preprocess-only mode
+case.asm:3: warning: trailing garbage after expression ignored [-w+pp-trailing]
+case.asm:3: error: non-constant value given to `%assign'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: warning: trailing garbage after expression ignored [-w+pp-trailing]
+case.asm:1: error: non-constant value given to `%assign'
+exit code 1
+;;;; -E -w+all
+case.asm:4: error: `%define' expects a macro identifier
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+2
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+2
+
+;;;; -E -w+all
+case.asm:4: error: `%define' expects a macro identifier
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+2
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+2
+
+;;;; -E -w+all
+case.asm:4: error: `%define' expects a macro identifier
+exit code 1
+;;;; -E -w+all
+case.asm:3: warning: trailing garbage after expression ignored [-w+pp-trailing]
+exit code 0
+%line 4+1 case.asm
+0
+
+;;;; -E -w+all
+case.asm:1: warning: trailing garbage after expression ignored [-w+pp-trailing]
+exit code 0
+%line 2+1 case.asm
+0
+
+;;;; -E -w+all
+case.asm:4: error: `%define' expects a macro identifier
+exit code 1
+;;;; -E -w+all
+case.asm:3: warning: trailing garbage after expression ignored [-w+pp-trailing]
+exit code 0
+%line 4+1 case.asm
+0
+
+;;;; -E -w+all
+case.asm:1: warning: trailing garbage after expression ignored [-w+pp-trailing]
+exit code 0
+%line 2+1 case.asm
+0
+
+;;;; -E -w+all
+case.asm:4: error: `%define' expects a macro identifier
+exit code 1
+;;;; -E -w+all
+case.asm:3: warning: trailing garbage after expression ignored [-w+pp-trailing]
+exit code 0
+%line 4+1 case.asm
+1
+
+;;;; -E -w+all
+case.asm:1: warning: trailing garbage after expression ignored [-w+pp-trailing]
+exit code 0
+%line 2+1 case.asm
+1
+
+;;;; -E -w+all
+case.asm:4: error: `%define' expects a macro identifier
+exit code 1
+;;;; -E -w+all
+case.asm:3: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:4: error: `%define' expects a macro identifier
+exit code 1
+;;;; -E -w+all
+case.asm:3: warning: trailing garbage after expression ignored [-w+pp-trailing]
+exit code 0
+%line 4+1 case.asm
+5
+
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: warning: trailing garbage after expression ignored [-w+pp-trailing]
+case.asm:1: error: non-constant value given to `%assign'
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+97
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+yes
+%line 6+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+97
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+''
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+''
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+97
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+yes
+%line 6+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+97
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+''
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+''
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+97
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+yes
+%line 6+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+97
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+''
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+''
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+25185
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+yes
+%line 6+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+25185
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+''
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+''
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+10
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+yes
+%line 6+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+x
+%line 2+0 case.asm
+x
+x
+x
+x
+x
+x
+x
+x
+x
+%line 4+0 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+''
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+''
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+65
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+yes
+%line 6+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+65
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+''
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+''
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+28252
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+yes
+%line 6+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+28252
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+''
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+''
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+0
+
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+no
+
+
+;;;; -E -w+all
+exit code 0
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+'a'
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+'ab'
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+0
+
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+no
+
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+0
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+'a'
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+'ab'
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+0
+
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+no
+
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+0
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+'a'
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+'ab'
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+98
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+yes
+%line 6+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+98
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+''
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+''
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+-97
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+yes
+%line 6+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+-97
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+'a'
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+'ab'
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+1
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+yes
+%line 6+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+1
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+'a'
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+'ab'
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+1
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+yes
+%line 6+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+1
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+'a'
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+'ab'
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+1
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+yes
+%line 6+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+1
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+'a'
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+'ab'
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+1
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+yes
+%line 6+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+1
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+'a'
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+'ab'
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+7523094288207667809
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+yes
+%line 6+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+7523094288207667809
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+''
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+''
+
+;;;; -E -w+all
+case.asm:1: warning: character constant too long [-w+other]
+exit code 0
+%line 2+1 case.asm
+7523094288207667809
+
+;;;; -E -w+all
+case.asm:1: warning: character constant too long [-w+other]
+exit code 0
+%line 2+1 case.asm
+yes
+%line 6+1 case.asm
+
+;;;; -E -w+all
+case.asm:2: warning: character constant too long [-w+other]
+exit code 0
+%line 2+1 case.asm
+7523094288207667809
+
+;;;; -E -w+all
+case.asm:1: warning: character constant too long [-w+other]
+exit code 0
+%line 2+1 case.asm
+''
+
+;;;; -E -w+all
+case.asm:1: warning: character constant too long [-w+other]
+exit code 0
+%line 2+1 case.asm
+''
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+97
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+yes
+%line 6+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+97
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+''
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+''
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+0
+
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+no
+
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+0
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+'a'
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+'ab'
+
+;;;; -E -w+all
+case.asm:1: warning: trailing garbage after expression ignored [-w+pp-trailing]
+exit code 0
+%line 2+1 case.asm
+97
+
+;;;; -E -w+all
+case.asm:1: warning: trailing garbage after expression ignored [-w+pp-trailing]
+exit code 0
+%line 2+1 case.asm
+yes
+%line 6+1 case.asm
+
+;;;; -E -w+all
+case.asm:2: error: invalid expression in parameter 1 of function `%eval'
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+''
+
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+97
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+yes
+%line 6+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+97
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+''
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+''
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+25185
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+yes
+%line 6+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+25185
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+''
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+''
+
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+25185
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+yes
+%line 6+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+25185
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+''
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+''
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+5
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+yes
+%line 6+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+5
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+'e'
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+'ef'
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+97
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+yes
+%line 6+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+97
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+''
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+''
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+3
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+yes
+%line 6+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+3
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+'c'
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+'cd'
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+25442
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+yes
+%line 6+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+25442
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+''
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+''
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+0
+
+;;;; -E -w+all
+exit code 0
+%line 4+1 case.asm
+no
+
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+0
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+'a'
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+'ab'
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+97
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+yes
+%line 6+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+97
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+''
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+''
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+17
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+yes
+%line 6+1 case.asm
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+17
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+''
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+''
+
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: non-constant value given to `%assign'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: non-constant value given to `%if'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: non-constant value given to `%rep'
+case.asm:3: error: `%endrep': no matching `%rep'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: non-constant value given to `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: non-constant value given to `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%assign'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%if'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%rep'
+case.asm:3: error: `%endrep': no matching `%rep'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%assign'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%if'
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: symbol references not supported in preprocess-only mode
+case.asm:2: error: non-constant expression in parameter 1 of function `%eval'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: non-constant value given to `%assign'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: non-constant value given to `%if'
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: non-constant expression in parameter 1 of function `%eval'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: non-constant value given to `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: non-constant value given to `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%assign'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%if'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%rep'
+case.asm:3: error: `%endrep': no matching `%rep'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%assign'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%if'
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: symbol references not supported in preprocess-only mode
+case.asm:2: error: non-constant expression in parameter 1 of function `%eval'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: symbol references not supported in preprocess-only mode
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: symbol references not supported in preprocess-only mode
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: symbol references not supported in preprocess-only mode
+case.asm:2: error: symbol references not supported in preprocess-only mode
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: symbol references not supported in preprocess-only mode
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: symbol references not supported in preprocess-only mode
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `$' not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%assign'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `$' not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%if'
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: `$' not supported in preprocess-only mode
+case.asm:2: error: non-constant expression in parameter 1 of function `%eval'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `$' not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `$' not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `$$' not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%assign'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `$$' not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%if'
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: `$$' not supported in preprocess-only mode
+case.asm:2: error: non-constant expression in parameter 1 of function `%eval'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `$$' not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `$$' not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `$' not supported in preprocess-only mode
+case.asm:1: error: `$$' not supported in preprocess-only mode
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `$' not supported in preprocess-only mode
+case.asm:1: error: `$$' not supported in preprocess-only mode
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: `$' not supported in preprocess-only mode
+case.asm:2: error: `$$' not supported in preprocess-only mode
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `$' not supported in preprocess-only mode
+case.asm:1: error: `$$' not supported in preprocess-only mode
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `$' not supported in preprocess-only mode
+case.asm:1: error: `$$' not supported in preprocess-only mode
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%assign'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%if'
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: symbol references not supported in preprocess-only mode
+case.asm:2: error: non-constant expression in parameter 1 of function `%eval'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%assign'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%if'
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: symbol references not supported in preprocess-only mode
+case.asm:2: error: non-constant expression in parameter 1 of function `%eval'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%assign'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%if'
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: symbol references not supported in preprocess-only mode
+case.asm:2: error: non-constant expression in parameter 1 of function `%eval'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%assign'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%if'
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: symbol references not supported in preprocess-only mode
+case.asm:2: error: non-constant expression in parameter 1 of function `%eval'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+case.asm:3: error: `%endrep': no matching `%rep'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: warning: $ prefix for hexadecimal is deprecated [-w+number-deprecated-hex]
+exit code 0
+%line 2+1 case.asm
+5
+
+;;;; -E -w+all
+case.asm:1: warning: $ prefix for hexadecimal is deprecated [-w+number-deprecated-hex]
+exit code 0
+%line 2+1 case.asm
+yes
+%line 6+1 case.asm
+
+;;;; -E -w+all
+case.asm:1: warning: $ prefix for hexadecimal is deprecated [-w+number-deprecated-hex]
+exit code 0
+%line 2+1 case.asm
+x
+%line 2+0 case.asm
+x
+x
+x
+x
+%line 4+0 case.asm
+
+;;;; -E -w+all
+case.asm:1: warning: $ prefix for hexadecimal is deprecated [-w+number-deprecated-hex]
+exit code 0
+%line 2+1 case.asm
+'e'
+
+;;;; -E -w+all
+case.asm:1: warning: $ prefix for hexadecimal is deprecated [-w+number-deprecated-hex]
+exit code 0
+%line 2+1 case.asm
+'ef'
+
+;;;; -E -w+all
+case.asm:1: warning: $ prefix for hexadecimal is deprecated [-w+number-deprecated-hex]
+exit code 0
+%line 2+1 case.asm
+90
+
+;;;; -E -w+all
+case.asm:1: warning: $ prefix for hexadecimal is deprecated [-w+number-deprecated-hex]
+exit code 0
+%line 2+1 case.asm
+yes
+%line 6+1 case.asm
+
+;;;; -E -w+all
+case.asm:2: warning: $ prefix for hexadecimal is deprecated [-w+number-deprecated-hex]
+exit code 0
+%line 2+1 case.asm
+90
+
+;;;; -E -w+all
+case.asm:1: warning: $ prefix for hexadecimal is deprecated [-w+number-deprecated-hex]
+exit code 0
+%line 2+1 case.asm
+''
+
+;;;; -E -w+all
+case.asm:1: warning: $ prefix for hexadecimal is deprecated [-w+number-deprecated-hex]
+exit code 0
+%line 2+1 case.asm
+''
+
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%assign'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%if'
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: symbol references not supported in preprocess-only mode
+case.asm:2: error: non-constant expression in parameter 1 of function `%eval'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: cannot apply SEG to a non-relocatable value
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: cannot apply SEG to a non-relocatable value
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: cannot apply SEG to a non-relocatable value
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: cannot apply SEG to a non-relocatable value
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: cannot apply SEG to a non-relocatable value
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: warning: trailing garbage after expression ignored [-w+pp-trailing]
+case.asm:1: error: non-constant value given to `%assign'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: warning: trailing garbage after expression ignored [-w+pp-trailing]
+case.asm:1: error: non-constant value given to `%if'
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: symbol references not supported in preprocess-only mode
+case.asm:2: error: invalid expression in parameter 1 of function `%eval'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: non-constant value given to `%assign'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: non-constant value given to `%if'
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: non-constant expression in parameter 1 of function `%eval'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: non-constant value given to `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: non-constant value given to `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%assign'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%if'
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: symbol references not supported in preprocess-only mode
+case.asm:2: error: non-constant expression in parameter 1 of function `%eval'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: non-constant value given to `%assign'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: non-constant value given to `%if'
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: non-constant expression in parameter 1 of function `%eval'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: non-constant value given to `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: non-constant value given to `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%assign'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%if'
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: symbol references not supported in preprocess-only mode
+case.asm:2: error: non-constant expression in parameter 1 of function `%eval'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: symbol references not supported in preprocess-only mode
+case.asm:1: error: non-constant value given to `%substr'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:2: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%rep' expects a repeat count
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%line' expects a line number
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%rotate' missing rotate count
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%arg' missing argument parameter
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%substr' requires a starting index
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: %error
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+x
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+x
+
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+x
+
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+x
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+x
+
+;;;; -E -w+all
+case.asm:1: error: `%rotate' invoked outside a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%arg' missing argument parameter
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+x
+
+;;;; -E -w+all
+case.asm:1: error: 1
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+x
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+x
+
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+x
+
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+x
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+x
+
+;;;; -E -w+all
+case.asm:1: error: `%rotate' invoked outside a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%arg' missing argument parameter
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+x
+
+;;;; -E -w+all
+case.asm:1: error: 1
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+case.asm:3: error: `%endrep': no matching `%rep'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 +
+x
+
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%arg' missing argument parameter
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: 1 +
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expecting `)'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expecting `)'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expecting `)'
+case.asm:3: error: `%endrep': no matching `%rep'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: macro call expects terminating `)'
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%line' expects a line number
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expecting `)'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%arg' missing argument parameter
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expecting `)'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: (1
+exit code 1
+;;;; -E -w+all
+case.asm:1: warning: trailing garbage after expression ignored [-w+pp-trailing]
+exit code 0
+%line 2+1 case.asm
+x
+
+;;;; -E -w+all
+case.asm:1: warning: trailing garbage after expression ignored [-w+pp-trailing]
+exit code 0
+%line 2+1 case.asm
+x
+
+
+;;;; -E -w+all
+case.asm:1: warning: trailing garbage after expression ignored [-w+pp-trailing]
+exit code 0
+%line 2+1 case.asm
+x
+
+
+;;;; -E -w+all
+case.asm:1: warning: trailing garbage after expression ignored [-w+pp-trailing]
+exit code 0
+%line 2+1 case.asm
+x
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 )
+x
+
+;;;; -E -w+all
+case.asm:1: warning: trailing garbage after expression ignored [-w+pp-trailing]
+case.asm:1: error: `%rotate' invoked outside a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%arg' missing argument parameter
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+x
+
+;;;; -E -w+all
+case.asm:1: error: 1)
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+case.asm:3: error: `%endrep': no matching `%rep'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%line' expects a line number
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%arg' missing argument parameter
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: +
+exit code 1
+;;;; -E -w+all
+case.asm:1: warning: trailing garbage after expression ignored [-w+pp-trailing]
+exit code 0
+%line 2+1 case.asm
+x
+
+;;;; -E -w+all
+case.asm:1: warning: trailing garbage after expression ignored [-w+pp-trailing]
+exit code 0
+%line 2+1 case.asm
+x
+
+
+;;;; -E -w+all
+case.asm:1: warning: trailing garbage after expression ignored [-w+pp-trailing]
+exit code 0
+%line 2+1 case.asm
+x
+
+
+;;;; -E -w+all
+case.asm:1: error: invalid expression in parameter 1 of function `%eval'
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 2
+x
+
+;;;; -E -w+all
+case.asm:1: warning: trailing garbage after expression ignored [-w+pp-trailing]
+case.asm:1: error: `%rotate' invoked outside a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%arg' missing argument parameter
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+x
+
+;;;; -E -w+all
+case.asm:1: error: 1 2
+exit code 1
+;;;; -E -w+all
+case.asm:1: warning: trailing garbage after expression ignored [-w+pp-trailing]
+exit code 0
+%line 2+1 case.asm
+x
+
+;;;; -E -w+all
+case.asm:1: warning: trailing garbage after expression ignored [-w+pp-trailing]
+exit code 0
+%line 2+1 case.asm
+x
+
+
+;;;; -E -w+all
+case.asm:1: warning: trailing garbage after expression ignored [-w+pp-trailing]
+exit code 0
+%line 2+1 case.asm
+x
+
+
+;;;; -E -w+all
+case.asm:1: warning: trailing garbage after expression ignored [-w+pp-trailing]
+exit code 0
+%line 2+1 case.asm
+x
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 ,2
+x
+
+;;;; -E -w+all
+case.asm:1: warning: trailing garbage after expression ignored [-w+pp-trailing]
+case.asm:1: error: `%rotate' invoked outside a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%arg' missing argument parameter
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+x
+
+;;;; -E -w+all
+case.asm:1: error: 1,2
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+x
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+x
+
+
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+x
+
+
+;;;; -E -w+all
+case.asm:1: error: macro call expects terminating `)'
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+x
+
+;;;; -E -w+all
+case.asm:1: error: `%rotate' invoked outside a macro call
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%arg' missing argument parameter
+exit code 1
+;;;; -E -w+all
+exit code 0
+%line 2+1 case.asm
+x
+
+;;;; -E -w+all
+case.asm:1: error: 1
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+case.asm:3: error: `%endrep': no matching `%rep'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: macro call expects terminating `)'
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%line' expects a line number
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%arg' missing argument parameter
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: (
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+case.asm:3: error: `%endrep': no matching `%rep'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%line' expects a line number
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%arg' missing argument parameter
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: )
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expecting `)'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expecting `)'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expecting `)'
+case.asm:3: error: `%endrep': no matching `%rep'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: macro call expects terminating `)'
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%line' expects a line increment
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expecting `)'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%arg' missing argument parameter
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expecting `)'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: 1+(2
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+case.asm:3: error: `%endrep': no matching `%rep'
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%line' expects a line number
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: `%arg' missing argument parameter
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: expression syntax error
+exit code 1
+;;;; -E -w+all
+case.asm:1: error: -
+exit code 1
