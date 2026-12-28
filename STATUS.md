@@ -9,11 +9,11 @@ NASM and prints the score. `tests/PASSING.txt` lists the tests that pass. The va
 select tests are described in `crates/nasm-oxide/tests/travis/mod.rs`.
 
 The test `messages` compares the messages of the port with those of the original, which are kept in
-`crates/nasm-oxide/tests/messages`. The test `cases` does the same for more than 9000 small sources in
+`crates/nasm-oxide/tests/messages`. The test `cases` does the same for more than 10000 small sources in
 `crates/nasm-oxide/tests/cases`, with their listing and output.
 
 The assembly of dav1d, x264, FFmpeg, libjpeg-turbo, AWS-LC, ISA-L, ipsec-mb, OpenH264, SVT-AV1 and libvpx was compared
-once with NASM 3.02 for Windows. For `win64` and `elf64` the objects are the same. AWS-LC was compared for `win64` only.
+once with NASM 3.02 for Windows. For `win64` and `elf64` the objects are the same. For `win32` those of AWS-LC are too.
 
 The workflow `Original` builds NASM 3.02, runs the same tests with it, checks the expected messages
 and assembles the 39 files of rav1e for `elf64`, `win64` and `macho64`. `tests/rav1e.sha256` has the
