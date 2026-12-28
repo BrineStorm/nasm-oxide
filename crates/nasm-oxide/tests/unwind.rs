@@ -2044,6 +2044,8 @@ fn numbers_of_interrupts() {
         "push 0x29",
         "mov eax, 3",
         "db 0x90",
+        // The prefix belongs to the call after it.
+        "db 0xCC, 0xF3",
     ];
     for line in others {
         assert_eq!(not_clear(&source(line)), ["f"], "{line}");
@@ -2054,6 +2056,38 @@ fn numbers_of_interrupts() {
     let source = "global f\nextern other\nf:\npush rbx\ntest ecx, ecx\njz .next\nint3\n.next:\n\
         jz .label\nsub rsp, 8\nnop\n.label:\ncall other\npop rbx\nret\n";
     assert_eq!(not_clear(source), ["f"]);
+}
+
+/// Bytes in the source that have no effect, and others that begin like them.
+#[test]
+fn bytes_like_instructions_without_an_effect() {
+    let source = |bytes: &str| {
+        format!("global f\nextern other\nf:\npush rbx\n{bytes}\ncall other\npop rbx\nret\n")
+    };
+    let clear = [
+        "db 0xF3, 0x90",
+        "db 0xF3, 0x90, 0xF3, 0x90, 0x90",
+        "db 0xF3, 0x0F, 0x1E, 0xFA",
+        "db 0xF3\ndb 0x0F\ndb 0x1E\ndb 0xFA",
+        "times 14 db 0x66\ndb 0x90",
+        "db 0x66, 0x2E, 0x0F, 0x1F, 0",
+    ];
+    for bytes in clear {
+        assert_eq!(not_clear(&source(bytes)), [""; 0], "{bytes}");
+    }
+    let others = [
+        "db 0xF3, 0x0F, 0x1E",
+        "db 0xF3, 0x0F, 0x1E, 0xFB",
+        "db 0xF3, 0x0F, 0x58, 0xC1",
+        "db 0xF3, 0x53",
+        // An instruction has at most 15 bytes.
+        "times 15 db 0x66\ndb 0x90",
+        "times 14 db 0x66",
+        "db 0x53",
+    ];
+    for bytes in others {
+        assert_eq!(not_clear(&source(bytes)), ["f"], "{bytes}");
+    }
 }
 
 /// Bytes in the source are instructions for a 64-bit processor only.
