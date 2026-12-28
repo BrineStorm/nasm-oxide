@@ -1,0 +1,666 @@
+;;;; -f bin -w+all
+case.asm:5: warning: not a valid hint-NOP opcode (0D, 18-1F) [-w+(null)]
+case.asm:6: warning: not a valid hint-NOP opcode (0D, 18-1F) [-w+(null)]
+case.asm:9: warning: not a valid hint-NOP opcode (0D, 18-1F) [-w+(null)]
+case.asm:10: warning: not a valid hint-NOP opcode (0D, 18-1F) [-w+(null)]
+case.asm:12: warning: not a valid hint-NOP opcode (0D, 18-1F) [-w+(null)]
+exit code 0
+     1                                  bits 64
+     2 00000000 0F1F00                  nop 0x1f, eax, [rax]
+     3 00000003 660F0DC3                nop 0x0d, ax, bx
+     4 00000007 490F1800                nop 0x18, rax, [r8]
+     5 0000000B 0F20C0                  nop 0x20, eax, eax
+     5          ******************       warning: not a valid hint-NOP opcode (0D, 18-1F) [-w+(null)]
+     6 0000000E 0F1F00                  nop 0x0d1f, eax, [rax]
+     6          ******************       warning: not a valid hint-NOP opcode (0D, 18-1F) [-w+(null)]
+     7 00000011 0F1F00                  nop 0x0f1f, eax, [rax]
+     8 00000014 4C0F0D08                nop 0x0f0d, r9, [rax]
+     9 00000018 0F2500                  nop 0x0f25, eax, [rax]
+     9          ******************       warning: not a valid hint-NOP opcode (0D, 18-1F) [-w+(null)]
+    10 0000001B 0F1F00                  nop 0x1f1f, eax, [rax]
+    10          ******************       warning: not a valid hint-NOP opcode (0D, 18-1F) [-w+(null)]
+    11 0000001E 0F1909                  hint_nop 0x19, ecx, [rcx]
+    12 00000021 0F1709                  hint_nop 0x17, ecx, [rcx]
+    12          ******************       warning: not a valid hint-NOP opcode (0D, 18-1F) [-w+(null)]
+    13 00000024 0F18E8                  hint_nop5 eax
+    14 00000027 660F1F38                hint_nop63 [rax]
+    15 0000002B 0F1FC0                  nop eax
+    16 0000002E 660F1F440005            nop word [rax+rax*1+5]
+52 bytes
+0f1f00660f0dc3490f18000f20c00f1f000f1f004c0f0d080f25000f1f000f19
+090f17090f18e8660f1f380f1fc0660f1f440005
+;;;; -f elf64 -w+all
+case.asm:2: warning: 8-bit absolute section-crossing relocation [-w+reloc-abs-byte]
+case.asm:3: warning: 8-bit absolute section-crossing relocation [-w+reloc-abs-byte]
+case.asm:4: warning: 8-bit absolute section-crossing relocation [-w+reloc-abs-byte]
+exit code 0
+     1                                  extern number
+     2 00000000 0F[00]00                nop number, eax, [rax]
+     2          ******************       warning: 8-bit absolute section-crossing relocation [-w+reloc-abs-byte]
+     3 00000003 CD[00]                  int number
+     3          ******************       warning: 8-bit absolute section-crossing relocation [-w+reloc-abs-byte]
+     4 00000005 6A[00]                  push byte number
+     4          ******************       warning: 8-bit absolute section-crossing relocation [-w+reloc-abs-byte]
+720 bytes
+7f454c4602010100000000000000000001003e00010000000000000000000000
+0000000000000000400000000000000000000000400000000000400006000200
+0000000000000000000000000000000000000000000000000000000000000000
+0000000000000000000000000000000000000000000000000000000000000000
+010000000100000006000000000000000000000000000000c001000000000000
+0700000000000000000000000000000010000000000000000000000000000000
+070000000300000000000000000000000000000000000000d001000000000000
+2c00000000000000000000000000000001000000000000000000000000000000
+1100000002000000000000000000000000000000000000000002000000000000
+6000000000000000040000000300000008000000000000001800000000000000
+1900000003000000000000000000000000000000000000006002000000000000
+1100000000000000000000000000000001000000000000000000000000000000
+2100000004000000000000000000000000000000000000008002000000000000
+4800000000000000030000000100000008000000000000001800000000000000
+0f0000cd006a00000000000000000000002e74657874002e7368737472746162
+002e73796d746162002e737472746162002e72656c612e746578740000000000
+000000000000000000000000000000000000000000000000010000000400f1ff
+0000000000000000000000000000000000000000030001000000000000000000
+00000000000000000a0000001000000000000000000000000000000000000000
+00636173652e61736d006e756d62657200000000000000000000000000000000
+01000000000000000e0000000300000000000000000000000400000000000000
+0e00000003000000000000000000000006000000000000000e00000003000000
+00000000000000000000000000000000
+;;;; -f bin -w+all
+exit code 0
+     1                                  bits 64
+     2 00000000 C4E3694BCB40            vblendvpd xmm1, xmm2, xmm3, xmm4
+     3 00000006 C4E3694B08E0            vblendvpd xmm1, xmm2, [rax], xmm14
+     4 0000000C C4E36968CB90            vfmaddps xmm1, xmm2, xmm3, xmm9
+     5 00000012 C4C3E9680930            vfmaddps xmm1, xmm2, xmm3, [r9]
+     6 00000018 8FA8ECA20C9030          vpcmov ymm1, ymm2, ymm3, [rax+r10*4]
+     7 0000001F 8FE86CA208F0            vpcmov ymm1, ymm2, [rax], ymm15
+     8 00000025 8FE86896CB40            vpmacswd xmm1, xmm2, xmm3, xmm4
+     9 0000002B 8FE878C0CA05            vprotb xmm1, xmm2, 5
+    10 00000031 8FE9609008              vprotb xmm1, [rax], xmm3
+    11 00000036 8FC868CC0805            vpcomb xmm1, xmm2, [r8], 5
+60 bytes
+c4e3694bcb40c4e3694b08e0c4e36968cb90c4c3e96809308fa8eca20c90308f
+e86ca208f08fe86896cb408fe878c0ca058fe96090088fc868cc0805
+;;;; -f bin -w+all
+exit code 0
+     1                                  bits 64
+     2 00000000 62E16C4858CB            vaddps zmm17, zmm2, zmm3
+     3 00000006 62F16C4058CB            vaddps zmm1, zmm18, zmm3
+     4 0000000C 62B16C4858CB            vaddps zmm1, zmm2, zmm19
+     5 00000012 62916C4858CB            vaddps zmm1, zmm2, zmm27
+     6 00000018 62512C4858CB            vaddps zmm9, zmm10, zmm11
+     7 0000001E 62012C4058CB            vaddps zmm25, zmm26, zmm27
+     8 00000024 62F1ED4F58CB            vaddpd zmm1{k7}, zmm2, zmm3
+     9 0000002A 6291EDC9580CD1          vaddpd zmm1{k1}{z}, zmm2, [r9+r10*8]
+    10 00000031 62F9E948580CD1          vaddpd zmm1, zmm2, [r17+r18*8]
+    11 00000038 62F1ED48584801          vaddpd zmm1, zmm2, [rax+0x40]
+    12 0000003F 62F1ED485888002000-     vaddpd zmm1, zmm2, [rax+0x2000]
+    12 00000048 00                 
+    13 00000049 62F1ED48584880          vaddpd zmm1, zmm2, [rax-0x2000]
+    14 00000050 62F1ED4858487F          vaddpd zmm1, zmm2, [rax+0x1fc0]
+    15 00000057 C5EB5888F8030000        vaddsd xmm1, xmm2, [rax+0x3f8]
+    16 0000005F 62E1EF0858487F          vaddsd xmm17, xmm2, [rax+0x3f8]
+    17 00000066 62E1EF085888000400-     vaddsd xmm17, xmm2, [rax+0x400]
+    17 0000006F 00                 
+    18 00000070 62F27D4878487F          vpbroadcastb zmm1, [rax+127]
+    19 00000077 62F27D4879487F          vpbroadcastw zmm1, [rax+254]
+    20 0000007E 62F27D4858487F          vpbroadcastd zmm1, [rax+508]
+    21 00000085 62F2FD4859487F          vpbroadcastq zmm1, [rax+1016]
+    22 0000008C 62F27D4859487F          vbroadcasti32x2 zmm1, [rax+1016]
+    23 00000093 62F27D485A487F          vbroadcasti32x4 zmm1, [rax+2032]
+    24 0000009A 62F2FD485B487F          vbroadcasti64x4 zmm1, [rax+4064]
+    25 000000A1 62F27D4832487F          vpmovzxbq zmm1, [rax+1016]
+    26 000000A8 62F27D4831487F          vpmovzxbd zmm1, [rax+2032]
+    27 000000AF 62F27D4830487F          vpmovzxbw zmm1, [rax+4064]
+    28 000000B6 62E1FF0812487F          vmovddup xmm17, [rax+1016]
+    29 000000BD 62E1FF2812487F          vmovddup ymm17, [rax+4064]
+    30 000000C4 62E1FF4812487F          vmovddup zmm17, [rax+8128]
+    31 000000CB 62F16D48E2487F          vpsrad zmm1, zmm2, [rax+2032]
+    32 000000D2 62F27D4863487F          vpcompressb [rax+127], zmm1
+    33 000000D9 62F27D488B487F          vpcompressd [rax+508], zmm1
+    34 000000E0 62F2FD488B487F          vpcompressq [rax+1016], zmm1
+    35 000000E7 62F37D481D487F05        vcvtps2ph [rax+4064], zmm1, 5
+    36 000000EF 62F27D49904C907F        vpgatherdd zmm1{k1}, [rax+zmm2*4+508]
+    37 000000F7 62C2FD41924CD17F        vgatherdpd zmm17{k1}, [r9+ymm18*8+1016]
+    38 000000FF C5F890CA                kmovw k1, k2
+    39 00000103 C4E1FB93C7              kmovq rax, k7
+    40 00000108 C4C1F89009              kmovq k1, [r9]
+269 bytes
+62e16c4858cb62f16c4058cb62b16c4858cb62916c4858cb62512c4858cb6201
+2c4058cb62f1ed4f58cb6291edc9580cd162f9e948580cd162f1ed4858480162
+f1ed4858880020000062f1ed4858488062f1ed4858487fc5eb5888f803000062
+e1ef0858487f62e1ef0858880004000062f27d4878487f62f27d4879487f62f2
+7d4858487f62f2fd4859487f62f27d4859487f62f27d485a487f62f2fd485b48
+7f62f27d4832487f62f27d4831487f62f27d4830487f62e1ff0812487f62e1ff
+2812487f62e1ff4812487f62f16d48e2487f62f27d4863487f62f27d488b487f
+62f2fd488b487f62f37d481d487f0562f27d49904c907f62c2fd41924cd17fc5
+f890cac4e1fb93c7c4c1f89009
+;;;; -f bin -w+all
+exit code 0
+     1                                  bits 64
+     2 00000000 C4E261900C15000000-     vpgatherdd xmm1, [xmm2], xmm3
+     2 00000009 00                 
+     3 0000000A C4E261900C95000000-     vpgatherdd xmm1, [xmm2*4], xmm3
+     3 00000013 00                 
+     4 00000014 C4E261900C10            vpgatherdd xmm1, [xmm2+rax], xmm3
+     5 0000001A C4E261900C10            vpgatherdd xmm1, [rax+xmm2], xmm3
+     6 00000020 C4E261904CD005          vpgatherdd xmm1, [rax+xmm2*8+5], xmm3
+     7 00000027 67C4E261900C50          vpgatherdd xmm1, [eax+xmm2*2], xmm3
+     8 0000002E C4A265904CA500          vpgatherdd ymm1, [rbp+ymm12*4], ymm3
+     9 00000035 C48265904CA500          vpgatherdd ymm1, [r13+ymm12*4], ymm3
+    10 0000003C C4A265910CA4            vpgatherqd xmm1, [rsp+ymm12*4], xmm3
+    11 00000042 C4E261900C15001000-     vpgatherdd xmm1, [xmm2+0x1000], xmm3
+    11 0000004B 00                 
+    12 0000004C C4E261900C15000000-     vpgatherdd xmm1, [xmm2*1], xmm3
+    12 00000055 00                 
+86 bytes
+c4e261900c1500000000c4e261900c9500000000c4e261900c10c4e261900c10
+c4e261904cd00567c4e261900c50c4a265904ca500c48265904ca500c4a26591
+0ca4c4e261900c1500100000c4e261900c1500000000
+;;;; -f bin -w+all
+case.asm:2: error: invalid effective address: two index registers
+case.asm:3: error: invalid effective address: two index registers
+case.asm:4: error: invalid effective address: two index registers
+case.asm:5: error: impossible combination of address sizes
+case.asm:5: error: invalid 64-bit effective address
+case.asm:7: error: invalid 64-bit effective address
+case.asm:8: error: invalid combination of opcode and operands
+case.asm:9: error: invalid combination of opcode and operands
+case.asm:10: error: invalid combination of opcode and operands
+case.asm:11: error: invalid 64-bit effective address
+case.asm:12: error: invalid 64-bit effective address
+case.asm:13: error: invalid 64-bit effective address
+case.asm:14: error: invalid 64-bit effective address
+exit code 1
+;;;; -f bin -w+all
+exit code 0
+     1                                  bits 32
+     2 00000000 C4E261900C15000000-     vpgatherdd xmm1, [xmm2], xmm3
+     2 00000009 00                 
+     3 0000000A C4E261904C9500          vpgatherdd xmm1, [ebp+xmm2*4], xmm3
+     4 00000011 C4E261904C9500          vpgatherdd xmm1, [a32 ebp+xmm2*4], xmm3
+24 bytes
+c4e261900c1500000000c4e261904c9500c4e261904c9500
+;;;; -f bin -w+all
+exit code 0
+     1                                  bits 16
+     2 00000000 67C4E261904C9500        vpgatherdd xmm1, [ebp+xmm2*4], xmm3
+8 bytes
+67c4e261904c9500
+;;;; -f bin -w+all
+case.asm:2: error: invalid 16-bit effective address
+exit code 1
+;;;; -f bin -w+all
+case.asm:2: error: invalid 16-bit effective address
+case.asm:3: error: invalid 16-bit effective address
+exit code 1
+;;;; -f bin -w+all
+exit code 0
+     1                                  bits 64
+     2 00000000 8B00                    mov eax, [rax*1]
+     3 00000002 8B0400                  mov eax, [rax*2]
+     4 00000005 8B0440                  mov eax, [rax*3]
+     5 00000008 8B048500000000          mov eax, [rax*4]
+     6 0000000F 8B0480                  mov eax, [rax*5]
+     7 00000012 8B04C500000000          mov eax, [rax*8]
+     8 00000019 8B04C0                  mov eax, [rax*9]
+     9 0000001C 8B044500000000          mov eax, [nosplit rax*2]
+    10 00000023 8B040500000000          mov eax, [nosplit rax*1]
+    11 0000002A 8B00                    mov eax, [nosplit rax]
+    12 0000002C 8B4005                  mov eax, [nosplit rax+5]
+    13 0000002F 8B0424                  mov eax, [nosplit rsp]
+    14 00000032 418B0424                mov eax, [nosplit r12]
+    15 00000036 8B0418                  mov eax, [rax+rbx]
+    16 00000039 8B0403                  mov eax, [rbx+rax]
+    17 0000003C 8B0403                  mov eax, [rax*1+rbx]
+    18 0000003F 8B0418                  mov eax, [rbx*1+rax]
+    19 00000042 8B0418                  mov eax, [rax+rbx*1]
+    20 00000045 8B0404                  mov eax, [rsp+rax]
+    21 00000048 8B0404                  mov eax, [rax+rsp]
+    22 0000004B 8B0404                  mov eax, [rax+rsp*1]
+    23 0000004E 8B0424                  mov eax, [rsp*1]
+    24 00000051 8B0404                  mov eax, [rsp*1+rax]
+    25 00000054 8B0400                  mov eax, [rax+rax]
+    26 00000057 8B0440                  mov eax, [rax*2+rax]
+    27 0000005A 8B04C0                  mov eax, [rax+rax*8]
+    28 0000005D 418B0424                mov eax, [r12]
+    29 00000061 418B4500                mov eax, [r13]
+    30 00000065 418B0424                mov eax, [r12*1]
+    31 00000069 438B0424                mov eax, [r12*2]
+    32 0000006D 428B04A500000000        mov eax, [r12*4]
+    33 00000075 438B0464                mov eax, [r12*3]
+    34 00000079 8B4500                  mov eax, [rbp]
+    35 0000007C 8B440500                mov eax, [rbp+rax]
+    36 00000080 8B0428                  mov eax, [rax+rbp]
+    37 00000083 8B440500                mov eax, [rax*1+rbp]
+    38 00000087 8B442D00                mov eax, [rbp*2]
+    39 0000008B 8B446D00                mov eax, [rbp*3]
+    40 0000008F 8B4000                  mov eax, [byte rax]
+    41 00000092 8B8000000000            mov eax, [dword rax]
+    42 00000098 8B4005                  mov eax, [byte rax+5]
+    43 0000009B D5108B00                mov eax, [r16]
+    44 0000009F D5328B0464              mov eax, [r20+r28*2]
+    45 000000A4 D5118B4500              mov eax, [r29]
+    46 000000A9 8B407F                  mov eax, [rax+127]
+    47 000000AC 8B8080000000            mov eax, [rax+128]
+    48 000000B2 8B4080                  mov eax, [rax-128]
+    49 000000B5 8B807FFFFFFF            mov eax, [rax-129]
+    50 000000BB 678B43FF                mov eax, [ebx+0xffffffff]
+    51 000000BF 8B80FFFFFF7F            mov eax, [rax+0x7fffffff]
+197 bytes
+8b008b04008b04408b0485000000008b04808b04c5000000008b04c08b044500
+0000008b0405000000008b008b40058b0424418b04248b04188b04038b04038b
+04188b04188b04048b04048b04048b04248b04048b04008b04408b04c0418b04
+24418b4500418b0424438b0424428b04a500000000438b04648b45008b440500
+8b04288b4405008b442d008b446d008b40008b80000000008b4005d5108b00d5
+328b0464d5118b45008b407f8b80800000008b40808b807fffffff678b43ff8b
+80ffffff7f
+;;;; -f bin -w+all
+case.asm:2: error: invalid size specification in effective address
+case.asm:3: error: expecting ] at end of memory operand
+case.asm:3: warning: implicit DEFAULT ABS is deprecated [-w+implicit-abs-deprecated]
+case.asm:4: error: expecting ] at end of memory operand
+case.asm:5: error: expecting ] at end of memory operand
+case.asm:6: error: expecting ] at end of memory operand
+case.asm:7: error: expecting ] at end of memory operand
+exit code 1
+;;;; -f bin -w+all
+case.asm:2: warning: dword displacement exceeds bounds [-w+number-overflow]
+case.asm:3: warning: dword displacement exceeds bounds [-w+number-overflow]
+exit code 0
+     1                                  bits 64
+     2 00000000 8B8000000080            mov eax, [rax+0x80000000]
+     2          ******************       warning: dword displacement exceeds bounds [-w+number-overflow]
+     3 00000006 8B80FFFFFF7F            mov eax, [rax-0x80000001]
+     3          ******************       warning: dword displacement exceeds bounds [-w+number-overflow]
+12 bytes
+8b80000000808b80ffffff7f
+;;;; -f bin -w+all
+case.asm:2: error: impossible combination of address sizes
+case.asm:2: error: invalid 64-bit effective address
+case.asm:3: error: impossible combination of address sizes
+case.asm:3: error: invalid 64-bit effective address
+case.asm:4: error: invalid 64-bit effective address
+case.asm:5: error: invalid 64-bit effective address
+case.asm:6: error: invalid 64-bit effective address
+case.asm:7: error: invalid 64-bit effective address
+case.asm:8: error: invalid 64-bit effective address
+case.asm:9: error: invalid 64-bit effective address
+case.asm:10: error: invalid 64-bit effective address
+case.asm:11: warning: implicit DEFAULT ABS is deprecated [-w+implicit-abs-deprecated]
+case.asm:12: error: impossible combination of address sizes
+case.asm:12: error: invalid 64-bit effective address
+case.asm:13: error: invalid 64-bit effective address
+case.asm:14: error: invalid 64-bit effective address
+case.asm:15: error: invalid 64-bit effective address
+case.asm:16: error: invalid 64-bit effective address
+case.asm:17: error: invalid 64-bit effective address
+case.asm:18: error: invalid effective address: two index registers
+case.asm:19: error: invalid 64-bit effective address
+case.asm:20: error: invalid 64-bit effective address
+case.asm:21: error: impossible combination of address sizes
+case.asm:21: error: invalid 64-bit effective address
+case.asm:22: error: impossible combination of address sizes
+case.asm:22: error: invalid 64-bit effective address
+case.asm:23: error: impossible combination of address sizes
+case.asm:23: error: invalid 64-bit effective address
+case.asm:24: error: impossible combination of address sizes
+case.asm:24: error: invalid 64-bit effective address
+exit code 1
+;;;; -f bin -w+all
+case.asm:3: warning: absolute address can not be RIP-relative [-w+ea-absolute]
+case.asm:5: warning: absolute address can not be RIP-relative [-w+ea-absolute]
+case.asm:6: warning: indirect address displacements cannot be RIP-relative [-w+other]
+case.asm:8: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:10: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:12: warning: displacement size ignored on absolute address [-w+ea-dispsize]
+case.asm:13: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:16: warning: absolute address can not be RIP-relative [-w+ea-absolute]
+case.asm:21: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+exit code 0
+     1                                  bits 64
+     2                                  default rel
+     3 00000000 8B042505000000          mov eax, [5]
+     3          ******************       warning: absolute address can not be RIP-relative [-w+ea-absolute]
+     4 00000007 8B042505000000          mov eax, [abs 5]
+     5 0000000E 8B042505000000          mov eax, [rel 5]
+     5          ******************       warning: absolute address can not be RIP-relative [-w+ea-absolute]
+     6 00000015 8B00                    mov eax, [rel rax]
+     6          ******************       warning: indirect address displacements cannot be RIP-relative [-w+other]
+     7 00000017 8B0561000000            mov eax, [rel start]
+     8 0000001D 8B0425[7E000000]        mov eax, [abs start]
+     8          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000024 8B0554000000            mov eax, [start]
+    10 0000002A 8B80[7E000000]          mov eax, [start+rax]
+    10          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+    11 00000030 8B0548000000            mov eax, [dword start]
+    12 00000036 8B0542000000            mov eax, [qword start]
+    12          ******************       warning: displacement size ignored on absolute address [-w+ea-dispsize]
+    13 0000003C 648B0425[7E000000]      mov eax, [fs:start]
+    13          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+    14 00000044 648B0533000000          mov eax, [fs:rel start]
+    15 0000004B 488D052C000000          lea rax, [start]
+    16 00000052 488D042505000000        lea rax, [rel 5]
+    16          ******************       warning: absolute address can not be RIP-relative [-w+ea-absolute]
+    17 0000005A 8B05A5FFFFFF            mov eax, [rel $$+5]
+    18 00000060 833D1700000005          cmp dword [start], 5
+    19 00000067 813D0D000000050000-     cmp dword [rel start], strict dword 5
+    19 00000070 00                 
+    20                                  default abs
+    21 00000071 8B0425[7E000000]        mov eax, [start]
+    21          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+    22 00000078 8B0500000000            mov eax, [rel start]
+    23                                  start:
+126 bytes
+8b0425050000008b0425050000008b0425050000008b008b05610000008b0425
+7e0000008b05540000008b807e0000008b05480000008b0542000000648b0425
+7e000000648b0533000000488d052c000000488d0425050000008b05a5ffffff
+833d1700000005813d0d000000050000008b04257e0000008b0500000000
+;;;; -f bin -w+all
+case.asm:3: warning: absolute address can not be RIP-relative [-w+ea-absolute]
+case.asm:3: warning: displacement size ignored on absolute address [-w+ea-dispsize]
+case.asm:4: warning: displacement size ignored on absolute address [-w+ea-dispsize]
+case.asm:8: warning: displacement size ignored on absolute address [-w+ea-dispsize]
+exit code 0
+     1                                  bits 64
+     2                                  default rel
+     3 00000000 8B042505000000          mov eax, [byte 5]
+     3          ******************       warning: absolute address can not be RIP-relative [-w+ea-absolute]
+     3          ******************       warning: displacement size ignored on absolute address [-w+ea-dispsize]
+     4 00000007 8B051D000000            mov eax, [byte start]
+     4          ******************       warning: displacement size ignored on absolute address [-w+ea-dispsize]
+     5 0000000D 678B0516000000          mov eax, [a32 start]
+     6 00000014 678B050F000000          mov eax, [a32 rel start]
+     7                                  default abs
+     8 0000001B 8B1C2505000000          mov ebx, [byte 5]
+     8          ******************       warning: displacement size ignored on absolute address [-w+ea-dispsize]
+     9 00000022 678B1C2505000000        mov ebx, [a32 5]
+    10                                  start:
+42 bytes
+8b0425050000008b051d000000678b0516000000678b050f0000008b1c250500
+0000678b1c2505000000
+;;;; -f bin -w+all
+case.asm:3: error: impossible combination of address sizes
+case.asm:3: warning: displacement size ignored on absolute address [-w+ea-dispsize]
+case.asm:4: error: impossible combination of address sizes
+case.asm:4: warning: displacement size ignored on absolute address [-w+ea-dispsize]
+case.asm:5: error: expecting ] at end of memory operand
+case.asm:6: error: expecting ] at end of memory operand
+case.asm:8: error: impossible combination of address sizes
+case.asm:8: warning: displacement size ignored on absolute address [-w+ea-dispsize]
+case.asm:9: error: expecting ] at end of memory operand
+case.asm:10: error: expecting ] at end of memory operand
+case.asm:11: error: expecting ] at end of memory operand
+exit code 1
+;;;; -f bin -w+all
+case.asm:3: warning: displacement size ignored on absolute address [-w+ea-dispsize]
+exit code 0
+     1                                  bits 32
+     2 00000000 8B1D05000000            mov ebx, [5]
+     3 00000006 8B1D05000000            mov ebx, [byte 5]
+     3          ******************       warning: displacement size ignored on absolute address [-w+ea-dispsize]
+     4 0000000C 678B1E0500              mov ebx, [word 5]
+     5 00000011 8B1D05000000            mov ebx, [dword 5]
+     6 00000017 678B1E0500              mov ebx, [a16 5]
+     7 0000001C 8B1D05000000            mov ebx, [rel 5]
+     8 00000022 678B1F                  mov ebx, [bx]
+     9 00000025 678B5E00                mov ebx, [bp]
+    10 00000029 678B1A                  mov ebx, [bp+si]
+    11 0000002C 678B1A                  mov ebx, [si+bp]
+    12 0000002F 678B5B7F                mov ebx, [bp+di+127]
+    13 00000033 678B9B8000              mov ebx, [bp+di+128]
+    14 00000038 678B997FFF              mov ebx, [bx+di-129]
+    15 0000003D 678B5F00                mov ebx, [byte bx]
+    16 00000041 678B9F0000              mov ebx, [word bx]
+    17 00000046 678B1C                  mov ebx, [si]
+    18 00000049 678B5D05                mov ebx, [di+5]
+    19 0000004D 678B5FFF                mov ebx, [bx+0xffff]
+81 bytes
+8b1d050000008b1d05000000678b1e05008b1d05000000678b1e05008b1d0500
+0000678b1f678b5e00678b1a678b1a678b5b7f678b9b8000678b997fff678b5f
+00678b9f0000678b1c678b5d05678b5fff
+;;;; -f bin -w+all
+case.asm:2: error: expecting ] at end of memory operand
+exit code 1
+;;;; -f bin -w+all
+case.asm:2: error: invalid 16-bit effective address
+case.asm:3: error: invalid 16-bit effective address
+case.asm:4: error: invalid 16-bit effective address
+case.asm:5: error: invalid 16-bit effective address
+case.asm:6: error: invalid 16-bit effective address
+case.asm:7: error: invalid 16-bit effective address
+case.asm:8: error: expecting ] at end of memory operand
+case.asm:9: error: invalid operands in 32-bit mode
+case.asm:10: error: impossible combination of address sizes
+case.asm:10: error: invalid 32-bit effective address
+case.asm:11: error: invalid 16-bit effective address
+case.asm:12: error: impossible combination of address sizes
+case.asm:12: error: invalid 32-bit effective address
+exit code 1
+;;;; -f bin -w+all
+case.asm:3: warning: displacement size ignored on absolute address [-w+ea-dispsize]
+exit code 0
+     1                                  bits 16
+     2 00000000 8B1E0500                mov bx, [5]
+     3 00000004 8B1E0500                mov bx, [byte 5]
+     3          ******************       warning: displacement size ignored on absolute address [-w+ea-dispsize]
+     4 00000008 8B1E0500                mov bx, [word 5]
+     5 0000000C 678B1D05000000          mov bx, [dword 5]
+     6 00000013 678B1D05000000          mov bx, [a32 5]
+     7 0000001A 678B1B                  mov bx, [ebx]
+     8 0000001D 678B1C24                mov bx, [esp]
+     9 00000021 8B5E00                  mov bx, [bp]
+    10 00000024 8B587F                  mov bx, [bx+si+0x7f]
+    11 00000027 8B988000                mov bx, [bx+si+0x80]
+    12 0000002B 8B5800                  mov bx, [byte bx+si]
+    13 0000002E 8B980000                mov bx, [word bx+si]
+50 bytes
+8b1e05008b1e05008b1e0500678b1d05000000678b1d05000000678b1b678b1c
+248b5e008b587f8b9880008b58008b980000
+;;;; -f bin -w+all
+exit code 0
+     1                                  bits 64
+     2 00000000 0F1A00                  bndldx bnd0, [rax]
+     3 00000003 0F1A040500000000        bndldx bnd0, [rax*1]
+     4 0000000B 0F1A044500000000        bndldx bnd0, [rax*2]
+     5 00000013 0F1A0418                bndldx bnd0, [rax+rbx]
+     6 00000017 0F1A441805              bndldx bnd0, [rax+5,rbx]
+     7 0000001C 0F1A0418                bndldx bnd0, [rbx*1+rax]
+     8 00000020 0F1A0400                bndldx bnd0, [rax+rax]
+     9 00000024 0F1A0404                bndldx bnd0, [rax+rsp]
+    10 00000028 0F1B00                  bndstx [rax], bnd0
+    11 0000002B 0F1B441805              bndstx [rax+5], rbx, bnd0
+    12 00000030 0F1B040D00000000        bndstx [,rcx*1], bnd0
+    13 00000038 F30F1B08                bndmk bnd1, [rax]
+    14 0000003C F30F1B0C0500000000      bndmk bnd1, [rax*1]
+    15 00000045 F30F1B0C83              bndmk bnd1, [rbx+rax*4]
+    16 0000004A F30F1AC8                bndcl bnd1, rax
+    17 0000004E F30F1A08                bndcl bnd1, [rax]
+82 bytes
+0f1a000f1a0405000000000f1a0445000000000f1a04180f1a4418050f1a0418
+0f1a04000f1a04040f1b000f1b4418050f1b040d00000000f30f1b08f30f1b0c
+0500000000f30f1b0c83f30f1ac8f30f1a08
+;;;; -f bin -w+all
+case.asm:2: warning: absolute address can not be RIP-relative [-w+ea-absolute]
+exit code 0
+     1                                  bits 64
+     2 00000000 F30F1B0C2505000000      bndmk bnd1, [rel 5]
+     2          ******************       warning: absolute address can not be RIP-relative [-w+ea-absolute]
+     3 00000009 C4E27B49C8              tilezero tmm1
+     4 0000000E C4E27B4B0C20            tileloadd tmm1, [rax]
+     5 00000014 C4E27B4B0C18            tileloadd tmm1, [rax+rbx]
+     6 0000001A C4E27B4B0C98            tileloadd tmm1, [rax+rbx*4]
+32 bytes
+f30f1b0c2505000000c4e27b49c8c4e27b4b0c20c4e27b4b0c18c4e27b4b0c98
+;;;; -f bin -w+all
+case.asm:2: error: invalid combination of opcode and operands
+case.asm:3: error: invalid 64-bit effective address
+case.asm:4: error: instruction requires SIB encoding, cannot be RIP-relative
+case.asm:5: error: embedded rounding is available only with register-register operations
+case.asm:6: error: {{sae}} is not an expected decorator
+case.asm:7: error: broadcast not allowed with register operand
+exit code 1
+;;;; -f bin -w+all
+exit code 0
+     1                                  bits 16
+     2 00000000 EA06000500              jmp 5:6
+     3 00000005 EA78563412              jmp 0x1234:0x5678
+     4 0000000A 9A06000500              call 5:6
+     5 0000000F 66EA785634120500        jmp dword 5:0x12345678
+     6 00000017 9A06000500              call word 5:6
+     7 0000001C FF2F                    jmp far [bx]
+     8 0000001E FF1F                    call far [bx]
+     9 00000020 66FF2F                  jmp far dword [bx]
+35 bytes
+ea06000500ea785634129a0600050066ea7856341205009a06000500ff2fff1f
+66ff2f
+;;;; -f obj -w+all
+case.asm:3: warning: 16-bit relative section-crossing relocation [-w+reloc-rel-word]
+case.asm:4: warning: 16-bit relative section-crossing relocation [-w+reloc-rel-word]
+case.asm:5: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm:6: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm:7: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm:8: warning: 16-bit relative section-crossing relocation [-w+reloc-rel-word]
+case.asm:11: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+exit code 0
+     1                                  segment code use16
+     2                                  extern away
+     3 00000000 E9(0000)                jmp away
+     3          ******************       warning: 16-bit relative section-crossing relocation [-w+reloc-rel-word]
+     4 00000003 E9(0000)                jmp word away
+     4          ******************       warning: 16-bit relative section-crossing relocation [-w+reloc-rel-word]
+     5 00000006 EA[0000][ssss]          jmp far away
+     5          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+     6 0000000B 9A[0000][ssss]          call far away
+     6          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+     7 00000010 9A[0000][ssss]          call seg away:away
+     7          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+     8 00000015 E8(1B00)                call start wrt code
+     8          ******************       warning: 16-bit relative section-crossing relocation [-w+reloc-rel-word]
+     9 00000018 B8[ssss]                mov ax, seg away
+    10                                  start:
+    11 0000001B EA[1B00][ssss]          jmp far start
+    11          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+180 bytes
+800a0008636173652e61736d63881e0000001a546865204e6574776964652041
+7373656d626c657220332e30328e9607000004636f6465c49807002820000201
+01158c0700046177617900b788040040a20191a02400010000e90000e90000ea
+000000009a000000009a00000000e81b00b80000ea1b0000008b9c3200840156
+0184045601c4075601c8095601c40c5601c80e5601c4115601c8135601841604
+0101c8195601c41c5401c81e5401338a02000074
+;;;; -f bin -w+all
+exit code 0
+     1                                  bits 16
+     2 00000000 D40A                    aam
+     3 00000002 D405                    aam 5
+     4 00000004 D50A                    aad
+     5 00000006 D510                    aad 16
+     6 00000008 E80000                  call near $+3
+     7 0000000B E80000                  call strict word $+3
+     8 0000000E 66E800000000            call dword $+6
+     9 00000014 E90000                  jmp strict word $+3
+    10 00000017 66EB03                  jmp dword $+6
+    11 0000001A C7F80000                xbegin $+4
+    12 0000001E 0F850000                jne strict near $+4
+    13 00000022 667504                  jne dword $+7
+37 bytes
+d40ad405d50ad510e80000e8000066e800000000e9000066eb03c7f800000f85
+0000667504
+;;;; -f bin -w+all
+case.asm:2: error: short jump is out of range
+case.asm:2: warning: signed byte exceeds bounds [-w+number-overflow]
+exit code 1
+     1                                  bits 64
+     2 00000000 E3C6                    jrcxz $+200
+     2          ******************       error: short jump is out of range
+     2          ******************       warning: signed byte exceeds bounds [-w+number-overflow]
+;;;; -f bin -w+all
+exit code 0
+     1                                  bits 64
+     2 00000000 E37F                    jrcxz $+129
+     3 00000002 E280                    loop $-126
+4 bytes
+e37fe280
+;;;; -f bin -w+all
+case.asm:2: error: short jump is out of range
+case.asm:2: warning: signed byte exceeds bounds [-w+number-overflow]
+exit code 1
+     1                                  bits 64
+     2 00000000 E27F                    loop $-127
+     2          ******************       error: short jump is out of range
+     2          ******************       warning: signed byte exceeds bounds [-w+number-overflow]
+;;;; -f bin -w+all
+case.asm:4: warning: unsigned byte exceeds bounds [-w+number-overflow]
+case.asm:6: warning: word exceeds bounds [-w+number-overflow]
+case.asm:6: warning: unsigned byte exceeds bounds [-w+number-overflow]
+case.asm:7: warning: signed byte exceeds bounds [-w+number-overflow]
+case.asm:8: warning: signed byte exceeds bounds [-w+number-overflow]
+case.asm:9: warning: signed dword exceeds bounds [-w+number-overflow]
+case.asm:10: warning: signed dword exceeds bounds [-w+number-overflow]
+case.asm:12: warning: signed dword exceeds bounds [-w+number-overflow]
+case.asm:15: warning: unsigned byte exceeds bounds [-w+number-overflow]
+case.asm:17: warning: byte exceeds bounds [-w+number-overflow]
+case.asm:19: warning: byte exceeds bounds [-w+number-overflow]
+case.asm:20: warning: word exceeds bounds [-w+number-overflow]
+case.asm:21: warning: dword exceeds bounds [-w+number-overflow]
+case.asm:22: warning: signed dword exceeds bounds [-w+number-overflow]
+case.asm:29: warning: unsigned byte exceeds bounds [-w+number-overflow]
+case.asm:30: warning: unsigned byte exceeds bounds [-w+number-overflow]
+case.asm:31: warning: word exceeds bounds [-w+number-overflow]
+exit code 0
+     1                                  bits 64
+     2 00000000 0FC2C100                cmpeqps xmm0, xmm1
+     3 00000004 0FC2C1C8                cmpps xmm0, xmm1, 200
+     4 00000008 CD2C                    int 300
+     4          ******************       warning: unsigned byte exceeds bounds [-w+number-overflow]
+     5 0000000A C8050006                enter 5, 6
+     6 0000000E C870112C                enter 70000, 300
+     6          ******************       warning: word exceeds bounds [-w+number-overflow]
+     6          ******************       warning: unsigned byte exceeds bounds [-w+number-overflow]
+     7 00000012 83C0C8                  add eax, byte 200
+     7          ******************       warning: signed byte exceeds bounds [-w+number-overflow]
+     8 00000015 83C038                  add eax, byte -200
+     8          ******************       warning: signed byte exceeds bounds [-w+number-overflow]
+     9 00000018 4883C0FF                add rax, 0xffffffff
+     9          ******************       warning: signed dword exceeds bounds [-w+number-overflow]
+    10 0000001C 480500000080            add rax, 0x80000000
+    10          ******************       warning: signed dword exceeds bounds [-w+number-overflow]
+    11 00000022 480500000080            add rax, -0x80000000
+    12 00000028 6800000080              push 0x80000000
+    12          ******************       warning: signed dword exceeds bounds [-w+number-overflow]
+    13 0000002D 687FFFFFFF              push -129
+    14 00000032 69C3C8000000            imul eax, ebx, 200
+    15 00000038 E42C                    in al, 300
+    15          ******************       warning: unsigned byte exceeds bounds [-w+number-overflow]
+    16 0000003A E7C8                    out 200, eax
+    17 0000003C B000                    mov al, 256
+    17          ******************       warning: byte exceeds bounds [-w+number-overflow]
+    18 0000003E B07F                    mov al, -129
+    19 00000040 C6002C                  mov byte [rax], 300
+    19          ******************       warning: byte exceeds bounds [-w+number-overflow]
+    20 00000043 66C7007011              mov word [rax], 70000
+    20          ******************       warning: word exceeds bounds [-w+number-overflow]
+    21 00000048 C70089674523            mov dword [rax], 0x123456789
+    21          ******************       warning: dword exceeds bounds [-w+number-overflow]
+    22 0000004E 48C70000000080          mov qword [rax], 0x80000000
+    22          ******************       warning: signed dword exceeds bounds [-w+number-overflow]
+    23 00000055 48C70000000080          mov qword [rax], -0x80000000
+    24 0000005C B800000080              mov rax, 0x80000000
+    25 00000061 B8FFFFFFFF              mov rax, 0xffffffff
+    26 00000066 48B800000000010000-     mov rax, 0x100000000
+    26 0000006F 00                 
+    27 00000070 48C7C0FFFFFFFF          mov rax, -1
+    28 00000077 B8FFFFFFFF              mov eax, -1
+    29 0000007C C1E000                  shl eax, 256
+    29          ******************       warning: unsigned byte exceeds bounds [-w+number-overflow]
+    30 0000007F 660F71D02C              psrlw xmm0, 300
+    30          ******************       warning: unsigned byte exceeds bounds [-w+number-overflow]
+    31 00000084 C27011                  retn 70000
+    31          ******************       warning: word exceeds bounds [-w+number-overflow]
+    32                                  
+135 bytes
+0fc2c1000fc2c1c8cd2cc8050006c870112c83c0c883c0384883c0ff48050000
+00804805000000806800000080687fffffff69c3c8000000e42ce7c8b000b07f
+c6002c66c7007011c7008967452348c7000000008048c70000000080b8000000
+80b8ffffffff48b8000000000100000048c7c0ffffffffb8ffffffffc1e00066
+0f71d02cc27011
