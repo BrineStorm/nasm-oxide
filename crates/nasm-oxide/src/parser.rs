@@ -1142,18 +1142,6 @@ impl Core<'_> {
         {
             return Err(self.fatal("size wasn't specified, some data may be omitted"));
         }
-
-        // In `jmp dword foo:bar` the size belongs to the second part.
-        if let Some(number) = opnum.checked_sub(1) {
-            let mut previous = insn.operand(number);
-            let size = previous.kind & SIZE_MASK;
-            if is_class(previous.kind, IMM_NORMAL | COLON) && size != 0 && op.kind & SIZE_MASK == 0
-            {
-                op.kind ^= size;
-                previous.kind ^= size;
-                insn.set_operand(number, previous);
-            }
-        }
         Ok(())
     }
 

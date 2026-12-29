@@ -25,8 +25,8 @@ const RELOC_COST: u64 = 48;
 /// The memory for a line in the debug information.
 const LINE_COST: u64 = 32;
 
-const ZERO_BUF_SIZE: usize = 65536;
-static ZERO_BUFFER: [u8; ZERO_BUF_SIZE] = [0; ZERO_BUF_SIZE];
+/// Enough zeros for the rest of the largest element.
+static ZERO_BUFFER: [u8; 64] = [0; 64];
 
 /// Any value that fits as signed or unsigned.
 pub(crate) const OUT_WRAP: u32 = 0;
@@ -448,31 +448,11 @@ impl Core<'_> {
             zeropad = data.size.wrapping_sub(amax);
             data.size = amax;
         }
-        if data.kind == OutKind::Zero {
-            bytes = usize::try_from(data.size)
-                .ok()
-                .and_then(|size| ZERO_BUFFER.get(..size))
-                .unwrap_or(&ZERO_BUFFER);
-        }
         self.list.output(data, Some(bytes));
 
         if data.loc.segment != NO_SEG {
             if self.debug.trace {
                 self.trace_macro_data(data.loc.segment, data.loc.offset, data.size);
-            }
-            const CHUNK: u64 = ZERO_BUF_SIZE as u64;
-            let mut size = data.size;
-            while data.kind == OutKind::Zero && size > CHUNK {
-                data.size = CHUNK;
-                self.meter.step(1);
-                self.check_budget()?;
-                be.output_data(self, data, &ZERO_BUFFER)?;
-                size = size.wrapping_sub(CHUNK);
-                data.advance(CHUNK);
-            }
-            data.size = size;
-            if data.kind == OutKind::Zero {
-                bytes = bytes.get(..size as usize).unwrap_or(bytes);
             }
             be.output_data(self, data, bytes)?;
         } else if data.kind != OutKind::Reserve {
