@@ -1,0 +1,17 @@
+;;;; -f bin -w+all
+case.asm:2: error: opmask k1 is already set
+case.asm:2: error: opmask k2 is already set
+exit code 1
+;;;; -f bin -w+all
+case.asm:2: error: opmask k4 is already set
+exit code 1
+;;;; -f bin -w+all
+case.asm:2: error: opmask k1 is already set
+exit code 1
+;;;; -f bin -w+all
+case.asm:2: error: opmask k7 is already set
+exit code 1
+;;;; -f bin -w+all
+case.asm:2: error: `{k0}' is not a valid brace token
+case.asm:2: error: comma, colon, decorator or end of line expected after operand
+exit code 1

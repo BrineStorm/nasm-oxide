@@ -522,6 +522,180 @@ fn linux_frame_pointer() {
     check_linux(source, &lines);
 }
 
+/// The stack is aligned, so the places of the registers in it are relative to `rsp`.
+#[test]
+fn linux_aligned_stack() {
+    let source = "f:\npush rbp\nmov rbp, rsp\npush rbx\nand rsp, -32\nsub rsp, 96\n\
+        mov [rsp+72], r12\nmov [rsp+56], r13\nxor r12d, r12d\nxor r13d, r13d\ncall other\n\
+        mov r13, [rsp+56]\nmov r12, [rsp+72]\nlea rsp, [rbp-8]\npop rbx\npop rbp\nret\n";
+    let lines = [
+        "0, rsp+8",
+        "1, rsp+16, rbp at -16",
+        "5, rsp+24, rbx at -24, rbp at -16",
+        "9, rbp+16, rbx at -24, rbp at -16",
+        "18, rbp+16, rbx at -24, rbp at -16, r12 at rsp+72",
+        "23, rbp+16, rbx at -24, rbp at -16, r12 at rsp+72, r13 at rsp+56",
+        "48, rsp+24, rbx at -24, rbp at -16",
+        "49, rsp+16, rbp at -16",
+        "50, rsp+8",
+        "51, end",
+    ];
+    check_linux(source, &lines);
+}
+
+/// The old top of the stack is in the memory, as a call changes the register that had it.
+#[test]
+fn linux_top_in_the_memory() {
+    let source = "f:\nmov rax, rsp\nsub rsp, 104\nand rsp, -64\nmov [rsp+72], rax\ncall other\n\
+        mov rsp, [rsp+72]\nret\n";
+    let lines = [
+        "0, rsp+8",
+        "7, rsp+112",
+        "11, rax+8",
+        "16, [rsp+72]+8",
+        "26, rsp+8",
+        "27, end",
+    ];
+    check_linux(source, &lines);
+    // This is how a function with an aligned stack looks like in C.
+    let source = "f:\nlea r10, [rsp+8]\nand rsp, -32\npush qword [r10-8]\npush rbp\nmov rbp, rsp\n\
+        push r10\nsub rsp, 40\ncall other\nmov r10, [rbp-8]\nleave\nlea rsp, [r10-8]\nret\n";
+    let lines = [
+        "0, rsp+8",
+        "9, r10+0",
+        "14, r10+0, rbp at rsp+0",
+        "19, [rsp+0]+0, rbp at rsp+8",
+        "23, [rsp+40]+0, rbp at rsp+48",
+        "33, [rsp+-16]+0",
+        "37, rsp+8",
+        "38, end",
+    ];
+    check_linux(source, &lines);
+}
+
+/// Registers above the return address, and at a distance that is not a multiple of 8.
+#[test]
+fn linux_registers_at_other_places() {
+    let source = "f:\nmov [rsp+8], rbx\nmov [rsp+16], r12\nmov [rsp+80], r13\nxor ebx, ebx\n\
+        xor r12d, r12d\nxor r13d, r13d\ncall other\nmov rbx, [rsp+8]\nmov r12, [rsp+16]\n\
+        mov r13, [rsp+80]\nret\n";
+    let lines = [
+        "0, rsp+8",
+        "5, rsp+8, rbx at -0",
+        "10, rsp+8, rbx at -0, r12 at 8",
+        "15, rsp+8, rbx at -0, r12 at 8, r13 at 72",
+        "44, end",
+    ];
+    check_linux(source, &lines);
+    let source = "f:\nsub rsp, 204\nmov [rsp], rbx\nmov [rsp+140], r12\nxor ebx, ebx\n\
+        xor r12d, r12d\nmov rbx, [rsp]\nmov r12, [rsp+140]\nadd rsp, 204\nret\n";
+    let lines = [
+        "0, rsp+8",
+        "7, rsp+212",
+        "11, rsp+212, rbx at -212",
+        "19, rsp+212, rbx at -212, r12 at -72",
+        "43, rsp+8",
+        "44, end",
+    ];
+    check_linux(source, &lines);
+}
+
+/// The call writes over the place below the stack where the register is.
+#[test]
+fn linux_red_zone_before_a_call() {
+    let source = "f:\nmov [rsp-16], rbx\nxor ebx, ebx\nnop\ncall other\nret\n";
+    let lines = ["0, rsp+8", "7, rsp+8, rbx at -24", "8, rsp+8", "14, end"];
+    check_linux(source, &lines);
+}
+
+/// The bytes of the section. Every distance and every size takes as few of them as it can.
+#[test]
+fn linux_bytes() {
+    let head = "default rel\nglobal f\nextern other\nsection .text\n";
+    let data = |source: &str| {
+        let (object, messages) = assemble("-f elf64 --unwind", &format!("{head}{source}"));
+        assert_eq!(messages, "");
+        elf_section(&object, ".eh_frame").to_vec()
+    };
+    let codes = |source: &str, codes: &[u8]| {
+        let data = data(source);
+        let common = [
+            20, 0, 0, 0, 0, 0, 0, 0, 1, b'z', b'R', 0, 1, 0x78, 16, 1, 0x1B, 12, 7, 8, 0x90, 1, 0,
+            0,
+        ];
+        assert_eq!(data[..24], common);
+        let (found, rest) = data[41..].split_at(codes.len());
+        assert_eq!(found, codes, "{source}");
+        assert!(rest.len() < 8 && rest.iter().all(|byte| *byte == 0));
+        assert_eq!(data.len() % 8, 0);
+    };
+    codes("f:\nret\n", &[]);
+    // The size of the stack.
+    let source = "f:\nsub rsp, 119\nnop\nadd rsp, 119\nsub rsp, 120\nnop\nadd rsp, 120\nret\n";
+    let sizes = [0x44, 14, 127, 0x45, 14, 8, 0x44, 14, 0x80, 1, 0x45, 14, 8];
+    codes(source, &sizes);
+    // The places of registers from the address of the frame.
+    let source = "f:\nsub rsp, 204\nmov [rsp], rbx\nmov [rsp+140], r12\nxor ebx, ebx\n\
+        xor r12d, r12d\nmov rbx, [rsp]\nmov r12, [rsp+140]\nadd rsp, 204\nret\n";
+    let places = [
+        &[0x47, 14, 0xD4, 1][..],
+        &[0x44, 16, 3, 4, 0x11, 0xAC, 0x7E, 0x22],
+        &[0x48, 0x8C, 9, 0x58, 14, 8, 0xC3, 0xCC],
+    ];
+    codes(source, &places.concat());
+    let source = "f:\nmov [rsp+8], rbx\nmov [rsp+16], r12\nxor ebx, ebx\nxor r12d, r12d\nhlt\n";
+    codes(source, &[0x45, 0x83, 0, 0x45, 16, 12, 3, 0x11, 8, 0x22]);
+    // The distances between the rows.
+    let source = "f:\ntimes 62 nop\npush rbx\ntimes 63 nop\npush rbp\ntimes 253 nop\npush r12\n\
+        times 254 nop\npush r13\ntimes 65533 nop\npush r14\ntimes 65534 nop\npush r15\nhlt\n";
+    let distances = [
+        &[0x7F, 14, 16, 0x83, 2][..],
+        &[2, 0x40, 14, 24, 0x86, 3],
+        &[2, 0xFF, 14, 32, 0x8C, 4],
+        &[3, 0, 1, 14, 40, 0x8D, 5],
+        &[3, 0xFF, 0xFF, 14, 48, 0x8E, 6],
+        &[4, 0, 0, 1, 0, 14, 56, 0x8F, 7],
+    ];
+    codes(source, &distances.concat());
+    // The places relative to `rsp`, around the sizes that take one more byte.
+    for (place, bytes) in [
+        (56, &[0x38][..]),
+        (63, &[0x3F]),
+        (64, &[0xC0, 0]),
+        (72, &[0xC8, 0]),
+    ] {
+        let source = format!(
+            "f:\nmov rax, rsp\nand rsp, -64\nsub rsp, 128\nmov [rsp+{place}], rax\nxor eax, eax\nhlt\n"
+        );
+        let size = bytes.len() as u8;
+        let codes = data(&source);
+        let codes = &codes[41..];
+        let block = [&[15, size + 4, 0x77][..], bytes, &[6, 0x23, 8]].concat();
+        assert!(
+            codes.windows(block.len()).any(|part| part == block),
+            "{place} {codes:x?}"
+        );
+    }
+    // The old top of the stack in every other register.
+    for (register, number) in [
+        ("rax", 0),
+        ("rcx", 2),
+        ("rdx", 1),
+        ("rsi", 4),
+        ("rdi", 5),
+        ("r9", 9),
+    ] {
+        let source = format!("f:\nmov {register}, rsp\nand rsp, -64\nhlt\n");
+        codes(&source, &[0x47, 12, number, 8]);
+    }
+    // The program starts here, so there is no return address.
+    let start = "f:\nret\nglobal _start\nsection .start progbits alloc exec\n\
+        _start:\nxor ebp, ebp\nmov rbp, rsp\nand rsp, -16\ncall other\nhlt\n";
+    let data = data(start);
+    assert_eq!(data[24..].len(), 24 + 24);
+    assert_eq!(data[48 + 17..][..6], [7, 16, 0x49, 12, 6, 8]);
+}
+
 /// The names in the warnings about functions without tables.
 fn not_clear(source: &str) -> Vec<String> {
     not_clear_in("win64", source)
@@ -677,6 +851,30 @@ fn jump_to_another_section() {
     assert_eq!(tables(&object), lines);
 }
 
+/// A call from another section makes a function of the code after a label.
+#[test]
+fn call_from_another_section() {
+    let source = |call: &str| {
+        format!(
+            "global f, g\nextern other\nsection .text\nf:\nsub rsp, 40\n{call}\nadd rsp, 40\nret\n\
+                section .text$b code\ng:\nxor eax, eax\nhelper:\nsub rsp, 40\ncall other\n\
+                add rsp, 40\nret\n"
+        )
+    };
+    let find = |call: &str| {
+        let (object, messages) = assemble("-f win64 --unwind", &source(call));
+        assert_eq!(messages, "", "{call}");
+        tables(&object)[2..].to_vec()
+    };
+    assert_eq!(
+        find("call other"),
+        ["0..6, first", "6..15, add 40, after 0"]
+    );
+    // The code before the label leaves the stack alone and needs no table.
+    let lines = ["2..6, first", "6..15, add 40, after 2"];
+    assert_eq!(find("call helper"), lines);
+}
+
 /// The code at the start of a section has a caller, even without a global label.
 #[test]
 fn code_before_the_first_function() {
@@ -716,6 +914,98 @@ fn function_after_a_call_without_a_return() {
         let source = format!("f:\nsub rsp, 40\ncall other\n{space}\n{next}");
         check(&source, &lines);
     }
+}
+
+/// Both ways to the label go on after an `int3`, and the stack before one of them is that of another
+/// function.
+#[test]
+fn label_after_an_int3_of_another_function() {
+    let ways = |one: &str, last: &str, two: &str| {
+        format!(
+            "g:\n{one}call other\nint3\nlast:\n{last}\
+             f:\n{two}call other\nint3\n.next:\njmp last\n"
+        )
+    };
+    // The same size with another register.
+    let one = "push rsi\nsub rsp, 32\ntest ecx, ecx\njz .bad\nadd rsp, 32\npop rsi\nret\n.bad:\n";
+    let two = one.replace("rsi", "rbx");
+    let source = ways(one, "add rsp, 32\npop rbx\nret\n", &two);
+    let lines = [
+        "0..1, first",
+        "1..5, pop rsi, after 0",
+        "5..13, add 32, pop rsi, after 0",
+        "13..14, pop rsi, after 0",
+        "15..21, add 32, pop rsi, after 0",
+        "21..25, add 32, pop rbx, after 0",
+        "25..26, pop rbx, after 0",
+        "27..28, after 0",
+        "28..32, pop rbx, after 0",
+        "32..40, add 32, pop rbx, after 0",
+        "40..41, pop rbx, after 0",
+        "42..50, add 32, pop rbx, after 0",
+    ];
+    check(&source, &lines);
+    // Another size.
+    let one = "sub rsp, 56\ntest ecx, ecx\njz .bad\nadd rsp, 56\nret\n.bad:\n";
+    let source = ways(one, "xor ebx, ebx\ncall other\nud2\n", &two);
+    let lines = [
+        "0..4, first",
+        "4..12, add 56, after 0",
+        "13..19, add 56, after 0",
+        "19..28, add 32, pop rbx, after 0",
+        "28..29, after 0",
+        "29..33, pop rbx, after 0",
+        "33..41, add 32, pop rbx, after 0",
+        "41..42, pop rbx, after 0",
+        "43..51, add 32, pop rbx, after 0",
+    ];
+    check(&source, &lines);
+    // The same size with nothing in it.
+    let one = "sub rsp, 40\ntest ecx, ecx\njz .bad\nadd rsp, 40\nret\n.bad:\n";
+    let two = "sub rsp, 40\nmov [rsp+32], rbx\nxor ebx, ebx\ntest ecx, ecx\njz .bad\n\
+        mov rbx, [rsp+32]\nadd rsp, 40\nret\n.bad:\n";
+    let source = ways(one, "mov rbx, [rsp+32]\nadd rsp, 40\nret\n", two);
+    let lines = [
+        "0..4, first",
+        "4..12, add 40, after 0",
+        "13..19, add 40, after 0",
+        "19..28, add 32, pop rbx, after 0",
+        "29..33, after 0",
+        "33..38, add 40, after 0",
+        "38..53, add 32, pop rbx, after 0",
+        "54..62, add 32, pop rbx, after 0",
+    ];
+    check(&source, &lines);
+}
+
+/// A helper makes space on the stack and goes back to the address in a register.
+#[test]
+fn prologue_in_a_helper() {
+    let source = "g:\nsub rsp, 40\njmp r10\n\
+        f:\nlea r10, [.after]\njmp g\n.after:\ncall other\nadd rsp, 40\nret\n";
+    let lines = [
+        "0..4, first",
+        "4..7, add 40, after 0",
+        "7..16, first",
+        "16..25, add 40, after 7",
+    ];
+    check(source, &lines);
+}
+
+/// The top of the stack is the same on both ways, and only one of them saves the register.
+#[test]
+fn register_on_one_way_and_another_top() {
+    let source = "global f\nf:\npush r12\nmov r12, rsp\nsub rsp, 32\ntest ecx, ecx\njz .skip\n\
+        mov [rsp], rbx\nxor ebx, ebx\n.skip:\nlea rsp, [r12]\npop r12\nret\n";
+    assert_eq!(not_clear(source), ["f"]);
+    let (object, _) = assemble("-f win64 --unwind", source);
+    let lines = [
+        "0..2, first",
+        "2..9, pop r12, after 0",
+        "9..17, add 32, pop r12, after 0",
+        "17..19, pop rbx, add 24, pop r12, after 0",
+    ];
+    assert_eq!(tables(&object), lines);
 }
 
 /// A jump leads to the label after an `int3`, and the stack before the `int3` is another one.
@@ -1413,7 +1703,7 @@ fn changed(instruction: &str) -> Vec<&'static str> {
 /// Instructions that change registers without naming them, or that name more than one.
 #[test]
 fn registers_with_new_values() {
-    let exact: [(&str, &[&str]); 31] = [
+    let exact: [(&str, &[&str]); 40] = [
         ("cpuid", &["rax", "rcx", "rdx", "rbx"]),
         ("rdtscp", &["rax", "rcx", "rdx"]),
         ("imul rsi", &["rax", "rdx"]),
@@ -1445,6 +1735,15 @@ fn registers_with_new_values() {
         ("setc r14b", &["r14"]),
         ("mov ds, eax", &[]),
         ("movdqa xmm3, xmm5", &[]),
+        ("loop $+2", &["rcx"]),
+        ("loopne $+2", &["rcx"]),
+        ("jrcxz $+2", &[]),
+        ("jz $+2", &[]),
+        ("xbegin $+6", &["rax"]),
+        ("inc rbx, r12", &["rbx"]),
+        ("inc rbx, r12\ndec rbx", &["rbx"]),
+        ("lea r12, [spot]", &["r12"]),
+        ("lea r12, [rbx*2]", &["r12"]),
     ];
     for (instruction, registers) in exact {
         assert_eq!(changed(instruction), registers, "{instruction}");
@@ -1542,6 +1841,7 @@ fn sizes_of_large_values() {
         ("fnstenv", 28),
         ("fbstp", 10),
         ("vmptrst", 8),
+        ("bndmov", 16),
         ("vmovups yword", 32),
         ("vmovups zword", 64),
     ];
@@ -1549,6 +1849,7 @@ fn sizes_of_large_values() {
         let last = match write {
             "vmovups yword" => ", ymm1",
             "vmovups zword" => ", zmm1",
+            "bndmov" => ", bnd1",
             _ => "",
         };
         for (more, names) in [(0, &[][..]), (1, &["f"][..])] {
@@ -1717,11 +2018,21 @@ fn values_that_are_not_whole() {
     assert_eq!(find("vmovdqu [rsp+32], xmm6"), (true, false));
     assert_eq!(find("vmovdqu32 [rsp+32]{k1}, xmm6"), (false, false));
     assert_eq!(find("movlps [rsp+32], xmm6"), (false, false));
+    assert_eq!(find("mov esi, 1\nmovaps [rsp+32], xmm6"), (true, false));
+    assert_eq!(
+        find("vpxorq zmm6, zmm6, zmm6\nmovaps [rsp+32], xmm6"),
+        (false, false)
+    );
+    assert_eq!(
+        find("vpxor ymm6, ymm6, ymm6\nmovaps [rsp+32], xmm6"),
+        (false, false)
+    );
     assert_eq!(find("movaps [rsp+rcx+32], xmm6"), (false, false));
     assert_eq!(find("movaps [esp+32], xmm6"), (false, false));
     assert_eq!(find("mov [rsp+32], rbx"), (false, true));
     assert_eq!(find("mov [rsp+32], ebx"), (false, false));
     assert_eq!(find("mov [rsp+rcx+32], rbx"), (false, false));
+    assert_eq!(find("mov [rsp+rcx*2+32], rbx"), (false, false));
     assert_eq!(find("mov [esp+32], rbx"), (false, false));
 }
 
@@ -2193,6 +2504,59 @@ fn changes_of_a_helper() {
     }
     assert!(!find("rbx", "call other"));
     assert!(find("rbx", "db 6"));
+    assert!(find("r11", "db 6"));
+
+    // Every way to change a register, then the same with another one.
+    let ways = [
+        "push rax\npop REG",
+        "xchg REG, rax",
+        "xchg rax, REG",
+        "mov REG, rax",
+        "lea REG, [rsp+8]",
+        "lea REG, [.leaf]",
+        "mov REG, [rsp+8]",
+        "add REG, 8",
+        "and REG, -8",
+        "inc REG",
+        "xadd [rsp-8], REG",
+        "mov REG, 1",
+    ];
+    for way in ways {
+        let helper = |register| format!("{way}\nret\n.leaf:").replace("REG", register);
+        assert!(find("r11", &helper("r11")), "{way}");
+        assert!(!find("r11", &helper("r10")), "{way}");
+    }
+    assert!(find("rcx", "loop $+2"));
+    assert!(!find("rcx", "jrcxz $+2"));
+
+    // The address of a helper with something else in it.
+    let addresses = [
+        ("[.leaf]", false),
+        ("[rcx+.leaf]", true),
+        ("[rcx*2+.leaf]", true),
+        ("[abs .leaf wrt ..imagebase]", true),
+        ("[spot+.leaf-f]", true),
+    ];
+    for (address, changes) in addresses {
+        let helper = format!(
+            "lea rcx, {address}\ncall rcx\nret\n.leaf:\nxor r10d, r10d\nret\n\
+                [section .data]\nspot: times 200 db 0\n__?SECT?__"
+        );
+        assert_eq!(find("r11", &helper), changes, "{address}");
+    }
+}
+
+/// A call of the next instruction only puts its address on the stack.
+#[test]
+fn call_of_the_next_instruction() {
+    let source = "f:\nsub rsp, 32\ncall $+5\npop rax\ncall other\nadd rsp, 32\nret\ng:\nret\n";
+    let lines = [
+        "0..4, first",
+        "4..9, add 32, after 0",
+        "9..10, add 40, after 0",
+        "10..19, add 32, after 0",
+    ];
+    check(source, &lines);
 }
 
 /// A call of one of two helpers changes what any of them changes.
