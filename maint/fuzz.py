@@ -372,6 +372,11 @@ def finished(result):
             and not re.search(rb'out of memory|unable to allocate', result.stderr))
 
 
+def no_result(result):
+    """Whether the program stopped before it had a result."""
+    return not finished(result) or result.code == 4
+
+
 def too_deep(result):
     """Whether a source included itself until the limit, which is another number of files
     on every machine."""
@@ -390,6 +395,33 @@ def repeated(case, orig, port):
     return (all(set(one) == set(two) for one, two in pairs)
             and all(any(len(pair[side]) > 100 + 2 * len(set(pair[side])) for pair in pairs)
                     for side in (0, 1)))
+
+
+FOUND = re.compile(rb"(instruction expected, found `)(.*) ([^ ]+')")
+
+
+def other_label(case, orig, port):
+    """Whether the results differ only in the label of a message, for a label with attributes in a
+    directive."""
+    if case[0] != 'nasm' or (orig.code, orig.output) != (port.code, port.output):
+        return False
+    for part in ('stderr', 'stdout', 'listing'):
+        one, two = ((getattr(result, part) or b'').split(b'\n') for result in (orig, port))
+        if len(one) != len(two):
+            return False
+        for left, right in zip(one, two):
+            if left == right:
+                continue
+            found = FOUND.search(right)
+            if not found or FOUND.sub(rb'\1 \3', left) != FOUND.sub(rb'\1 \3', right):
+                return False
+            label = re.escape(found[2])
+            sources = b'\n'.join(case[2].values())
+            if not (re.search(rb'(?m)^\s*' + label + rb'\s', sources)
+                    and re.search(rb'(?i)\b(global|extern|common|static|required)\b[^\n]*\b'
+                                  + label + rb'\s*:', sources)):
+                return False
+    return True
 
 
 def instructions(result):
@@ -482,7 +514,7 @@ class Fuzzer:
             return 'panic', orig, port
         if orig == port:
             return 'same' if finished(orig) else 'unfinished', orig, port
-        if not finished(orig) or too_deep(orig) and too_deep(port):
+        if no_result(orig) or too_deep(orig) and too_deep(port):
             return 'unfinished', orig, port
         # A busy machine can be slow for a moment.
         runs = [self.both(case, fill, 3 * TIMEOUT) for fill in (None, 0, 1, 32, 255)]
@@ -494,9 +526,10 @@ class Fuzzer:
         orig, port = runs[0]
         if panicked(port):
             return 'panic', orig, port
-        if not finished(orig):
+        if no_result(orig):
             return 'unfinished', orig, port
-        if finished(port) and (repeated(case, orig, port) or other_places(case, orig, port)):
+        if finished(port) and any(same(case, orig, port)
+                                  for same in (repeated, other_label, other_places)):
             return 'unfinished', orig, port
         return 'different' if finished(port) else 'limit', orig, port
 
