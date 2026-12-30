@@ -4,10 +4,7 @@ This document describes the use of AI tools in the development of this project.
 
 ## What this project contains
 
-This is a port of NASM to Rust. It consists of source code for the library, the programs
-`nasm` and `ndisasm` and a replacement for the crate `nasm-rs`, plus tests, maintenance
-scripts and documentation. The library calls no AI model.
-Its instruction tables come from the data files of NASM through a script.
+This is a port of NASM to Rust. It consists of source code for the library, the programs `nasm` and `ndisasm` and a replacement for the crate `nasm-rs`, plus tests, maintenance scripts and documentation. The library calls no AI model. Its instruction tables come from the data files of NASM through a script.
 
 ## AI tool usage by asset type
 
@@ -27,5 +24,4 @@ The port is checked against NASM 3.02 itself.
 - The expected results of more than 9000 small sources were written by NASM 3.02 itself.
 - The objects of the rav1e assembly are the same byte for byte in three formats.
 
-Bugs that slip through these checks are welcome in the
-[issues](https://github.com/BrineStorm/nasm-oxide/issues).
+Bugs that slip through these checks are welcome in the [issues](https://github.com/BrineStorm/nasm-oxide/issues).

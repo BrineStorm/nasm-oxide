@@ -20,4 +20,4 @@ parallel = []
 optimized = ["nasm-oxide/program"]
 
 [dependencies]
-nasm-oxide = { path = "../nasm-oxide", version = "=0.1.1" }
+nasm-oxide = { path = "../nasm-oxide", version = "=0.1.2" }

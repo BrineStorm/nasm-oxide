@@ -1,8 +1,6 @@
 # nasm-oxide
 
-The Netwide Assembler 3.02 for x86, ported to Rust. The library has no dependencies and no `unsafe`
-code, and it writes the same object files as the original. The package also contains the programs
-`nasm` and `ndisasm`.
+The Netwide Assembler 3.02 for x86, ported to Rust. The library has no dependencies and no `unsafe` code, and it writes the same object files as the original. The package also contains the programs `nasm` and `ndisasm`.
 
 For build scripts there is the crate `nasm-oxide-rs`, which has the same API as `nasm-rs`.
 
@@ -27,13 +25,11 @@ assert_eq!(error.messages[0].line, Some(2));
 assert_eq!(error.messages[0].severity, Severity::Error);
 ```
 
-The source sees only the files from `file`, and no variables of the environment and no date. A
-message has its text, its line and its severity, and it prints like in the program `nasm`.
+The source sees only the files from `file`, and no variables of the environment and no date. A message has its text, its line and its severity, and it prints like in the program `nasm`.
 
 ## Files of your own
 
-`run` takes the arguments of the program `nasm`. A `Host` provides the files, and here they stay in
-memory. `StdHost` uses the real files.
+`run` takes the arguments of the program `nasm`. A `Host` provides the files, and here they stay in memory. `StdHost` uses the real files.
 
 ```rust
 use nasm_oxide::{Host, run};
@@ -84,64 +80,32 @@ assert_eq!(host.files[&b"a.bin"[..]][..], [0xb8, 1, 0, 0, 0, 0xc3]);
 
 ## Untrusted sources
 
-`Assembler` and `run` end with an error after 1 GiB of memory or 10 billion steps. `Assembler::budget`
-and `run_with` take other limits, including one on the time, and `Host::cancelled` can stop a session
-from another thread. The `Host` decides which files a source can include.
+`Assembler` and `run` end with an error after 1 GiB of memory or 10 billion steps. `Assembler::budget` and `run_with` take other limits, including one on the time, and `Host::cancelled` can stop a session from another thread. The `Host` decides which files a source can include.
 
 ## Options that NASM does not have
 
-- `-X json` prints each message as a JSON object on a line of its own, with the keys `file`, `line`,
-  `severity` and `message`. Warnings also have their name in `warning`. As the first option it also
-  applies to errors in the options after it.
+- `-X json` prints each message as a JSON object on a line of its own, with the keys `file`, `line`, `severity` and `message`. Warnings also have their name in `warning`. As the first option it also applies to errors in the options after it.
 - `--max-errors=N` stops at the first error after `N`. 0 means no limit.
-- `--unwind` adds unwind tables to a `win64` or `elf64` object. They are the sections `.pdata` and `.xdata`
-  on Windows and the section `.eh_frame` on Linux. Debuggers, profilers and crash reports then see the
-  callers of assembly, and an exception can pass through it.
+- `--unwind` adds unwind tables to a `win64` or `elf64` object. They are the sections `.pdata` and `.xdata` on Windows and the section `.eh_frame` on Linux. Debuggers, profilers and crash reports then see the callers of assembly, and an exception can pass through it.
 
 ### Unwind tables
 
-The assembler follows the stack pointer and the saved registers through every function, so the source
-needs no macros for it. A function starts at a global label, at the target of a `call` or at the start
-of a section. It follows the calling convention of 64-bit Windows in a `win64` object and that of System
-V in an `elf64` object, where it may also use 128 bytes below the stack. A global label that the code
-before it goes on to with something on the stack belongs to the same function. The code stays the same.
+The assembler follows the stack pointer and the saved registers through every function, so the source needs no macros for it. A function starts at a global label, at the target of a `call` or at the start of a section. It follows the calling convention of 64-bit Windows in a `win64` object and that of System V in an `elf64` object, where it may also use 128 bytes below the stack. A global label that the code before it goes on to with something on the stack belongs to the same function. The code stays the same.
 
-- A part of a function has no tables when its stack is not clear there, and a warning names the
-  function. The usual causes are jumps from several places that reach the same code with a different
-  stack, an unknown value in `rsp` while no other register has the address of the frame, and bytes that
-  the source writes as data, apart from the usual padding.
-- When only a table or another file has the address of a label, the label gets the stack of the nearest
-  jump in the same function that goes to an unknown place or to another function. A jump to another
-  function with nothing on the stack comes last. Without any such jump the label counts as the start of
-  a function.
-- Every `call` counts as one that returns, so a label after it gets the stack of that call too. When
-  other jumps reach the label with a different stack, the code there gets its tables from the frame
-  register or has none. An `int3` or a `ud2` after a call that never returns avoids this.
-- A part of a function that starts at a label with a guess has no tables if it returns with something on
-  the stack.
-- Code that runs both with and without a register saved on the stack has no tables while the register is
-  different, also with a warning. The same is true when the address where it is saved is not clear.
-- A register of the caller that is only in another register, as after `mov r11, rbx`, can have a wrong
-  value in the callers that a debugger shows, without a warning. When a caller has the address of its
-  frame there, the callers above it can be wrong too.
-- Code after a `call` or an `int3`, with or without padding between them, counts as a new function if it
-  has a global label or if something calls it.
-- In a `win64` object a `jmp` to a function in another file or to code without tables looks like the end
-  of the function to Windows. The caller is only visible there if the stack is as it was at the start.
-  The same is true at a `pop` or an `add` to `rsp` right before such a `jmp`.
-- A `win64` file that has `.pdata` or `.xdata` itself, an `elf64` file that has `.eh_frame`, functions in
-  COMDAT sections and other formats stay as they are, also with a warning.
-- In a `win64` function that aligns the stack, needs another register for the address of the frame, or
-  saves them on some of its ways only, `xmm6` to `xmm15` can have a wrong value in the callers that a
-  debugger shows.
+- A part of a function has no tables when its stack is not clear there, and a warning names the function. The usual causes are jumps from several places that reach the same code with a different stack, an unknown value in `rsp` while no other register has the address of the frame, and bytes that the source writes as data, apart from the usual padding.
+- When only a table or another file has the address of a label, the label gets the stack of the nearest jump in the same function that goes to an unknown place or to another function. A jump to another function with nothing on the stack comes last. Without any such jump the label counts as the start of a function.
+- Every `call` counts as one that returns, so a label after it gets the stack of that call too. When other jumps reach the label with a different stack, the code there gets its tables from the frame register or has none. An `int3` or a `ud2` after a call that never returns avoids this.
+- A part of a function that starts at a label with a guess has no tables if it returns with something on the stack.
+- Code that runs both with and without a register saved on the stack has no tables while the register is different, also with a warning. The same is true when the address where it is saved is not clear.
+- A register of the caller that is only in another register, as after `mov r11, rbx`, can have a wrong value in the callers that a debugger shows, without a warning. When a caller has the address of its frame there, the callers above it can be wrong too.
+- Code after a `call` or an `int3`, with or without padding between them, counts as a new function if it has a global label or if something calls it.
+- In a `win64` object a `jmp` to a function in another file or to code without tables looks like the end of the function to Windows. The caller is only visible there if the stack is as it was at the start. The same is true at a `pop` or an `add` to `rsp` right before such a `jmp`.
+- A `win64` file that has `.pdata` or `.xdata` itself, an `elf64` file that has `.eh_frame`, functions in COMDAT sections and other formats stay as they are, also with a warning.
+- In a `win64` function that aligns the stack, needs another register for the address of the frame, or saves them on some of its ways only, `xmm6` to `xmm15` can have a wrong value in the callers that a debugger shows.
 
 ## WebAssembly
 
-The programs run under WASI. On `wasm32-unknown-unknown` use `Assembler` or a `Host`
-of your own. WebAssembly has no threads, so deeply nested sources need a larger stack. The linker
-option `-zstack-size` sets the stack inside the memory of the module. The engine has a stack of its
-own with its own option, such as `--stack-size` in Node. When either stack is too small, the engine
-traps.
+The programs run under WASI. On `wasm32-unknown-unknown` use `Assembler` or a `Host` of your own. WebAssembly has no threads, so deeply nested sources need a larger stack. The linker option `-zstack-size` sets the stack inside the memory of the module. The engine has a stack of its own with its own option, such as `--stack-size` in Node. When either stack is too small, the engine traps.
 
 ## License
 

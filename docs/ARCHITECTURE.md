@@ -1,12 +1,10 @@
 # Architecture
 
-How the port maps onto NASM 3.02. Most modules have the name of the C file that they follow, so a
-change in a new version of NASM is easy to place.
+How the port maps onto NASM 3.02. Most modules have the name of the C file that they follow, so a change in a new version of NASM is easy to place.
 
 ## Main differences
 
-In the port column green is the same as the original, and yellow gives the same results with
-another design inside.
+In the port column green is the same as the original, and yellow gives the same results with another design inside.
 
 ```mermaid
 flowchart LR
@@ -112,20 +110,14 @@ ELF and Mach-O share the line programs of DWARF in dwarf.rs.
 
 ## Limits and errors
 
-- `Budget` limits the memory, the steps and the time of a session. Loops that a source controls count
-  their steps, and `check_budget` ends a session that uses too much.
-- A fatal error goes up through the calls as the type `Halt` with the exit code. The session ends in
-  one place, and the program that uses the library goes on.
-- A session runs in a thread with a large stack, because nested sources need recursion. WebAssembly
-  has no threads and uses the stack of the caller.
-- Clippy rejects `unwrap`, indexing and arithmetic without a check in the library, since each of them
-  can panic.
+- `Budget` limits the memory, the steps and the time of a session. Loops that a source controls count their steps, and `check_budget` ends a session that uses too much.
+- A fatal error goes up through the calls as the type `Halt` with the exit code. The session ends in one place, and the program that uses the library goes on.
+- A session runs in a thread with a large stack, because nested sources need recursion. WebAssembly has no threads and uses the stack of the caller.
+- Clippy rejects `unwrap`, indexing and arithmetic without a check in the library, since each of them can panic.
 
 ## Tables
 
-`maint/gen_tables.py` runs the Perl scripts of NASM on its data files and stores the results in
-`src/generated`. The large tables are binary files, which keeps the build short. CI writes them again
-and compares.
+`maint/gen_tables.py` runs the Perl scripts of NASM on its data files and stores the results in `src/generated`. The large tables are binary files, which keeps the build short. CI writes them again and compares.
 
 | Data of the original | Contents | Used in |
 |---|---|---|
@@ -136,9 +128,7 @@ and compares.
 
 ## Build scripts
 
-Cargo builds the dependencies of build scripts without optimization. With the feature `program` the
-`build.rs` of `nasm-oxide` therefore builds an optimized program `nasm`, and `nasm-oxide-rs` runs it.
-If that fails, the library does the work.
+Cargo builds the dependencies of build scripts without optimization. With the feature `program` the `build.rs` of `nasm-oxide` therefore builds an optimized program `nasm`, and `nasm-oxide-rs` runs it. If that fails, the library does the work.
 
 | Part of `nasm-oxide-rs` | File |
 |---|---|
@@ -165,9 +155,7 @@ If that fails, the library does the work.
 | output/outform.c, outlib.c | output/mod.rs |
 | disasm/ndisasm.c, disasm.c, prefix.c, sync.c | disasm/mod.rs, decode.rs, prefix.rs, sync.rs |
 
-The standard library replaces the rest of nasmlib, such as hash tables, growing arrays and files.
-assembler.rs, budget.rs, host.rs, bytes.rs, sign.rs and unwind.rs with unwind/ exist only in the port.
-assembler.rs is a layer above `run_with`, and the rest of the crate does not use it.
+The standard library replaces the rest of nasmlib, such as hash tables, growing arrays and files. assembler.rs, budget.rs, host.rs, bytes.rs, sign.rs and unwind.rs with unwind/ exist only in the port. assembler.rs is a layer above `run_with`, and the rest of the crate does not use it.
 
 ## Checks
 

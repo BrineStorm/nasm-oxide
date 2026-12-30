@@ -1,13 +1,10 @@
 # Performance
 
-The port assembles the 39 files of rav1e in 0.87 of the time of NASM 3.02. It is faster on every
-file, and the objects are the same.
+The port assembles the 39 files of rav1e in 0.87 of the time of NASM 3.02. It is faster on every file, and the objects are the same.
 
 ## Method
 
-`maint/bench.py` runs both programs in turns on each file and checks that the objects are the same.
-The table shows the best of three runs, which include the start of the program, and the largest
-working set.
+`maint/bench.py` runs both programs in turns on each file and checks that the objects are the same. The table shows the best of three runs, which include the start of the program, and the largest working set.
 
 ```sh
 sh maint/fetch-upstream.sh
@@ -15,10 +12,7 @@ cargo build --release
 python maint/bench.py path/to/nasm.exe target/release/nasm.exe --core 0 --rounds 3
 ```
 
-The original is the 64-bit build for Windows from [nasm.us](https://www.nasm.us/). The port was
-built in this repository with Rust 1.101, and its release profile has link-time optimization. Both
-ran on one performance core of the same x86-64 computer, on mains power. Other builds of NASM and
-other systems can give different ratios.
+The original is the 64-bit build for Windows from [nasm.us](https://www.nasm.us/). The port was built in this repository with Rust 1.101, and its release profile has link-time optimization. Both ran on one performance core of the same x86-64 computer, on mains power. Other builds of NASM and other systems can give different ratios.
 
 ## Results
 
@@ -40,13 +34,10 @@ The format is `elf64`. These are the five slowest files, five from the middle an
 | tables | 71 | 54 | 0.76 | 11 | 10 |
 | **All 39 files** | **91252** | **79480** | **0.87** | | |
 
-With version 0.1.0 on an efficiency core, three of the files, `cdef_avx2`, `sad_sse2` and `satd`,
-took 0.76 of the time of the original.
+With version 0.1.0 on an efficiency core, three of the files, `cdef_avx2`, `sad_sse2` and `satd`, took 0.76 of the time of the original.
 
 The port needs less memory for small files and up to 8 MiB more for the largest ones.
 
 ## In build scripts
 
-These numbers are for an optimized build. Cargo builds the dependencies of build scripts without
-optimization, so `nasm-oxide-rs` builds the assembler a second time as an optimized program and runs
-that. Its [README](../crates/nasm-oxide-rs/README.md) describes the cost and how to turn it off.
+These numbers are for an optimized build. Cargo builds the dependencies of build scripts without optimization, so `nasm-oxide-rs` builds the assembler a second time as an optimized program and runs that. Its [README](../crates/nasm-oxide-rs/README.md) describes the cost and how to turn it off.
