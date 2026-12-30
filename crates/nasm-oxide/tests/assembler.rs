@@ -114,6 +114,63 @@ fn wrong_options() {
     assert_eq!(error.messages[0].line, None);
 }
 
+/// A message about an option has no file, but a file may have the same name as the output.
+#[test]
+fn messages_without_a_file() {
+    let bin = Assembler::new("bin").arg("-w+all").arg("-w+nope");
+    let program = bin.assemble("nop\n").unwrap();
+    assert_eq!(program.messages[0].text, "unknown warning name: nope");
+    assert_eq!(program.messages[0].severity, Severity::Warning);
+    assert_eq!(program.messages[0].file, None);
+    assert_eq!(program.messages[0].line, None);
+
+    let source = "%include 'output'\n%line 0+0 output\nmov eax,\n";
+    let bin = Assembler::new("bin").file("output", "mov eax,\n");
+    let error = bin.assemble(source).unwrap_err();
+    let places = error.messages.iter();
+    let places: Vec<_> = places.map(|m| (m.file.as_deref(), m.line)).collect();
+    assert_eq!(places, [(Some("output"), Some(1)), (Some("output"), None)]);
+}
+
+/// The number after `%line` has 32 bits and a sign.
+#[test]
+fn line_below_zero() {
+    let bin = Assembler::new("bin");
+    let error = bin.assemble("%line 4000000000\nmov eax,\n").unwrap_err();
+    assert_eq!(
+        error.to_string(),
+        "source.asm: error: invalid combination of opcode and operands"
+    );
+    assert_eq!(error.messages[0].line, None);
+    let program = bin.assemble("%line 4000000000\ndb 300\n").unwrap();
+    assert!(program.printed.is_empty());
+    assert_eq!(program.messages.len(), 1);
+    assert_eq!(program.messages[0].severity, Severity::Warning);
+}
+
+/// With the option `-Z` an error still has its messages.
+#[test]
+fn messages_in_a_file() {
+    let bin = Assembler::new("bin").arg("-Zerr.txt").arg("-llist");
+    let error = bin.assemble("db 300\nmov eax,\n").unwrap_err();
+    assert_eq!(
+        error.to_string(),
+        "source.asm:1: warning: byte exceeds bounds [-w+number-overflow]\n\
+         source.asm:2: error: invalid combination of opcode and operands"
+    );
+    let error = bin.clone().arg("-Xgnu").assemble("mov eax,\n");
+    assert_eq!(
+        error.unwrap_err().messages[0].text,
+        "source.asm:1: error: invalid combination of opcode and operands"
+    );
+
+    let program = bin.assemble("db 300\n").unwrap();
+    assert_eq!(program.bytes, [44]);
+    assert!(program.messages.is_empty());
+    let text = String::from_utf8_lossy(&program.files[&b"err.txt"[..]]);
+    assert!(text.contains("byte exceeds bounds"), "{text}");
+}
+
 /// Messages in another form still end up in the error.
 #[test]
 fn another_form_of_messages() {

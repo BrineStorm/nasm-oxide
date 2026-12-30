@@ -107,11 +107,24 @@ jobs:
         env:
           MESSAGES_NASM: ${{ github.workspace }}/target/limited/nasm
           MESSAGES_UPDATE: "1"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: messages
-          path: |
-            crates/nasm-oxide/tests/messages
-            crates/nasm-oxide/tests/cases
+      # The log shows only the names of the files that changed.
       - name: The expected messages are up to date
         run: git add -A crates/nasm-oxide/tests/messages crates/nasm-oxide/tests/cases && git diff --cached --exit-code --stat
+      # As in fuzz.yml. maint/fuzz-open.sh opens the files with the private key.
+      - name: Encrypt the new messages
+        if: failure()
+        run: |
+          mkdir -p results
+          RUN_KEY=$(openssl rand -hex 32)
+          export RUN_KEY
+          tar czf - crates/nasm-oxide/tests/messages crates/nasm-oxide/tests/cases |
+            openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:RUN_KEY -out results/fuzz.tar.gz.enc
+          printf '%s' "$RUN_KEY" |
+            openssl pkeyutl -encrypt -pubin -inkey maint/fuzz-public.pem \
+              -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -out results/key.enc
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: messages-${{ github.run_id }}
+          path: results
+          if-no-files-found: ignore

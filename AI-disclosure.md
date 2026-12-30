@@ -14,14 +14,14 @@ This is a port of NASM to Rust. It consists of source code for the library, the 
 | Tests and tools | Yes | The test drivers, the small test sources and the scripts that compare the port with the original were written by AI | Claude Opus 5.6, Claude Fable 5.2 |
 | Code review | Yes | Separate AI agents reviewed the code at each milestone, and the findings were fixed | Claude Opus 5.6, Claude Fable 5.2 |
 | Documentation | Yes | README, guides and code comments were written by AI | Claude Opus 5.6, Claude Fable 5.2 |
-| Tests of NASM and licenses | No | The `travis` tests are downloaded from NASM, and its `LICENSE` and `AUTHORS` are copied unchanged | |
+| Tests of NASM and licenses | No | The `travis` tests are downloaded from NASM, and the texts of `LICENSE` and `AUTHORS` are those of NASM | |
 
 ## How the result is checked
 
 The port is checked against NASM 3.02 itself.
 
 - All 301 `travis` tests of NASM 3.02 pass.
-- The expected results of more than 9000 small sources were written by NASM 3.02 itself.
+- The expected results of more than 10000 small sources were written by NASM 3.02 itself.
 - The objects of the rav1e assembly are the same byte for byte in three formats.
 
 Bugs that slip through these checks are welcome in the [issues](https://github.com/BrineStorm/nasm-oxide/issues).

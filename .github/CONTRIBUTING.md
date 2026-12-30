@@ -35,7 +35,7 @@ cargo test -p nasm-oxide-rs --all-features
 
 `python3 -I maint/fuzz.py --port target/release` compares the release build with it on Linux for a minute. The cases are damaged sources, random instructions and random bytes for `ndisasm`, and each of them runs again by its number.
 
-`python -I maint/fuzz_unwind.py --nasm target/release/nasm.exe` checks the tables from `--unwind` on Windows for a minute. It makes random functions, and Windows unwinds the stack at every instruction. `--seed` and `--only` run one function again.
+`python -I maint/fuzz_unwind.py --nasm target/release/nasm.exe` checks the tables from `--unwind` for a minute. It makes random functions, and Windows or libgcc unwinds the stack at every instruction. On Linux the program is `target/release/nasm`. `--seed` and `--only` run one function again.
 
 ## Fuzzing the library
 

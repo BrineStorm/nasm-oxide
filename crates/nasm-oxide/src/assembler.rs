@@ -45,6 +45,9 @@ impl Assembler {
 
     /// Adds an option of the program `nasm`, such as `-O0` or `-dNAME=1`. An option and its value
     /// may also be two arguments. The names of the source and of the output are already set.
+    ///
+    /// The option `-Z` moves the messages to a file. If there is an error, they are in
+    /// [`AssembleError::messages`] all the same, otherwise the file is in [`Assembled::files`].
     #[must_use]
     pub fn arg(mut self, arg: impl Into<Vec<u8>>) -> Assembler {
         self.args.push(arg.into());
@@ -74,10 +77,15 @@ impl Assembler {
             source: source.as_ref().into(),
             files: &self.files,
             written: HashMap::new(),
+            first: None,
+            started: false,
             messages: Vec::new(),
             printed: Vec::new(),
         };
         let code = run_with(&args, &mut memory, &self.budget);
+        if code != 0 {
+            memory.read_messages();
+        }
         let Memory {
             mut written,
             mut messages,
@@ -119,7 +127,7 @@ impl Assembler {
 pub struct Assembled {
     /// The contents of the output file.
     pub bytes: Vec<u8>,
-    /// Warnings and other messages that are no errors.
+    /// Warnings and other messages that are no errors. With the option `-Z` they are in `files`.
     pub messages: Vec<Message>,
     /// Other files by their names, such as the listing of the option `-l`.
     pub files: HashMap<Vec<u8>, Vec<u8>>,
@@ -151,7 +159,8 @@ impl std::error::Error for AssembleError {}
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct Message {
-    /// The source or an included file. Errors in the options may have none.
+    /// The source, an included file or a name from `%line`. Messages about the options may have
+    /// none.
     pub file: Option<String>,
     /// The line, starting from 1, if the message belongs to one.
     pub line: Option<u32>,
@@ -207,18 +216,42 @@ struct Memory<'a> {
     source: Arc<[u8]>,
     files: &'a HashMap<Vec<u8>, Arc<[u8]>>,
     written: HashMap<Vec<u8>, Vec<u8>>,
+    /// The file that the session opened before any other.
+    first: Option<Vec<u8>>,
+    /// Whether the session has read the source. Messages before that are about the options.
+    started: bool,
     messages: Vec<Message>,
     printed: Vec<u8>,
+}
+
+impl Memory<'_> {
+    /// Takes the messages from the file of the option `-Z`. The session opens it first. Without
+    /// the option the first file is the output.
+    fn read_messages(&mut self) {
+        let name = self.first.take().filter(|name| name != OUTPUT);
+        let text = name.and_then(|name| self.written.remove(&name));
+        for line in text.unwrap_or_default().split_inclusive(|b| *b == b'\n') {
+            self.stderr(line);
+        }
+    }
 }
 
 impl Host for Memory<'_> {
     fn read(&mut self, path: &[u8]) -> io::Result<Arc<[u8]>> {
         let file = if path == SOURCE.as_bytes() {
+            self.started = true;
             Some(&self.source)
         } else {
             self.files.get(path)
         };
         file.cloned().ok_or(io::ErrorKind::NotFound.into())
+    }
+
+    fn open(&mut self, path: &[u8]) -> io::Result<()> {
+        if self.first.is_none() {
+            self.first = Some(path.to_vec());
+        }
+        self.write(path, b"")
     }
 
     fn write(&mut self, path: &[u8], contents: &[u8]) -> io::Result<()> {
@@ -242,7 +275,13 @@ impl Host for Memory<'_> {
     fn stderr(&mut self, text: &[u8]) {
         // Every message comes in a call of its own.
         match message(text) {
-            Some(message) => self.messages.push(message),
+            Some(mut message) => {
+                // A message about the options has the name of the output in place of a file.
+                if !self.started && message.file.as_deref().map(str::as_bytes) == Some(OUTPUT) {
+                    message.file = None;
+                }
+                self.messages.push(message);
+            }
             None => self.printed.extend_from_slice(text),
         }
     }
@@ -261,7 +300,8 @@ fn message(line: &[u8]) -> Option<Message> {
         None => string(rest).map(|(name, rest)| (Some(name), rest))?,
     };
     let (line, rest) = rest.strip_prefix(",\"line\":")?.split_once(',')?;
-    let line: u32 = line.parse().ok()?;
+    // The number after `%line` may be below zero.
+    let line: i32 = line.parse().ok()?;
     let (severity, rest) = string(rest.strip_prefix("\"severity\":")?)?;
     let (text, rest) = string(rest.strip_prefix(",\"message\":")?)?;
     let (warning, rest) = match rest.strip_prefix(",\"warning\":") {
@@ -273,7 +313,7 @@ fn message(line: &[u8]) -> Option<Message> {
     }
     Some(Message {
         file,
-        line: Some(line).filter(|line| *line != 0),
+        line: u32::try_from(line).ok().filter(|line| *line != 0),
         severity: match severity.as_str() {
             "debug" => Severity::Debug,
             "info" => Severity::Info,
