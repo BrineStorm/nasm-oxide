@@ -1329,6 +1329,9 @@ mod tests {
         assert_eq!(c_number(b"16"), (16, 2));
         assert_eq!(c_number(b"0x10z"), (16, 4));
         assert_eq!(c_number(b"0x"), (0, 1));
+        assert_eq!(c_number(b"0b101"), (5, 5));
+        assert_eq!(c_number(b"0b"), (0, 1));
+        assert_eq!(c_number(b"0B2"), (0, 1));
         assert_eq!(c_number(b"010"), (8, 3));
         assert_eq!(c_number(b"-1"), (u64::MAX, 2));
         assert_eq!(c_number(b"x"), (0, 0));

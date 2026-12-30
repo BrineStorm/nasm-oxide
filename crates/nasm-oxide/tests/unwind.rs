@@ -2619,3 +2619,79 @@ fn linux_start_of_a_program() {
     assert_eq!(find("_start equ 5\none:"), 0);
     assert_eq!(find("one:\nnop\n_start.not:"), 0);
 }
+
+/// Code after a jump through a register starts with what the function saved before it.
+#[test]
+fn parts_after_jumps_through_registers() {
+    // A helper that ends the program has its own table and its own `rbx`.
+    check(
+        "f:\npush rbx\nlea rbx, [rsp+16]\ncall .helper\nlea rsp, [rbx-16]\npop rbx\nret\n\
+            .helper:\npush rcx\nmov rbx, rsp\nud2\n",
+        &[
+            "0..1, first",
+            "1..16, pop rbx, after 0",
+            "17..18, first",
+            "18..23, add 8, after 17",
+        ],
+    );
+    // One function jumps into the middle of the other.
+    check(
+        "f:\npush r13\njmp rax\n.one:\nsub rsp, 32\njmp g.part\n.two:\nadd rsp, 32\npop r13\nret\n\
+            g:\npush r13\nsub rsp, 32\n.part:\nadd rsp, 32\npop r13\nret\n",
+        &[
+            "0..2, first",
+            "2..8, pop r13, after 0",
+            "8..14, add 32, pop r13, after 0",
+            "14..16, pop r13, after 0",
+            "17..19, after 0",
+            "19..23, pop r13, after 0",
+            "23..27, add 32, pop r13, after 0",
+            "27..29, pop r13, after 0",
+        ],
+    );
+    // Each function has its own registers.
+    check(
+        "f:\npush rdi\njmp rax\n.one:\npop rdi\nret\n\
+            g:\nxor eax, eax\nret\n.one:\npush rsi\nxor esi, esi\npop rsi\nret\n",
+        &[
+            "0..1, first",
+            "1..4, pop rdi, after 0",
+            "5..9, first",
+            "9..12, pop rsi, after 5",
+        ],
+    );
+}
+
+/// A call after a label still gives the function a table.
+#[test]
+fn call_after_a_label() {
+    check(
+        "f:\nmov eax, 1\n.one:\ncall other\nret\ng:\nmov eax, 1\n.one:\nret\n",
+        &["0..11, first"],
+    );
+}
+
+/// A jump to a function without a table leaves the one before it alone.
+#[test]
+fn jump_to_a_function_without_a_table() {
+    check(
+        "f:\npush rbx\npop rbx\nret\ng:\nxor eax, eax\nret\n\
+            global h\nh:\nsub rsp, 40\ncall other\nadd rsp, 40\njmp g\n",
+        &[
+            "0..1, first",
+            "1..2, pop rbx, after 0",
+            "6..10, first",
+            "10..19, add 40, after 6",
+        ],
+    );
+}
+
+/// The code after an address in a register may be more of the function than what a call returns to.
+#[test]
+fn part_with_the_stack_of_the_caller() {
+    let source = "default rel\nglobal f\nsection .text\n\
+        f:\ncall rax\nmov dword [table], 2\n.after:\nadd rsp, 8\nret\ntable:\n";
+    let (object, messages) = assemble("-f win64 --unwind", source);
+    assert!(messages.contains("a part of `f'"), "{messages}");
+    assert_eq!(tables(&object), ["0..16, first"]);
+}

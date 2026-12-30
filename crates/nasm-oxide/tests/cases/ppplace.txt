@@ -1,0 +1,3292 @@
+;;;; -f obj2 --reproducible -w+all
+exit code 0
+     1                                  segment CODE
+     2 00000000 01                      db 1
+96 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b9611000004434f444504434f444504464c4154f0980700
+690100020301f19a0200046088040040a20191a0050001000001598b02000073
+;;;; -f obj2 --reproducible -w+all
+exit code 0
+     1                                  segment CODE class=MINE
+     2 00000000 01                      db 1
+96 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b9611000004434f4445044d494e4504464c4154e2980700
+690100020301f19a0200046088040040a20191a0050001000001598b02000073
+;;;; -f obj2 --reproducible -w+all
+exit code 0
+     1                                  segment TEXT
+     2 00000000 01                      db 1
+96 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b96110000045445585404434f444504464c4154c6980700
+690100020301f19a0200046088040040a20191a0050001000001598b02000073
+;;;; -f obj2 --reproducible -w+all
+exit code 0
+     1                                  segment TEXT class=MINE
+     2 00000000 01                      db 1
+96 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b961100000454455854044d494e4504464c4154b8980700
+690100020301f19a0200046088040040a20191a0050001000001598b02000073
+;;;; -f obj2 --reproducible -w+all
+exit code 0
+     1                                  segment CODE32
+     2 00000000 01                      db 1
+98 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b9613000006434f4445333204434f444504464c41548798
+0700690100020301f19a0200046088040040a20191a0050001000001598b0200
+0073
+;;;; -f obj2 --reproducible -w+all
+exit code 0
+     1                                  segment CODE32 class=MINE
+     2 00000000 01                      db 1
+98 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b9613000006434f44453332044d494e4504464c41547998
+0700690100020301f19a0200046088040040a20191a0050001000001598b0200
+0073
+;;;; -f obj2 --reproducible -w+all
+exit code 0
+     1                                  segment TEXT32
+     2 00000000 01                      db 1
+98 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b961300000654455854333204434f444504464c41545d98
+0700690100020301f19a0200046088040040a20191a0050001000001598b0200
+0073
+;;;; -f obj2 --reproducible -w+all
+exit code 0
+     1                                  segment TEXT32 class=MINE
+     2 00000000 01                      db 1
+98 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b9613000006544558543332044d494e4504464c41544f98
+0700690100020301f19a0200046088040040a20191a0050001000001598b0200
+0073
+;;;; -f obj2 --reproducible -w+all
+exit code 0
+     1                                  segment CONST
+     2 00000000 01                      db 1
+98 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b9613000005434f4e535405434f4e535404464c41541498
+0700690100020301f19a0200046088040040a20191a0050001000001598b0200
+0073
+;;;; -f obj2 --reproducible -w+all
+exit code 0
+     1                                  segment CONST class=MINE
+     2 00000000 01                      db 1
+97 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b9612000005434f4e5354044d494e4504464c4154749807
+00690100020301f19a0200046088040040a20191a0050001000001598b020000
+73
+;;;; -f obj2 --reproducible -w+all
+exit code 0
+     1                                  segment CONST32
+     2 00000000 01                      db 1
+100 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b9615000007434f4e5354333205434f4e535404464c4154
+ab980700690100020301f19a0200046088040040a20191a0050001000001598b
+02000073
+;;;; -f obj2 --reproducible -w+all
+exit code 0
+     1                                  segment CONST32 class=MINE
+     2 00000000 01                      db 1
+99 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b9614000007434f4e53543332044d494e4504464c41540b
+980700690100020301f19a0200046088040040a20191a0050001000001598b02
+000073
+;;;; -f obj2 --reproducible -w+all
+exit code 0
+     1                                  segment DATA
+     2 00000000 01                      db 1
+96 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b961100000444415441044441544104464c4154f2980700
+690100020301f19a0200046088040040a20191a0050001000001598b02000073
+;;;; -f obj2 --reproducible -w+all
+exit code 0
+     1                                  segment DATA class=MINE
+     2 00000000 01                      db 1
+96 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b961100000444415441044d494e4504464c4154e3980700
+690100020301f19a0200046088040040a20191a0050001000001598b02000073
+;;;; -f obj2 --reproducible -w+all
+exit code 0
+     1                                  segment DATA32
+     2 00000000 01                      db 1
+98 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b9613000006444154413332044441544104464c41548998
+0700690100020301f19a0200046088040040a20191a0050001000001598b0200
+0073
+;;;; -f obj2 --reproducible -w+all
+exit code 0
+     1                                  segment DATA32 class=MINE
+     2 00000000 01                      db 1
+98 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b9613000006444154413332044d494e4504464c41547a98
+0700690100020301f19a0200046088040040a20191a0050001000001598b0200
+0073
+;;;; -f obj2 --reproducible -w+all
+exit code 0
+     1                                  segment BSS
+     2 00000000 01                      db 1
+94 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b960f0000034253530342535304464c41545a9807006901
+00020301f19a0200046088040040a20191a0050001000001598b02000073
+;;;; -f obj2 --reproducible -w+all
+exit code 0
+     1                                  segment BSS class=MINE
+     2 00000000 01                      db 1
+95 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b9610000003425353044d494e4504464c41541798070069
+0100020301f19a0200046088040040a20191a0050001000001598b02000073
+;;;; -f obj2 --reproducible -w+all
+exit code 0
+     1                                  segment BSS32
+     2 00000000 01                      db 1
+96 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b961100000542535333320342535304464c4154f1980700
+690100020301f19a0200046088040040a20191a0050001000001598b02000073
+;;;; -f obj2 --reproducible -w+all
+exit code 0
+     1                                  segment BSS32 class=MINE
+     2 00000000 01                      db 1
+97 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b96120000054253533332044d494e4504464c4154ae9807
+00690100020301f19a0200046088040040a20191a0050001000001598b020000
+73
+;;;; -f obj2 --reproducible -w+all
+exit code 0
+     1                                  segment STACK
+     2 00000000 01                      db 1
+98 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b9613000005535441434b05535441434b04464c41543698
+0700690100020301f19a0200046088040040a20191a0050001000001598b0200
+0073
+;;;; -f obj2 --reproducible -w+all
+exit code 0
+     1                                  segment STACK class=MINE
+     2 00000000 01                      db 1
+97 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b9612000005535441434b044d494e4504464c4154859807
+00690100020301f19a0200046088040040a20191a0050001000001598b020000
+73
+;;;; -f obj2 --reproducible -w+all
+exit code 0
+     1                                  segment STACK32
+     2 00000000 01                      db 1
+100 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b9615000007535441434b333205535441434b04464c4154
+cd980700690100020301f19a0200046088040040a20191a0050001000001598b
+02000073
+;;;; -f obj2 --reproducible -w+all
+exit code 0
+     1                                  segment STACK32 class=MINE
+     2 00000000 01                      db 1
+99 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b9614000007535441434b3332044d494e4504464c41541c
+980700690100020301f19a0200046088040040a20191a0050001000001598b02
+000073
+;;;; -f obj2 --reproducible -w+all
+exit code 0
+     1                                  segment code
+     2 00000000 01                      db 1
+91 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b960c000004636f646504464c4154949807006901000201
+01f39a0200036188040040a20191a0050001000001598b02000073
+;;;; -f obj2 --reproducible -w+all
+exit code 0
+     1                                  segment code class=MINE
+     2 00000000 01                      db 1
+96 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b9611000004636f6465044d494e4504464c415462980700
+690100020301f19a0200046088040040a20191a0050001000001598b02000073
+;;;; -f obj2 --reproducible -w+all
+exit code 0
+     1                                  segment OTHER
+     2 00000000 01                      db 1
+92 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b960d0000054f5448455204464c4154ab98070069010002
+0101f39a0200036188040040a20191a0050001000001598b02000073
+;;;; -f obj2 --reproducible -w+all
+exit code 0
+     1                                  segment OTHER class=MINE
+     2 00000000 01                      db 1
+97 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b96120000054f54484552044d494e4504464c4154799807
+00690100020301f19a0200046088040040a20191a0050001000001598b020000
+73
+;;;; -f obj --reproducible -w+all
+exit code 0
+     1                                  segment CODE
+     2 00000000 01                      db 1
+81 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b9607000004434f44454498070028010002010134880400
+40a20191a0050001000001598a02000074
+;;;; -f obj2 --reproducible -w+all
+exit code 0
+     1                                  segment a use16
+     2 00000000 01                      db 1
+     3                                  segment b
+     4 00000000 0200                    dw 2
+109 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b960b00000161016204464c41546f980700680100020101
+f4980700690200030101f19a0200046088040040a20191a005000100000159a0
+06000200000200568b02000073
+;;;; -f obj --reproducible -w+all
+exit code 0
+     1                                  segment a use16
+     2 00000000 01                      db 1
+     3                                  segment b
+     4 00000000 0200                    dw 2
+99 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b96060000016101629f9807002801000201013498070028
+02000301013288040040a20191a005000100000159a006000200000200568a02
+000074
+;;;; -f obj2 --reproducible -w+all
+exit code 0
+     1                                  segment a use32
+     2 00000000 01                      db 1
+     3                                  segment b
+     4 00000000 0200                    dw 2
+109 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b960b00000161016204464c41546f980700690100020101
+f3980700690200030101f19a0200046088040040a20191a005000100000159a0
+06000200000200568b02000073
+;;;; -f obj --reproducible -w+all
+exit code 0
+     1                                  segment a use32
+     2 00000000 01                      db 1
+     3                                  segment b
+     4 00000000 0200                    dw 2
+99 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b96060000016101629f9807002901000201013398070028
+02000301013288040040a20191a005000100000159a006000200000200568b02
+000073
+;;;; -f obj2 --reproducible -w+all
+exit code 0
+     1                                  segment a USE16
+     2 00000000 01                      db 1
+     3                                  segment b
+     4 00000000 0200                    dw 2
+109 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b960b00000161016204464c41546f980700680100020101
+f4980700690200030101f19a0200046088040040a20191a005000100000159a0
+06000200000200568b02000073
+;;;; -f obj --reproducible -w+all
+exit code 0
+     1                                  segment a USE16
+     2 00000000 01                      db 1
+     3                                  segment b
+     4 00000000 0200                    dw 2
+99 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b96060000016101629f9807002801000201013498070028
+02000301013288040040a20191a005000100000159a006000200000200568a02
+000074
+;;;; -f obj2 --reproducible -w+all
+exit code 0
+     1                                  segment a use32 use16
+     2 00000000 01                      db 1
+     3                                  segment b
+     4 00000000 0200                    dw 2
+109 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b960b00000161016204464c41546f980700680100020101
+f4980700690200030101f19a0200046088040040a20191a005000100000159a0
+06000200000200568b02000073
+;;;; -f obj --reproducible -w+all
+exit code 0
+     1                                  segment a use32 use16
+     2 00000000 01                      db 1
+     3                                  segment b
+     4 00000000 0200                    dw 2
+99 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b96060000016101629f9807002801000201013498070028
+02000301013288040040a20191a005000100000159a006000200000200568a02
+000074
+;;;; -f obj2 --reproducible -w+all
+exit code 0
+     1                                  segment a use16 use32
+     2 00000000 01                      db 1
+     3                                  segment b
+     4 00000000 0200                    dw 2
+109 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b960b00000161016204464c41546f980700690100020101
+f3980700690200030101f19a0200046088040040a20191a005000100000159a0
+06000200000200568b02000073
+;;;; -f obj --reproducible -w+all
+exit code 0
+     1                                  segment a use16 use32
+     2 00000000 01                      db 1
+     3                                  segment b
+     4 00000000 0200                    dw 2
+99 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b96060000016101629f9807002901000201013398070028
+02000301013288040040a20191a005000100000159a006000200000200568b02
+000073
+;;;; -f obj2 --reproducible -w+all
+exit code 0
+     1                                  segment a public
+     2 00000000 01                      db 1
+     3                                  segment b
+     4 00000000 0200                    dw 2
+109 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b960b00000161016204464c41546f980700690100020101
+f3980700690200030101f19a0200046088040040a20191a005000100000159a0
+06000200000200568b02000073
+;;;; -f obj --reproducible -w+all
+exit code 0
+     1                                  segment a public
+     2 00000000 01                      db 1
+     3                                  segment b
+     4 00000000 0200                    dw 2
+99 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b96060000016101629f9807002801000201013498070028
+02000301013288040040a20191a005000100000159a006000200000200568a02
+000074
+;;;; -f obj2 --reproducible -w+all
+exit code 0
+     1                                  segment a private public
+     2 00000000 01                      db 1
+     3                                  segment b
+     4 00000000 0200                    dw 2
+109 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b960b00000161016204464c41546f980700690100020101
+f3980700690200030101f19a0200046088040040a20191a005000100000159a0
+06000200000200568b02000073
+;;;; -f obj --reproducible -w+all
+exit code 0
+     1                                  segment a private public
+     2 00000000 01                      db 1
+     3                                  segment b
+     4 00000000 0200                    dw 2
+99 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b96060000016101629f9807002801000201013498070028
+02000301013288040040a20191a005000100000159a006000200000200568a02
+000074
+;;;; -f obj2 --reproducible -w+all
+exit code 0
+     1                                  segment a stack public
+     2 00000000 01                      db 1
+     3                                  segment b
+     4 00000000 0200                    dw 2
+109 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b960b00000161016204464c41546f980700690100020101
+f3980700690200030101f19a0200046088040040a20191a005000100000159a0
+06000200000200568b02000073
+;;;; -f obj --reproducible -w+all
+exit code 0
+     1                                  segment a stack public
+     2 00000000 01                      db 1
+     3                                  segment b
+     4 00000000 0200                    dw 2
+99 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b96060000016101629f9807002801000201013498070028
+02000301013288040040a20191a005000100000159a006000200000200568a02
+000074
+;;;; -f obj2 --reproducible -w+all
+exit code 0
+     1                                  segment a common public
+     2 00000000 01                      db 1
+     3                                  segment b
+     4 00000000 0200                    dw 2
+109 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b960b00000161016204464c41546f980700690100020101
+f3980700690200030101f19a0200046088040040a20191a005000100000159a0
+06000200000200568b02000073
+;;;; -f obj --reproducible -w+all
+exit code 0
+     1                                  segment a common public
+     2 00000000 01                      db 1
+     3                                  segment b
+     4 00000000 0200                    dw 2
+99 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b96060000016101629f9807002801000201013498070028
+02000301013288040040a20191a005000100000159a006000200000200568a02
+000074
+;;;; -f obj2 --reproducible -w+all
+exit code 0
+     1                                  segment a use16 class=X
+     2 00000000 01                      db 1
+     3                                  segment b
+     4 00000000 0200                    dw 2
+111 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b960d000001610158016204464c41541498070068010002
+0301f2980700690200040101f09a0200055f88040040a20191a0050001000001
+59a006000200000200568b02000073
+;;;; -f obj --reproducible -w+all
+exit code 0
+     1                                  segment a use16 class=X
+     2 00000000 01                      db 1
+     3                                  segment b
+     4 00000000 0200                    dw 2
+101 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b9608000001610158016244980700280100020301329807
+002802000401013188040040a20191a005000100000159a00600020000020056
+8a02000074
+;;;; -f obj2 --reproducible -w+all
+case.asm:4: warning: 32-bit segment relocation zero-extended from 16 bits [-w+zext-reloc]
+case.asm:4: warning: 32-bit segment relocation zero-extended from 16 bits [-w+zext-reloc]
+exit code 0
+     1                                  segment a use32
+     2 00000000 01                      db 1
+     3                                  segment b use32
+     4 00000000 [ssss]0000[ssss]00-     dd a, b
+     4          ******************       warning: 32-bit segment relocation zero-extended from 16 bits [-w+zext-reloc]
+     4          ******************       warning: 32-bit segment relocation zero-extended from 16 bits [-w+zext-reloc]
+     4 00000007 00                 
+     5                                  group g a b
+138 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b960d00000161016204464c415401670598070069010002
+0101f3980700690800030101eb9a020004609a060005ff01ff025a88040040a2
+0191a005000100000159a00c000200000000000000000000529d0900c8005401
+c80454021b8b02000073
+;;;; -f obj --reproducible -w+all
+case.asm:4: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+exit code 0
+     1                                  segment a absolute=0
+     2 00000000 ??                      x: resb 1
+     3                                  segment b
+     4 00000000 A1[0000]                mov ax, [x]
+     4          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+     5 00000003 B80000                  mov ax, seg x
+106 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b96060000016101629f980a000800000001000201015198
+07002806000301012e88040040a20191a00a00020000a10000b80000fb9c0500
+c4015401458a02000074
+;;;; -f obj --reproducible -w+all
+case.asm:4: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+exit code 0
+     1                                  segment a absolute=1
+     2 00000000 ??                      x: resb 1
+     3                                  segment b
+     4 00000000 A1[0000]                mov ax, [x]
+     4          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+     5 00000003 B80000                  mov ax, seg x
+106 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b96060000016101629f980a000801000001000201015098
+07002806000301012e88040040a20191a00a00020000a10000b80000fb9c0500
+c4015401458a02000074
+;;;; -f obj --reproducible -w+all
+case.asm:4: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+exit code 0
+     1                                  segment a absolute=0x3fff
+     2 00000000 ??                      x: resb 1
+     3                                  segment b
+     4 00000000 A1[0000]                mov ax, [x]
+     4          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+     5 00000003 B80000                  mov ax, seg x
+106 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b96060000016101629f980a0008ff3f0001000201011398
+07002806000301012e88040040a20191a00a00020000a10000b80000fb9c0500
+c4015401458a02000074
+;;;; -f obj --reproducible -w+all
+case.asm:4: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+exit code 0
+     1                                  segment a absolute=0x40000
+     2 00000000 ??                      x: resb 1
+     3                                  segment b
+     4 00000000 A1[0000]                mov ax, [x]
+     4          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+     5 00000003 B80000                  mov ax, seg x
+110 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b96060000016101629f990e000800000400000100000002
+0101489807002806000301012e88040040a20191a00a00020000a10000b80000
+fb9c0500c4015401458a02000074
+;;;; -f obj --reproducible -w+all
+case.asm:4: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+exit code 0
+     1                                  segment a absolute=0xb800
+     2 00000000 ??                      x: resb 1
+     3                                  segment b
+     4 00000000 A1[0000]                mov ax, [x]
+     4          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+     5 00000003 B80000                  mov ax, seg x
+106 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b96060000016101629f980a000800b80001000201019998
+07002806000301012e88040040a20191a00a00020000a10000b80000fb9c0500
+c4015401458a02000074
+;;;; -f obj --reproducible -w+all
+case.asm:5: error: invalid operand type
+exit code 1
+;;;; -f obj --reproducible -w+all
+case.asm:1: error: unsupported `absolute' segment number 0x40000000
+exit code 1
+;;;; -f obj --reproducible -w+all
+case.asm:1: error: unsupported `absolute' segment number 0x7fffffff
+exit code 1
+;;;; -f obj --reproducible -w+all
+case.asm:1: error: unsupported `absolute' segment number 0x80000000
+exit code 1
+;;;; -f obj --reproducible -w+all
+case.asm:1: error: unsupported `absolute' segment number 0xffffffffffffffff
+exit code 1
+;;;; -f obj --reproducible -w+all
+exit code 0
+     1                                  segment a absolute=0x40
+     2 00000000 ??                      x: resb 1
+     3                                  sectalign 2
+     4 00000001 ??                      resb 1
+     5                                  segment b
+     6 00000000 B80000                  mov ax, seg x
+95 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b96060000016101629f980a000840000002000201011098
+07002803000301013188040040a20191a00700020000b800009f8a02000074
+;;;; -f obj --reproducible -w+all
+exit code 0
+     1                                  segment a absolute=0x40
+     2 00000000 ??                      x: resb 1
+     3                                  sectalign 16
+     4 00000001 ??                      resb 1
+     5                                  segment b
+     6 00000000 B80000                  mov ax, seg x
+95 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b96060000016101629f980a000840000002000201011098
+07002803000301013188040040a20191a00700020000b800009f8a02000074
+;;;; -f obj --reproducible -w+all
+exit code 0
+     1                                  segment a absolute=0x40
+     2 00000000 ??                      x: resb 1
+     3                                  sectalign 64
+     4 00000001 ??                      resb 1
+     5                                  segment b
+     6 00000000 B80000                  mov ax, seg x
+95 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b96060000016101629f980a000840000002000201011098
+07002803000301013188040040a20191a00700020000b800009f8a02000074
+;;;; -f obj --reproducible -w+all
+exit code 0
+     1                                  segment a absolute=0x40
+     2 00000000 ??                      x: resb 1
+     3                                  sectalign 4096
+     4 00000001 ??                      resb 1
+     5                                  segment b
+     6 00000000 B80000                  mov ax, seg x
+95 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b96060000016101629f980a000840000002000201011098
+07002803000301013188040040a20191a00700020000b800009f8a02000074
+;;;; -f obj --reproducible -w+all
+case.asm:3: warning: 32-bit segment relocation zero-extended from 16 bits [-w+zext-reloc]
+exit code 0
+     1                                  extern y
+     2                                  segment a
+     3 00000000 [ssss]0000              x: dd seg x
+     3          ******************       warning: 32-bit segment relocation zero-extended from 16 bits [-w+zext-reloc]
+89 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b960400000161049807002804000201013188040040a201
+91a0080001000000000000579c0500c8005401428a02000074
+;;;; -f obj --reproducible -w+all
+case.asm:3: warning: 32-bit segment relocation zero-extended from 16 bits [-w+zext-reloc]
+exit code 0
+     1                                  extern y
+     2                                  segment a
+     3 00000000 [ssss]0000              x: dd seg x + 1
+     3          ******************       warning: 32-bit segment relocation zero-extended from 16 bits [-w+zext-reloc]
+89 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b960400000161049807002804000201013188040040a201
+91a0080001000001000000569c0500c8005401428a02000074
+;;;; -f obj --reproducible -w+all
+case.asm:3: warning: 32-bit segment relocation zero-extended from 16 bits [-w+zext-reloc]
+exit code 0
+     1                                  extern y
+     2                                  segment a
+     3 00000000 [ssss]0000              x: dd seg x + 0x10000
+     3          ******************       warning: 32-bit segment relocation zero-extended from 16 bits [-w+zext-reloc]
+89 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b960400000161049807002804000201013188040040a201
+91a0080001000000000000579c0500c8005401428a02000074
+;;;; -f obj --reproducible -w+all
+exit code 0
+     1                                  extern y
+     2                                  segment a
+     3 00000000 [ssss]                  x: dw seg x
+87 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b960400000161049807002802000201013388040040a201
+91a006000100000000599c0500c8005401428a02000074
+;;;; -f obj --reproducible -w+all
+case.asm:3: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+exit code 0
+     1                                  extern y
+     2                                  segment a
+     3 00000000 [00000000]              x: dd x
+     3          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+89 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b960400000161049807002804000201013188040040a201
+91a0080001000000000000579c0500e4005401268a02000074
+;;;; -f obj --reproducible -w+all
+case.asm:3: warning: 32-bit segment relocation zero-extended from 16 bits [-w+zext-reloc]
+exit code 0
+     1                                  extern y
+     2                                  segment a
+     3 00000000 [ssss]0000              x: dd seg y
+     3          ******************       warning: 32-bit segment relocation zero-extended from 16 bits [-w+zext-reloc]
+96 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b96040000016104980700280400020101318c0400017900
+f688040040a20191a0080001000000000000579c0500c8005601408a02000074
+;;;; -f obj --reproducible -w+all
+case.asm:3: warning: 32-bit segment relocation zero-extended from 16 bits [-w+zext-reloc]
+exit code 0
+     1                                  extern y
+     2                                  segment a
+     3 00000000 [ssss]0000              x: dd seg y + 1
+     3          ******************       warning: 32-bit segment relocation zero-extended from 16 bits [-w+zext-reloc]
+96 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b96040000016104980700280400020101318c0400017900
+f688040040a20191a0080001000001000000569c0500c8005601408a02000074
+;;;; -f obj --reproducible -w+all
+exit code 0
+     1                                  extern y
+     2                                  segment a
+     3 00000000 [ssss]                  x: dw seg y
+94 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b96040000016104980700280200020101338c0400017900
+f688040040a20191a006000100000000599c0500c8005601408a02000074
+;;;; -f obj --reproducible -w+all
+case.asm:3: warning: 32-bit segment relocation zero-extended from 16 bits [-w+zext-reloc]
+exit code 0
+     1                                  extern y
+     2                                  segment a
+     3 00000000 [ssss]0000              x: dd a
+     3          ******************       warning: 32-bit segment relocation zero-extended from 16 bits [-w+zext-reloc]
+89 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b960400000161049807002804000201013188040040a201
+91a0080001000000000000579c0500c8005401428a02000074
+;;;; -f obj --reproducible -w+all
+case.asm:3: warning: 32-bit segment relocation zero-extended from 16 bits [-w+zext-reloc]
+exit code 0
+     1                                  extern y
+     2                                  segment a
+     3 00000000 [ssss]0000              x: dd a + 1
+     3          ******************       warning: 32-bit segment relocation zero-extended from 16 bits [-w+zext-reloc]
+89 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b960400000161049807002804000201013188040040a201
+91a0080001000001000000569c0500c8005401428a02000074
+;;;; -f obj --reproducible -w+all
+case.asm:3: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+exit code 0
+     1                                  extern y
+     2                                  segment a
+     3 00000000 [05000000]              x: dd 5 wrt 5
+     3          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+81 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b960400000161049807002804000201013188040040a201
+91a0080001000005000000528a02000074
+;;;; -f obj --reproducible -w+all
+case.asm:3: error: OBJ format can only handle 16- or 32-byte relocations
+exit code 1
+     1                                  extern y
+     2                                  segment a
+     3 00000000 [ss]                    x: db seg x
+     3          ******************       error: OBJ format can only handle 16- or 32-byte relocations
+;;;; -f obj --reproducible -w+all
+case.asm:3: warning: 64-bit absolute section-crossing relocation [-w+reloc-abs-qword]
+case.asm:3: warning: 64-bit unsigned relocation zero-extended from 32 bits [-w+zext-reloc]
+exit code 0
+     1                                  extern y
+     2                                  segment a
+     3 00000000 [00000000]00000000      x: dq x
+     3          ******************       warning: 64-bit absolute section-crossing relocation [-w+reloc-abs-qword]
+     3          ******************       warning: 64-bit unsigned relocation zero-extended from 32 bits [-w+zext-reloc]
+93 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b960400000161049807002808000201012d88040040a201
+91a00c000100000000000000000000539c0500e4005401268a02000074
+;;;; -f obj --reproducible -w+all
+case.asm:3: warning: 64-bit segment relocation zero-extended from 16 bits [-w+zext-reloc]
+exit code 0
+     1                                  extern y
+     2                                  segment a
+     3 00000000 [ssss]000000000000      x: dq seg x
+     3          ******************       warning: 64-bit segment relocation zero-extended from 16 bits [-w+zext-reloc]
+93 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b960400000161049807002808000201012d88040040a201
+91a00c000100000000000000000000539c0500c8005401428a02000074
+;;;; -f obj --reproducible -w+all
+case.asm:6: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm:6: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm:6: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm:6: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+exit code 0
+     1                                  extern p:wrt later
+     2                                  extern q:wrt other
+     3                                  extern r:wrt later
+     4                                  extern s:wrt a
+     5                                  segment a
+     6 00000000 [0000][0000][0000]-     dw p, q, r, s
+     6          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+     6          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+     6          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+     6          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+     6 00000006 [0000]             
+     7 00000008 [ssss][ssss][ssss]-     dw seg p, seg q, seg r, seg s
+     7 0000000E [ssss]             
+     8                                  segment later
+     9 00000000 01                      db 1
+    10                                  segment other
+    11 00000000 02                      db 2
+197 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b961000000161056c61746572056f74686572b498070028
+10000201012598070028010003010133980700280100040101328c0d00017000
+0171000172000173009d88040040a20191a01400010000000000000000000000
+000000000000004b9c2500c400060201c402060302c404060203c406060104c8
+085402c80a5403c80c5402c80e540155a005000200000158a005000300000256
+8a02000074
+;;;; -f obj --reproducible -w+all
+case.asm:5: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm:5: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm:5: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+exit code 0
+     1                                  extern p:wrt g
+     2                                  extern q:wrt h
+     3                                  extern r:wrt g
+     4                                  segment a
+     5 00000000 [0000][0000][0000]      dw p, q, r
+     5          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+     5          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+     5          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+     6 00000006 [ssss][ssss][ssss]      dw seg p, seg q, seg r
+     7                                  segment b
+     8 00000000 01                      db 1
+     9                                  group g a
+    10                                  group h b
+171 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b960a00000161016201670168ca980700280c0002010129
+980700280100030101339a040004ff015e9a040005ff025c8c0a000170000171
+000172001488040040a20191a010000100000000000000000000000000004f9c
+1c00c400160101c402160202c404160103c8065501c8085502c80a550137a005
+0002000001588a02000074
+;;;; -f obj --reproducible -w+all
+case.asm:3: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm:3: error: default WRT specification for external `p' unresolved
+case.asm:4: error: unable to determine segment base
+exit code 1
+     1                                  extern p:wrt never
+     2                                  segment a
+     3 00000000 [0000]                  dw p
+     3          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+     3          ******************       error: default WRT specification for external `p' unresolved
+     4                                  dw seg p
+     4          ******************       error: unable to determine segment base
+;;;; -f obj --reproducible -w+all
+case.asm:2: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+exit code 0
+     1                                  segment a
+     2 00000000 [0000]                  dw p
+     2          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+     3 00000002 [ssss]                  dw seg p
+     4                                  extern p
+100 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b96040000016104980700280400020101318c0400017000
+ff88040040a20191a0080001000000000000579c0900c4005601c80256011f8a
+02000074
+;;;; -f obj --reproducible -w+all
+exit code 0
+     1                                  segment a
+     2 00000000 [ssss]                  dw seg p
+     3                                  extern p:wrt later
+     4                                  segment later
+     5 00000000 01                      db 1
+118 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b960a00000161056c61746572e198070028020002010133
+980700280100030101338c0400017000ff88040040a20191a006000100000000
+599c0500c800540241a0050002000001588a02000074
+;;;; -f obj --reproducible -w+all
+case.asm:302: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm:303: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm:304: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm:305: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm:306: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm:307: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm:308: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm:309: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm:310: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm:311: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm:312: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm:313: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+exit code 0
+     1                                  extern e0
+     2                                  extern e1
+     3                                  extern e2
+     4                                  extern e3
+     5                                  extern e4
+     6                                  extern e5
+     7                                  extern e6
+     8                                  extern e7
+     9                                  extern e8
+    10                                  extern e9
+    11                                  extern e10
+    12                                  extern e11
+    13                                  extern e12
+    14                                  extern e13
+    15                                  extern e14
+    16                                  extern e15
+    17                                  extern e16
+    18                                  extern e17
+    19                                  extern e18
+    20                                  extern e19
+    21                                  extern e20
+    22                                  extern e21
+    23                                  extern e22
+    24                                  extern e23
+    25                                  extern e24
+    26                                  extern e25
+    27                                  extern e26
+    28                                  extern e27
+    29                                  extern e28
+    30                                  extern e29
+    31                                  extern e30
+    32                                  extern e31
+    33                                  extern e32
+    34                                  extern e33
+    35                                  extern e34
+    36                                  extern e35
+    37                                  extern e36
+    38                                  extern e37
+    39                                  extern e38
+    40                                  extern e39
+    41                                  extern e40
+    42                                  extern e41
+    43                                  extern e42
+    44                                  extern e43
+    45                                  extern e44
+    46                                  extern e45
+    47                                  extern e46
+    48                                  extern e47
+    49                                  extern e48
+    50                                  extern e49
+    51                                  extern e50
+    52                                  extern e51
+    53                                  extern e52
+    54                                  extern e53
+    55                                  extern e54
+    56                                  extern e55
+    57                                  extern e56
+    58                                  extern e57
+    59                                  extern e58
+    60                                  extern e59
+    61                                  extern e60
+    62                                  extern e61
+    63                                  extern e62
+    64                                  extern e63
+    65                                  extern e64
+    66                                  extern e65
+    67                                  extern e66
+    68                                  extern e67
+    69                                  extern e68
+    70                                  extern e69
+    71                                  extern e70
+    72                                  extern e71
+    73                                  extern e72
+    74                                  extern e73
+    75                                  extern e74
+    76                                  extern e75
+    77                                  extern e76
+    78                                  extern e77
+    79                                  extern e78
+    80                                  extern e79
+    81                                  extern e80
+    82                                  extern e81
+    83                                  extern e82
+    84                                  extern e83
+    85                                  extern e84
+    86                                  extern e85
+    87                                  extern e86
+    88                                  extern e87
+    89                                  extern e88
+    90                                  extern e89
+    91                                  extern e90
+    92                                  extern e91
+    93                                  extern e92
+    94                                  extern e93
+    95                                  extern e94
+    96                                  extern e95
+    97                                  extern e96
+    98                                  extern e97
+    99                                  extern e98
+   100                                  extern e99
+   101                                  extern e100
+   102                                  extern e101
+   103                                  extern e102
+   104                                  extern e103
+   105                                  extern e104
+   106                                  extern e105
+   107                                  extern e106
+   108                                  extern e107
+   109                                  extern e108
+   110                                  extern e109
+   111                                  extern e110
+   112                                  extern e111
+   113                                  extern e112
+   114                                  extern e113
+   115                                  extern e114
+   116                                  extern e115
+   117                                  extern e116
+   118                                  extern e117
+   119                                  extern e118
+   120                                  extern e119
+   121                                  extern e120
+   122                                  extern e121
+   123                                  extern e122
+   124                                  extern e123
+   125                                  extern e124
+   126                                  extern e125
+   127                                  extern e126
+   128                                  extern e127
+   129                                  extern e128
+   130                                  extern e129
+   131                                  extern e130
+   132                                  extern e131
+   133                                  extern e132
+   134                                  extern e133
+   135                                  extern e134
+   136                                  extern e135
+   137                                  extern e136
+   138                                  extern e137
+   139                                  extern e138
+   140                                  extern e139
+   141                                  extern e140
+   142                                  extern e141
+   143                                  extern e142
+   144                                  extern e143
+   145                                  extern e144
+   146                                  extern e145
+   147                                  extern e146
+   148                                  extern e147
+   149                                  extern e148
+   150                                  extern e149
+   151                                  extern e150
+   152                                  extern e151
+   153                                  extern e152
+   154                                  extern e153
+   155                                  extern e154
+   156                                  extern e155
+   157                                  extern e156
+   158                                  extern e157
+   159                                  extern e158
+   160                                  extern e159
+   161                                  extern e160
+   162                                  extern e161
+   163                                  extern e162
+   164                                  extern e163
+   165                                  extern e164
+   166                                  extern e165
+   167                                  extern e166
+   168                                  extern e167
+   169                                  extern e168
+   170                                  extern e169
+   171                                  extern e170
+   172                                  extern e171
+   173                                  extern e172
+   174                                  extern e173
+   175                                  extern e174
+   176                                  extern e175
+   177                                  extern e176
+   178                                  extern e177
+   179                                  extern e178
+   180                                  extern e179
+   181                                  extern e180
+   182                                  extern e181
+   183                                  extern e182
+   184                                  extern e183
+   185                                  extern e184
+   186                                  extern e185
+   187                                  extern e186
+   188                                  extern e187
+   189                                  extern e188
+   190                                  extern e189
+   191                                  extern e190
+   192                                  extern e191
+   193                                  extern e192
+   194                                  extern e193
+   195                                  extern e194
+   196                                  extern e195
+   197                                  extern e196
+   198                                  extern e197
+   199                                  extern e198
+   200                                  extern e199
+   201                                  extern e200
+   202                                  extern e201
+   203                                  extern e202
+   204                                  extern e203
+   205                                  extern e204
+   206                                  extern e205
+   207                                  extern e206
+   208                                  extern e207
+   209                                  extern e208
+   210                                  extern e209
+   211                                  extern e210
+   212                                  extern e211
+   213                                  extern e212
+   214                                  extern e213
+   215                                  extern e214
+   216                                  extern e215
+   217                                  extern e216
+   218                                  extern e217
+   219                                  extern e218
+   220                                  extern e219
+   221                                  extern e220
+   222                                  extern e221
+   223                                  extern e222
+   224                                  extern e223
+   225                                  extern e224
+   226                                  extern e225
+   227                                  extern e226
+   228                                  extern e227
+   229                                  extern e228
+   230                                  extern e229
+   231                                  extern e230
+   232                                  extern e231
+   233                                  extern e232
+   234                                  extern e233
+   235                                  extern e234
+   236                                  extern e235
+   237                                  extern e236
+   238                                  extern e237
+   239                                  extern e238
+   240                                  extern e239
+   241                                  extern e240
+   242                                  extern e241
+   243                                  extern e242
+   244                                  extern e243
+   245                                  extern e244
+   246                                  extern e245
+   247                                  extern e246
+   248                                  extern e247
+   249                                  extern e248
+   250                                  extern e249
+   251                                  extern e250
+   252                                  extern e251
+   253                                  extern e252
+   254                                  extern e253
+   255                                  extern e254
+   256                                  extern e255
+   257                                  extern e256
+   258                                  extern e257
+   259                                  extern e258
+   260                                  extern e259
+   261                                  extern e260
+   262                                  extern e261
+   263                                  extern e262
+   264                                  extern e263
+   265                                  extern e264
+   266                                  extern e265
+   267                                  extern e266
+   268                                  extern e267
+   269                                  extern e268
+   270                                  extern e269
+   271                                  extern e270
+   272                                  extern e271
+   273                                  extern e272
+   274                                  extern e273
+   275                                  extern e274
+   276                                  extern e275
+   277                                  extern e276
+   278                                  extern e277
+   279                                  extern e278
+   280                                  extern e279
+   281                                  extern e280
+   282                                  extern e281
+   283                                  extern e282
+   284                                  extern e283
+   285                                  extern e284
+   286                                  extern e285
+   287                                  extern e286
+   288                                  extern e287
+   289                                  extern e288
+   290                                  extern e289
+   291                                  extern e290
+   292                                  extern e291
+   293                                  extern e292
+   294                                  extern e293
+   295                                  extern e294
+   296                                  extern e295
+   297                                  extern e296
+   298                                  extern e297
+   299                                  extern e298
+   300                                  extern e299
+   301                                  segment a
+   302 00000000 [0000][ssss]            dw e0, seg e0
+   302          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+   303 00000004 [0000][ssss]            dw e1, seg e1
+   303          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+   304 00000008 [0000][ssss]            dw e63, seg e63
+   304          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+   305 0000000C [0000][ssss]            dw e64, seg e64
+   305          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+   306 00000010 [0000][ssss]            dw e126, seg e126
+   306          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+   307 00000014 [0000][ssss]            dw e127, seg e127
+   307          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+   308 00000018 [0000][ssss]            dw e128, seg e128
+   308          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+   309 0000001C [0000][ssss]            dw e129, seg e129
+   309          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+   310 00000020 [0000][ssss]            dw e255, seg e255
+   310          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+   311 00000024 [0000][ssss]            dw e256, seg e256
+   311          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+   312 00000028 [0000][ssss]            dw e257, seg e257
+   312          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+   313 0000002C [0000][ssss]            dw e299, seg e299
+   313          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+295 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b96040000016104980700283000020101058c4300026530
+0002653100036536330003653634000465313236000465313237000465313238
+0004653132390004653235350004653235360004653235370004653239390032
+88040040a20191a0340001000000000000000000000000000000000000000000
+00000000000000000000000000000000000000000000000000000000002b9c61
+00c4005601c8025601c4045602c8065602c4085603c80a5603c40c5604c80e56
+04c4105605c8125605c4145606c8165606c4185607c81a5607c41c5608c81e56
+08c4205609c8225609c424560ac826560ac428560bc82a560bc42c560cc82e56
+0c9f8a02000074
+;;;; -f obj --reproducible -w+all
+case.asm:3: error: `export' directive requires export name
+exit code 1
+;;;; -f obj --reproducible -w+all
+exit code 0
+     1                                  segment a
+     2 00000000 01                      x: db 1
+     3                                  [export x]
+     4                                  global x
+100 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b880800c0a0020001780095960400000161049807002801
+000201013490080000010178000000ee88040040a20191a0050001000001598a
+02000074
+;;;; -f obj --reproducible -w+all
+exit code 0
+     1                                  segment a
+     2 00000000 01                      x: db 1
+     3                                  [export x y]
+     4                                  global x
+101 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b880900c0a00200017901781a9604000001610498070028
+01000201013490080000010178000000ee88040040a20191a005000100000159
+8a02000074
+;;;; -f obj --reproducible -w+all
+exit code 0
+     1                                  segment a
+     2 00000000 01                      x: db 1
+     3                                  [export x y 5]
+     4                                  global x
+103 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b880b00c0a0028001790178050093960400000161049807
+002801000201013490080000010178000000ee88040040a20191a00500010000
+01598a02000074
+;;;; -f obj --reproducible -w+all
+case.asm:3: error: unrecognised export qualifier `z'
+exit code 1
+;;;; -f obj --reproducible -w+all
+exit code 0
+     1                                  segment a
+     2 00000000 01                      x: db 1
+     3                                  [export x 5]
+     4                                  global x
+101 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b880900c0a00200013501785e9604000001610498070028
+01000201013490080000010178000000ee88040040a20191a005000100000159
+8a02000074
+;;;; -f obj --reproducible -w+all
+exit code 0
+     1                                  segment a
+     2 00000000 01                      x: db 1
+     3                                  [export x resident]
+     4                                  global x
+108 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b881000c0a00200087265736964656e7401782796040000
+0161049807002801000201013490080000010178000000ee88040040a20191a0
+050001000001598a02000074
+;;;; -f obj --reproducible -w+all
+exit code 0
+     1                                  segment a
+     2 00000000 01                      x: db 1
+     3                                  [export x nodata]
+     4                                  global x
+106 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b880e00c0a00200066e6f64617461017812960400000161
+049807002801000201013490080000010178000000ee88040040a20191a00500
+01000001598a02000074
+;;;; -f obj --reproducible -w+all
+exit code 0
+     1                                  segment a
+     2 00000000 01                      x: db 1
+     3                                  [export x parm=3]
+     4                                  global x
+106 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b880e00c0a00200067061726d3d33017869960400000161
+049807002801000201013490080000010178000000ee88040040a20191a00500
+01000001598a02000074
+;;;; -f obj --reproducible -w+all
+exit code 0
+     1                                  segment a
+     2 00000000 01                      x: db 1
+     3                                  [export x parm=z]
+     4                                  global x
+106 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b880e00c0a00200067061726d3d7a017822960400000161
+049807002801000201013490080000010178000000ee88040040a20191a00500
+01000001598a02000074
+;;;; -f obj --reproducible -w+all
+exit code 0
+     1                                  segment a
+     2 00000000 01                      x: db 1
+     3                                  [export x other]
+     4                                  global x
+105 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b880d00c0a00200056f7468657201786996040000016104
+9807002801000201013490080000010178000000ee88040040a20191a0050001
+000001598a02000074
+;;;; -f obj --reproducible -w+all
+case.asm:3: error: `import' directive requires symbol name and library name
+exit code 1
+;;;; -f obj --reproducible -w+all
+case.asm:3: error: `import' directive requires symbol name and library name
+exit code 1
+;;;; -f obj --reproducible -w+all
+exit code 0
+     1                                  segment a
+     2 00000000 01                      x: db 1
+     3                                  [import x y]
+     4                                  global x
+102 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b880a00c0a0010001780179001a96040000016104980700
+2801000201013490080000010178000000ee88040040a20191a0050001000001
+598a02000074
+;;;; -f obj --reproducible -w+all
+exit code 0
+     1                                  segment a
+     2 00000000 01                      x: db 1
+     3                                  [import x y z]
+     4                                  global x
+103 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b880b00c0a0010001780179017a9e960400000161049807
+002801000201013490080000010178000000ee88040040a20191a00500010000
+01598a02000074
+;;;; -f obj --reproducible -w+all
+exit code 0
+     1                                  segment a
+     2 00000000 01                      x: db 1
+     3                                  [uppercase]
+     4                                  global x
+89 bytes
+800a0008434153452e41534d43881900000015544845204e4554574944452041
+5353454d424c45527b9604000001412498070028010002010134900800000101
+580000000e88040040a20191a0050001000001598a02000074
+;;;; -f obj --reproducible -w+all
+exit code 0
+     1                                  segment a
+     2 00000000 01                      x: db 1
+     3                                  [uppercase yes]
+     4                                  global x
+89 bytes
+800a0008434153452e41534d43881900000015544845204e4554574944452041
+5353454d424c45527b9604000001412498070028010002010134900800000101
+580000000e88040040a20191a0050001000001598a02000074
+;;;; -f obj --reproducible -w+all
+exit code 0
+     1                                  segment a
+     2 00000000 01                      x: db 1
+     3                                  [uppercase no]
+     4                                  global x
+89 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b9604000001610498070028010002010134900800000101
+78000000ee88040040a20191a0050001000001598a02000074
+;;;; -f obj --reproducible -w+all
+exit code 0
+     1                                  segment a
+     2 00000000 01                      x: db 1
+     3                                  [uppercase 7]
+     4                                  global x
+89 bytes
+800a0008434153452e41534d43881900000015544845204e4554574944452041
+5353454d424c45527b9604000001412498070028010002010134900800000101
+580000000e88040040a20191a0050001000001598a02000074
+;;;; -f obj --reproducible -w+all
+exit code 0
+     1                                  segment a
+     2 00000000 01                      x: db 1
+     3                                  [group]
+     4                                  global x
+95 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b9605000001610003980700280100020101349a02000361
+90080000010178000000ee88040040a20191a0050001000001598a02000074
+;;;; -f obj --reproducible -w+all
+exit code 0
+     1                                  segment a
+     2 00000000 01                      x: db 1
+     3                                  [group g]
+     4                                  global x
+96 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b96060000016101679a980700280100020101349a020003
+6190080000010178000000ee88040040a20191a0050001000001598a02000074
+;;;; -f obj --reproducible -w+all
+exit code 0
+     1                                  segment a
+     2 00000000 01                      x: db 1
+     3                                  [group g a]
+     4                                  global x
+98 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b96060000016101679a980700280100020101349a040003
+ff015f90080001010178000000ed88040040a20191a0050001000001598a0200
+0074
+;;;; -f obj --reproducible -w+all
+exit code 0
+     1                                  %pragma obj nodepend
+     2                                  segment a
+     3 00000000 01                      db 1
+78 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b960400000161049807002801000201013488040040a201
+91a0050001000001598a02000074
+;;;; -f obj --reproducible -w+all
+exit code 0
+     1                                  %pragma obj other
+     2                                  segment a
+     3 00000000 01                      db 1
+78 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b960400000161049807002801000201013488040040a201
+91a0050001000001598a02000074
+;;;; -f obj --reproducible -w+all
+exit code 0
+     1                                  %pragma obj nodepend yes
+     2                                  segment a
+     3 00000000 01                      db 1
+78 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b960400000161049807002801000201013488040040a201
+91a0050001000001598a02000074
+;;;; -f obj --reproducible -g -F borland
+exit code 0
+     1                                  segment a
+     2 00000000 01                      x: db 1
+     3 00000001 02                      ..@y: db 2
+     4 00000002 03                      .z: db 3
+     5                                  extern e
+     6                                  global x
+     7                                  w equ 5
+     8                                  segment b
+     9 00000000 0100                    v: dw 1
+    10 00000002 90                      ..start: nop
+341 bytes
+800a0008636173652e61736d63881900000015546865204e6574776964652041
+7373656d626c65727b880300c0a11496060000016101629f9807002803000201
+01329807002803000301013190080000010178000000ee88040040a201918805
+00c0ea0400c5880800c0e3180006002a85880900c0e31900000024008f880900
+c0e31a00000024018d880b00c0e31b000000230000008c880b00c0e31c000000
+2300040087880b00c0e31d0000002300010089880b00c0e31e00000023000500
+84881100c0e80008636173652e61736d00000000ac940f000001020000000300
+01000400020050940b000002090000000a0002004a883f00c0e6107374617274
+5f6f665f70726f6772616d1900000202000178080000010000042e2e40790800
+0001010003782e7a08000001020001760a000002000057a00700010000010203
+52a00700020000010090c68a0700c10002020200a8
+;;;; -f bin -w+all
+exit code 0
+     1                                  org 0x100
+     2                                  section .text start=0x100
+     3 00000000 01                      db 1
+     4                                  section .data
+     5 00000000 02                      db 2
+5 bytes
+0100000002
+;;;; -f bin -w+all
+case.asm: fatal: section .text begins before program origin
+exit code 1
+     1                                  org 0x100
+     2                                  section .text start=0xff
+     3 00000000 01                      db 1
+     4                                  section .data
+     5 00000000 02                      db 2
+;;;; -f bin -w+all
+exit code 0
+     1                                  org 0x100
+     2                                  section .text start=0x101
+     3 00000000 01                      db 1
+     4                                  section .data
+     5 00000000 02                      db 2
+5 bytes
+0001000002
+;;;; -f bin -w+all
+exit code 0
+     1                                  org 0x101
+     2                                  section .text align=16
+     3 00000000 01                      db 1
+     4                                  section b follows=.text align=8
+     5 00000000 02                      db 2
+     6                                  section c follows=b
+     7 00000000 03                      db 3
+28 bytes
+00000000000000000000000000000001000000000000000200000003
+;;;; -f bin -w+all
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000100
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+             100               100               101  00000001  progbits  .text
+             104               104               105  00000001  progbits  .data
+             108               108               10B  00000003  nobits    .bss
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                  100
+align:     not defined
+follows:   not defined
+vstart:                 100
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                  104
+align:                    4
+follows:   not defined
+vstart:                 104
+valign:    not defined
+vfollows:  not defined
+
+---- Section .bss -------------------------------------------------------------
+
+class:     nobits
+length:                   3
+start:                  108
+align:     not defined
+follows:   not defined
+vstart:                 108
+valign:                   4
+vfollows:  not defined
+
+-- Symbols --------------------------------------------------------------------
+
+---- Section .bss -------------------------------------------------------------
+
+Real              Virtual           Name
+             108               108  x
+
+exit code 0
+     1                                  [map	all]
+     2                                  org 0x100
+     3 00000000 01                      db 1
+     4                                  section .data
+     5 00000000 02                      db 2
+     6                                  section .bss
+     7 00000000 ??????                  x: resb 3
+5 bytes
+0100000002
+;;;; -f bin -w+all
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000100
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+             100               100               101  00000001  progbits  .text
+             104               104               105  00000001  progbits  .data
+             108               108               10B  00000003  nobits    .bss
+
+exit code 0
+     1                                  [map 	 brief]
+     2                                  org 0x100
+     3 00000000 01                      db 1
+     4                                  section .data
+     5 00000000 02                      db 2
+     6                                  section .bss
+     7 00000000 ??????                  x: resb 3
+5 bytes
+0100000002
+;;;; -f bin -w+all
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000100
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+             100               100               101  00000001  progbits  .text
+             104               104               105  00000001  progbits  .data
+             108               108               10B  00000003  nobits    .bss
+
+-- Sections (detailed) --------------------------------------------------------
+
+---- Section .text ------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                  100
+align:     not defined
+follows:   not defined
+vstart:                 100
+valign:    not defined
+vfollows:  not defined
+
+---- Section .data ------------------------------------------------------------
+
+class:     progbits
+length:                   1
+start:                  104
+align:                    4
+follows:   not defined
+vstart:                 104
+valign:    not defined
+vfollows:  not defined
+
+---- Section .bss -------------------------------------------------------------
+
+class:     nobits
+length:                   3
+start:                  108
+align:     not defined
+follows:   not defined
+vstart:                 108
+valign:                   4
+vfollows:  not defined
+
+-- Symbols --------------------------------------------------------------------
+
+---- Section .bss -------------------------------------------------------------
+
+Real              Virtual           Name
+             108               108  x
+
+exit code 0
+     1                                  [map all	stdout]
+     2                                  org 0x100
+     3 00000000 01                      db 1
+     4                                  section .data
+     5 00000000 02                      db 2
+     6                                  section .bss
+     7 00000000 ??????                  x: resb 3
+5 bytes
+0100000002
+;;;; -f bin -w+all
+
+- NASM Map file ---------------------------------------------------------------
+
+Source file:  case.asm
+Output file:  case.bin
+
+-- Program origin -------------------------------------------------------------
+
+00000100
+
+-- Sections (summary) ---------------------------------------------------------
+
+Vstart            Start             Stop              Length    Class     Name
+             100               100               101  00000001  progbits  .text
+             104               104               105  00000001  progbits  .data
+             108               108               10B  00000003  nobits    .bss
+
+exit code 0
+     1                                  [map	]
+     2                                  org 0x100
+     3 00000000 01                      db 1
+     4                                  section .data
+     5 00000000 02                      db 2
+     6                                  section .bss
+     7 00000000 ??????                  x: resb 3
+5 bytes
+0100000002
+;;;; -f bin -w+all
+exit code 0
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section a 
+     4 00000000 02                      db 2
+     5                                  section b follows=.text
+     6 00000000 03                      db 3
+     7                                  section c follows=a
+     8 00000000 04                      db 4
+13 bytes
+01000000030000000400000002
+;;;; -f bin -w+all
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+exit code 0
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section a 
+     4 00000000 02                      db 2
+     5                                  section b follows=.text
+     6 00000000 03                      db 3
+     7                                  section c follows=a
+     8 00000000 04                      db 4
+     9 00000001 [00000000]-             x: dd section.a.start, section.a.vstart, section.b.start, section.b.vstart, section.c.start, section.c.vstart
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000005 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000009 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 0000000D [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000011 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000015 [00000000]         
+37 bytes
+0100000003000000042400000024000000040000000400000008000000080000
+0000000002
+;;;; -f bin -w+all
+case.asm: fatal: sections c and c can't both follow section .text
+exit code 1
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section a follows=c
+     4 00000000 02                      db 2
+     5                                  section b 
+     6 00000000 03                      db 3
+     7                                  section c follows=.text
+     8 00000000 04                      db 4
+;;;; -f bin -w+all
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm: fatal: sections c and c can't both follow section .text
+exit code 1
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section a follows=c
+     4 00000000 02                      db 2
+     5                                  section b 
+     6 00000000 03                      db 3
+     7                                  section c follows=.text
+     8 00000000 04                      db 4
+     9 00000001 [00000000]-             x: dd section.a.start, section.a.vstart, section.b.start, section.b.vstart, section.c.start, section.c.vstart
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000005 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000009 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 0000000D [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000011 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000015 [00000000]         
+;;;; -f bin -w+all
+case.asm: fatal: sections c and c can't both follow section .text
+exit code 1
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section a follows=b
+     4 00000000 02                      db 2
+     5                                  section b follows=c
+     6 00000000 03                      db 3
+     7                                  section c follows=.text
+     8 00000000 04                      db 4
+;;;; -f bin -w+all
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm: fatal: sections c and c can't both follow section .text
+exit code 1
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section a follows=b
+     4 00000000 02                      db 2
+     5                                  section b follows=c
+     6 00000000 03                      db 3
+     7                                  section c follows=.text
+     8 00000000 04                      db 4
+     9 00000001 [00000000]-             x: dd section.a.start, section.a.vstart, section.b.start, section.b.vstart, section.c.start, section.c.vstart
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000005 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000009 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 0000000D [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000011 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000015 [00000000]         
+;;;; -f bin -w+all
+case.asm: fatal: sections b and a can't both follow section .text
+exit code 1
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section a follows=.text
+     4 00000000 02                      db 2
+     5                                  section b follows=.text
+     6 00000000 03                      db 3
+     7                                  section c 
+     8 00000000 04                      db 4
+;;;; -f bin -w+all
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm: fatal: sections b and a can't both follow section .text
+exit code 1
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section a follows=.text
+     4 00000000 02                      db 2
+     5                                  section b follows=.text
+     6 00000000 03                      db 3
+     7                                  section c 
+     8 00000000 04                      db 4
+     9 00000001 [00000000]-             x: dd section.a.start, section.a.vstart, section.b.start, section.b.vstart, section.c.start, section.c.vstart
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000005 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000009 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 0000000D [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000011 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000015 [00000000]         
+;;;; -f bin -w+all
+case.asm: fatal: section a is self following
+exit code 1
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section a follows=a
+     4 00000000 02                      db 2
+     5                                  section b 
+     6 00000000 03                      db 3
+     7                                  section c 
+     8 00000000 04                      db 4
+;;;; -f bin -w+all
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm: fatal: section a is self following
+exit code 1
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section a follows=a
+     4 00000000 02                      db 2
+     5                                  section b 
+     6 00000000 03                      db 3
+     7                                  section c 
+     8 00000000 04                      db 4
+     9 00000001 [00000000]-             x: dd section.a.start, section.a.vstart, section.b.start, section.b.vstart, section.c.start, section.c.vstart
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000005 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000009 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 0000000D [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000011 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000015 [00000000]         
+;;;; -f bin -w+all
+case.asm: fatal: section a follows an invalid or unknown section (none)
+exit code 1
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section a follows=none
+     4 00000000 02                      db 2
+     5                                  section b 
+     6 00000000 03                      db 3
+     7                                  section c 
+     8 00000000 04                      db 4
+;;;; -f bin -w+all
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm: fatal: section a follows an invalid or unknown section (none)
+exit code 1
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section a follows=none
+     4 00000000 02                      db 2
+     5                                  section b 
+     6 00000000 03                      db 3
+     7                                  section c 
+     8 00000000 04                      db 4
+     9 00000001 [00000000]-             x: dd section.a.start, section.a.vstart, section.b.start, section.b.vstart, section.c.start, section.c.vstart
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000005 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000009 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 0000000D [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000011 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000015 [00000000]         
+;;;; -f bin -w+all
+exit code 0
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section a vfollows=b
+     4 00000000 02                      db 2
+     5                                  section b vfollows=c
+     6 00000000 03                      db 3
+     7                                  section c vstart=0x500
+     8 00000000 04                      db 4
+13 bytes
+01000000020000000300000004
+;;;; -f bin -w+all
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+exit code 0
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section a vfollows=b
+     4 00000000 02                      db 2
+     5                                  section b vfollows=c
+     6 00000000 03                      db 3
+     7                                  section c vstart=0x500
+     8 00000000 04                      db 4
+     9 00000001 [00000000]-             x: dd section.a.start, section.a.vstart, section.b.start, section.b.vstart, section.c.start, section.c.vstart
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000005 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000009 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 0000000D [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000011 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000015 [00000000]         
+37 bytes
+010000000200000003000000040400000020050000080000001c0500000c0000
+0000050000
+;;;; -f bin -w+all
+case.asm: error: cannot compute vstart for section a
+case.asm: error: cannot compute vstart for section b
+case.asm: fatal: circular vfollows path detected
+exit code 1
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section a vfollows=b
+     4 00000000 02                      db 2
+     5                                  section b vfollows=a
+     6 00000000 03                      db 3
+     7                                  section c 
+     8 00000000 04                      db 4
+;;;; -f bin -w+all
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm: error: cannot compute vstart for section a
+case.asm: error: cannot compute vstart for section b
+case.asm: fatal: circular vfollows path detected
+exit code 1
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section a vfollows=b
+     4 00000000 02                      db 2
+     5                                  section b vfollows=a
+     6 00000000 03                      db 3
+     7                                  section c 
+     8 00000000 04                      db 4
+     9 00000001 [00000000]-             x: dd section.a.start, section.a.vstart, section.b.start, section.b.vstart, section.c.start, section.c.vstart
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000005 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000009 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 0000000D [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000011 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000015 [00000000]         
+;;;; -f bin -w+all
+case.asm: error: cannot compute vstart for section a
+case.asm: error: cannot compute vstart for section b
+case.asm: error: cannot compute vstart for section c
+case.asm: fatal: circular vfollows path detected
+exit code 1
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section a vfollows=b
+     4 00000000 02                      db 2
+     5                                  section b vfollows=c
+     6 00000000 03                      db 3
+     7                                  section c vfollows=a
+     8 00000000 04                      db 4
+;;;; -f bin -w+all
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm: error: cannot compute vstart for section a
+case.asm: error: cannot compute vstart for section b
+case.asm: error: cannot compute vstart for section c
+case.asm: fatal: circular vfollows path detected
+exit code 1
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section a vfollows=b
+     4 00000000 02                      db 2
+     5                                  section b vfollows=c
+     6 00000000 03                      db 3
+     7                                  section c vfollows=a
+     8 00000000 04                      db 4
+     9 00000001 [00000000]-             x: dd section.a.start, section.a.vstart, section.b.start, section.b.vstart, section.c.start, section.c.vstart
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000005 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000009 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 0000000D [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000011 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000015 [00000000]         
+;;;; -f bin -w+all
+exit code 0
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section a vfollows=c valign=16
+     4 00000000 02                      db 2
+     5                                  section b vfollows=a
+     6 00000000 03                      db 3
+     7                                  section c vstart=0x500
+     8 00000000 04                      db 4
+13 bytes
+01000000020000000300000004
+;;;; -f bin -w+all
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+exit code 0
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section a vfollows=c valign=16
+     4 00000000 02                      db 2
+     5                                  section b vfollows=a
+     6 00000000 03                      db 3
+     7                                  section c vstart=0x500
+     8 00000000 04                      db 4
+     9 00000001 [00000000]-             x: dd section.a.start, section.a.vstart, section.b.start, section.b.vstart, section.c.start, section.c.vstart
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000005 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000009 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 0000000D [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000011 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000015 [00000000]         
+37 bytes
+01000000020000000300000004040000002005000008000000240500000c0000
+0000050000
+;;;; -f bin -w+all
+case.asm: fatal: section a vfollows unknown section (none)
+exit code 1
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section a vfollows=none
+     4 00000000 02                      db 2
+     5                                  section b 
+     6 00000000 03                      db 3
+     7                                  section c 
+     8 00000000 04                      db 4
+;;;; -f bin -w+all
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm: fatal: section a vfollows unknown section (none)
+exit code 1
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section a vfollows=none
+     4 00000000 02                      db 2
+     5                                  section b 
+     6 00000000 03                      db 3
+     7                                  section c 
+     8 00000000 04                      db 4
+     9 00000001 [00000000]-             x: dd section.a.start, section.a.vstart, section.b.start, section.b.vstart, section.c.start, section.c.vstart
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000005 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000009 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 0000000D [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000011 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000015 [00000000]         
+;;;; -f bin -w+all
+exit code 0
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section a vfollows=.text
+     4 00000000 02                      db 2
+     5                                  section b vfollows=a valign=8
+     6 00000000 03                      db 3
+     7                                  section c vfollows=b
+     8 00000000 04                      db 4
+13 bytes
+01000000020000000300000004
+;;;; -f bin -w+all
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+exit code 0
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section a vfollows=.text
+     4 00000000 02                      db 2
+     5                                  section b vfollows=a valign=8
+     6 00000000 03                      db 3
+     7                                  section c vfollows=b
+     8 00000000 04                      db 4
+     9 00000001 [00000000]-             x: dd section.a.start, section.a.vstart, section.b.start, section.b.vstart, section.c.start, section.c.vstart
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000005 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000009 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 0000000D [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000011 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000015 [00000000]         
+37 bytes
+01000000020000000300000004040000000400000008000000080000000c0000
+000c000000
+;;;; -f bin -w+all
+case.asm: error: cannot compute vstart for section a
+case.asm: fatal: circular vfollows path detected
+exit code 1
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section a vfollows=a
+     4 00000000 02                      db 2
+     5                                  section b 
+     6 00000000 03                      db 3
+     7                                  section c 
+     8 00000000 04                      db 4
+;;;; -f bin -w+all
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm: error: cannot compute vstart for section a
+case.asm: fatal: circular vfollows path detected
+exit code 1
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section a vfollows=a
+     4 00000000 02                      db 2
+     5                                  section b 
+     6 00000000 03                      db 3
+     7                                  section c 
+     8 00000000 04                      db 4
+     9 00000001 [00000000]-             x: dd section.a.start, section.a.vstart, section.b.start, section.b.vstart, section.c.start, section.c.vstart
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000005 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000009 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 0000000D [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000011 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000015 [00000000]         
+;;;; -f bin -w+all
+exit code 0
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section a start=0x10
+     4 00000000 02                      db 2
+     5                                  section b start=0x20
+     6 00000000 03                      db 3
+     7                                  section c start=0x30
+     8 00000000 04                      db 4
+49 bytes
+0100000000000000000000000000000002000000000000000000000000000000
+0300000000000000000000000000000004
+;;;; -f bin -w+all
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+exit code 0
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section a start=0x10
+     4 00000000 02                      db 2
+     5                                  section b start=0x20
+     6 00000000 03                      db 3
+     7                                  section c start=0x30
+     8 00000000 04                      db 4
+     9 00000001 [00000000]-             x: dd section.a.start, section.a.vstart, section.b.start, section.b.vstart, section.c.start, section.c.vstart
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000005 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000009 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 0000000D [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000011 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000015 [00000000]         
+73 bytes
+0100000000000000000000000000000002000000000000000000000000000000
+0300000000000000000000000000000004100000001000000020000000200000
+003000000030000000
+;;;; -f bin -w+all
+exit code 0
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section a start=0x30
+     4 00000000 02                      db 2
+     5                                  section b start=0x20
+     6 00000000 03                      db 3
+     7                                  section c start=0x10
+     8 00000000 04                      db 4
+49 bytes
+0100000000000000000000000000000004000000000000000000000000000000
+0300000000000000000000000000000002
+;;;; -f bin -w+all
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm: fatal: sections c and b overlap!
+exit code 1
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section a start=0x30
+     4 00000000 02                      db 2
+     5                                  section b start=0x20
+     6 00000000 03                      db 3
+     7                                  section c start=0x10
+     8 00000000 04                      db 4
+     9 00000001 [00000000]-             x: dd section.a.start, section.a.vstart, section.b.start, section.b.vstart, section.c.start, section.c.vstart
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000005 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000009 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 0000000D [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000011 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000015 [00000000]         
+;;;; -f bin -w+all
+exit code 0
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section a valign=32
+     4 00000000 02                      db 2
+     5                                  section b align=32
+     6 00000000 03                      db 3
+     7                                  section c align=8 valign=16
+     8 00000000 04                      db 4
+41 bytes
+0100000002000000000000000000000000000000000000000000000000000000
+030000000000000004
+;;;; -f bin -w+all
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:9: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+exit code 0
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section a valign=32
+     4 00000000 02                      db 2
+     5                                  section b align=32
+     6 00000000 03                      db 3
+     7                                  section c align=8 valign=16
+     8 00000000 04                      db 4
+     9 00000001 [00000000]-             x: dd section.a.start, section.a.vstart, section.b.start, section.b.vstart, section.c.start, section.c.vstart
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000005 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000009 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 0000000D [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000011 [00000000]-        
+     9          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     9 00000015 [00000000]         
+65 bytes
+0100000002000000000000000000000000000000000000000000000000000000
+0300000000000000040400000020000000200000002000000028000000300000
+00
+;;;; -f bin -w+all
+case.asm:4: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+exit code 0
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section .data
+     4 00000000 [00000000]              dd x
+     4          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     5                                  section .bss start=0x100
+     6 00000000 ??????                  x: resb 3
+8 bytes
+0100000000010000
+;;;; -f bin -w+all
+case.asm:4: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+exit code 0
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section .data
+     4 00000000 [00000000]              dd x
+     4          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     5                                  section .bss align=16
+     6 00000000 ??????                  x: resb 3
+8 bytes
+0100000010000000
+;;;; -f bin -w+all
+case.asm:4: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+exit code 0
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section .data
+     4 00000000 [00000000]              dd x
+     4          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     5                                  section .bss follows=.text
+     6 00000000 ??????                  x: resb 3
+8 bytes
+0100000004000000
+;;;; -f bin -w+all
+case.asm:4: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+exit code 0
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section .data
+     4 00000000 [00000000]              dd x
+     4          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     5                                  section .bss vstart=0x100
+     6 00000000 ??????                  x: resb 3
+8 bytes
+0100000000010000
+;;;; -f bin -w+all
+case.asm:4: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+exit code 0
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section .data
+     4 00000000 [00000000]              dd x
+     4          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     5                                  section .bss valign=16
+     6 00000000 ??????                  x: resb 3
+8 bytes
+0100000010000000
+;;;; -f bin -w+all
+case.asm:4: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+exit code 0
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section .data
+     4 00000000 [00000000]              dd x
+     4          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     5                                  section .bss vfollows=.text
+     6 00000000 ??????                  x: resb 3
+8 bytes
+0100000004000000
+;;;; -f bin -w+all
+case.asm:4: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+exit code 0
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section .data
+     4 00000000 [00000000]              dd x
+     4          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     5                                  section .bss vfollows=.data
+     6 00000000 ??????                  x: resb 3
+8 bytes
+0100000008000000
+;;;; -f bin -w+all
+case.asm:4: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm: fatal: cannot mix real and virtual attributes in nobits section (.bss)
+exit code 1
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section .data
+     4 00000000 [00000000]              dd x
+     4          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     5                                  section .bss start=0x100 vstart=0x200
+     6 00000000 ??????                  x: resb 3
+;;;; -f bin -w+all
+case.asm:4: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm: fatal: cannot mix real and virtual attributes in nobits section (.bss)
+exit code 1
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section .data
+     4 00000000 [00000000]              dd x
+     4          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     5                                  section .bss follows=.text valign=8
+     6 00000000 ??????                  x: resb 3
+;;;; -f bin -w+all
+case.asm:4: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+exit code 0
+     1                                  section .text
+     2 00000000 01                      db 1
+     3                                  section .data
+     4 00000000 [00000000]              dd x
+     4          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     5                                  section .bss nobits align=8
+     6 00000000 ??????                  x: resb 3
+8 bytes
+0100000008000000
+;;;; -f as86 --reproducible -w+all
+case.asm:262: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm:263: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:264: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm:265: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:266: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm:267: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:268: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm:269: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:270: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm:271: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:272: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm:273: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:274: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm:275: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:276: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+case.asm:277: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+exit code 0
+     1                                  extern e0
+     2                                  extern e1
+     3                                  extern e2
+     4                                  extern e3
+     5                                  extern e4
+     6                                  extern e5
+     7                                  extern e6
+     8                                  extern e7
+     9                                  extern e8
+    10                                  extern e9
+    11                                  extern e10
+    12                                  extern e11
+    13                                  extern e12
+    14                                  extern e13
+    15                                  extern e14
+    16                                  extern e15
+    17                                  extern e16
+    18                                  extern e17
+    19                                  extern e18
+    20                                  extern e19
+    21                                  extern e20
+    22                                  extern e21
+    23                                  extern e22
+    24                                  extern e23
+    25                                  extern e24
+    26                                  extern e25
+    27                                  extern e26
+    28                                  extern e27
+    29                                  extern e28
+    30                                  extern e29
+    31                                  extern e30
+    32                                  extern e31
+    33                                  extern e32
+    34                                  extern e33
+    35                                  extern e34
+    36                                  extern e35
+    37                                  extern e36
+    38                                  extern e37
+    39                                  extern e38
+    40                                  extern e39
+    41                                  extern e40
+    42                                  extern e41
+    43                                  extern e42
+    44                                  extern e43
+    45                                  extern e44
+    46                                  extern e45
+    47                                  extern e46
+    48                                  extern e47
+    49                                  extern e48
+    50                                  extern e49
+    51                                  extern e50
+    52                                  extern e51
+    53                                  extern e52
+    54                                  extern e53
+    55                                  extern e54
+    56                                  extern e55
+    57                                  extern e56
+    58                                  extern e57
+    59                                  extern e58
+    60                                  extern e59
+    61                                  extern e60
+    62                                  extern e61
+    63                                  extern e62
+    64                                  extern e63
+    65                                  extern e64
+    66                                  extern e65
+    67                                  extern e66
+    68                                  extern e67
+    69                                  extern e68
+    70                                  extern e69
+    71                                  extern e70
+    72                                  extern e71
+    73                                  extern e72
+    74                                  extern e73
+    75                                  extern e74
+    76                                  extern e75
+    77                                  extern e76
+    78                                  extern e77
+    79                                  extern e78
+    80                                  extern e79
+    81                                  extern e80
+    82                                  extern e81
+    83                                  extern e82
+    84                                  extern e83
+    85                                  extern e84
+    86                                  extern e85
+    87                                  extern e86
+    88                                  extern e87
+    89                                  extern e88
+    90                                  extern e89
+    91                                  extern e90
+    92                                  extern e91
+    93                                  extern e92
+    94                                  extern e93
+    95                                  extern e94
+    96                                  extern e95
+    97                                  extern e96
+    98                                  extern e97
+    99                                  extern e98
+   100                                  extern e99
+   101                                  extern e100
+   102                                  extern e101
+   103                                  extern e102
+   104                                  extern e103
+   105                                  extern e104
+   106                                  extern e105
+   107                                  extern e106
+   108                                  extern e107
+   109                                  extern e108
+   110                                  extern e109
+   111                                  extern e110
+   112                                  extern e111
+   113                                  extern e112
+   114                                  extern e113
+   115                                  extern e114
+   116                                  extern e115
+   117                                  extern e116
+   118                                  extern e117
+   119                                  extern e118
+   120                                  extern e119
+   121                                  extern e120
+   122                                  extern e121
+   123                                  extern e122
+   124                                  extern e123
+   125                                  extern e124
+   126                                  extern e125
+   127                                  extern e126
+   128                                  extern e127
+   129                                  extern e128
+   130                                  extern e129
+   131                                  extern e130
+   132                                  extern e131
+   133                                  extern e132
+   134                                  extern e133
+   135                                  extern e134
+   136                                  extern e135
+   137                                  extern e136
+   138                                  extern e137
+   139                                  extern e138
+   140                                  extern e139
+   141                                  extern e140
+   142                                  extern e141
+   143                                  extern e142
+   144                                  extern e143
+   145                                  extern e144
+   146                                  extern e145
+   147                                  extern e146
+   148                                  extern e147
+   149                                  extern e148
+   150                                  extern e149
+   151                                  extern e150
+   152                                  extern e151
+   153                                  extern e152
+   154                                  extern e153
+   155                                  extern e154
+   156                                  extern e155
+   157                                  extern e156
+   158                                  extern e157
+   159                                  extern e158
+   160                                  extern e159
+   161                                  extern e160
+   162                                  extern e161
+   163                                  extern e162
+   164                                  extern e163
+   165                                  extern e164
+   166                                  extern e165
+   167                                  extern e166
+   168                                  extern e167
+   169                                  extern e168
+   170                                  extern e169
+   171                                  extern e170
+   172                                  extern e171
+   173                                  extern e172
+   174                                  extern e173
+   175                                  extern e174
+   176                                  extern e175
+   177                                  extern e176
+   178                                  extern e177
+   179                                  extern e178
+   180                                  extern e179
+   181                                  extern e180
+   182                                  extern e181
+   183                                  extern e182
+   184                                  extern e183
+   185                                  extern e184
+   186                                  extern e185
+   187                                  extern e186
+   188                                  extern e187
+   189                                  extern e188
+   190                                  extern e189
+   191                                  extern e190
+   192                                  extern e191
+   193                                  extern e192
+   194                                  extern e193
+   195                                  extern e194
+   196                                  extern e195
+   197                                  extern e196
+   198                                  extern e197
+   199                                  extern e198
+   200                                  extern e199
+   201                                  extern e200
+   202                                  extern e201
+   203                                  extern e202
+   204                                  extern e203
+   205                                  extern e204
+   206                                  extern e205
+   207                                  extern e206
+   208                                  extern e207
+   209                                  extern e208
+   210                                  extern e209
+   211                                  extern e210
+   212                                  extern e211
+   213                                  extern e212
+   214                                  extern e213
+   215                                  extern e214
+   216                                  extern e215
+   217                                  extern e216
+   218                                  extern e217
+   219                                  extern e218
+   220                                  extern e219
+   221                                  extern e220
+   222                                  extern e221
+   223                                  extern e222
+   224                                  extern e223
+   225                                  extern e224
+   226                                  extern e225
+   227                                  extern e226
+   228                                  extern e227
+   229                                  extern e228
+   230                                  extern e229
+   231                                  extern e230
+   232                                  extern e231
+   233                                  extern e232
+   234                                  extern e233
+   235                                  extern e234
+   236                                  extern e235
+   237                                  extern e236
+   238                                  extern e237
+   239                                  extern e238
+   240                                  extern e239
+   241                                  extern e240
+   242                                  extern e241
+   243                                  extern e242
+   244                                  extern e243
+   245                                  extern e244
+   246                                  extern e245
+   247                                  extern e246
+   248                                  extern e247
+   249                                  extern e248
+   250                                  extern e249
+   251                                  extern e250
+   252                                  extern e251
+   253                                  extern e252
+   254                                  extern e253
+   255                                  extern e254
+   256                                  extern e255
+   257                                  extern e256
+   258                                  extern e257
+   259                                  extern e258
+   260                                  extern e259
+   261                                  section .text
+   262 00000000 [0000]                  dw e0
+   262          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+   263 00000002 [00000000]              dd e0+0
+   263          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+   264 00000006 [0000]                  dw e1
+   264          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+   265 00000008 [01000000]              dd e1+1
+   265          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+   266 0000000C [0000]                  dw e253
+   266          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+   267 0000000E [FF000000]              dd e253+255
+   267          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+   268 00000012 [0000]                  dw e254
+   268          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+   269 00000014 [00010000]              dd e254+256
+   269          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+   270 00000018 [0000]                  dw e255
+   270          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+   271 0000001A [FFFF0000]              dd e255+65535
+   271          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+   272 0000001E [0000]                  dw e256
+   272          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+   273 00000020 [00000100]              dd e256+65536
+   273          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+   274 00000024 [0000]                  dw e257
+   274          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+   275 00000026 [FFFFFFFF]              dd e257+-1
+   275          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+   276 0000002A [0000]                  dw e259
+   276          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+   277 0000002C [05000000]              dd e259+5
+   277          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+170 bytes
+a38601002a680000003000000029000000555555550000008230000000080005
+004f0008004f000b004f0010004f0015004f001a004f001f004f0024004f0063
+6173650065300065310065323533006532353400653235350065323536006532
+35370065323539002002c00003c00002c00103c1010102c00203c102ff02c003
+03c203000102c00403c204ffff02c00503c3050000010002c00603c306ffffff
+ff02c00703c107052300
+;;;; -f as86 --reproducible -w+all
+case.asm:6: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:6: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:6: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+case.asm:6: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+exit code 0
+     1                                  section .text
+     2 00000000 90                      ..start: nop
+     3                                  global x
+     4 00000001 0100                    x: dw 1
+     5                                  section .data
+     6 00000000 [01000000]-             y: dd x, y, z, ..start
+     6          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     6          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     6 00000004 [00000000]-        
+     6          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     6 00000008 [05000000]-        
+     6          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+     6 0000000C [00000000]         
+     7                                  section .bss
+     8 00000000 ??????????              resb 5
+     9 00000005 ????????                z: resd 1
+    10                                  abs1 equ 5
+    11                                  global abs1
+108 bytes
+a38601002a4e0000001c00000018000000555555550000008203001900050005
+0000010d008040010f0003001100034015130090400563617365002e2e737461
+727400780079007a006162733100204390010023038001000000830000000083
+150000008000000000110900
+;;;; -f as86 --reproducible -w+all
+exit code 0
+     1                                  bits 16
+     2                                  extern e
+     3                                  section .text
+     4 00000000 0500                    x: dw 5
+48 bytes
+a38601002a2a0000000200000007000000555555550000008202000000010005
+00000063617365007800204205002300
+;;;; -f as86 --reproducible -w+all
+exit code 0
+     1                                  bits 32
+     2                                  extern e
+     3                                  section .text
+     4 00000000 0500                    x: dw 5
+48 bytes
+a38601002a2a0000000200000007000000555555550000008202000000010005
+00000063617365007800204205002300
+;;;; -f as86 --reproducible -w+all
+exit code 0
+     1                                  bits 16
+     2                                  extern e
+     3                                  section .text
+     4 00000000 05000000                x: dd 5
+50 bytes
+a38601002a2a0000000400000007000000555555550000008204000000010005
+000000636173650078002044050000002300
+;;;; -f as86 --reproducible -w+all
+exit code 0
+     1                                  bits 32
+     2                                  extern e
+     3                                  section .text
+     4 00000000 05000000                x: dd 5
+50 bytes
+a38601002a2a0000000400000007000000555555550000008204000000010005
+000000636173650078002044050000002300
+;;;; -f as86 --reproducible -w+all
+case.asm:4: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+exit code 0
+     1                                  bits 16
+     2                                  extern e
+     3                                  section .text
+     4 00000000 [0000]                  x: dw x
+     4          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+49 bytes
+a38601002a2a0000000200000007000000555555550000008202000000010005
+0000006361736500780020028000002300
+;;;; -f as86 --reproducible -w+all
+case.asm:4: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+exit code 0
+     1                                  bits 32
+     2                                  extern e
+     3                                  section .text
+     4 00000000 [0000]                  x: dw x
+     4          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+49 bytes
+a38601002a2a0000000200000007000000555555550000008202000000010005
+0000006361736500780020028000002300
+;;;; -f as86 --reproducible -w+all
+case.asm:4: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+exit code 0
+     1                                  bits 16
+     2                                  extern e
+     3                                  section .text
+     4 00000000 [00000000]              x: dd x
+     4          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+51 bytes
+a38601002a2a0000000400000007000000555555550000008204000000010005
+00000063617365007800200380000000002300
+;;;; -f as86 --reproducible -w+all
+case.asm:4: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+exit code 0
+     1                                  bits 32
+     2                                  extern e
+     3                                  section .text
+     4 00000000 [00000000]              x: dd x
+     4          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+51 bytes
+a38601002a2a0000000400000007000000555555550000008204000000010005
+00000063617365007800200380000000002300
+;;;; -f as86 --reproducible -w+all
+case.asm:4: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+exit code 0
+     1                                  bits 16
+     2                                  extern e
+     3                                  section .text
+     4 00000000 [00000000]              x: dd e
+     4          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+54 bytes
+a38601002a300000000400000009000000555555550000008204000000020005
+004f00070000006361736500650078002003c0002300
+;;;; -f as86 --reproducible -w+all
+case.asm:4: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+exit code 0
+     1                                  bits 32
+     2                                  extern e
+     3                                  section .text
+     4 00000000 [00000000]              x: dd e
+     4          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+54 bytes
+a38601002a300000000400000009000000555555550000008204000000020005
+004f00070000006361736500650078002003c0002300
+;;;; -f as86 --reproducible -w+all
+case.asm:4: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+exit code 0
+     1                                  bits 16
+     2                                  extern e
+     3                                  section .text
+     4 00000000 [05000000]              x: dd e+5
+     4          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+55 bytes
+a38601002a300000000400000009000000555555550000008204000000020005
+004f00070000006361736500650078002003c100052300
+;;;; -f as86 --reproducible -w+all
+case.asm:4: warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+exit code 0
+     1                                  bits 32
+     2                                  extern e
+     3                                  section .text
+     4 00000000 [05000000]              x: dd e+5
+     4          ******************       warning: 32-bit absolute section-crossing relocation [-w+reloc-abs-dword]
+55 bytes
+a38601002a300000000400000009000000555555550000008204000000020005
+004f00070000006361736500650078002003c100052300
+;;;; -f as86 --reproducible -w+all
+case.asm:4: warning: 32-bit relative section-crossing relocation [-w+reloc-rel-dword]
+exit code 0
+     1                                  bits 16
+     2                                  extern e
+     3                                  section .text
+     4 00000000 (00000000)              x: dd e-x
+     4          ******************       warning: 32-bit relative section-crossing relocation [-w+reloc-rel-dword]
+55 bytes
+a38601002a300000000400000009000000555555550000008204000000020005
+004f00070000006361736500650078002003e100042300
+;;;; -f as86 --reproducible -w+all
+case.asm:4: warning: 32-bit relative section-crossing relocation [-w+reloc-rel-dword]
+exit code 0
+     1                                  bits 32
+     2                                  extern e
+     3                                  section .text
+     4 00000000 (00000000)              x: dd e-x
+     4          ******************       warning: 32-bit relative section-crossing relocation [-w+reloc-rel-dword]
+55 bytes
+a38601002a300000000400000009000000555555550000008204000000020005
+004f00070000006361736500650078002003e100042300
+;;;; -f as86 --reproducible -w+all
+case.asm:4: warning: 16-bit relative section-crossing relocation [-w+reloc-rel-word]
+exit code 0
+     1                                  bits 16
+     2                                  extern e
+     3                                  section .text
+     4 00000000 E9(0000)                x: jmp e
+     4          ******************       warning: 16-bit relative section-crossing relocation [-w+reloc-rel-word]
+56 bytes
+a38601002a300000000300000009000000555555550000008203000000020005
+004f00070000006361736500650078002041e902e0002300
+;;;; -f as86 --reproducible -w+all
+case.asm:4: warning: 32-bit relative section-crossing relocation [-w+reloc-rel-dword]
+exit code 0
+     1                                  bits 32
+     2                                  extern e
+     3                                  section .text
+     4 00000000 E9(00000000)            x: jmp e
+     4          ******************       warning: 32-bit relative section-crossing relocation [-w+reloc-rel-dword]
+56 bytes
+a38601002a300000000500000009000000555555550000008205000000020005
+004f00070000006361736500650078002041e903e0002300
+;;;; -f as86 --reproducible -w+all
+case.asm:4: warning: 16-bit relative section-crossing relocation [-w+reloc-rel-word]
+exit code 0
+     1                                  bits 16
+     2                                  extern e
+     3                                  section .text
+     4 00000000 E9(0500)                x: jmp 5
+     4          ******************       warning: 16-bit relative section-crossing relocation [-w+reloc-rel-word]
+47 bytes
+a38601002a2a0000000100000007000000555555550000008201000000010005
+000000636173650078002041e92300
+;;;; -f as86 --reproducible -w+all
+case.asm:4: warning: 32-bit relative section-crossing relocation [-w+reloc-rel-dword]
+exit code 0
+     1                                  bits 32
+     2                                  extern e
+     3                                  section .text
+     4 00000000 E9(05000000)            x: jmp 5
+     4          ******************       warning: 32-bit relative section-crossing relocation [-w+reloc-rel-dword]
+47 bytes
+a38601002a2a0000000100000007000000555555550000008201000000010005
+000000636173650078002041e92300
+;;;; -f as86 --reproducible -w+all
+case.asm:4: warning: 16-bit relative section-crossing relocation [-w+reloc-rel-word]
+exit code 0
+     1                                  bits 16
+     2                                  extern e
+     3                                  section .text
+     4 00000000 E8(3412)                x: call 0x1234
+     4          ******************       warning: 16-bit relative section-crossing relocation [-w+reloc-rel-word]
+47 bytes
+a38601002a2a0000000100000007000000555555550000008201000000010005
+000000636173650078002041e82300
+;;;; -f as86 --reproducible -w+all
+case.asm:4: warning: 32-bit relative section-crossing relocation [-w+reloc-rel-dword]
+exit code 0
+     1                                  bits 32
+     2                                  extern e
+     3                                  section .text
+     4 00000000 E8(34120000)            x: call 0x1234
+     4          ******************       warning: 32-bit relative section-crossing relocation [-w+reloc-rel-dword]
+47 bytes
+a38601002a2a0000000100000007000000555555550000008201000000010005
+000000636173650078002041e82300
+;;;; -f as86 --reproducible -w+all
+case.asm:4: warning: 16-bit relative section-crossing relocation [-w+reloc-rel-word]
+exit code 0
+     1                                  bits 16
+     2                                  extern e
+     3                                  section .text
+     4 00000000 E9(0500)                x: jmp word 5
+     4          ******************       warning: 16-bit relative section-crossing relocation [-w+reloc-rel-word]
+47 bytes
+a38601002a2a0000000100000007000000555555550000008201000000010005
+000000636173650078002041e92300
+;;;; -f as86 --reproducible -w+all
+case.asm:4: warning: 16-bit relative section-crossing relocation [-w+reloc-rel-word]
+exit code 0
+     1                                  bits 32
+     2                                  extern e
+     3                                  section .text
+     4 00000000 66E9(0500)              x: jmp word 5
+     4          ******************       warning: 16-bit relative section-crossing relocation [-w+reloc-rel-word]
+48 bytes
+a38601002a2a0000000200000007000000555555550000008202000000010005
+00000063617365007800204266e92300
+;;;; -f as86 --reproducible -w+all
+case.asm:4: warning: 32-bit relative section-crossing relocation [-w+reloc-rel-dword]
+exit code 0
+     1                                  bits 16
+     2                                  extern e
+     3                                  section .text
+     4 00000000 66E9(05000000)          x: jmp dword 5
+     4          ******************       warning: 32-bit relative section-crossing relocation [-w+reloc-rel-dword]
+48 bytes
+a38601002a2a0000000200000007000000555555550000008202000000010005
+00000063617365007800204266e92300
+;;;; -f as86 --reproducible -w+all
+case.asm:4: warning: 32-bit relative section-crossing relocation [-w+reloc-rel-dword]
+exit code 0
+     1                                  bits 32
+     2                                  extern e
+     3                                  section .text
+     4 00000000 E9(05000000)            x: jmp dword 5
+     4          ******************       warning: 32-bit relative section-crossing relocation [-w+reloc-rel-dword]
+47 bytes
+a38601002a2a0000000100000007000000555555550000008201000000010005
+000000636173650078002041e92300
+;;;; -f as86 --reproducible -w+all
+case.asm:4: warning: 16-bit relative section-crossing relocation [-w+reloc-rel-word]
+exit code 0
+     1                                  bits 16
+     2                                  extern e
+     3                                  section .text
+     4 00000000 (0000)                  x: dw e-$
+     4          ******************       warning: 16-bit relative section-crossing relocation [-w+reloc-rel-word]
+55 bytes
+a38601002a300000000200000009000000555555550000008202000000020005
+004f00070000006361736500650078002002e100022300
+;;;; -f as86 --reproducible -w+all
+case.asm:4: warning: 16-bit relative section-crossing relocation [-w+reloc-rel-word]
+exit code 0
+     1                                  bits 32
+     2                                  extern e
+     3                                  section .text
+     4 00000000 (0000)                  x: dw e-$
+     4          ******************       warning: 16-bit relative section-crossing relocation [-w+reloc-rel-word]
+55 bytes
+a38601002a300000000200000009000000555555550000008202000000020005
+004f00070000006361736500650078002002e100022300
+;;;; -f as86 --reproducible -w+all
+case.asm:4: warning: 32-bit relative section-crossing relocation [-w+reloc-rel-dword]
+exit code 0
+     1                                  bits 16
+     2                                  extern e
+     3                                  section .text
+     4 00000000 (00000000)              x: dd e-$
+     4          ******************       warning: 32-bit relative section-crossing relocation [-w+reloc-rel-dword]
+55 bytes
+a38601002a300000000400000009000000555555550000008204000000020005
+004f00070000006361736500650078002003e100042300
+;;;; -f as86 --reproducible -w+all
+case.asm:4: warning: 32-bit relative section-crossing relocation [-w+reloc-rel-dword]
+exit code 0
+     1                                  bits 32
+     2                                  extern e
+     3                                  section .text
+     4 00000000 (00000000)              x: dd e-$
+     4          ******************       warning: 32-bit relative section-crossing relocation [-w+reloc-rel-dword]
+55 bytes
+a38601002a300000000400000009000000555555550000008204000000020005
+004f00070000006361736500650078002003e100042300
+;;;; -f as86 --reproducible -w+all
+case.asm:4: warning: 8-bit relative section-crossing relocation [-w+reloc-rel-byte]
+exit code 0
+     1                                  bits 16
+     2                                  extern e
+     3                                  section .text
+     4 00000000 (00)                    x: db e-$
+     4          ******************       warning: 8-bit relative section-crossing relocation [-w+reloc-rel-byte]
+51 bytes
+a38601002a300000000000000009000000555555550000008200000000020005
+004f0007000000636173650065007800202300
+;;;; -f as86 --reproducible -w+all
+case.asm:4: warning: 8-bit relative section-crossing relocation [-w+reloc-rel-byte]
+exit code 0
+     1                                  bits 32
+     2                                  extern e
+     3                                  section .text
+     4 00000000 (00)                    x: db e-$
+     4          ******************       warning: 8-bit relative section-crossing relocation [-w+reloc-rel-byte]
+51 bytes
+a38601002a300000000000000009000000555555550000008200000000020005
+004f0007000000636173650065007800202300
+;;;; -f as86 --reproducible -w+all
+case.asm:4: warning: 32-bit relative section-crossing relocation [-w+reloc-rel-dword]
+exit code 0
+     1                                  bits 16
+     2                                  extern e
+     3                                  section .text
+     4 00000000 (05000000)              x: dd 5-$
+     4          ******************       warning: 32-bit relative section-crossing relocation [-w+reloc-rel-dword]
+45 bytes
+a38601002a2a0000000000000007000000555555550000008200000000010005
+00000063617365007800202300
+;;;; -f as86 --reproducible -w+all
+case.asm:4: warning: 32-bit relative section-crossing relocation [-w+reloc-rel-dword]
+exit code 0
+     1                                  bits 32
+     2                                  extern e
+     3                                  section .text
+     4 00000000 (05000000)              x: dd 5-$
+     4          ******************       warning: 32-bit relative section-crossing relocation [-w+reloc-rel-dword]
+45 bytes
+a38601002a2a0000000000000007000000555555550000008200000000010005
+00000063617365007800202300
+;;;; -f as86 --reproducible -w+all
+case.asm:3: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+exit code 0
+     1                                  section .text
+     2 00000000 01                      times 1 db 1
+     3 00000001 [0300]                  dw x
+     3          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+     4 00000003 02                      x: db 2
+54 bytes
+a38601002a2b0000000400000007000000555555550000008204000000010005
+00004003636173650078002041010280030041022300
+;;;; -f as86 --reproducible -w+all
+case.asm:3: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+exit code 0
+     1                                  section .text
+     2 00000000 01<rep 3Eh>             times 62 db 1
+     3 0000003E [4000]                  dw x
+     3          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+     4 00000040 02                      x: db 2
+115 bytes
+a38601002a2b0000004100000007000000555555550000008241000000010005
+0000404063617365007800207e01010101010101010101010101010101010101
+0101010101010101010101010101010101010101010101010101010101010101
+01010101010101010101010280400041022300
+;;;; -f as86 --reproducible -w+all
+case.asm:3: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+exit code 0
+     1                                  section .text
+     2 00000000 01<rep 3Fh>             times 63 db 1
+     3 0000003F [4100]                  dw x
+     3          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+     4 00000041 02                      x: db 2
+116 bytes
+a38601002a2b0000004200000007000000555555550000008242000000010005
+0000404163617365007800207f01010101010101010101010101010101010101
+0101010101010101010101010101010101010101010101010101010101010101
+0101010101010101010101010280410041022300
+;;;; -f as86 --reproducible -w+all
+case.asm:3: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+exit code 0
+     1                                  section .text
+     2 00000000 01<rep 40h>             times 64 db 1
+     3 00000040 [4200]                  dw x
+     3          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+     4 00000042 02                      x: db 2
+117 bytes
+a38601002a2b0000004300000007000000555555550000008243000000010005
+0000404263617365007800204001010101010101010101010101010101010101
+0101010101010101010101010101010101010101010101010101010101010101
+010101010101010101010101010280420041022300
+;;;; -f as86 --reproducible -w+all
+case.asm:3: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+exit code 0
+     1                                  section .text
+     2 00000000 01<rep 41h>             times 65 db 1
+     3 00000041 [4300]                  dw x
+     3          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+     4 00000043 02                      x: db 2
+119 bytes
+a38601002a2b0000004400000007000000555555550000008244000000010005
+0000404363617365007800204001010101010101010101010101010101010101
+0101010101010101010101010101010101010101010101010101010101010101
+0101010101010101010101010141010280430041022300
+;;;; -f as86 --reproducible -w+all
+case.asm:3: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+exit code 0
+     1                                  section .text
+     2 00000000 01<rep 7Fh>             times 127 db 1
+     3 0000007F [8100]                  dw x
+     3          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+     4 00000081 02                      x: db 2
+181 bytes
+a38601002a2b0000008200000007000000555555550000008282000000010005
+0000408163617365007800204001010101010101010101010101010101010101
+0101010101010101010101010101010101010101010101010101010101010101
+010101010101010101010101017f010101010101010101010101010101010101
+0101010101010101010101010101010101010101010101010101010101010101
+010101010101010101010101010280810041022300
+;;;; -f as86 --reproducible -w+all
+case.asm:3: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+exit code 0
+     1                                  section .text
+     2 00000000 01<rep 80h>             times 128 db 1
+     3 00000080 [8200]                  dw x
+     3          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+     4 00000082 02                      x: db 2
+182 bytes
+a38601002a2b0000008300000007000000555555550000008283000000010005
+0000408263617365007800204001010101010101010101010101010101010101
+0101010101010101010101010101010101010101010101010101010101010101
+0101010101010101010101010140010101010101010101010101010101010101
+0101010101010101010101010101010101010101010101010101010101010101
+01010101010101010101010101010280820041022300
+;;;; -f as86 --reproducible -w+all
+case.asm:3: warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+exit code 0
+     1                                  section .text
+     2 00000000 01<rep 81h>             times 129 db 1
+     3 00000081 [8300]                  dw x
+     3          ******************       warning: 16-bit absolute section-crossing relocation [-w+reloc-abs-word]
+     4 00000083 02                      x: db 2
+     5                                  
+184 bytes
+a38601002a2b0000008400000007000000555555550000008284000000010005
+0000408363617365007800204001010101010101010101010101010101010101
+0101010101010101010101010101010101010101010101010101010101010101
+0101010101010101010101010140010101010101010101010101010101010101
+0101010101010101010101010101010101010101010101010101010101010101
+010101010101010101010101010141010280830041022300
