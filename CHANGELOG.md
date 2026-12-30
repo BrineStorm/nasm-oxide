@@ -8,6 +8,7 @@
 - `Build::reproducible` in `nasm-oxide-rs` makes the objects the same in every directory
 - `TIMES` with a huge count finishes sooner
 - Unwind tables are right after `int3`, `nop` and `imul`, and more functions that never return have them
+- `--unwind` leaves out sections with data, so `align` there causes no warning
 - Fixed `%ifdirective safeseh` for `win32` with `-E` and `-M`, and a repeated warning about section attributes
 
 ## 0.1.1

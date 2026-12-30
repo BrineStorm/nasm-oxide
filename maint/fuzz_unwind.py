@@ -566,6 +566,8 @@ class Function:
         if self.chance(50):
             size = 8 * self.rng.randrange(1, 9)
             self.add(self.lowering(size))
+            if self.chance(50):
+                self.fill(size)
         else:
             count = self.rng.randrange(1, 4)
             size = 8 * count
@@ -580,6 +582,14 @@ class Function:
                 self.add("pop " + self.rng.choice(targets))
         else:
             self.add(self.raising(size))
+
+    def fill(self, size):
+        """Writes over the new part of the stack at addresses that the tables do not know, as
+        nothing in it may be needed any more."""
+        index = self.rng.choice([r for r in VOLATILE if r != self.old_top])
+        self.add(f"xor {part(index, 4)}, {part(index, 4)}")
+        for offset in range(0, size, 8):
+            self.add(f"mov qword [rsp+{index}*8+{offset}], 0x5A5A5A5A")
 
     def do_branch(self, level):
         other, end = self.label(), self.label()

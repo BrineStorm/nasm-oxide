@@ -38,8 +38,11 @@ fn names_of_sources() {
     assert_eq!(build.source(path.clone()), path);
     build.reproducible(true);
     assert_eq!(build.source(path), Path::new("src/a.asm"));
-    let dash = build.source(current.join("-a.asm"));
-    assert_eq!(dash.to_str().unwrap().replace('\\', "/"), "./-a.asm");
+    for name in ["-a.asm", "@a.asm"] {
+        let source = build.source(current.join(name));
+        let source = source.to_str().unwrap().replace('\\', "/");
+        assert_eq!(source, format!("./{name}"));
+    }
     let other = current.with_file_name("other").join("a.asm");
     assert_eq!(build.source(other.clone()), other);
 }

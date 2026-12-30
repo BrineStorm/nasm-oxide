@@ -52,7 +52,7 @@ nasm-rs = { path = "nasm-rs" }
 
 ## Reproducible builds
 
-`Build::reproducible(true)` makes the objects the same in every directory and at any time. It adds the option `--reproducible` and names the sources relative to the current directory, which is that of the package in a build script. Debug information still has the directory of the build. It is off by default. `nasm-rs` does not have this method.
+`Build::reproducible(true)` makes the objects the same in every directory and at any time. It adds the option `--reproducible` and names the sources relative to the current directory, which is that of the package in a build script. A source outside that directory, such as one in `OUT_DIR`, keeps its full name. Debug information still has the directory of the build. It is off by default. `nasm-rs` does not have this method.
 
 ## Speed
 

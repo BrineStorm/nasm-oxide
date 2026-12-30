@@ -322,6 +322,9 @@ fn sources_with_nothing_to_add() {
     let own = format!("global f\n{function}section .eh_frame\ndd 0\n");
     let text = "`--unwind' adds nothing to a file that has `.eh_frame'";
     warning("-f elf64 --unwind", &own, text);
+    // Any space ends the name.
+    let own = format!("[global f]\n{function}[section .eh_frame\x0Bprogbits]\ndd 0\n");
+    warning("-f elf64 -a --unwind", &own, text);
 }
 
 /// The contents of a section in an `elf64` object.
@@ -536,6 +539,7 @@ fn linux_frame_pointer() {
         "1, rsp+16, rbp at -16",
         "5, rsp+24, rbx at -24, rbp at -16",
         "9, rbp+16, rbx at -24, rbp at -16",
+        "22, rbp+16, rbp at -16",
         "23, rsp+8",
         "24, end",
     ];
@@ -555,6 +559,8 @@ fn linux_aligned_stack() {
         "9, rbp+16, rbx at -24, rbp at -16",
         "18, rbp+16, rbx at -24, rbp at -16, r12 at rsp+72",
         "23, rbp+16, rbx at -24, rbp at -16, r12 at rsp+72, r13 at rsp+56",
+        "39, rbp+16, rbx at -24, rbp at -16, r12 at rsp+72",
+        "44, rbp+16, rbx at -24, rbp at -16",
         "48, rsp+24, rbx at -24, rbp at -16",
         "49, rsp+16, rbp at -16",
         "50, rsp+8",
@@ -586,7 +592,8 @@ fn linux_top_in_the_memory() {
         "14, r10+0, rbp at rsp+0",
         "19, [rsp+0]+0, rbp at rsp+8",
         "23, [rsp+40]+0, rbp at rsp+48",
-        "33, [rsp+-16]+0",
+        "32, r10+0, rbp at rsp+48",
+        "33, r10+0",
         "37, rsp+8",
         "38, end",
     ];
@@ -604,6 +611,9 @@ fn linux_registers_at_other_places() {
         "5, rsp+8, rbx at -0",
         "10, rsp+8, rbx at -0, r12 at 8",
         "15, rsp+8, rbx at -0, r12 at 8, r13 at 72",
+        "33, rsp+8, r12 at 8, r13 at 72",
+        "38, rsp+8, r13 at 72",
+        "43, rsp+8",
         "44, end",
     ];
     check_linux(source, &lines);
@@ -614,6 +624,8 @@ fn linux_registers_at_other_places() {
         "7, rsp+212",
         "11, rsp+212, rbx at -212",
         "19, rsp+212, rbx at -212, r12 at -72",
+        "28, rsp+212, r12 at -72",
+        "36, rsp+212",
         "43, rsp+8",
         "44, end",
     ];
@@ -626,6 +638,155 @@ fn linux_red_zone_before_a_call() {
     let source = "f:\nmov [rsp-16], rbx\nxor ebx, ebx\nnop\ncall other\nret\n";
     let lines = ["0, rsp+8", "7, rsp+8, rbx at -24", "8, rsp+8", "14, end"];
     check_linux(source, &lines);
+}
+
+/// The place of a register that has its value again may have something else later.
+#[test]
+fn linux_places_after_the_registers_are_back() {
+    let source = "f:\npush rbx\nmov rbx, rdi\npop rbx\nsub rsp, 24\nlea rdi, [rsp]\ncall other\n\
+        add rsp, 24\nret\n";
+    let lines = [
+        "0, rsp+8",
+        "1, rsp+16, rbx at -16",
+        "5, rsp+8",
+        "9, rsp+32",
+        "22, rsp+8",
+        "23, end",
+    ];
+    check_linux(source, &lines);
+    // Here the register never had another value.
+    let source = "f:\npush rbx\nadd rsp, 8\nsub rsp, 24\ncall other\nadd rsp, 24\nret\n";
+    let lines = [
+        "0, rsp+8",
+        "1, rsp+16, rbx at -16",
+        "5, rsp+8",
+        "9, rsp+32",
+        "18, rsp+8",
+        "19, end",
+    ];
+    check_linux(source, &lines);
+    // The second place is the right one.
+    let source = "f:\nsub rsp, 24\nmov [rsp+8], rbx\nxor ebx, ebx\nmov rbx, [rsp+8]\n\
+        mov [rsp+16], rbx\nxor ebx, ebx\ncall other\nmov rbx, [rsp+16]\nadd rsp, 24\nret\n";
+    let lines = [
+        "0, rsp+8",
+        "4, rsp+32",
+        "9, rsp+32, rbx at -24",
+        "16, rsp+32",
+        "21, rsp+32, rbx at -16",
+        "33, rsp+32",
+        "37, rsp+8",
+        "38, end",
+    ];
+    check_linux(source, &lines);
+}
+
+/// A register in the red zone stays there when the stack moves over it, until it is back.
+#[test]
+fn linux_red_zone_before_space() {
+    let source = "f:\nmov [rsp-8], rbx\nsub rsp, 24\nxor ebx, ebx\ncall other\nadd rsp, 24\n\
+        mov rbx, [rsp-8]\nsub rsp, 40\ncall other\nadd rsp, 40\nret\n";
+    let lines = [
+        "0, rsp+8",
+        "9, rsp+32, rbx at -16",
+        "20, rsp+8, rbx at -16",
+        "25, rsp+8",
+        "29, rsp+48",
+        "38, rsp+8",
+        "39, end",
+    ];
+    check_linux(source, &lines);
+}
+
+/// The place of the old top of the stack may have something else once a register has it again.
+#[test]
+fn linux_top_back_in_a_register() {
+    let source = "f:\nmov rax, rsp\nand rsp, -32\nsub rsp, 8\npush rax\ncall other\npop rax\n\
+        sub rsp, 16\nmov qword [rsp+rcx*8], 0\nadd rsp, 16\nmov rsp, rax\nret\n";
+    let lines = [
+        "0, rsp+8",
+        "7, rax+8",
+        "12, [rsp+0]+8",
+        "18, rax+8",
+        "37, rsp+8",
+        "38, end",
+    ];
+    check_linux(source, &lines);
+}
+
+/// A jump leads to the label after the call too, so the call returns and the code goes on.
+#[test]
+fn linux_global_label_after_a_label_after_a_call() {
+    let source = "f:\nsub rsp, 40\ntest ecx, ecx\njz .skip\ncall other\n.skip:\nnop\n\
+        g:\ncall other\nud2\n";
+    check_linux(source, &["0, rsp+8", "4, rsp+48", "21, end"]);
+}
+
+/// The space before aligned data is no function.
+#[test]
+fn aligned_data() {
+    let function = "global f\nsection .text\nf:\npush rbx\npop rbx\nret\n";
+    for (format, constants) in [("win64", ".rdata"), ("elf64", ".rodata")] {
+        for data in [
+            "section .data\na:\ndb 1\nalign 8\nb:\ndq 2\n".to_string(),
+            "section .data\na:\ndb 1\nalign 8\n".to_string(),
+            // This one starts with a jump, as it is longer.
+            format!("%use smartalign\nalignmode p6\nsection {constants}\ndb 1\nalign 64\ndd 2\n"),
+        ] {
+            let options = format!("-f {format} --unwind");
+            let (object, messages) = assemble(&options, &format!("{function}{data}"));
+            assert_eq!(messages, "", "{format}, {data}");
+            if format == "win64" {
+                let lines = ["0..1, first", "1..2, pop rbx, after 0"];
+                assert_eq!(tables(&object), lines, "{data}");
+            } else {
+                let lines = ["0, rsp+8", "1, rsp+16, rbx at -16", "2, rsp+8", "3, end"];
+                assert_eq!(rows(&object), lines, "{data}");
+            }
+        }
+    }
+}
+
+/// Only sections with code get tables.
+#[test]
+fn sections_with_code() {
+    let source = |name: &str| format!("global f\nsection {name}\nf:\npush rbx\npop rbx\nret\n");
+    let find = |name: &str| {
+        let (object, messages) = assemble("-f elf64 --unwind", &source(name));
+        assert_eq!(messages, "", "{name}");
+        rows(&object).len()
+    };
+    assert_eq!(find(".own progbits alloc exec nowrite"), 4);
+    // The linker puts it into `.text`.
+    assert_eq!(find(".text.cold"), 4);
+    assert_eq!(find(".own"), 0);
+    // On Windows a section contains code if nothing else is said.
+    let find = |name: &str| {
+        let (object, messages) = assemble("-f win64 --unwind", &source(name));
+        assert_eq!(messages, "", "{name}");
+        tables(&object).len()
+    };
+    assert_eq!(find(".own"), 2);
+    assert_eq!(find(".own rdata"), 0);
+}
+
+/// The linker makes one function out of the pieces of these sections in all files.
+#[test]
+fn linux_pieces_of_functions() {
+    for name in [".init", ".fini"] {
+        for code in ["call other", "add rsp, 8\nret"] {
+            let source =
+                format!("extern other\nsection {name} progbits alloc exec nowrite\n{code}\n");
+            let (object, messages) = assemble("-f elf64 --unwind", &source);
+            assert_eq!(messages, "", "{source}");
+            assert_eq!(rows(&object), [""; 0], "{source}");
+        }
+    }
+    // A label starts a function there as well.
+    let source = "global _init\nsection .init progbits alloc exec nowrite\n_init:\nret\n";
+    let (object, messages) = assemble("-f elf64 --unwind", source);
+    assert_eq!(messages, "");
+    assert_eq!(rows(&object), ["0, rsp+8", "1, end"]);
 }
 
 /// The bytes of the section. Every distance and every size takes as few of them as it can.
@@ -660,7 +821,7 @@ fn linux_bytes() {
     let places = [
         &[0x47, 14, 0xD4, 1][..],
         &[0x44, 16, 3, 4, 0x11, 0xAC, 0x7E, 0x22],
-        &[0x48, 0x8C, 9, 0x58, 14, 8, 0xC3, 0xCC],
+        &[0x48, 0x8C, 9, 0x49, 0xC3, 0x48, 0xCC, 0x47, 14, 8],
     ];
     codes(source, &places.concat());
     let source = "f:\nmov [rsp+8], rbx\nmov [rsp+16], r12\nxor ebx, ebx\nxor r12d, r12d\nhlt\n";

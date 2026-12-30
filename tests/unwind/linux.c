@@ -13,8 +13,12 @@
 
 typedef void Function(void *buffer, void (*callback)(void));
 
-/* The list ends with a zero. */
+/* The list ends with a zero. It starts with the first function of its object, which is the last one
+   in the program with code of its own. */
 extern Function *functions[];
+
+/* The linker puts it after the code. */
+extern const char etext[];
 
 struct bases {
     void *text, *data, *function;
@@ -86,11 +90,18 @@ struct search {
     uint64_t rip, kept[COUNT];
 };
 
+/* Whether an address in the code of the functions has no table. Any other address without one comes
+   from a wrong table. */
+static int is_bare(uintptr_t address) {
+    struct bases bases;
+    int inside = address >= (uintptr_t)functions[0] && address < (uintptr_t)etext;
+    return inside && !_Unwind_Find_FDE((void *)address, &bases);
+}
+
 static _Unwind_Reason_Code look(struct _Unwind_Context *context, void *data) {
     struct search *search = data;
     int exact = 0;
     uint64_t rip = _Unwind_GetIPInfo(context, &exact), top = _Unwind_GetCFA(context);
-    struct bases bases;
     if (top == caller_rsp) {
         search->found = 1;
         search->rip = rip;
@@ -99,7 +110,7 @@ static _Unwind_Reason_Code look(struct _Unwind_Context *context, void *data) {
         return _URC_NORMAL_STOP;
     }
     search->rip = rip;
-    search->bare = !_Unwind_Find_FDE((void *)(rip - !exact), &bases);
+    search->bare = is_bare(rip - !exact);
     return ++search->frames > 64 ? _URC_NORMAL_STOP : _URC_NO_REASON;
 }
 

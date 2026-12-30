@@ -1135,6 +1135,12 @@ impl Backend for Coff {
         Ok(())
     }
 
+    fn is_code(&self, segment: i32) -> bool {
+        let section = self.find(segment);
+        let section = section.and_then(|number| self.sections.get(number));
+        section.is_some_and(|section| section.flags & MEM_EXECUTE != 0)
+    }
+
     fn directive(
         &mut self,
         cx: &mut Core,

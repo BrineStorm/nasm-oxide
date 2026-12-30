@@ -1492,6 +1492,16 @@ impl Backend for Elf {
         Ok(())
     }
 
+    /// The linker joins some sections with its own code by their names, whatever the flags are.
+    fn is_code(&self, segment: i32) -> bool {
+        self.find(segment).is_some_and(|(_, section)| {
+            let name = section.name.as_slice();
+            section.flags & SHF_EXECINSTR != 0
+                || name.starts_with(b".text.")
+                || matches!(name, b".init" | b".fini")
+        })
+    }
+
     fn directive(
         &mut self,
         cx: &mut Core,

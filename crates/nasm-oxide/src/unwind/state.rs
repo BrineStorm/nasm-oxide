@@ -165,6 +165,14 @@ struct Slot {
     value: Saved,
 }
 
+impl Slot {
+    /// Whether this slot is below an address, as far as that is known.
+    fn is_below(&self, address: Option<Address>) -> bool {
+        let distance = address.and_then(|address| self.address.from(address));
+        distance.is_some_and(|distance| distance < 0)
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct State {
     abi: Abi,
@@ -185,6 +193,10 @@ pub(super) struct State {
     /// The general registers that were on the stack on some of the ways to get here only, or that
     /// came from a place on the stack where nobody knows the value.
     forgotten: u16,
+    /// The general registers that got the value of the caller back after their last way to the
+    /// stack, so the memory there may have something else by now. The bit of `rsp` stands for the
+    /// old top of the stack in any register. Always 0 on Windows.
+    restored: u16,
 }
 
 /// The table of Windows for a range without a prologue.
@@ -272,6 +284,7 @@ impl State {
             guess: None,
             int3: false,
             forgotten: 0,
+            restored: 0,
         }
     }
 
@@ -287,6 +300,7 @@ impl State {
             guess: None,
             int3: false,
             forgotten: 0,
+            restored: 0,
         }
     }
 
@@ -382,13 +396,53 @@ impl State {
     }
 
     fn set(&mut self, register: u8, value: Value) {
+        let top = self.address(RSP);
         if let Some(old) = self.registers.get_mut(usize::from(register)) {
             *old = value;
         }
         self.doubt &= !bit(register);
+        if value == Value::Kept(register) {
+            self.note_restored(bit(register));
+        }
         if register == RSP {
             self.drop_free(self.abi.red_zone());
+            self.note_left(top);
         }
+    }
+
+    /// Notes that the values of the caller are in these registers again.
+    fn note_restored(&mut self, registers: u16) {
+        if self.abi == Abi::SystemV {
+            self.restored |= registers;
+        }
+    }
+
+    /// Notes the values that are in place while their slots get below the top of the stack, which
+    /// was at this address before.
+    fn note_left(&mut self, old: Option<Address>) {
+        let slots = self.slots.iter();
+        let slots = slots.filter(|slot| self.is_free(slot) && !slot.is_below(old));
+        let registers = slots.fold(0, |all, slot| match slot.value {
+            Saved::General(register) if self.is_in_place(register) => all | bit(register),
+            Saved::Address(offset) => {
+                let base = Base::Entry;
+                let value = Value::Address(Address { base, offset });
+                let found = self.registers.contains(&value);
+                all | if found { bit(RSP) } else { 0 }
+            }
+            _ => all,
+        });
+        self.note_restored(registers);
+    }
+
+    /// Whether a register has the value of the caller for sure.
+    fn is_in_place(&self, register: u8) -> bool {
+        self.get(register) == Value::Kept(register) && self.doubt & bit(register) == 0
+    }
+
+    /// Whether the value of a register left its slots, so they may have something else.
+    fn is_restored(&self, register: u8) -> bool {
+        self.restored & !(self.doubt | self.passed) & bit(register) != 0
     }
 
     fn address(&self, register: u8) -> Option<Address> {
@@ -481,6 +535,7 @@ impl State {
             (&mut self.doubt, other.doubt),
             (&mut self.passed, other.passed),
             (&mut self.forgotten, other.forgotten),
+            (&mut self.restored, other.restored),
         ] {
             changed |= other & !*mask != 0;
             *mask |= other;
@@ -519,8 +574,15 @@ impl State {
             size,
             value,
         });
+        let register = match value {
+            Some(Saved::General(register)) => Some(register),
+            Some(Saved::Address(_)) => Some(RSP),
+            _ => None,
+        };
+        // The other slots of a restored register are out of date, so this one comes before them.
+        let again = register.filter(|register| self.is_restored(*register));
         if let Some(slot) = slot {
-            if self.slots.contains(&slot) {
+            if again.is_none() && self.slots.contains(&slot) {
                 return;
             }
         }
@@ -529,7 +591,12 @@ impl State {
             return;
         };
         if self.slots.len() < MOST_SLOTS {
-            self.slots.push(slot);
+            if let Some(register) = again {
+                self.restored &= !bit(register);
+                self.slots.insert(0, slot);
+            } else {
+                self.slots.push(slot);
+            }
         } else if let Saved::General(register) = slot.value {
             self.forgotten |= bit(register);
         }
@@ -570,6 +637,9 @@ impl State {
             self.forgotten |= bit(register) & self.abi.kept();
         }
         self.set(register, value);
+        if matches!(value, Value::Address(_)) {
+            self.note_restored(bit(RSP));
+        }
     }
 
     fn add(&mut self, register: u8, value: i64) {
@@ -762,9 +832,12 @@ impl State {
 
     /// Whether a new value in one of these registers makes the table wrong.
     pub(super) fn needs(&self, registers: u16) -> bool {
-        // The table says nothing about a register in the red zone until it has another value.
+        // The table says nothing about a restored register or one in the red zone until it has
+        // another value.
         let free = |slot: &Slot| match slot.value {
-            Saved::General(number) => bit(number) & registers != 0 && self.is_free(slot),
+            Saved::General(number) => {
+                bit(number) & registers != 0 && (self.is_free(slot) || self.is_restored(number))
+            }
             _ => false,
         };
         self.has_address(registers)
@@ -778,8 +851,7 @@ impl State {
 
     /// Whether this slot is below the top of the stack.
     fn is_free(&self, slot: &Slot) -> bool {
-        let distance = self.address(RSP).and_then(|top| slot.address.from(top));
-        distance.is_some_and(|distance| distance < 0)
+        slot.is_below(self.address(RSP))
     }
 
     /// The row of `.eh_frame` for this state.
@@ -808,8 +880,14 @@ impl State {
                 let kept = |register: &u8| self.abi.kept() & bit(*register) != 0;
                 let (kept, others): (Vec<u8>, Vec<u8>) = FRAMES.iter().partition(|one| kept(one));
                 let kept = kept.into_iter().find_map(in_register);
-                kept.or_else(|| self.slots.iter().find_map(in_memory))
-                    .or_else(|| others.into_iter().chain([RAX]).find_map(in_register))
+                let memory = self.slots.iter().find_map(in_memory);
+                let other = others.into_iter().chain([RAX]).find_map(in_register);
+                // The memory may have something else once the old top is back in a register.
+                if self.is_restored(RSP) {
+                    kept.or(other).or(memory)
+                } else {
+                    kept.or(memory).or(other)
+                }
             }
         }?;
         let mut saved: Vec<(u8, Rule)> = Vec::new();
@@ -819,9 +897,8 @@ impl State {
             let Saved::General(register) = slot.value else {
                 continue;
             };
-            let same = self.get(register) == Value::Kept(register);
-            let same = same && self.doubt & bit(register) == 0;
-            if done & bit(register) != 0 || same && self.is_free(slot) {
+            let old = self.is_free(slot) || self.is_restored(register);
+            if done & bit(register) != 0 || old && self.is_in_place(register) {
                 continue;
             }
             let rule = match slot.address.base {

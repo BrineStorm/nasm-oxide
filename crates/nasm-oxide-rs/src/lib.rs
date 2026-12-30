@@ -409,11 +409,11 @@ impl Build {
             return path;
         };
         match path.strip_prefix(current) {
-            // Such a name would be an option.
-            Ok(name) if name.as_os_str().as_encoded_bytes().starts_with(b"-") => {
-                Path::new(".").join(name)
-            }
-            Ok(name) => name.to_owned(),
+            Ok(name) => match name.as_os_str().as_encoded_bytes().first() {
+                // Such a name would be an option or a file with options.
+                Some(b'-' | b'@') => Path::new(".").join(name),
+                _ => name.to_owned(),
+            },
             Err(_) => path,
         }
     }

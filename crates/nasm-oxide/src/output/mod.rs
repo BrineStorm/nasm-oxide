@@ -176,6 +176,11 @@ pub(crate) trait Backend {
         Ok(())
     }
 
+    /// Whether a program may run what is in a segment, for the option `--unwind`.
+    fn is_code(&self, _segment: i32) -> bool {
+        true
+    }
+
     fn segbase(&mut self, _cx: &mut Core, segment: i32) -> Result<i32, Halt> {
         Ok(segment)
     }
