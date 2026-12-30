@@ -14,12 +14,13 @@ import re
 import struct
 import sys
 
-TABLES = (".pdata", ".xdata")
+TABLES = ((".pdata", 0), (".xdata", 0))
 FRAMES = ".eh_frame"
 
 
 def read(data):
-    """The sections and the symbols, with names instead of numbers."""
+    """The sections and the symbols, with names instead of numbers. Sections with the same name also
+    get a number."""
     sections, table, count = struct.unpack_from("<2xH4xII", data)
     strings = table + 18 * count
 
@@ -28,11 +29,13 @@ def read(data):
         return data[strings + place : end].decode("latin-1")
 
     headers = []
+    numbers = collections.Counter()
     for index in range(sections):
         header = struct.unpack_from("<8s6I2HI", data, 20 + 40 * index)
         name = header[0].rstrip(b"\0").decode("latin-1")
         name = text(int(name[1:])) if re.fullmatch("/[0-9]+", name) else name
-        headers.append((name, header))
+        headers.append(((name, numbers[name]), header))
+        numbers[name] += 1
 
     symbols = {}
     index = 0
@@ -59,7 +62,6 @@ def read(data):
         places = struct.iter_unpack("<IIH", data[relocations : relocations + 10 * number])
         first = flags >> 24 & 1
         links = [(at, symbols[to], kind) for at, to, kind in list(places)[first:]]
-        assert name not in found, f"two sections {name}"
         found[name] = (size, flags, bytes_, links)
     return found, list(symbols.values())
 

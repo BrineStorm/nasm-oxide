@@ -3077,3 +3077,150 @@
 %else
 %warning no nosuch
 %endif
+;;;; -f win32 -E
+%ifdirective export
+%warning yes export
+%else
+%warning no export
+%endif
+%ifdirective safeseh
+%warning yes safeseh
+%else
+%warning no safeseh
+%endif
+%ifdirective org
+%warning yes org
+%else
+%warning no org
+%endif
+%ifdirective extern
+%warning yes extern
+%else
+%warning no extern
+%endif
+;;;; -f win32 -M
+%ifdirective export
+%warning yes export
+%else
+%warning no export
+%endif
+%ifdirective safeseh
+%warning yes safeseh
+%else
+%warning no safeseh
+%endif
+%ifdirective org
+%warning yes org
+%else
+%warning no org
+%endif
+%ifdirective extern
+%warning yes extern
+%else
+%warning no extern
+%endif
+;;;; -f win32 -MG
+%ifdirective export
+%warning yes export
+%else
+%warning no export
+%endif
+%ifdirective safeseh
+%warning yes safeseh
+%else
+%warning no safeseh
+%endif
+%ifdirective org
+%warning yes org
+%else
+%warning no org
+%endif
+%ifdirective extern
+%warning yes extern
+%else
+%warning no extern
+%endif
+;;;; -f win64 -E
+%ifdirective export
+%warning yes export
+%else
+%warning no export
+%endif
+%ifdirective safeseh
+%warning yes safeseh
+%else
+%warning no safeseh
+%endif
+%ifdirective org
+%warning yes org
+%else
+%warning no org
+%endif
+%ifdirective extern
+%warning yes extern
+%else
+%warning no extern
+%endif
+;;;; -f coff -E
+%ifdirective export
+%warning yes export
+%else
+%warning no export
+%endif
+%ifdirective safeseh
+%warning yes safeseh
+%else
+%warning no safeseh
+%endif
+%ifdirective org
+%warning yes org
+%else
+%warning no org
+%endif
+%ifdirective extern
+%warning yes extern
+%else
+%warning no extern
+%endif
+;;;; -f obj -E
+%ifdirective export
+%warning yes export
+%else
+%warning no export
+%endif
+%ifdirective safeseh
+%warning yes safeseh
+%else
+%warning no safeseh
+%endif
+%ifdirective org
+%warning yes org
+%else
+%warning no org
+%endif
+%ifdirective extern
+%warning yes extern
+%else
+%warning no extern
+%endif
+;;;; --reproducible -f win32 -MD x.d
+%ifdirective export
+%warning yes export
+%else
+%warning no export
+%endif
+%ifdirective safeseh
+%warning yes safeseh
+%else
+%warning no safeseh
+%endif
+%ifdirective org
+%warning yes org
+%else
+%warning no org
+%endif
+%ifdirective extern
+%warning yes extern
+%else
+%warning no extern
+%endif

@@ -238,7 +238,11 @@ impl Core<'_> {
             }
             known
         } else {
-            directive < Directive::D_pragma_tokens && self.cmd.ofmt.directives.contains(&directive)
+            // The preprocessor alone does not start the format. `win32` knows `safeseh` once it started.
+            let started = self.cmd.mode.normal || directive != Directive::D_SAFESEH;
+            started
+                && directive < Directive::D_pragma_tokens
+                && self.cmd.ofmt.directives.contains(&directive)
         }
     }
 

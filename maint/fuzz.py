@@ -461,6 +461,8 @@ class Fuzzer:
         outcome, orig, port = self.compared(case)
         name, args, files = case
         unwinds = name == 'nasm' and ('win64' in args or 'elf64' in args)
+        # The numbers of symbols in the data change, since the sections of the tables have symbols.
+        unwinds = unwinds and not any(b'symtab' in data.lower() for data in files.values())
         if outcome != 'same' or not unwinds or not finished(port):
             return outcome, orig, port
         program = self.programs[name][1]

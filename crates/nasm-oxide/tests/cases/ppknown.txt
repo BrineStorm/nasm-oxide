@@ -4402,7 +4402,6 @@ exit code 0
    179                                  %warning no nosuch
    179          ******************       warning: no nosuch [-w+user]
    180                                  %endif
-   181                                  
 185 bytes
 cffaedfe07000001030000000100000001000000980000000000000000000000
 1900000098000000000000000000000000000000000000000000000000000000
@@ -4410,3 +4409,70 @@ cffaedfe07000001030000000100000001000000980000000000000000000000
 01000000000000005f5f74657874000000000000000000005f5f544558540000
 000000000000000000000000000000000000000000000000b800000000000000
 00000000000000000004008000000000000000000000000000
+;;;; -f win32 -E
+case.asm:2: warning: yes export [-w+user]
+case.asm:9: warning: no safeseh [-w+user]
+case.asm:14: warning: no org [-w+user]
+case.asm:17: warning: yes extern [-w+user]
+exit code 0
+;;;; -f win32 -M
+case.bin : case.asm
+
+exit code 0
+;;;; -f win32 -MG
+case.bin : case.asm
+
+exit code 0
+;;;; -f win64 -E
+case.asm:2: warning: yes export [-w+user]
+case.asm:9: warning: no safeseh [-w+user]
+case.asm:14: warning: no org [-w+user]
+case.asm:17: warning: yes extern [-w+user]
+exit code 0
+;;;; -f coff -E
+case.asm:2: warning: yes export [-w+user]
+case.asm:9: warning: no safeseh [-w+user]
+case.asm:14: warning: no org [-w+user]
+case.asm:17: warning: yes extern [-w+user]
+exit code 0
+;;;; -f obj -E
+case.asm:2: warning: yes export [-w+user]
+case.asm:9: warning: no safeseh [-w+user]
+case.asm:14: warning: no org [-w+user]
+case.asm:17: warning: yes extern [-w+user]
+exit code 0
+;;;; --reproducible -f win32 -MD x.d
+case.asm:2: warning: yes export [-w+user]
+case.asm:7: warning: yes safeseh [-w+user]
+case.asm:14: warning: no org [-w+user]
+case.asm:17: warning: yes extern [-w+user]
+exit code 0
+     1                                  %ifdirective export
+     2                                  %warning yes export
+     2          ******************       warning: yes export [-w+user]
+     3                                  %else
+     4                                  %warning no export
+     5                                  %endif
+     6                                  %ifdirective safeseh
+     7                                  %warning yes safeseh
+     7          ******************       warning: yes safeseh [-w+user]
+     8                                  %else
+     9                                  %warning no safeseh
+    10                                  %endif
+    11                                  %ifdirective org
+    12                                  %warning yes org
+    13                                  %else
+    14                                  %warning no org
+    14          ******************       warning: no org [-w+user]
+    15                                  %endif
+    16                                  %ifdirective extern
+    17                                  %warning yes extern
+    17          ******************       warning: yes extern [-w+user]
+    18                                  %else
+    19                                  %warning no extern
+    20                                  %endif
+    21                                  
+96 bytes
+4c010000000000001400000004000000000000002e66696c6500000000000000
+feff000067010000000000000000000000000000000000002e6162736f6c7574
+00000000ffff0000030040666561742e303001000000ffff0000030004000000
