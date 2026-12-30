@@ -96,7 +96,6 @@ segment x
 %include "two.inc"
 ;;;+ two.inc
  incbin "bin.b"
-%include "one.inc"
 ;;;; -M -MG
 %include "one.inc"
 ;;;+ one.inc
