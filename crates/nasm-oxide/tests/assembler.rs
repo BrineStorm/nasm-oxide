@@ -80,6 +80,16 @@ fn messages() {
     );
 }
 
+/// Every attribute after the bracket is read once.
+#[test]
+fn attributes_after_the_bracket() {
+    let elf = Assembler::new("elf32").arg("-w-directive-garbage-eol");
+    let count = |source: &str| elf.assemble(source).unwrap().messages.len();
+    assert_eq!(count("[section].foo comdat=\nnop\n"), 1);
+    assert_eq!(count("[section].foo first last=\nnop\n"), 2);
+    assert_eq!(count("[section .foo align=] 16\nnop\n"), 0);
+}
+
 #[test]
 fn missing_files() {
     let source = "%include 'a.inc'\n";
