@@ -65,7 +65,7 @@ The optimized port assembles the files of rav1e in 0.87 of the time of NASM 3.02
 
 ## Other projects
 
-[rsasm](https://github.com/KarpelesLab/rsasm) is an independent assembler for many processors, and NASM syntax is one of its dialects. It suits projects that need more than x86. For NASM sources its README currently lists x87, `enter`, far `jmp` and `call` with a segment and 16-bit object formats as missing, and it compares its output with NASM 2.16.03. This port has all of these and follows NASM 3.02.
+[rsasm](https://github.com/KarpelesLab/rsasm) is an independent assembler for many processors, and NASM syntax is one of its dialects. It suits projects that need more than x86. Its [list of limits](https://github.com/KarpelesLab/rsasm/blob/master/docs/limitations.md) currently names the object format OMF and the instructions of VMX, SVM, SGX and MPX, and it compares its output with NASM 2.16.03. This port has all of these and follows NASM 3.02.
 
 ## License
 

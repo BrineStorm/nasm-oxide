@@ -1,13 +1,14 @@
 name: Binaries
 
 # Builds the archives of a release with `nasm` and `ndisasm` and runs the programs
-# from each archive. The sources are those of the tag.
+# from each archive. The sources are those of the tag. Without a tag it is a trial with
+# the chosen branch, and its archives are not signed.
 on:
   workflow_dispatch:
     inputs:
       tag:
-        description: The tag to build, such as v0.1.0
-        required: true
+        description: The tag to build, such as v0.1.0, or nothing for a trial
+        required: false
   push:
     tags: ["v*"]
 
@@ -42,7 +43,7 @@ jobs:
     timeout-minutes: 30
     env:
       TARGET: ${{ matrix.target }}
-      TAG: ${{ inputs.tag || github.ref_name }}
+      TAG: ${{ inputs.tag || (github.event_name == 'push' && github.ref_name) || '' }}
       RUSTFLAGS: ${{ matrix.flags }}
     defaults:
       run:
@@ -50,9 +51,10 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: refs/tags/${{ inputs.tag || github.ref_name }}
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
           persist-credentials: false
       - name: The tag matches the version
+        if: env.TAG != ''
         run: grep -qxF "version = \"${TAG#v}\"" Cargo.toml
       - run: |
           rustup toolchain install stable --profile minimal --target "$TARGET"
@@ -60,7 +62,8 @@ jobs:
       - run: cargo build --release --locked -p nasm-oxide --bins --target "$TARGET"
       - name: Pack
         run: |
-          name="nasm-oxide-${TAG#v}-$TARGET"
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)
+          name="nasm-oxide-$version-$TARGET"
           mkdir -p "archives/$name"
           exe=; case "$TARGET" in *windows*) exe=.exe ;; esac
           for program in nasm ndisasm; do
@@ -110,6 +113,7 @@ jobs:
   # Records in a signed form that this workflow built the archives.
   attest:
     needs: archive
+    if: inputs.tag || github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
