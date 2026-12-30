@@ -11,10 +11,10 @@
 
 rav1e and rav1d build without NASM installed · All 301 tests of NASM 3.02 pass · The same object files byte for byte
 
-[Architecture](ARCHITECTURE.md) ·
-[Status](STATUS.md) ·
-[Performance](PERFORMANCE.md) ·
-[Improvements](IMPROVEMENTS.md) ·
+[Architecture](docs/ARCHITECTURE.md) ·
+[Status](docs/STATUS.md) ·
+[Performance](docs/PERFORMANCE.md) ·
+[Improvements](docs/IMPROVEMENTS.md) ·
 [Changelog](CHANGELOG.md) ·
 [AI disclosure](AI-disclosure.md)
 
@@ -64,8 +64,8 @@ Every output format of NASM is supported, with its debug information.
 - Messages as JSON and a limit on the number of errors.
 - A call from a source in memory to the bytes and the messages, and builds for WebAssembly.
 
-[IMPROVEMENTS.md](IMPROVEMENTS.md) has the full list.
-Without the new options the output matches NASM 3.02. [STATUS.md](STATUS.md) lists the known differences.
+[IMPROVEMENTS.md](docs/IMPROVEMENTS.md) has the full list.
+Without the new options the output matches NASM 3.02. [STATUS.md](docs/STATUS.md) lists the known differences.
 
 ## How the port is checked
 
@@ -73,12 +73,12 @@ Without the new options the output matches NASM 3.02. [STATUS.md](STATUS.md) lis
 - More than 10000 small sources produce the same messages, listings and output as NASM 3.02.
 - The 39 assembly files of rav1e assemble to the same objects for `elf64`, `win64` and `macho64`.
 - The assembly of dav1d, x264, FFmpeg, libjpeg-turbo, SVT-AV1, libvpx and four more projects was assembled
-  once with both programs, and the `win64` and `elf64` objects were the same. [STATUS.md](STATUS.md) has the details.
+  once with both programs, and the `win64` and `elf64` objects were the same. [STATUS.md](docs/STATUS.md) has the details.
 
 ## Speed
 
 The optimized port assembles the files of rav1e in 0.87 of the time of NASM 3.02 for Windows.
-[PERFORMANCE.md](PERFORMANCE.md) has the numbers.
+[PERFORMANCE.md](docs/PERFORMANCE.md) has the numbers.
 
 ## Other projects
 

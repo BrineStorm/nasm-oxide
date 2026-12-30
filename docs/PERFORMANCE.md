@@ -49,4 +49,4 @@ The port needs less memory for small files and up to 8 MiB more for the largest 
 
 These numbers are for an optimized build. Cargo builds the dependencies of build scripts without
 optimization, so `nasm-oxide-rs` builds the assembler a second time as an optimized program and runs
-that. Its [README](crates/nasm-oxide-rs/README.md) describes the cost and how to turn it off.
+that. Its [README](../crates/nasm-oxide-rs/README.md) describes the cost and how to turn it off.

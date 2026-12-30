@@ -130,7 +130,7 @@ pub fn files(first: &str, input: &[u8]) -> Files {
     }
 }
 
-/// One session, whose memory has to stay below the promise in `SECURITY.md`.
+/// One session, whose memory has to stay below the promise in `.github/SECURITY.md`.
 pub fn session(args: &[Vec<u8>], files: &Files, budget: &Budget) -> Outcome {
     let mut host = Outcome {
         files: files.clone(),
