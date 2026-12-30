@@ -51,8 +51,6 @@ struct Step {
 struct Space {
     start: i64,
     end: i64,
-    /// The end of the first `int3`.
-    stop: Option<i64>,
 }
 
 /// The instructions of a section.
@@ -63,6 +61,8 @@ struct Code {
     runs: Vec<(i64, i64)>,
     /// The parts that consist of instructions such as `nop`.
     spaces: Vec<Space>,
+    /// The parts of those that consist of `int3`.
+    stops: Vec<(i64, i64)>,
     /// Bytes that the source writes as data, up to the next instruction.
     bytes: Option<Bytes>,
 }
@@ -124,14 +124,19 @@ impl Code {
 
     fn add_space(&mut self, cx: &mut Core, start: i64, end: i64, stop: bool) {
         match self.spaces.last_mut() {
-            Some(space) if space.end == start => {
-                space.end = end;
-                space.stop = space.stop.or(stop.then_some(end));
-            }
+            Some(space) if space.end == start => space.end = end,
             _ => {
                 cx.meter.keep(std::mem::size_of::<Space>());
-                let stop = stop.then_some(end);
-                self.spaces.push(Space { start, end, stop });
+                self.spaces.push(Space { start, end });
+            }
+        }
+        if stop {
+            match self.stops.last_mut() {
+                Some(last) if last.1 == start => last.1 = end,
+                _ => {
+                    cx.meter.keep(16);
+                    self.stops.push((start, end));
+                }
             }
         }
     }
@@ -147,8 +152,17 @@ impl Code {
 
     /// Whether there is an `int3` before this place, with only space after it.
     fn stops(&self, place: i64) -> bool {
-        let stop = self.space(place).and_then(|space| space.stop);
-        stop.is_some_and(|stop| stop <= place)
+        self.stops_after(i64::MIN, place)
+    }
+
+    /// The same for an `int3` that does not stand before `start`.
+    fn stops_after(&self, start: i64, place: i64) -> bool {
+        let Some(space) = self.space(place) else {
+            return false;
+        };
+        let stop = self.stops.partition_point(|stop| stop.0 < place);
+        let stop = stop.checked_sub(1).and_then(|stop| self.stops.get(stop));
+        stop.is_some_and(|stop| stop.1 > start.max(space.start))
     }
 
     /// The space before this place. The code after it may start with a `nop` as well.
@@ -803,7 +817,8 @@ impl Flow<'_> {
         }
         let next = index.saturating_add(1);
         // No caller gets anything back after an `int3`.
-        if self.falls(index) && !code.stops(self.next(index)) {
+        let stops = self.stops(index, state.int3);
+        if self.falls(index) && !stops {
             self.give_back(index, Some(next), &state);
         }
         if self.goes_on(index) {
@@ -812,7 +827,6 @@ impl Flow<'_> {
                 self.inner.extend(entry.map(|point| point.offset));
             }
             let label = self.next(index);
-            let stops = code.stops(label);
             let call = matches!(steps.last(), Some(step) if matches!(step.op, Op::Call(_)));
             if stops || call && code.may_end(label) {
                 state.guess.get_or_insert(next);
@@ -907,8 +921,25 @@ impl Flow<'_> {
     /// Whether the code after a point ends with an `int3`.
     fn is_end(&self, index: usize) -> bool {
         let (next, label) = (index.saturating_add(1), self.next(index));
-        self.ended.contains(&label)
-            || self.entries.ended.contains(&label) && !self.resumed.contains(&next)
+        let ended = self.ended.contains(&label)
+            || self.entries.ended.contains(&label) && !self.resumed.contains(&next);
+        let states = self.points.get(index).map(|point| point.states.iter());
+        ended
+            && self.stops(
+                index,
+                states.is_some_and(|mut states| states.all(|one| one.int3)),
+            )
+    }
+
+    /// Whether there is only space between an `int3` and the next point. If the `int3` stands before
+    /// this point, every way to get here has to go on after one.
+    fn stops(&self, index: usize, int3: bool) -> bool {
+        let start = self
+            .points
+            .get(index)
+            .map_or(i64::MIN, |point| point.offset);
+        let start = if int3 { i64::MIN } else { start };
+        self.code.stops_after(start, self.next(index))
     }
 
     /// Whether the code after a point may run into the next one, in the same function or not.

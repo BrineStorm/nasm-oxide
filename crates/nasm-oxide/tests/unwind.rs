@@ -464,6 +464,26 @@ fn check_linux(source: &str, lines: &[&str]) {
     assert_eq!(rows(&object), lines, "{source}");
 }
 
+/// Jumps lead to the label right after an `int3`, so the code there goes on to the next label.
+#[test]
+fn linux_label_between_an_int3_and_space() {
+    let source = "f:\nmov [rsp-8], rbx\ntest ecx, ecx\njz .two\njs .bad\nxor ebx, ebx\njmp .one\n\
+        .bad:\nint3\n.one:\nnop\n.two:\nmov rbx, [rsp-8]\nret\n";
+    let mut lines = vec![
+        "0, rsp+8",
+        "13, rsp+8, rbx at -16",
+        "15, rsp+8",
+        "16, rsp+8, rbx at -16",
+        "22, rsp+8",
+        "23, end",
+    ];
+    check_linux(source, &lines);
+
+    // With another `int3` it does not go on.
+    lines[4] = "17, rsp+8";
+    check_linux(&source.replace("nop", "int3"), &lines);
+}
+
 #[test]
 fn linux_pushes_and_space() {
     let source = "f:\npush rbx\npush r12\nsub rsp, 200\ncall other\nadd rsp, 200\npop r12\n\
