@@ -192,6 +192,11 @@ fn messages_in_the_output() {
             "listing file `output'",
         ),
         (&bin, "[map all output]\ndb 1\n", "map file `output'"),
+        (
+            &bin.clone().arg("-MD").arg("output"),
+            "db 1\n",
+            "dependency file `output'",
+        ),
     ] {
         let error = bin.assemble(source).unwrap_err().to_string();
         assert!(error.contains(file), "{error}");

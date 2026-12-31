@@ -544,6 +544,9 @@ class Function:
                 kinds += ["lazy", "lazy"]
         if level == 0 and self.frame and not self.align and self.local and not self.leaf:
             kinds += ["loose"]
+        plain = not (self.align or self.frame or self.dynamic or self.leaf)
+        if plain and not self.extra and 0 < self.local <= RED_ZONE:
+            kinds += ["bounce"]
         getattr(self, "do_" + self.rng.choice(kinds))(level)
 
     def do_filler(self, _level):
@@ -582,6 +585,11 @@ class Function:
                 self.add("pop " + self.rng.choice(targets))
         else:
             self.add(self.raising(size))
+
+    def do_bounce(self, _level):
+        """The local part of the stack is in the red zone for a moment, so nothing in it changes."""
+        self.add(self.raising(self.local))
+        self.add(self.lowering(self.local))
 
     def fill(self, size):
         """Writes over the new part of the stack at addresses that the tables do not know, as

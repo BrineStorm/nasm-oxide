@@ -829,6 +829,96 @@ fn linux_only_copy_in_the_red_zone() {
     check_linux(source, &lines);
 }
 
+/// The same while the register still has its value.
+#[test]
+fn linux_only_copy_in_the_red_zone_before_the_change() {
+    let source = "f:\nmov [rsp-8], rbx\nsub rsp, 24\ncall other\nadd rsp, 24\nsub rsp, 24\n\
+        xor ebx, ebx\ncall other\nadd rsp, 24\nmov rbx, [rsp-8]\nret\n";
+    let lines = [
+        "0, rsp+8",
+        "9, rsp+32, rbx at -16",
+        "18, rsp+8",
+        "22, rsp+32",
+        "24, rsp+32, rbx at -16",
+        "33, rsp+8, rbx at -16",
+        "38, rsp+8",
+        "39, end",
+    ];
+    check_linux(source, &lines);
+    let source = "f:\npush rbp\nmov rbp, rsp\nmov [rbp-8], rbx\nsub rsp, 32\ncall other\n\
+        mov rsp, rbp\nsub rsp, 48\nmov rbx, rdi\ncall other\nmov rbx, [rbp-8]\nleave\nret\n";
+    let (rows, messages) = linux(source);
+    assert_eq!(messages, "");
+    let row = "27, rsp+64, rbx at -24, rbp at -16".to_string();
+    assert!(rows.contains(&row), "{rows:?}");
+}
+
+/// The register has another place on one of the ways only, and the copy from before them is given
+/// up.
+#[test]
+fn linux_copy_given_up_before_one_way_saves_the_register() {
+    let source = "f:\nsub rsp, 24\npush r12\nadd rsp, 8\ntest ecx, ecx\njz .skip\n\
+        mov [rsp], r12\nmov r12d, 1\n.skip:\nsub rsp, 8\nxor eax, eax\n\
+        mov qword [rsp+rax*8], 0x5A5A5A5A\nnop\nadd rsp, 8\ntest ecx, ecx\njz .end\n\
+        mov r12, [rsp]\n.end:\nadd rsp, 24\nret\n";
+    let (rows, messages) = linux(source);
+    assert!(messages.contains("a part of `f'"), "{messages}");
+    assert!(
+        !rows.iter().any(|row| row.starts_with("28, rsp")),
+        "{rows:?}"
+    );
+}
+
+/// The first function may change the register, so the old value may be in either place.
+#[test]
+fn linux_only_copy_of_a_register_in_doubt() {
+    // Another load from the same place does not make it any clearer.
+    for load in ["", "mov r13, [rsp-8]\n"] {
+        let source = format!(
+            "h:\nxor r13d, r13d\nret\nf:\nmov [rsp-8], r13\nsub rsp, 24\ncall h\nadd rsp, 24\n\
+                {load}sub rsp, 24\ncall h\nadd rsp, 24\nmov r13, [rsp-8]\nret\n"
+        );
+        let (rows, messages) = linux(&source);
+        assert!(messages.contains("a part of `f'"), "{messages}");
+        let row = "13, rsp+32, r13 at -16".to_string();
+        assert!(rows.contains(&row), "{rows:?}");
+    }
+}
+
+/// The call writes over the copy below the stack, so the first place counts.
+#[test]
+fn linux_copy_below_the_stack_before_a_call() {
+    let source = "f:\nmov [rsp-8], rbx\nsub rsp, 8\npush rbx\nxor ebx, ebx\ncall other\n\
+        add rsp, 16\nsub rsp, 8\ncall other\nadd rsp, 8\nmov rbx, [rsp-8]\nret\n";
+    let lines = [
+        "0, rsp+8",
+        "9, rsp+16, rbx at -16",
+        "10, rsp+24, rbx at -16",
+        "21, rsp+8, rbx at -16",
+        "25, rsp+16, rbx at -16",
+        "34, rsp+8, rbx at -16",
+        "39, rsp+8",
+        "40, end",
+    ];
+    check_linux(source, &lines);
+}
+
+/// The function gives up the first place and saves the register in the red zone after that.
+#[test]
+fn linux_second_place_in_the_red_zone() {
+    let source = "f:\npush rbx\ncall other\nadd rsp, 8\nmov [rsp-16], rbx\nmov rbx, rdi\n\
+        mov qword [rsp+rcx*8-8], 0\nmov rbx, [rsp-16]\nret\n";
+    let lines = [
+        "0, rsp+8",
+        "1, rsp+16, rbx at -16",
+        "10, rsp+8",
+        "18, rsp+8, rbx at -24",
+        "32, rsp+8",
+        "33, end",
+    ];
+    check_linux(source, &lines);
+}
+
 /// A jump leads to the label after the call too, so the call returns and the code goes on.
 #[test]
 fn linux_global_label_after_a_label_after_a_call() {

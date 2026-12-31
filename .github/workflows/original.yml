@@ -100,7 +100,7 @@ jobs:
       - name: A wrapper for the original
         run: |
           mkdir target/limited
-          printf '#!/bin/sh\nPATH="%s/target/original:$PATH" exec timeout 10 nasm "$@"\n' "$PWD" > target/limited/nasm
+          printf '#!/bin/sh\nPATH="%s/target/original:$PATH" exec timeout 60 nasm "$@"\n' "$PWD" > target/limited/nasm
           chmod +x target/limited/nasm
       - name: The messages of the original
         run: cargo test --test messages -- messages cases

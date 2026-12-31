@@ -81,6 +81,7 @@ impl Assembler {
             written: HashMap::new(),
             first: None,
             opened: false,
+            done: false,
             taken: false,
             started: false,
             messages: Vec::new(),
@@ -224,6 +225,8 @@ struct Memory<'a> {
     first: Option<Vec<u8>>,
     /// Whether the session has opened a file with the name of the output. It does so only once.
     opened: bool,
+    /// Whether the output is complete. A file of rules for `make` with the same name comes later.
+    done: bool,
     /// Whether the file of the option `-Z` took that name.
     taken: bool,
     /// Whether the session has read the source. Messages before that are about the options.
@@ -268,10 +271,14 @@ impl Host for Memory<'_> {
         if self.first.is_none() {
             self.first = Some(path.to_vec());
         }
-        self.write(path, b"")
+        self.written.insert(path.to_vec(), Vec::new());
+        Ok(())
     }
 
     fn write(&mut self, path: &[u8], contents: &[u8]) -> io::Result<()> {
+        if path == OUTPUT && std::mem::replace(&mut self.done, true) {
+            return Err(io::ErrorKind::AlreadyExists.into());
+        }
         self.written.insert(path.to_vec(), contents.to_vec());
         Ok(())
     }
