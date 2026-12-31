@@ -6,7 +6,7 @@ A port of NASM 3.02 to Rust. The tests of the original and its output decide wha
 
 `sh maint/fetch-upstream.sh` downloads NASM and rav1e, then `cargo test` runs the `travis` tests of NASM and prints the score. `tests/PASSING.txt` lists the tests that pass. The variables that select tests are described in `crates/nasm-oxide/tests/travis/mod.rs`.
 
-The test `messages` compares the messages of the port with those of the original, which are kept in `crates/nasm-oxide/tests/messages`. The test `cases` does the same for more than 10000 small sources in `crates/nasm-oxide/tests/cases`, with their listing and output.
+The test `messages` compares the messages of the port with those of the original, which are kept in `crates/nasm-oxide/tests/messages`. The test `cases` does the same for 19780 small sources in `crates/nasm-oxide/tests/cases`, with their listing and output.
 
 The assembly of dav1d, x264, FFmpeg, libjpeg-turbo, AWS-LC, ISA-L, ipsec-mb, OpenH264, SVT-AV1 and libvpx was compared once with NASM 3.02 for Windows. For `win64` and `elf64` the objects are the same. For `win32` those of AWS-LC are too.
 

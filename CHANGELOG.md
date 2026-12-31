@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.3
+
+- Two lines in `Cargo.toml` replace `nasm-rs` in all dependencies of a project, without a crate of your own
+- `nasm.exe` and `ndisasm.exe` of the releases show their version and description in Windows
+
 ## 0.1.2
 
 - `--unwind` also works for `elf64` objects, so debuggers and profilers on Linux see the callers of assembly

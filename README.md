@@ -23,13 +23,20 @@ Crates such as `rav1e` and `rav1d` contain x86 assembly, and their builds fail w
 nasm-rs = { package = "nasm-oxide-rs", version = "0.1" }
 ```
 
-Its [README](crates/nasm-oxide-rs/README.md) lists the differences and shows how to replace `nasm-rs` in your dependencies.
+Dependencies such as `rav1e` use `nasm-rs` themselves. These lines in the `Cargo.toml` of your project replace it in all of them, and `cargo update nasm-rs` applies them to an existing `Cargo.lock`.
+
+```toml
+[patch.crates-io]
+nasm-rs = { git = "https://github.com/BrineStorm/nasm-oxide", tag = "v0.1.2" }
+```
+
+The [README](crates/nasm-oxide-rs/README.md) of the crate lists the differences from `nasm-rs`.
 
 ## On the command line
 
 `cargo install nasm-oxide` installs `nasm` and `ndisasm`, which take the options of NASM 3.02. They have the names of the original programs, so the one that comes first in `PATH` runs.
 
-The [releases](https://github.com/BrineStorm/nasm-oxide/releases) have both programs for Windows, Linux and macOS. The archives have signed provenance, and `gh attestation verify FILE --repo BrineStorm/nasm-oxide` checks it.
+The [releases](https://github.com/BrineStorm/nasm-oxide/releases) have both programs for Windows, Linux and macOS. The archives have signed provenance, and `gh attestation verify FILE --repo BrineStorm/nasm-oxide` checks it. The programs have no code signature, so Windows and macOS may show a warning when you first start them.
 
 ```sh
 nasm -f elf64 hello.asm -o hello.o
@@ -55,7 +62,7 @@ Every output format of NASM is supported, with its debug information.
 ## How the port is checked
 
 - The 301 `travis` tests of NASM 3.02 pass, natively and in WebAssembly.
-- More than 10000 small sources produce the same messages, listings and output as NASM 3.02.
+- 19780 small sources produce the same messages, listings and output as NASM 3.02.
 - The 39 assembly files of rav1e assemble to the same objects for `elf64`, `win64` and `macho64`.
 - The assembly of dav1d, x264, FFmpeg, libjpeg-turbo, SVT-AV1, libvpx and four more projects was assembled once with both programs, and the `win64` and `elf64` objects were the same. [STATUS.md](docs/STATUS.md) has the details.
 
@@ -65,7 +72,7 @@ The optimized port assembles the files of rav1e in 0.87 of the time of NASM 3.02
 
 ## Other projects
 
-[rsasm](https://github.com/KarpelesLab/rsasm) is an independent assembler for many processors, and NASM syntax is one of its dialects. It suits projects that need more than x86. Its [list of limits](https://github.com/KarpelesLab/rsasm/blob/master/docs/limitations.md) currently names the object format OMF and the instructions of VMX, SVM, SGX and MPX, and it compares its output with NASM 2.16.03. This port has all of these and follows NASM 3.02.
+[rsasm](https://github.com/KarpelesLab/rsasm) is an independent assembler for many processors, and NASM syntax is one of its dialects. It suits projects that need more than x86. It compares its output with NASM 2.16.03, and this port follows NASM 3.02.
 
 ## License
 

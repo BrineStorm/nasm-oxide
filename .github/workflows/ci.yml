@@ -262,12 +262,13 @@ jobs:
           cat ../../tests/patch/append.toml >> Cargo.toml
           cargo update nasm-rs
           cargo test --release --lib
-      - name: The crate image encodes AVIF with nasm-oxide-rs in place of nasm-rs
+      - name: The crate image encodes AVIF with nasm-oxide-rs from git in place of nasm-rs
         run: |
           if command -v nasm; then exit 1; fi
           cp -r tests/image target/image-build
           cd target/image-build
-          cat ../../tests/patch/append.toml >> Cargo.toml
+          printf '\n[patch.crates-io]\nnasm-rs = { git = "https://github.com/%s", rev = "%s" }\n' \
+            "$GITHUB_REPOSITORY" "$GITHUB_SHA" >> Cargo.toml
           cargo update nasm-rs
           cargo tree -i nasm-oxide-rs
           cargo run --release

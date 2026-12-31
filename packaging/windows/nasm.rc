@@ -1,0 +1,3 @@
+#define NAME "nasm"
+#define DESCRIPTION "The Netwide Assembler, ported to Rust"
+#include "program.rc"

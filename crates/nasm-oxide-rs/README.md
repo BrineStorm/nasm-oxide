@@ -20,27 +20,14 @@ fn main() {
 
 ## Replacing nasm-rs in dependencies
 
-The line above affects only your own build script. Dependencies that use `nasm-rs` themselves need `[patch.crates-io]` with a small crate, whose `src/lib.rs` has the line `pub use nasm_oxide_rs::*;`. This is its `Cargo.toml`.
-
-```toml
-[package]
-name = "nasm-rs"
-version = "0.3.2"
-edition = "2024"
-
-[features]
-parallel = ["nasm-oxide-rs/parallel"]
-
-[dependencies]
-nasm-oxide-rs = "0.1"
-```
-
-With the crate in the directory `nasm-rs`, your own `Cargo.toml` gets these lines.
+The line above affects only your own build script. For dependencies that use `nasm-rs` 0.3 themselves, add these lines to the `Cargo.toml` of your project.
 
 ```toml
 [patch.crates-io]
-nasm-rs = { path = "nasm-rs" }
+nasm-rs = { git = "https://github.com/BrineStorm/nasm-oxide", tag = "v0.1.2" }
 ```
+
+If the project already has a `Cargo.lock`, run `cargo update nasm-rs` once. `cargo tree -i nasm-oxide-rs` then lists the crates that use the replacement.
 
 ## Included files
 
