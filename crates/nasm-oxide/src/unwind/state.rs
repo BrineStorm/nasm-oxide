@@ -163,9 +163,17 @@ struct Slot {
     address: Address,
     size: i64,
     value: Saved,
+    /// Whether the top of the stack went above this slot since the function wrote it. Always false
+    /// on Windows.
+    left: bool,
 }
 
 impl Slot {
+    /// Whether both have the same value at the same place.
+    fn is_same(&self, other: &Slot) -> bool {
+        (self.address, self.size, self.value) == (other.address, other.size, other.value)
+    }
+
     /// Whether this slot is below an address, as far as that is known.
     fn is_below(&self, address: Option<Address>) -> bool {
         let distance = address.and_then(|address| self.address.from(address));
@@ -335,11 +343,15 @@ impl State {
 
     /// The general registers with a place on the stack that the other state does not have.
     fn saves_without(&self, other: &State) -> u16 {
-        let slots = self.slots.iter().filter(|slot| !other.slots.contains(slot));
+        let slots = self.slots.iter().filter(|slot| !other.has(slot));
         slots.fold(0, |all, slot| match slot.value {
             Saved::General(register) => all | bit(register),
             _ => all,
         })
+    }
+
+    fn has(&self, slot: &Slot) -> bool {
+        self.slots.iter().any(|one| one.is_same(slot))
     }
 
     /// The registers of the caller that are neither in place nor on the stack.
@@ -406,7 +418,7 @@ impl State {
         }
         if register == RSP {
             self.drop_free(self.abi.red_zone());
-            self.note_left(top);
+            self.mark_left(top);
         }
     }
 
@@ -417,22 +429,43 @@ impl State {
         }
     }
 
-    /// Notes the values that are in place while their slots get below the top of the stack, which
-    /// was at this address before.
-    fn note_left(&mut self, old: Option<Address>) {
-        let slots = self.slots.iter();
-        let slots = slots.filter(|slot| self.is_free(slot) && !slot.is_below(old));
-        let registers = slots.fold(0, |all, slot| match slot.value {
-            Saved::General(register) if self.is_in_place(register) => all | bit(register),
+    /// Marks the slots that got below the top of the stack, which was at this address before.
+    fn mark_left(&mut self, old: Option<Address>) {
+        let top = self.address(RSP);
+        for slot in &mut self.slots {
+            slot.left |= slot.is_below(top) && !slot.is_below(old);
+        }
+        self.drop_left();
+    }
+
+    /// Forgets the marked slots that may be above the top of the stack again, as the function may
+    /// use the memory there for something else. If a value is nowhere else, the function can only
+    /// get it from its slot, so the oldest one stays.
+    fn drop_left(&mut self) {
+        let top = self.address(RSP);
+        for index in (0..self.slots.len()).rev() {
+            let slot = self.slots.get(index).copied();
+            let slot = slot.filter(|slot| slot.left && !slot.is_below(top));
+            if slot.is_some_and(|slot| self.is_elsewhere(index, slot.value)) {
+                self.slots.remove(index);
+            }
+        }
+    }
+
+    /// Whether the value of the slot with this number is in another slot or in a register too. A
+    /// register counts as well if a call may have changed it.
+    fn is_elsewhere(&self, index: usize, value: Saved) -> bool {
+        let in_register = match value {
+            Saved::General(register) => self.get(register) == Value::Kept(register),
             Saved::Address(offset) => {
                 let base = Base::Entry;
-                let value = Value::Address(Address { base, offset });
-                let found = self.registers.contains(&value);
-                all | if found { bit(RSP) } else { 0 }
+                let address = Value::Address(Address { base, offset });
+                self.registers.contains(&address)
             }
-            _ => all,
-        });
-        self.note_restored(registers);
+            Saved::Vector(_) => false,
+        };
+        let mut slots = self.slots.iter().enumerate();
+        in_register || slots.any(|(other, slot)| other != index && slot.value == value)
     }
 
     /// Whether a register has the value of the caller for sure.
@@ -546,8 +579,15 @@ impl State {
         changed |= self.int3 && !other.int3;
         self.int3 &= other.int3;
         let count = self.slots.len();
-        self.slots.retain(|slot| other.slots.contains(slot));
-        changed |= count != self.slots.len();
+        let mut marked = false;
+        self.slots.retain_mut(|slot| {
+            let same = other.slots.iter().find(|other| other.is_same(slot));
+            let left = same.is_some_and(|same| same.left);
+            marked |= left && !slot.left;
+            slot.left |= left;
+            same.is_some()
+        });
+        changed |= marked || count != self.slots.len();
         changed |= forgotten & !self.forgotten != 0;
         self.forgotten |= forgotten;
         changed
@@ -573,6 +613,7 @@ impl State {
             address,
             size,
             value,
+            left: false,
         });
         let register = match value {
             Some(Saved::General(register)) => Some(register),
@@ -581,8 +622,10 @@ impl State {
         };
         // The other slots of a restored register are out of date, so this one comes before them.
         let again = register.filter(|register| self.is_restored(*register));
-        if let Some(slot) = slot {
-            if again.is_none() && self.slots.contains(&slot) {
+        if let Some(slot) = slot.filter(|_| again.is_none()) {
+            let mut slots = self.slots.iter_mut();
+            if let Some(same) = slots.find(|same| same.is_same(&slot)) {
+                same.left = false;
                 return;
             }
         }
@@ -815,10 +858,15 @@ impl State {
     }
 
     fn change(&mut self, registers: u16) {
+        let moves = registers & bit(RSP) != 0 && self.address(RSP).is_some();
         for (number, value) in self.registers.iter_mut().enumerate() {
             if registers >> number & 1 != 0 {
                 *value = Value::Unknown;
             }
+        }
+        // The top of the stack may be below the marked slots now.
+        if moves {
+            self.drop_left();
         }
     }
 

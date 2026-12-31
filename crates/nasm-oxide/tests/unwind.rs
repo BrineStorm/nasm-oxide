@@ -714,6 +714,121 @@ fn linux_top_back_in_a_register() {
     check_linux(source, &lines);
 }
 
+/// The messages and the rows of a file for Linux.
+fn linux(source: &str) -> (Vec<String>, String) {
+    let source = format!("default rel\nglobal f\nextern other\nsection .text\n{source}");
+    let (object, messages) = assemble("-f elf64 --unwind", &source);
+    (rows(&object), messages)
+}
+
+/// The memory of a copy that the function gave up has something else, so the register that comes
+/// from there is not the one of the caller.
+#[test]
+fn linux_copy_with_other_contents() {
+    let source = "f:\npush rbx\npush rbx\nadd rsp, 8\nsub rsp, 8\nxor eax, eax\n\
+        mov qword [rsp+rax*8], 0x5A5A5A5A\npop rbx\ncall other\npop rbx\nret\n";
+    let (rows, messages) = linux(source);
+    assert_eq!(messages, "");
+    let row = "21, rsp+16, rbx at -16".to_string();
+    assert!(rows.contains(&row), "{rows:?}");
+}
+
+/// The same with the old top of the stack.
+#[test]
+fn linux_copy_of_the_top_with_other_contents() {
+    let source = "f:\nmov r10, rsp\nand rsp, -32\nsub rsp, 32\nmov [rsp+24], r10\npush r10\n\
+        add rsp, 8\nsub rsp, 8\nxor eax, eax\nmov qword [rsp+rax*8], 0\npop rcx\nnop\n\
+        mov rsp, [rsp+24]\nret\n";
+    let (rows, messages) = linux(source);
+    assert_eq!(messages, "");
+    assert!(!rows.iter().any(|row| row.contains("rcx")), "{rows:?}");
+}
+
+/// A copy from after the register was back is not better than the first place once it is given up.
+#[test]
+fn linux_copy_after_the_register_is_back() {
+    let source = "f:\npush rbx\npush rbx\npop rcx\npush rbx\nxor ebx, ebx\nadd rsp, 8\n\
+        sub rsp, 16\nlea rdi, [rsp]\ncall other\nadd rsp, 16\npop rbx\nret\n";
+    let (rows, messages) = linux(source);
+    assert_eq!(messages, "");
+    let row = "14, rsp+32, rbx at -16".to_string();
+    assert!(rows.contains(&row), "{rows:?}");
+
+    // Nobody knows how far the stack goes down here.
+    let source = "f:\npush rbp\nmov rbp, rsp\npush rbx\npush rbx\npop rcx\npush rbx\n\
+        xor ebx, ebx\nadd rsp, 8\nsub rsp, rdx\nlea rdi, [rsp]\ncall other\n\
+        lea rsp, [rbp-8]\npop rbx\npop rbp\nret\n";
+    let (rows, messages) = linux(source);
+    assert_eq!(messages, "");
+    let row = "17, rbp+16, rbx at -24, rbp at -16".to_string();
+    assert!(rows.contains(&row), "{rows:?}");
+}
+
+/// The function gives up the copy of a register that a call may have changed, as far as the
+/// analysis knows.
+#[test]
+fn linux_copy_of_a_register_in_doubt() {
+    let source = "h:\nmov [rel keep], r13\nxor r13d, r13d\nmov r13, [rel keep]\nret\n\
+        f:\nsub rsp, 8\ncall h\npush r13\nadd rsp, 8\nsub rsp, 16\nlea rdi, [rsp]\n\
+        call other\nadd rsp, 24\nret\nsection .bss\nkeep: resq 1\n";
+    let (rows, messages) = linux(source);
+    assert_eq!(messages, "");
+    for row in ["33, rsp+16, r13 at -24", "37, rsp+32"] {
+        assert!(rows.contains(&row.to_string()), "{row}, {rows:?}");
+    }
+}
+
+/// The function gave up the copy on one of the two ways to the same place only.
+#[test]
+fn linux_copy_given_up_on_one_way() {
+    let ways = [
+        (
+            "push rbx\nadd rsp, 8\njmp .two\n.one:\nmov [rsp-8], rbx\n",
+            ["6, rsp+24, rbx at -16", "10, rsp+16, rbx at -16"],
+        ),
+        (
+            "mov [rsp-8], rbx\njmp .two\n.one:\npush rbx\nadd rsp, 8\n",
+            ["13, rsp+24, rbx at -16", "17, rsp+16, rbx at -16"],
+        ),
+    ];
+    for (way, [copy, back]) in ways {
+        let source = format!(
+            "f:\npush rbx\ntest ecx, ecx\njz .one\n{way}.two:\nsub rsp, 16\nmov eax, 1\n\
+                mov qword [rsp+rax*8], 1\nmov rbx, [rsp+8]\ncall other\nadd rsp, 16\npop rbx\nret\n"
+        );
+        let (rows, messages) = linux(&source);
+        assert_eq!(messages, "");
+        let lines = [
+            "0, rsp+8",
+            "1, rsp+16, rbx at -16",
+            copy,
+            back,
+            "21, rsp+32, rbx at -16",
+            "48, rsp+16, rbx at -16",
+            "49, rsp+8",
+            "50, end",
+        ];
+        assert_eq!(rows, lines, "{way}");
+    }
+}
+
+/// The only copy of a register stays in the red zone, also when the stack goes up and down.
+#[test]
+fn linux_only_copy_in_the_red_zone() {
+    let source = "f:\nmov [rsp-8], rbx\nsub rsp, 24\nxor ebx, ebx\ncall other\nadd rsp, 24\n\
+        sub rsp, 24\ncall other\nadd rsp, 24\nmov rbx, [rsp-8]\nret\n";
+    let lines = [
+        "0, rsp+8",
+        "9, rsp+32, rbx at -16",
+        "20, rsp+8, rbx at -16",
+        "24, rsp+32, rbx at -16",
+        "33, rsp+8, rbx at -16",
+        "38, rsp+8",
+        "39, end",
+    ];
+    check_linux(source, &lines);
+}
+
 /// A jump leads to the label after the call too, so the call returns and the code goes on.
 #[test]
 fn linux_global_label_after_a_label_after_a_call() {
@@ -744,6 +859,32 @@ fn aligned_data() {
                 assert_eq!(rows(&object), lines, "{data}");
             }
         }
+    }
+}
+
+/// The same in a section that has code as far as its name tells, but no code of its own.
+#[test]
+fn aligned_data_in_a_section_with_another_name() {
+    let data = [
+        "a:\ndb 1\nalign 8\nb:\ndq 2\n",
+        "a:\ndb 1\nalign 8\n",
+        "%use smartalign\nalignmode p6\ndb 1\nalign 64\ndd 2\n",
+        "%use smartalign\nalignmode p6\ndb 1\nalign 64\n",
+    ];
+    for name in [".rodata", ".rdata$x"] {
+        for data in data {
+            let source = format!("global f\nsection .text\nf:\nret\nsection {name}\n{data}");
+            let (object, messages) = assemble("-f win64 --unwind", &source);
+            assert_eq!(messages, "", "{name}, {data}");
+            assert_eq!(tables(&object).len(), 0, "{name}, {data}");
+        }
+    }
+    // Code without a label is still a function, also after data and space.
+    for data in ["", "dd 1\nalign 8\n", "jmp on\ndd 1\non:\n"] {
+        let source = format!("section .own\n{data}push rbx\npop rbx\nret\n");
+        let (object, messages) = assemble("-f win64 --unwind", &source);
+        assert_eq!(messages, "", "{data}");
+        assert!(!tables(&object).is_empty(), "{data}");
     }
 }
 

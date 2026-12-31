@@ -48,6 +48,8 @@ impl Assembler {
     ///
     /// The option `-Z` moves the messages to a file. If there is an error, they are in
     /// [`AssembleError::messages`] all the same, otherwise the file is in [`Assembled::files`].
+    ///
+    /// The output has the name `output`, so no option may give that name to another file.
     #[must_use]
     pub fn arg(mut self, arg: impl Into<Vec<u8>>) -> Assembler {
         self.args.push(arg.into());
@@ -78,6 +80,8 @@ impl Assembler {
             files: &self.files,
             written: HashMap::new(),
             first: None,
+            opened: false,
+            taken: false,
             started: false,
             messages: Vec::new(),
             printed: Vec::new(),
@@ -218,6 +222,10 @@ struct Memory<'a> {
     written: HashMap<Vec<u8>, Vec<u8>>,
     /// The file that the session opened before any other.
     first: Option<Vec<u8>>,
+    /// Whether the session has opened a file with the name of the output. It does so only once.
+    opened: bool,
+    /// Whether the file of the option `-Z` took that name.
+    taken: bool,
     /// Whether the session has read the source. Messages before that are about the options.
     started: bool,
     messages: Vec<Message>,
@@ -228,7 +236,8 @@ impl Memory<'_> {
     /// Takes the messages from the file of the option `-Z`. The session opens it first. Without
     /// the option the first file is the output.
     fn read_messages(&mut self) {
-        let name = self.first.take().filter(|name| name != OUTPUT);
+        let taken = self.taken;
+        let name = self.first.take().filter(|name| taken || name != OUTPUT);
         let text = name.and_then(|name| self.written.remove(&name));
         for line in text.unwrap_or_default().split_inclusive(|b| *b == b'\n') {
             self.stderr(line);
@@ -248,6 +257,14 @@ impl Host for Memory<'_> {
     }
 
     fn open(&mut self, path: &[u8]) -> io::Result<()> {
+        if path == OUTPUT {
+            if self.opened {
+                // The session opens the output before it reads the source, and other files later.
+                self.taken |= !self.started;
+                return Err(io::ErrorKind::AlreadyExists.into());
+            }
+            self.opened = true;
+        }
         if self.first.is_none() {
             self.first = Some(path.to_vec());
         }

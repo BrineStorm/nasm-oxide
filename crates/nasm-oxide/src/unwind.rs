@@ -97,6 +97,23 @@ impl Code {
         steps.any(|step| !matches!(step.op, Op::Data))
     }
 
+    /// Whether a part of the section is nothing but space next to data. Long space may start with a
+    /// jump over the rest, which may be data in the source.
+    fn is_filler(&self, run: (i64, i64)) -> bool {
+        let step = self.steps.partition_point(|step| step.start < run.0);
+        let over = |step: &&Step| match step.op {
+            Op::Jump { target, .. } => {
+                step.start == run.0 && target >= run.1 && !self.is_code(target)
+            }
+            _ => false,
+        };
+        let start = self.steps.get(step).filter(over);
+        let start = start.map_or(run.0, |step| step.end);
+        let space = self.space(run.1);
+        let empty = start >= run.1 || space.is_some_and(|space| space.start <= start);
+        empty && (self.is_data(run.0.saturating_sub(1)) || self.is_data(run.1))
+    }
+
     fn end(&self) -> i64 {
         let run = self.runs.last().map_or(0, |run| run.1);
         self.steps.last().map_or(run, |step| step.end.max(run))
@@ -554,7 +571,9 @@ struct Entries {
 fn find_points(from: Place, code: &Code, labels: &[Label], entries: &Entries) -> Vec<Point> {
     let abi = from.abi;
     let mut places = BTreeMap::new();
-    let first = code.runs.first().filter(|_| !from.piece);
+    let first = code.runs.first().copied();
+    // The space before aligned data is no function.
+    let first = first.filter(|run| !from.piece && !code.is_filler(*run));
     let mut first = first.map(|run| run.0);
     for label in labels {
         let offset = label.offset;

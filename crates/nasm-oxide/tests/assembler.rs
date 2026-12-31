@@ -171,6 +171,37 @@ fn messages_in_a_file() {
     assert!(text.contains("byte exceeds bounds"), "{text}");
 }
 
+/// Another file with the name of the output does not take its place.
+#[test]
+fn messages_in_the_output() {
+    for source in ["db 300\n", "mov eax,\n"] {
+        let error = Assembler::new("bin").arg("-Zoutput").assemble(source);
+        let messages = error.unwrap_err().messages;
+        assert_eq!(messages.len(), 1, "{messages:?}");
+        assert_eq!(messages[0].severity, Severity::Fatal);
+        let text = &messages[0].text;
+        assert!(text.contains("output file `output'"), "{text}");
+    }
+    let bin = Assembler::new("bin");
+    let listing = bin.clone().arg("-loutput");
+    for (bin, source, file) in [
+        (&listing, "db 1\n", "listing file `output'"),
+        (
+            &listing.clone().arg("-Lp"),
+            "db 1\n",
+            "listing file `output'",
+        ),
+        (&bin, "[map all output]\ndb 1\n", "map file `output'"),
+    ] {
+        let error = bin.assemble(source).unwrap_err().to_string();
+        assert!(error.contains(file), "{error}");
+    }
+    // The listing of every pass has another name, so the output is there.
+    let program = bin.arg("-llist").arg("-Lp").assemble("db 1\n").unwrap();
+    assert_eq!(program.bytes, [1]);
+    assert!(program.files.contains_key(&b"list"[..]));
+}
+
 /// Messages in another form still end up in the error.
 #[test]
 fn another_form_of_messages() {

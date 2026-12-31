@@ -1,10 +1,10 @@
 name: Fuzz
 
 # Compares the port with NASM 3.02 on damaged sources, random instructions and random bytes for
-# three hours every six hours. Another job checks the tables from `--unwind` on Windows.
+# three hours once a day. Another job checks the tables from `--unwind` on Windows and Linux.
 on:
   schedule:
-    - cron: "47 1,7,13,19 * * *"
+    - cron: "47 22 * * *"
   workflow_dispatch:
     inputs:
       minutes:

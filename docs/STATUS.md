@@ -12,7 +12,7 @@ The assembly of dav1d, x264, FFmpeg, libjpeg-turbo, AWS-LC, ISA-L, ipsec-mb, Ope
 
 The workflow `Original` builds NASM 3.02, runs the same tests with it, checks the expected messages and assembles the 39 files of rav1e for `elf64`, `win64` and `macho64`. `tests/rav1e.sha256` has the sums of the preprocessed files and the objects, `tests/rav1e-debug.sha256` those of the objects with debug information, and CI checks that the port writes the same ones. The crate rav1e 0.8.1 from crates.io has the same assembly, and CI checks its objects too.
 
-The workflow `Fuzz` compares the port with NASM 3.02 on random cases for three hours every six hours. It also assembles the cases for `win64` and `elf64` with `--unwind`, which may only add tables and warnings.
+The workflow `Fuzz` compares the port with NASM 3.02 on random cases for three hours once a day. It also assembles the cases for `win64` and `elf64` with `--unwind`, which may only add tables and warnings.
 
 All 301 `travis` tests pass.
 

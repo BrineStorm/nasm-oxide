@@ -90,9 +90,9 @@ assert_eq!(host.files[&b"a.bin"[..]][..], [0xb8, 1, 0, 0, 0, 0xc3]);
 
 ### Unwind tables
 
-The assembler follows the stack pointer and the saved registers through every function, so the source needs no macros for it. A function starts at a global label, at the target of a `call` or at the start of a section. It follows the calling convention of 64-bit Windows in a `win64` object and that of System V in an `elf64` object, where it may also use 128 bytes below the stack. A global label that the code before it goes on to with something on the stack belongs to the same function. The code stays the same.
+The assembler follows the stack pointer and the saved registers through every function, so the source needs no macros for it. A function starts at a global label, at the target of a `call` or at the start of a section. It follows the calling convention of 64-bit Windows in a `win64` object and that of System V in an `elf64` object, where it may also use 128 bytes below the stack. A global label that code of a function runs into or jumps to with something on the stack belongs to that function. The code stays the same.
 
-Only sections with code get tables. In an `elf64` object a section with a name of its own needs the attribute `exec` for that, unless the name starts with `.text.`. Code at the start of `.init` and `.fini` without a label is a piece of a function from another file and has no tables.
+Only sections with code get tables. In an `elf64` object a section with a name of its own needs the attribute `exec` for that, unless the name starts with `.text.`. Code at the start of `.init` and `.fini` without a global label is a piece of a function from another file and has no tables.
 
 - A part of a function has no tables when its stack is not clear there, and a warning names the function. The usual causes are jumps from several places that reach the same code with a different stack, an unknown value in `rsp` while no other register has the address of the frame, and bytes that the source writes as data, apart from the usual padding.
 - When only a table or another file has the address of a label, the label gets the stack of the nearest jump in the same function that goes to an unknown place or to another function. A jump to another function with nothing on the stack comes last. Without any such jump the label counts as the start of a function.
@@ -100,7 +100,7 @@ Only sections with code get tables. In an `elf64` object a section with a name o
 - A part of a function that starts at a label with a guess has no tables if it returns with something on the stack.
 - Code that runs both with and without a register saved on the stack has no tables while the register is different, also with a warning. The same is true when the address where it is saved is not clear.
 - A register of the caller that is only in another register, as after `mov r11, rbx`, can have a wrong value in the callers that a debugger shows, without a warning. When a caller has the address of its frame there, the callers above it can be wrong too.
-- Code after a `call` or an `int3`, with or without padding between them, counts as a new function if it has a global label or if something calls it.
+- Code after a `call` or an `int3`, with or without padding between them, counts as a new function if something calls it, or if it has a global label that no code of the same function goes to with something on the stack.
 - In a `win64` object a `jmp` to a function in another file or to code without tables looks like the end of the function to Windows. The caller is only visible there if the stack is as it was at the start. The same is true at a `pop` or an `add` to `rsp` right before such a `jmp`.
 - A `win64` file that has `.pdata` or `.xdata` itself, an `elf64` file that has `.eh_frame`, functions in COMDAT sections and other formats stay as they are, also with a warning.
 - In a `win64` function that aligns the stack, needs another register for the address of the frame, or saves them on some of its ways only, `xmm6` to `xmm15` can have a wrong value in the callers that a debugger shows.
