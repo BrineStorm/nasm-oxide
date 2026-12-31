@@ -919,6 +919,64 @@ fn linux_second_place_in_the_red_zone() {
     check_linux(source, &lines);
 }
 
+/// The memory of the only copy may have something else on the way where the register is in place,
+/// and the other way needs the copy.
+#[test]
+fn linux_place_used_again_on_the_way_that_keeps_the_register() {
+    let source = "f:\nmov [rsp-8], r12\nsub rsp, 24\nmov [rsp], ecx\ntest ecx, ecx\njz .change\n\
+        add rsp, 24\nsub rsp, 24\nxor eax, eax\nmov qword [rsp+rax*8+16], 0x5A5A5A5A\njmp .both\n\
+        .change:\nxor r12d, r12d\n.both:\ncall other\ncmp dword [rsp], 0\njnz .end\n\
+        mov r12, [rsp+16]\n.end:\nadd rsp, 24\nret\n";
+    let (rows, messages) = linux(source);
+    assert!(messages.contains("a part of `f'"), "{messages}");
+    assert!(rows.contains(&"40, end".to_string()), "{rows:?}");
+}
+
+/// The way that uses the memory again is also the one that needs the copy, so the value is there.
+#[test]
+fn linux_only_copy_used_again_on_the_way_that_changes_the_register() {
+    let source = "f:\nmov [rsp-8], rbx\nsub rsp, 24\ntest ecx, ecx\njz .skip\nadd rsp, 24\n\
+        sub rsp, 24\nxor ebx, ebx\n.skip:\ncall other\nadd rsp, 24\nmov rbx, [rsp-8]\nret\n";
+    let (rows, messages) = linux(source);
+    assert_eq!(messages, "");
+    assert!(
+        rows.contains(&"23, rsp+32, rbx at -16".to_string()),
+        "{rows:?}"
+    );
+}
+
+/// The register was back before the function saved it at another place, so the first place may have
+/// something else.
+#[test]
+fn linux_second_place_after_the_first_one_is_out_of_date() {
+    // The function gives up the second place too, so neither of them is sure.
+    let source = "f:\nsub rsp, 40\nmov [rsp+32], rbx\nmov rbx, rdi\ncall other\nmov rbx, [rsp+32]\n\
+        mov [rsp+8], rbx\nmov rbx, rsi\nadd rsp, 16\nsub rsp, 16\nxor eax, eax\n\
+        mov qword [rsp+rax*8+32], 0\ncall other\nmov rbx, [rsp+8]\nadd rsp, 40\nret\n";
+    let (rows, messages) = linux(source);
+    assert!(messages.contains("a part of `f'"), "{messages}");
+    assert!(
+        !rows.contains(&"38, rsp+48, rbx at -16".to_string()),
+        "{rows:?}"
+    );
+
+    // Here the register keeps its value.
+    let source = "f:\nsub rsp, 24\nmov [rsp+16], rbx\nmov rbx, rdi\ncall other\n\
+        mov rbx, [rsp+16]\npush rbx\ncall other\nadd rsp, 8\nxor eax, eax\n\
+        mov qword [rsp+rax*8+16], 0\ncall other\nadd rsp, 24\nret\n";
+    let lines = [
+        "0, rsp+8",
+        "4, rsp+32",
+        "9, rsp+32, rbx at -16",
+        "22, rsp+32",
+        "23, rsp+40, rbx at -40",
+        "32, rsp+32",
+        "52, rsp+8",
+        "53, end",
+    ];
+    check_linux(source, &lines);
+}
+
 /// A jump leads to the label after the call too, so the call returns and the code goes on.
 #[test]
 fn linux_global_label_after_a_label_after_a_call() {

@@ -88,3 +88,14 @@ db %pathsearch(e), 2
 db %realpath(e x), 3
 db %depend(e "ab" c), 4
 incbin ) "a.bin"
+;;;; -Lpmf
+%macro cc 1
+ j%-1 near $
+ j%+1 near $
+ mov ax,%-1
+  section %-1 1
+%endmacro
+bits 64
+ cc cxz
+ cc ecxz
+ cc nz

@@ -194,6 +194,15 @@ pub fn run(args: &[Vec<u8>], host: &mut (dyn Host + Send)) -> u8 {
 /// session uses the stack of the caller there, and deep nesting needs a larger one than the
 /// default. The linker option `-zstack-size` sets it.
 pub fn run_with(args: &[Vec<u8>], host: &mut (dyn Host + Send), budget: &Budget) -> u8 {
+    run_named(args, host, budget).0
+}
+
+/// The same, with the name from the option `-Z`.
+pub(crate) fn run_named(
+    args: &[Vec<u8>],
+    host: &mut (dyn Host + Send),
+    budget: &Budget,
+) -> (u8, Option<Vec<u8>>) {
     if cfg!(target_family = "wasm") {
         return session(args, host, budget);
     }
@@ -201,16 +210,20 @@ pub fn run_with(args: &[Vec<u8>], host: &mut (dyn Host + Send), budget: &Budget)
         std::thread::Builder::new()
             .stack_size(STACK_SIZE)
             .spawn_scoped(scope, || session(args, host, budget))
-            .map(|thread| thread.join().unwrap_or(EXIT_PANIC))
+            .map(|thread| thread.join().unwrap_or((EXIT_PANIC, None)))
     });
     code.unwrap_or_else(|error| {
         let text = format!("nasm: fatal: unable to start a thread: {error}\n");
         host.stderr(text.as_bytes());
-        EXIT_PANIC
+        (EXIT_PANIC, None)
     })
 }
 
-fn session(args: &[Vec<u8>], host: &mut (dyn Host + Send), budget: &Budget) -> u8 {
+fn session(
+    args: &[Vec<u8>],
+    host: &mut (dyn Host + Send),
+    budget: &Budget,
+) -> (u8, Option<Vec<u8>>) {
     let cpu = cpu_level(IF_DEFAULT);
     let progname = args.first().filter(|name| !name.is_empty());
     let mut cx = Core {
@@ -267,7 +280,7 @@ fn session(args: &[Vec<u8>], host: &mut (dyn Host + Send), budget: &Budget) -> u
             let _ = cx.host.write(name, &cx.err.file_text);
         }
     }
-    code
+    (code, cx.cmd.errname)
 }
 
 impl Core<'_> {

@@ -1,6 +1,7 @@
-//! A call from a source in memory to the bytes. It uses only what the library offers to everyone.
+//! A call from a source in memory to the bytes.
 
-use crate::{Budget, Host, run_with};
+use crate::session::run_named;
+use crate::{Budget, Host};
 use std::collections::HashMap;
 use std::fmt;
 use std::io;
@@ -87,9 +88,23 @@ impl Assembler {
             messages: Vec::new(),
             printed: Vec::new(),
         };
-        let code = run_with(&args, &mut memory, &self.budget);
-        if code != 0 {
+        let (mut code, name) = run_named(&args, &mut memory, &self.budget);
+        // With an option such as `-M` the session never opens the output, so the file of the option
+        // `-Z` got the name without an error.
+        let alone = memory.opened && !memory.taken && name.as_deref() == Some(OUTPUT);
+        memory.taken |= alone;
+        if code != 0 || alone {
             memory.read_messages();
+        }
+        if code == 0 && alone {
+            code = 1;
+            memory.messages.push(Message {
+                file: None,
+                line: None,
+                severity: Severity::Fatal,
+                text: "unable to open output file `output'".into(),
+                warning: None,
+            });
         }
         let Memory {
             mut written,
@@ -223,7 +238,8 @@ struct Memory<'a> {
     written: HashMap<Vec<u8>, Vec<u8>>,
     /// The file that the session opened before any other.
     first: Option<Vec<u8>>,
-    /// Whether the session has opened a file with the name of the output. It does so only once.
+    /// Whether the session has opened a file with the name of the output. It does so only once, and
+    /// never with an option such as `-M`, where the rules for `make` cannot take the name either.
     opened: bool,
     /// Whether the output is complete. A file of rules for `make` with the same name comes later.
     done: bool,
@@ -276,7 +292,7 @@ impl Host for Memory<'_> {
     }
 
     fn write(&mut self, path: &[u8], contents: &[u8]) -> io::Result<()> {
-        if path == OUTPUT && std::mem::replace(&mut self.done, true) {
+        if path == OUTPUT && (!self.opened || std::mem::replace(&mut self.done, true)) {
             return Err(io::ErrorKind::AlreadyExists.into());
         }
         self.written.insert(path.to_vec(), contents.to_vec());

@@ -4,6 +4,9 @@
 
 - Two lines in `Cargo.toml` replace `nasm-rs` in all dependencies of a project, without a crate of your own
 - `nasm.exe` and `ndisasm.exe` of the releases show their version and description in Windows
+- Tables for `elf64` stay right when a function saves a register again at another place, and more functions have them
+- `Assembler` returns an error when `-M -MF` or `-M -Z` names the output
+- `bin` output with a huge section needs less memory
 
 ## 0.1.2
 

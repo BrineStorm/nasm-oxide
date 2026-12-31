@@ -3,6 +3,7 @@
 use super::smacro::MMAC_MASKS;
 use super::state::same_name;
 use super::tok::{List, TokId};
+use super::tokenize::c_str;
 use crate::bytes::{at, bfmt, from, skip_spaces, strtoul, upto};
 use crate::error::Halt;
 use crate::generated::warnings::*;
@@ -780,7 +781,8 @@ impl Core<'_> {
             text.extend_from_slice(b"},");
         }
         text.pop();
-        self.list.line(ListType::Macro, -1, &text);
+        // The listing takes the text up to a zero byte.
+        self.list.line(ListType::Macro, -1, c_str(&text));
     }
 
     /// Skips the lines up to the end of the innermost macro, or of the innermost repeated block.

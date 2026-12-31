@@ -179,12 +179,20 @@ struct Slot {
     /// Whether a call may have changed the register since the function wrote the slot. Always false
     /// on Windows.
     called: bool,
+    /// Whether the register had its value back when the function saved it at another place. The
+    /// function may use the memory for something else since then. Always false on Windows.
+    stale: bool,
 }
 
 impl Slot {
     /// Whether both have the same value at the same place.
     fn is_same(&self, other: &Slot) -> bool {
         (self.address, self.size, self.value) == (other.address, other.size, other.value)
+    }
+
+    /// Whether the memory may have something else by now.
+    fn is_weak(&self) -> bool {
+        self.wear == Wear::Reused || self.stale
     }
 
     /// Whether this slot is below an address, as far as that is known.
@@ -386,35 +394,35 @@ impl State {
         u32::from(self.forgotten) & self.gone() != 0 || self.unclear() != 0
     }
 
-    /// The general registers that may have their value in a reused slot or somewhere else.
+    /// The general registers that may have their value in a weak slot or somewhere else.
     ///
     /// A function gives back what it got, so a register with another value has the old one in some
-    /// place. If a reused slot is the only place, the value is still there.
+    /// place. If a weak slot is the only place, the value is still there.
     fn unclear(&self) -> u16 {
-        let (mut good, mut reused, mut several, mut called) = (0, 0, 0, 0);
+        let (mut good, mut weak, mut several, mut called) = (0, 0, 0, 0);
         for slot in &self.slots {
             let Saved::General(register) = slot.value else {
                 continue;
             };
             let register = bit(register);
-            if slot.wear != Wear::Reused {
+            if !slot.is_weak() {
                 good |= register;
                 continue;
             }
-            several |= reused & register;
-            reused |= register;
+            several |= weak & register;
+            weak |= register;
             if slot.called {
                 called |= register & !good;
             }
         }
-        if reused == 0 {
+        if weak == 0 {
             return 0;
         }
         let changed = self.changed();
         // The value in the register or in a newer slot may be from the call.
         let from_call = called & (self.passed | self.doubt) & (changed | self.doubt);
-        let only_reused = reused & !good & changed;
-        from_call | only_reused & (several | self.elsewhere())
+        let only_weak = weak & !good & changed;
+        from_call | only_weak & (several | self.elsewhere())
     }
 
     /// The registers of the caller whose values may be in other registers, or at places that no
@@ -587,12 +595,21 @@ impl State {
             })
     }
 
+    /// The general registers whose slots another way to the same code cannot use after this one.
+    /// The second mask is for weak slots.
+    fn spoiled(&self) -> (u16, u16) {
+        let in_place = !self.changed();
+        let always = self.unclear() | in_place & self.restored;
+        (always, always | in_place)
+    }
+
     /// Keeps only what is true in both states. Returns whether something is different now.
     pub(super) fn merge(&mut self, other: &State, groups: &mut Groups) -> bool {
         let mut changed = false;
         // The register may have another place on the stack now and lose it later.
         let mut forgotten = self.saves_without(other) | other.saves_without(self);
         let differs = self.changed() ^ other.changed();
+        let spoiled = [self.spoiled(), other.spoiled()];
         for (value, other) in self.registers.iter_mut().zip(&other.registers) {
             changed |= value.join(*other, self.abi, groups).unwrap_or_else(|| {
                 let differs = *value != *other && *value != Value::Unknown;
@@ -625,12 +642,18 @@ impl State {
             let Some(same) = other.slots.iter().find(|one| one.is_same(slot)) else {
                 return false;
             };
-            marked |= same.wear > slot.wear || same.called && !slot.called;
+            // Only one of the ways needs the slot, and the other one may have used the memory.
+            let ways = [&*slot, same].into_iter().zip(spoiled);
+            let spoiled = ways.fold(0, |all: u16, (slot, (always, weak))| {
+                all | if slot.is_weak() { weak } else { always }
+            });
+            marked |= same.wear > slot.wear;
+            marked |= same.called && !slot.called || same.stale && !slot.stale;
             slot.wear = slot.wear.max(same.wear);
             slot.called |= same.called;
-            // Only one of the ways needs the slot, and the other one may have used the memory.
-            if let (Wear::Reused, Saved::General(register)) = (slot.wear, slot.value) {
-                forgotten |= differs & bit(register);
+            slot.stale |= same.stale;
+            if let (true, Saved::General(register)) = (slot.is_weak(), slot.value) {
+                forgotten |= differs & spoiled & bit(register);
             }
             true
         });
@@ -662,6 +685,7 @@ impl State {
             value,
             wear: Wear::Fresh,
             called: false,
+            stale: false,
         });
         let register = match value {
             Some(Saved::General(register)) => Some(register),
@@ -672,7 +696,8 @@ impl State {
         let again = register.filter(|register| self.is_restored(*register));
         if let Some(slot) = slot.filter(|_| again.is_none()) {
             let mut slots = self.slots.iter();
-            if slots.any(|same| same.wear == Wear::Fresh && same.is_same(&slot)) {
+            let good = |same: &Slot| same.wear == Wear::Fresh && !same.stale;
+            if slots.any(|same| good(same) && same.is_same(&slot)) {
                 return;
             }
         }
@@ -683,9 +708,16 @@ impl State {
         if self.slots.len() < MOST_SLOTS {
             let doubt = self.doubt | self.passed;
             let sure = register.is_some_and(|register| doubt & bit(register) == 0);
-            let worse = |one: &Slot| one.value == slot.value && one.wear != Wear::Fresh;
+            let worse =
+                |one: &Slot| one.value == slot.value && (one.wear != Wear::Fresh || one.stale);
             let place = if let Some(register) = again {
                 self.restored &= !bit(register);
+                if let Saved::General(_) = slot.value {
+                    let others = self.slots.iter_mut();
+                    for one in others.filter(|one| one.value == slot.value) {
+                        one.stale = true;
+                    }
+                }
                 Some(0)
             } else {
                 // The older slots stay better than the value from after a call.
@@ -955,9 +987,9 @@ impl State {
     /// Whether a new value in one of these registers makes the table wrong.
     pub(super) fn needs(&self, registers: u16) -> bool {
         // The table says nothing about a restored register or one in the red zone until it has
-        // another value. Whether a reused slot counts depends on other registers too.
+        // another value. Whether a weak slot counts depends on other registers too.
         let old = |slot: &Slot| match slot.value {
-            _ if slot.wear == Wear::Reused => true,
+            _ if slot.is_weak() => true,
             Saved::General(number) => {
                 bit(number) & registers != 0 && (self.is_free(slot) || self.is_restored(number))
             }
@@ -1016,15 +1048,15 @@ impl State {
         let mut saved: Vec<(u8, Rule)> = Vec::new();
         let mut missing = 0;
         let mut done = 0;
-        let reused = |slot: &&Slot| slot.wear == Wear::Reused;
-        let (last, first): (Vec<&Slot>, Vec<&Slot>) = self.slots.iter().partition(reused);
+        let weak = |slot: &&Slot| slot.is_weak();
+        let (last, first): (Vec<&Slot>, Vec<&Slot>) = self.slots.iter().partition(weak);
         for slot in first.into_iter().chain(last) {
             let Saved::General(register) = slot.value else {
                 continue;
             };
             // Any other place is better, even one out of reach.
             let other = self.get(register) == Value::Kept(register) || missing & bit(register) != 0;
-            if slot.wear == Wear::Reused && other {
+            if slot.is_weak() && other {
                 continue;
             }
             let old = self.is_free(slot) || self.is_restored(register);

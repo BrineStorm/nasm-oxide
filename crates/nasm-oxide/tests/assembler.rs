@@ -174,14 +174,25 @@ fn messages_in_a_file() {
 /// Another file with the name of the output does not take its place.
 #[test]
 fn messages_in_the_output() {
-    for source in ["db 300\n", "mov eax,\n"] {
-        let error = Assembler::new("bin").arg("-Zoutput").assemble(source);
+    let bin = Assembler::new("bin").arg("-Zoutput");
+    // The option `-M` makes no output of its own.
+    let rules = bin.clone().arg("-M");
+    for (bin, source) in [
+        (&bin, "db 300\n"),
+        (&bin, "mov eax,\n"),
+        (&rules, "db 1\n"),
+        (&rules.clone().arg("-MG"), "db 1\n"),
+    ] {
+        let error = bin.assemble(source);
         let messages = error.unwrap_err().messages;
         assert_eq!(messages.len(), 1, "{messages:?}");
         assert_eq!(messages[0].severity, Severity::Fatal);
         let text = &messages[0].text;
         assert!(text.contains("output file `output'"), "{text}");
     }
+    // An error of the source is still there.
+    let error = rules.assemble("%fatal one\n").unwrap_err();
+    assert_eq!(error.messages[0].text, "one", "{error}");
     let bin = Assembler::new("bin");
     let listing = bin.clone().arg("-loutput");
     for (bin, source, file) in [
@@ -194,6 +205,16 @@ fn messages_in_the_output() {
         (&bin, "[map all output]\ndb 1\n", "map file `output'"),
         (
             &bin.clone().arg("-MD").arg("output"),
+            "db 1\n",
+            "dependency file `output'",
+        ),
+        (
+            &bin.clone().arg("-M").arg("-MF").arg("output"),
+            "db 1\n",
+            "dependency file `output'",
+        ),
+        (
+            &bin.clone().arg("-MG").arg("-MF").arg("output"),
             "db 1\n",
             "dependency file `output'",
         ),

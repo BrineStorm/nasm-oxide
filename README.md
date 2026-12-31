@@ -62,7 +62,7 @@ Every output format of NASM is supported, with its debug information.
 ## How the port is checked
 
 - The 301 `travis` tests of NASM 3.02 pass, natively and in WebAssembly.
-- 19780 small sources produce the same messages, listings and output as NASM 3.02.
+- 19781 small sources produce the same messages, listings and output as NASM 3.02.
 - The 39 assembly files of rav1e assemble to the same objects for `elf64`, `win64` and `macho64`.
 - The assembly of dav1d, x264, FFmpeg, libjpeg-turbo, SVT-AV1, libvpx and four more projects was assembled once with both programs, and the `win64` and `elf64` objects were the same. [STATUS.md](docs/STATUS.md) has the details.
 

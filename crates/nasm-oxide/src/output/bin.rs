@@ -68,6 +68,11 @@ impl Section {
         self.flags & flags != 0
     }
 
+    /// Whether the section goes into the file.
+    fn is_written(&self) -> bool {
+        self.has(TYPE_PROGBITS) && self.length != 0
+    }
+
     fn follows(&self, name: &[u8]) -> bool {
         self.has(FOLLOWS_DEFINED) && self.follows == name
     }
@@ -870,13 +875,16 @@ impl Bin {
 
     /// The sections that go into the file.
     fn written(&self) -> impl Iterator<Item = &Section> {
-        self.in_order()
-            .filter(|section| section.has(TYPE_PROGBITS) && section.length != 0)
+        self.in_order().filter(|section| section.is_written())
     }
 
-    fn write_bin(&self, cx: &mut Core, out: &mut Vec<u8>) -> Result<(), Halt> {
+    fn write_bin(&mut self, cx: &mut Core, out: &mut Vec<u8>) -> Result<(), Halt> {
         let mut address = self.origin;
-        for section in self.written() {
+        for number in self.order() {
+            let section = self.sections.get_mut(number);
+            let Some(section) = section.filter(|section| section.is_written()) else {
+                continue;
+            };
             let Some(gap) = section.start.checked_sub(address) else {
                 let msg =
                     "assertion addr <= s->start failed in do_output_bin at output/outbin.c:1378";
@@ -886,7 +894,14 @@ impl Bin {
             if i64::try_from(gap).is_ok() {
                 cx.grow(out, gap)?;
             }
-            cx.append(out, &section.contents)?;
+            if out.is_empty() {
+                // The contents can be large, so they move without a copy.
+                cx.meter.add(section.contents.len() as u64);
+                cx.check_budget()?;
+                *out = std::mem::take(&mut section.contents);
+            } else {
+                cx.append(out, &section.contents)?;
+            }
             address = section.start.wrapping_add(section.length);
         }
         Ok(())

@@ -642,3 +642,82 @@ case.asm:5: warning: trailing garbage after `%depend' ignored [-w+pp-trailing]
 case.asm:6: error: `%pathsearch' expects a file name
 case.asm:6: error: `incbin': unable to get length of file `a.bin'
 exit code 1
+;;;; -Lpmf
+case.asm:8: error: condition code `cxz' is not invertible
+case.asm:2: ... from macro `cc' defined here
+case.asm:8: error: instruction expected, found `j near'
+case.asm:2: ... from macro `cc' defined here
+case.asm:8: error: invalid operand sizes for instruction
+case.asm:3: ... from macro `cc' defined here
+case.asm:8: error: condition code `cxz' is not invertible
+case.asm:4: ... from macro `cc' defined here
+case.asm:8: error: invalid combination of opcode and operands
+case.asm:4: ... from macro `cc' defined here
+case.asm:8: error: condition code `cxz' is not invertible
+case.asm:5: ... from macro `cc' defined here
+case.asm:8: error: invalid directive line
+case.asm:5: ... from macro `cc' defined here
+case.asm: ... from macro `section' defined here
+case.asm:9: error: condition code `ecxz' is not invertible
+case.asm:2: ... from macro `cc' defined here
+case.asm:9: error: instruction expected, found `j near'
+case.asm:2: ... from macro `cc' defined here
+case.asm:9: error: condition code `ecxz' is not invertible
+case.asm:4: ... from macro `cc' defined here
+case.asm:9: error: invalid combination of opcode and operands
+case.asm:4: ... from macro `cc' defined here
+case.asm:9: error: condition code `ecxz' is not invertible
+case.asm:5: ... from macro `cc' defined here
+case.asm:9: error: invalid directive line
+case.asm:5: ... from macro `cc' defined here
+case.asm: ... from macro `section' defined here
+exit code 1
+     1                                  %macro cc 1
+     2                                   j%-1 near $
+     3                                   j%+1 near $
+     4                                   mov ax,%-1
+     5                                    section %-1 1
+     6                                  %endmacro
+     7                                  bits 64
+     7                                   ;;; [macro] bits {64}
+     0                              <1> [bits %1]
+     8                                   cc cxz
+     8                                   ;;; [macro] cc {cxz}
+     2                              <1>  j%-1 near $
+     2          ******************  <1>  error: condition code `cxz' is not invertible
+     2          ******************  <1>  error: instruction expected, found `j near'
+     3                              <1>  j%+1 near $
+     3          ******************  <1>  error: invalid operand sizes for instruction
+     4                              <1>  mov ax,%-1
+     4          ******************  <1>  error: condition code `cxz' is not invertible
+     4          ******************  <1>  error: invalid combination of opcode and operands
+     5                              <1>  section %-1 1
+     5          ******************  <1>  error: condition code `cxz' is not invertible
+     5                              <1>  ;;; [macro] section {
+     0                              <2> %define __?SECT?__ [section %1]
+     0                              <2> __?SECT?__
+     0          ******************  <2>  error: invalid directive line
+     9                                   cc ecxz
+     9                                   ;;; [macro] cc {ecxz}
+     2                              <1>  j%-1 near $
+     2          ******************  <1>  error: condition code `ecxz' is not invertible
+     2          ******************  <1>  error: instruction expected, found `j near'
+     3                              <1>  j%+1 near $
+     4                              <1>  mov ax,%-1
+     4          ******************  <1>  error: condition code `ecxz' is not invertible
+     4          ******************  <1>  error: invalid combination of opcode and operands
+     5                              <1>  section %-1 1
+     5          ******************  <1>  error: condition code `ecxz' is not invertible
+     5                              <1>  ;;; [macro] section {
+     0                              <2> %define __?SECT?__ [section %1]
+     0                              <2> __?SECT?__
+     0          ******************  <2>  error: invalid directive line
+    10                                   cc nz
+    10                                   ;;; [macro] cc {nz}
+     2                              <1>  j%-1 near $
+     3                              <1>  j%+1 near $
+     4                              <1>  mov ax,%-1
+     5                              <1>  section %-1 1
+     5                              <1>  ;;; [macro] section {z 1}
+     0                              <2> %define __?SECT?__ [section %1]
+     0                              <2> __?SECT?__

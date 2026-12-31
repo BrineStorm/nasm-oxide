@@ -464,7 +464,12 @@ impl Core<'_> {
         self.meter.add(size);
         self.check_budget()?;
         let size = usize::try_from(size).ok();
-        match size.filter(|&size| buffer.try_reserve(size).is_ok()) {
+        // A large buffer may not fit into the memory twice, so it grows by less then.
+        let fits = |&size: &usize| {
+            let less = size.saturating_add(buffer.len() / 8);
+            buffer.try_reserve(size).is_ok() || buffer.try_reserve_exact(less).is_ok()
+        };
+        match size.filter(fits) {
             Some(size) => Ok(buffer.len().wrapping_add(size)),
             None => Err(self.out_of_memory()),
         }

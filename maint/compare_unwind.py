@@ -18,6 +18,12 @@ TABLES = ((".pdata", 0), (".xdata", 0))
 FRAMES = ".eh_frame"
 
 
+def beyond(number, count):
+    """What a relocation refers to if its number is after the last symbol. The sections for `--unwind`
+    add symbols, so only the distance to the end is the same."""
+    return "after the symbols", number - count
+
+
 def read(data):
     """The sections and the symbols, with names instead of numbers. Sections with the same name also
     get a number."""
@@ -61,7 +67,8 @@ def read(data):
             number = struct.unpack_from("<I", data, relocations)[0]
         places = struct.iter_unpack("<IIH", data[relocations : relocations + 10 * number])
         first = flags >> 24 & 1
-        links = [(at, symbols[to], kind) for at, to, kind in list(places)[first:]]
+        links = [(at, symbols[to] if to < count else beyond(to, count), kind)
+                 for at, to, kind in list(places)[first:]]
         found[name] = (size, flags, bytes_, links)
     return found, list(symbols.values())
 
@@ -109,7 +116,9 @@ def read_elf(data):
         bytes_ = contents(header)
         if kind == 4:
             info = sections[info]
-            bytes_ = [(at, symbols[to >> 32], to & 0xFFFF_FFFF, more)
+            count = len(symbols)
+            bytes_ = [(at, symbols[to >> 32] if to >> 32 < count else beyond(to >> 32, count),
+                       to & 0xFFFF_FFFF, more)
                       for at, to, more in struct.iter_unpack("<2Qq", bytes_)]
         elif kind == 17:
             # A group has the numbers of its symbol and of its sections.
