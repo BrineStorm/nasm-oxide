@@ -167,10 +167,13 @@ jobs:
           $test = 'X5O!P%@AP[4\PZX54(P^)7CC)7}$EIC' + 'AR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*'
           [IO.File]::WriteAllText("$PWD\control\test.com", $test)
           tar -czf control.tar.gz control
-          & $scanner -Scan -ScanType 3 -File "$PWD\control.tar.gz" -DisableRemediation
-          if ($LASTEXITCODE -ne 2) { Write-Output "::error::Defender does not see the test file"; exit 1 }
+          $output = & $scanner -Scan -ScanType 3 -File "$PWD\control.tar.gz" -DisableRemediation | Out-String
+          Write-Output $output
+          if ($output -notmatch 'EICAR') { Write-Output "::error::Defender does not see the test file"; exit 1 }
+          $files = @(Get-ChildItem archives\* -Exclude *.sha256)
+          if ($files.Count -ne 5) { Write-Output "::error::There are $($files.Count) archives"; exit 1 }
           $marked = 0
-          foreach ($file in Get-ChildItem archives -Exclude *.sha256) {
+          foreach ($file in $files) {
             & $scanner -Scan -ScanType 3 -File $file.FullName -DisableRemediation
             Write-Output "$($file.Name) ended with $LASTEXITCODE"
             if ($LASTEXITCODE) { $marked++; Write-Output "::warning::Defender has a finding or an error for $($file.Name)" }

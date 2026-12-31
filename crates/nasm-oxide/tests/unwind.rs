@@ -3165,3 +3165,35 @@ fn part_with_the_stack_of_the_caller() {
     assert!(messages.contains("a part of `f'"), "{messages}");
     assert_eq!(tables(&object), ["0..16, first"]);
 }
+
+/// A second place in a loop leaves the first one in doubt, so the table ends with a warning.
+#[test]
+fn linux_saved_again_in_a_loop() {
+    let source = "f:\nsub rsp, 40\nmov [rsp+32], rbx\n.loop:\npush rbx\ncpuid\npop rbx\ndec esi\n\
+        jnz .loop\nmov rbx, rdi\ncall other\nmov rbx, [rsp+32]\nadd rsp, 40\nret\n";
+    let (rows, messages) = linux(source);
+    assert!(messages.contains("a part of `f'"), "{messages} {rows:?}");
+    let lines = [
+        "0, rsp+8",
+        "4, rsp+48",
+        "10, rsp+56, rbx at -56",
+        "13, rsp+48",
+        "20, end",
+        "30, rsp+48",
+        "34, rsp+8",
+        "35, end",
+    ];
+    assert_eq!(rows, lines);
+}
+
+/// The register is back on one way only, and its place may have another value there.
+#[test]
+fn linux_place_free_on_one_way() {
+    let source = "f:\nmov [rsp-8], rbx\nsub rsp, 24\nmov [rsp], ecx\ntest ecx, ecx\njz .change\n\
+        mov rbx, rdi\nmov rbx, [rsp+16]\nxor eax, eax\nmov qword [rsp+rax*8+16], 0x5A5A5A5A\n\
+        jmp .both\n.change:\nadd rsp, 24\nsub rsp, 24\nxor ebx, ebx\n.both:\ncall other\n\
+        cmp dword [rsp], 0\njnz .end\nmov rbx, [rsp+16]\n.end:\nadd rsp, 24\nret\n";
+    let (rows, messages) = linux(source);
+    assert!(messages.contains("a part of `f'"), "{messages}");
+    assert!(rows.contains(&"47, end".to_string()), "{rows:?}");
+}
