@@ -71,7 +71,7 @@ dependencies = [
 
 [[package]]
 name = "nasm-oxide"
-version = "0.1.2"
+version = "0.1.3"
 
 [[package]]
 name = "nasm-oxide-fuzz"

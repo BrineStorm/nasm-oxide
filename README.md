@@ -27,7 +27,7 @@ Dependencies such as `rav1e` use `nasm-rs` themselves. These lines in the `Cargo
 
 ```toml
 [patch.crates-io]
-nasm-rs = { git = "https://github.com/BrineStorm/nasm-oxide", tag = "v0.1.2" }
+nasm-rs = { git = "https://github.com/BrineStorm/nasm-oxide", tag = "v0.1.3" }
 ```
 
 The [README](crates/nasm-oxide-rs/README.md) of the crate lists the differences from `nasm-rs`.

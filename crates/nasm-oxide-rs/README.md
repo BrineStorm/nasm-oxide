@@ -24,7 +24,7 @@ The line above affects only your own build script. For dependencies that use `na
 
 ```toml
 [patch.crates-io]
-nasm-rs = { git = "https://github.com/BrineStorm/nasm-oxide", tag = "v0.1.2" }
+nasm-rs = { git = "https://github.com/BrineStorm/nasm-oxide", tag = "v0.1.3" }
 ```
 
 If the project already has a `Cargo.lock`, run `cargo update nasm-rs` once. `cargo tree -i nasm-oxide-rs` then lists the crates that use the replacement.
