@@ -14,6 +14,8 @@ rav1e and rav1d build without NASM installed · All 301 tests of NASM 3.02 pass 
 
 Crates such as `rav1e` and `rav1d` contain x86 assembly, and their builds fail when NASM is not installed. With this port the assembler is one more crate that Cargo builds.
 
+The crate `image` leaves the assembly out by default. With it, AVIF pictures encode 2.6 to 4 times as fast, and [the port provides the assembler](#in-a-build-script).
+
 ## In a build script
 
 `nasm-oxide-rs` has the same API as `nasm-rs` 0.3.2. One line of `Cargo.toml` changes, and the build script stays the same.
@@ -30,11 +32,21 @@ Dependencies such as `rav1e` use `nasm-rs` themselves. These lines in the `Cargo
 nasm-rs = { git = "https://github.com/BrineStorm/nasm-oxide", tag = "v0.1.3" }
 ```
 
+The crate `image` also needs its feature `nasm`, which turns the assembly on. [PERFORMANCE.md](docs/PERFORMANCE.md#avif-in-the-crate-image) has the times.
+
 The [README](crates/nasm-oxide-rs/README.md) of the crate lists the differences from `nasm-rs`.
 
 ## On the command line
 
-`cargo install nasm-oxide` installs `nasm` and `ndisasm`, which take the options of NASM 3.02. They have the names of the original programs, so the one that comes first in `PATH` runs.
+`cargo install nasm-oxide` installs `nasm` and `ndisasm`, which take the options of NASM 3.02. They have the names of the original programs, so the one that comes first in `PATH` runs. `cargo binstall nasm-oxide` downloads them from the last release and builds nothing.
+
+In GitHub Actions this step installs both on Linux, Windows and macOS.
+
+```yaml
+- uses: taiki-e/install-action@v2
+  with:
+    tool: nasm-oxide
+```
 
 The [releases](https://github.com/BrineStorm/nasm-oxide/releases) have both programs for Windows, Linux and macOS. The archives have signed provenance, and `gh attestation verify FILE --repo BrineStorm/nasm-oxide` checks it. The programs are not signed with a developer certificate, so Windows and macOS may show a warning when you first start them.
 

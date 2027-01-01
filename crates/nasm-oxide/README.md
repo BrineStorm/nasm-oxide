@@ -4,7 +4,7 @@ The Netwide Assembler 3.02 for x86, ported to Rust. The library has no dependenc
 
 For build scripts there is the crate `nasm-oxide-rs`, which has the same API as `nasm-rs`.
 
-`cargo install nasm-oxide` installs both programs.
+`cargo install nasm-oxide` installs both programs, and `cargo binstall nasm-oxide` downloads them without a build.
 
 ## Example
 

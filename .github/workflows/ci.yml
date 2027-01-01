@@ -332,7 +332,7 @@ jobs:
       - run: |
           command -v nasm
           nasm -v | grep -F nasm-oxide
-          ndisasm -v | grep -F nasm-oxide
+          ndisasm -v 2>&1 | grep -F nasm-oxide
       - name: The programs come from the archive of the release
         run: cargo binstall --no-confirm --force --strategies crate-meta-data --install-path programs nasm-oxide
       - run: programs/nasm -v | grep -F nasm-oxide

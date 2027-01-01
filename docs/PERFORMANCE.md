@@ -41,3 +41,16 @@ The port needs less memory for small files and up to 8 MiB more for the largest 
 ## In build scripts
 
 These numbers are for an optimized build. Cargo builds the dependencies of build scripts without optimization, so `nasm-oxide-rs` builds the assembler a second time as an optimized program and runs that. Its [README](../crates/nasm-oxide-rs/README.md) describes the cost and how to turn it off.
+
+## AVIF in the crate image
+
+The crate `image` encodes AVIF with rav1e, and it leaves out the assembly unless its feature `nasm` is on. The table shows how much faster the same picture encodes with the assembly, which the port assembled. Both builds write the same file.
+
+| Speed of the encoder | Linux, without, ms | Linux, with, ms | Faster | Windows, without, ms | Windows, with, ms | Faster |
+|---|---|---|---|---|---|---|
+| 4, the default | 758 | 295 | 2.6 | 849 | 331 | 2.6 |
+| 6 | 341 | 111 | 3.1 | 381 | 124 | 3.1 |
+| 8 | 267 | 82 | 3.3 | 292 | 99 | 2.9 |
+| 10 | 79 | 20 | 4.0 | 97 | 25 | 3.9 |
+
+The picture is number 23 of the Kodak set with 768 by 512 pixels, and the quality is 80. The numbers are medians of seven runs, in turns with and without assembly, on GitHub runners with four threads of an AMD EPYC 9V45. The versions are `image` 0.25.10 and rav1e 0.8.1. The job `avif-speed` of CI repeats the measurement with `maint/measure_avif.py`.
