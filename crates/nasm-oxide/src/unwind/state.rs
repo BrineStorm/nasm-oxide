@@ -208,7 +208,7 @@ pub(super) struct State {
     registers: [Value; 16],
     /// The registers of vectors that still have the values of the caller.
     vectors: u16,
-    /// Those with the same value are in the order of trust, usually the oldest one first. A reused
+    /// Those with the same value are in the order of trust, usually the oldest one first. A weak
     /// one counts after all others.
     slots: Vec<Slot>,
     /// The registers that a call may have changed although the calling convention keeps them. The
@@ -227,6 +227,9 @@ pub(super) struct State {
     /// stack, so the memory there may have something else by now. The bit of `rsp` stands for the
     /// old top of the stack in any register. Always 0 on Windows.
     restored: u16,
+    /// Those of them that the function changed and read from the stack again. It no longer needs
+    /// their places there. Always 0 on Windows.
+    reread: u16,
 }
 
 /// The table of Windows for a range without a prologue.
@@ -315,6 +318,7 @@ impl State {
             int3: false,
             forgotten: 0,
             restored: 0,
+            reread: 0,
         }
     }
 
@@ -331,6 +335,7 @@ impl State {
             int3: false,
             forgotten: 0,
             restored: 0,
+            reread: 0,
         }
     }
 
@@ -450,8 +455,8 @@ impl State {
             let mut others = other.slots.iter();
             others.any(|one| match (slot.value, one.value) {
                 (Saved::General(first), Saved::General(second)) => {
-                    let reused = slot.wear.max(one.wear) == Wear::Reused;
-                    slot.address == one.address && first != second && !reused
+                    let weak = slot.is_weak() || one.is_weak();
+                    slot.address == one.address && first != second && !weak
                 }
                 _ => false,
             })
@@ -599,7 +604,7 @@ impl State {
     /// The second mask is for weak slots.
     fn spoiled(&self) -> (u16, u16) {
         let in_place = !self.changed();
-        let always = self.unclear() | in_place & self.restored;
+        let always = self.unclear() | in_place & self.reread;
         (always, always | in_place)
     }
 
@@ -627,6 +632,7 @@ impl State {
             (&mut self.passed, other.passed),
             (&mut self.forgotten, other.forgotten),
             (&mut self.restored, other.restored),
+            (&mut self.reread, other.reread),
         ] {
             changed |= other & !*mask != 0;
             *mask |= other;
@@ -652,8 +658,13 @@ impl State {
             slot.wear = slot.wear.max(same.wear);
             slot.called |= same.called;
             slot.stale |= same.stale;
-            if let (true, Saved::General(register)) = (slot.is_weak(), slot.value) {
-                forgotten |= differs & spoiled & bit(register);
+            if let Saved::General(register) = slot.value {
+                let lost = differs & spoiled & bit(register);
+                if lost != 0 {
+                    forgotten |= lost;
+                    marked |= !slot.stale;
+                    slot.stale = true;
+                }
             }
             true
         });
@@ -679,7 +690,7 @@ impl State {
             }
             return;
         };
-        let slot = value.map(|value| Slot {
+        let mut slot = value.map(|value| Slot {
             address,
             size,
             value,
@@ -702,9 +713,19 @@ impl State {
             }
         }
         self.overwrite(address, size);
-        let Some(slot) = slot else {
+        let Some(slot) = &mut slot else {
             return;
         };
+        // The older slots may be out of date, and the register may have a value from a call.
+        let unsure = again.is_none()
+            && matches!(slot.value, Saved::General(register) if self.restored & bit(register) != 0);
+        if unsure {
+            for one in self.slots.iter_mut().filter(|one| one.value == slot.value) {
+                one.stale = true;
+                slot.stale = true;
+            }
+        }
+        let slot = *slot;
         if self.slots.len() < MOST_SLOTS {
             let doubt = self.doubt | self.passed;
             let sure = register.is_some_and(|register| doubt & bit(register) == 0);
@@ -712,6 +733,7 @@ impl State {
                 |one: &Slot| one.value == slot.value && (one.wear != Wear::Fresh || one.stale);
             let place = if let Some(register) = again {
                 self.restored &= !bit(register);
+                self.reread &= !bit(register);
                 if let Saved::General(_) = slot.value {
                     let others = self.slots.iter_mut();
                     for one in others.filter(|one| one.value == slot.value) {
@@ -744,10 +766,14 @@ impl State {
 
     /// The value that a register gets from the memory.
     fn load(&self, register: Option<u8>, address: Option<Address>) -> Value {
-        // A reused slot has the value for sure only if the function needs it from there.
+        // A weak slot has the value for sure only if the function needs it from there.
         let good = |slot: &&Slot| {
             let own = register.map(Saved::General) == Some(slot.value);
-            slot.wear != Wear::Reused || own && self.is_last(slot)
+            if slot.wear == Wear::Reused {
+                own && self.is_last(slot)
+            } else {
+                !slot.stale || own && !self.has_newer(slot)
+            }
         };
         let found = self.slots.iter().find(|slot| Some(slot.address) == address);
         match found.filter(good).map(|slot| slot.value) {
@@ -758,6 +784,12 @@ impl State {
             }),
             _ => Value::Unknown,
         }
+    }
+
+    /// Whether the function saved the value of this slot again at a place that it still uses.
+    fn has_newer(&self, slot: &Slot) -> bool {
+        let mut same = self.slots.iter().filter(|one| one.value == slot.value);
+        same.any(|one| one.wear == Wear::Fresh && !one.stale)
     }
 
     /// Whether the value of a general register is in no other slot and in no other register.
@@ -777,6 +809,10 @@ impl State {
         });
         if own && value == Value::Unknown {
             self.forgotten |= bit(register) & self.abi.kept();
+        }
+        let in_place = self.get(register) == value && self.doubt & bit(register) == 0;
+        if value == Value::Kept(register) && !in_place && self.abi == Abi::SystemV {
+            self.reread |= bit(register);
         }
         self.set(register, value);
         if matches!(value, Value::Address(_)) {
@@ -811,6 +847,10 @@ impl State {
             let base = state.address(place.base);
             base.map(|base| base.plus(place.offset))
         };
+        // The register stays as it is, and its place on the stack too.
+        if matches!(op, Op::Move { to, from } | Op::Swap(to, from) if to == from && to != RSP) {
+            return;
+        }
         let copied = match op {
             Op::Push(Some(from), _) | Op::Store(from, _) | Op::Move { from, .. } => bit(from),
             Op::Swap(one, two) => bit(one) | bit(two),

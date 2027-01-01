@@ -3197,3 +3197,84 @@ fn linux_place_free_on_one_way() {
     assert!(messages.contains("a part of `f'"), "{messages}");
     assert!(rows.contains(&"47, end".to_string()), "{rows:?}");
 }
+
+/// One way gives the register back and uses its place for something else. The other way still
+/// needs the place.
+#[test]
+fn linux_register_back_on_one_way_only() {
+    let source = "f:\nsub rsp, 24\nmov [rsp+16], rbx\nmov [rsp], ecx\nmov rbx, rdi\ntest ecx, ecx\n\
+        jz .c\nmov rbx, [rsp+16]\nxor eax, eax\nmov qword [rsp+rax*8+16], 0x5A5A5A5A\n.c:\n\
+        call other\ncmp dword [rsp], 0\njnz .end\nmov rbx, [rsp+16]\n.end:\nadd rsp, 24\nret\n";
+    let (rows, messages) = linux(source);
+    assert!(messages.contains("a part of `f'"), "{messages} {rows:?}");
+    assert!(rows.contains(&"35, end".to_string()), "{rows:?}");
+}
+
+/// The table comes back where both ways read the place.
+#[test]
+fn linux_register_back_on_one_way_before_the_end() {
+    let source = "f:\nsub rsp, 24\nmov [rsp+16], rbx\nmov rbx, rdi\ntest ecx, ecx\njz .c\n\
+        mov rbx, [rsp+16]\n.c:\ncall other\nmov rbx, [rsp+16]\nadd rsp, 24\nret\n";
+    let (rows, messages) = linux(source);
+    assert!(messages.contains("a part of `f'"), "{messages} {rows:?}");
+    assert!(rows.contains(&"31, rsp+32".to_string()), "{rows:?}");
+}
+
+/// The first place has something else after the register went to the second one.
+#[test]
+fn linux_load_from_a_place_out_of_date() {
+    let source = "f:\nsub rsp, 40\nmov [rsp+32], rbx\nmov rbx, rdi\ncall other\nmov rbx, [rsp+32]\n\
+        mov [rsp+8], rbx\nmov rbx, rsi\nxor eax, eax\nmov qword [rsp+rax*8+32], 0\ncall other\n\
+        mov rbx, [rsp+32]\ncall other\nmov rbx, [rsp+8]\nadd rsp, 40\nret\n";
+    let (rows, messages) = linux(source);
+    assert_eq!(messages, "", "{rows:?}");
+    let lines = [
+        "0, rsp+8",
+        "4, rsp+48",
+        "9, rsp+48, rbx at -16",
+        "22, rsp+48",
+        "27, rsp+48, rbx at -40",
+        "61, rsp+48",
+        "65, rsp+8",
+        "66, end",
+    ];
+    assert_eq!(rows, lines);
+}
+
+/// The register may have a value from `helper` when it goes to the second place.
+#[test]
+fn linux_saved_again_after_a_call_that_may_change_the_register() {
+    let source = "f:\nsub rsp, 40\nmov [rsp+32], rbx\nmov rbx, rdi\ncall other\nmov rbx, [rsp+32]\n\
+        call helper\nmov [rsp+8], rbx\nmov rbx, rsi\nxor eax, eax\n\
+        mov qword [rsp+rax*8+32], 0\ncall other\nmov rbx, [rsp+8]\nadd rsp, 40\nret\n\
+        helper:\nxor ebx, ebx\nret\n";
+    let (rows, messages) = linux(source);
+    assert!(messages.contains("a part of `f'"), "{messages} {rows:?}");
+}
+
+/// Neither instruction changes the register, so its place is still in use.
+#[test]
+fn linux_register_moved_to_itself() {
+    for same in ["xchg rbx, rbx", "mov rbx, rbx"] {
+        let source = format!(
+            "f:\npush rbx\ntest ecx, ecx\njz .c\n{same}\njmp .d\n.c:\nmov rbx, rdi\n.d:\n\
+            call other\npop rbx\nret\n"
+        );
+        let (rows, messages) = linux(&source);
+        assert_eq!(messages, "", "{same} {rows:?}");
+    }
+}
+
+/// The function does not give up the place of `rbx` when it gets the value from another register
+/// or reads a second copy of it.
+#[test]
+fn linux_register_back_without_its_place() {
+    for back in ["xchg rbx, rdx\nxchg rbx, rdx", "push rbx\npop rbx"] {
+        let source = format!(
+            "f:\npush rbx\ntest ecx, ecx\njz .c\n{back}\njmp .d\n.c:\nmov rbx, rdi\n.d:\n\
+            call other\npop rbx\nret\n"
+        );
+        let (rows, messages) = linux(&source);
+        assert_eq!(messages, "", "{back} {rows:?}");
+    }
+}
