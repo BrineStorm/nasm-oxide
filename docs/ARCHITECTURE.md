@@ -166,7 +166,7 @@ The standard library replaces the rest of nasmlib, such as hash tables, growing 
 | The tables from `--unwind` | tests/unwind runs functions step by step while Windows unwinds the stack, tests/unwind/linux.c does so with libgcc on Linux, and maint/fuzz_unwind.py makes random functions for it. maint/compare_unwind.py checks that the rest of an object stays the same, also in maint/fuzz.py |
 | Tokens of the preprocessor | crates/nasm-oxide/tests/tokens.rs, where debug assertions stop at a token that is used after it was freed |
 | The assembly of rav1e | tests/rav1e.sha256 has the checksums of what NASM 3.02 writes |
-| Real projects | CI builds rav1e and rav1d with `nasm-oxide-rs` on Linux, Windows and macOS, and the assembly of aws-lc-rs on Windows |
+| Real projects | CI builds rav1e, rav1d, mozjpeg, OpenH264, OpenSSL, BoringSSL, aws-lc-rs and others. [STATUS.md](STATUS.md#projects-that-ci-builds) lists them |
 | The expected results | The workflow `Original` builds NASM 3.02 and checks them |
 
 [STATUS.md](STATUS.md) has the numbers and the differences.

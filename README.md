@@ -6,7 +6,7 @@
 
 [![CI](https://github.com/BrineStorm/nasm-oxide/actions/workflows/ci.yml/badge.svg)](https://github.com/BrineStorm/nasm-oxide/actions/workflows/ci.yml) [![crates.io](https://img.shields.io/crates/v/nasm-oxide)](https://crates.io/crates/nasm-oxide) [![docs.rs](https://img.shields.io/docsrs/nasm-oxide)](https://docs.rs/nasm-oxide) [![License](https://img.shields.io/badge/license-BSD--2--Clause-blue)](LICENSE)
 
-rav1e and rav1d build without NASM installed · All 301 tests of NASM 3.02 pass · The same object files byte for byte
+[rav1e, rav1d, OpenSSL and six more projects](docs/STATUS.md#projects-that-ci-builds) build without NASM · All 301 tests of NASM 3.02 pass · The same object files byte for byte
 
 [Architecture](docs/ARCHITECTURE.md) · [Status](docs/STATUS.md) · [Performance](docs/PERFORMANCE.md) · [Improvements](docs/IMPROVEMENTS.md) · [Changelog](CHANGELOG.md) · [AI disclosure](AI-disclosure.md)
 

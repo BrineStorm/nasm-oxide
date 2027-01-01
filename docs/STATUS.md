@@ -16,7 +16,25 @@ The workflow `Fuzz` compares the port with NASM 3.02 on random cases for three h
 
 All 301 `travis` tests pass.
 
-CI builds rav1e and rav1d with `nasm-oxide-rs` on Linux, Windows and macOS without NASM and runs the tests of the rav1e assembly. The program in `tests/link` links and calls a small library. The job `aws-lc` builds aws-lc-rs on Windows for x64 and x86 with the `nasm` of the port and runs its tests. It also checks the objects of aws-lc-sys 0.48.0 with `tests/aws-lc.sha256`, which has the sums of those of NASM 3.02. The program in `tests/image` encodes an AVIF picture with the crate `image` and the `nasm` of the port. It also does so without `nasm`, with `nasm-oxide-rs` in place of `nasm-rs`. The job `install` installs the programs of the last release with `cargo binstall` on four systems. The targets in `fuzz` run every day. The program in `tests/unwind` runs functions instruction by instruction, and Windows unwinds the stack at each one with the tables from `--unwind`. CI does the same with the functions of rav1e and with random functions from `maint/fuzz_unwind.py`, which also run for an hour once a day. On Linux `tests/unwind/linux.c` does the same for random functions, and libgcc unwinds the stack. [PERFORMANCE.md](PERFORMANCE.md) compares the time and the memory with those of the original.
+The program in `tests/link` links and calls a small library. [Projects that CI builds](#projects-that-ci-builds) lists the real projects. The job `install` installs the programs of the last release with `cargo binstall` on four systems. The targets in `fuzz` run every day. The program in `tests/unwind` runs functions instruction by instruction, and Windows unwinds the stack at each one with the tables from `--unwind`. CI does the same with the functions of rav1e and with random functions from `maint/fuzz_unwind.py`, which also run for an hour once a day. On Linux `tests/unwind/linux.c` does the same for random functions, and libgcc unwinds the stack. [PERFORMANCE.md](PERFORMANCE.md) compares the time and the memory with those of the original.
+
+## Projects that CI builds
+
+NASM is not installed in these builds. Cargo projects use `nasm-oxide-rs` in place of `nasm-rs` or find the program `nasm` of the port.
+
+| Project | Systems | What is checked |
+|---|---|---|
+| rav1e, git and 0.8.1 | Linux, Windows, macOS | The tests of its assembly pass, and the objects are those of NASM 3.02 |
+| rav1d 1.1.0 | Linux, Windows, macOS | It builds, links and passes its unit tests |
+| re_rav1d 0.1.3 | Linux, Windows | It builds, links and passes its unit tests |
+| image, AVIF pictures | Linux, Windows, macOS | A picture is encoded, once with the program `nasm` and once without it |
+| mozjpeg 0.10, libjpeg-turbo inside | Linux, Windows | A JPEG picture is encoded and decoded, and the result is the same without the assembly |
+| openh264 0.9 | Linux, Windows | A frame of H.264 is encoded and decoded |
+| aws-lc-rs 1.20.0 | Windows x64 and x86 | Its tests pass, and the objects are those of NASM 3.02 |
+| openssl 0.10, OpenSSL 4.1.1 inside | Windows x64 | Digests, ciphers and signatures are right |
+| BoringSSL 0.20261208.0 | Windows x64 | `crypto_test` passes |
+
+`mozjpeg-sys` also starts `nasm` itself to look for it. Without the program in `PATH` it leaves the assembly out and prints a warning, so `cargo install nasm-oxide` is needed there.
 
 ## Supported
 

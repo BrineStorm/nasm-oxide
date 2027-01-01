@@ -29,6 +29,8 @@ nasm-rs = { git = "https://github.com/BrineStorm/nasm-oxide", tag = "v0.1.3" }
 
 If the project already has a `Cargo.lock`, run `cargo update nasm-rs` once. `cargo tree -i nasm-oxide-rs` then lists the crates that use the replacement.
 
+`mozjpeg-sys` also starts `nasm` itself and leaves its assembly out when there is none. Run `cargo install nasm-oxide` for it, which installs the program.
+
 ## Included files
 
 `Build::rerun_if_changed(true)` tells Cargo about each source and every file that it includes. `nasm-rs` does not have this method, and it is off by default. Once it is on, Cargo watches only the named files, so the build script has to name its other files itself. The method uses the options `-MD` and `-MF`, so the build script cannot use them for a file of its own.

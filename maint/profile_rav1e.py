@@ -16,7 +16,8 @@ import sys
 
 WIDTH, HEIGHT, FRAMES = 640, 360, 60
 # gdb stops in these functions, this many instructions after their start.
-STOPS = [("rav1e_cdef_filter_8x8_avx2", 60), ("rav1e_satd_8x8_avx2", 20), ("rav1e_ipred_z2_8bpc_avx2", 60)]
+STOPS = [("rav1e_cdef_filter_8x8_avx2", 60), ("rav1e_satd_8x8_avx2", 20), ("rav1e_ipred_z2_8bpc_avx2", 60),
+         ("rav1e_cdef_dist_kernel_8x8_sse2", 40), ("rav1e_put_8tap_8bpc_avx512icl", 30), ("rav1e_sad16x16_sse2", 20)]
 ASSEMBLY = re.compile(r"rav1e_\w+_(mmx|mmxext|sse2|ssse3|sse4|sse41|avx|avx2|avx512icl|avx512|x86_64)(\.\w+)?$")
 
 
@@ -60,10 +61,12 @@ def backtraces(encode):
     texts = []
     for function, steps in STOPS:
         commands = ["set pagination off", "set breakpoint pending on", "set print frame-arguments none",
-                    "set print address off", f"break *{function}", "run", "delete", f"stepi {steps}", "backtrace"]
+                    "set print address off", "set language c", f"break *{function}", "run", "delete", f"stepi {steps}", "backtrace"]
         gdb = ["gdb", "-q", "-nx", "-batch", *(part for line in commands for part in ("-ex", line)), "--args", *encode]
-        text = subprocess.run(gdb, capture_output=True, text=True, errors="replace", timeout=300).stdout
-        frames = [line for line in text.splitlines() if re.match(r"#\d+ |Backtrace stopped", line)]
+        result = subprocess.run(gdb, capture_output=True, text=True, errors="replace", timeout=300)
+        lines = result.stdout.splitlines()
+        # Without a stack, the messages of gdb say why.
+        frames = [line for line in lines if re.match(r"#\d+ |Backtrace stopped", line)] or lines + result.stderr.splitlines()
         texts.append(f"{function}, {steps} instructions after its start\n" + "\n".join(frames) + "\n")
     return "\n".join(texts)
 
@@ -73,8 +76,8 @@ def main():
     folder.mkdir(parents=True, exist_ok=True)
     video = folder / "video.y4m"
     write_video(video)
-    print("| Program | Samples | In assembly | Of these with a caller |")
-    print("|---|---:|---:|---:|")
+    print("| Program | Samples in Rust | Of these with a caller | In assembly | Of these with a caller |")
+    print("|---|---:|---:|---:|---:|")
     for program in map(pathlib.Path, sys.argv[2:]):
         name = program.parent.parent.name
         data = folder / f"{name}.data"
@@ -82,10 +85,13 @@ def main():
         encode = [str(program), str(video), "--speed", "6", "--threads", "1", "-y", "-o", "/dev/null"]
         subprocess.run([*record, "-o", str(data), "--", *encode], check=True, stdout=subprocess.DEVNULL)
         counts = stacks(data)
-        inside = {stack: count for stack, count in counts.items() if ASSEMBLY.match(stack[-1])}
-        called = sum(count for stack, count in inside.items() if len(stack) > 1 and stack[-2] != "[unknown]")
-        total = sum(inside.values())
-        print(f"| {name} | {sum(counts.values())} | {total} | {called} ({100 * called / max(total, 1):.1f}%) |", flush=True)
+        cells = []
+        for assembly in (False, True):
+            part = {stack: count for stack, count in counts.items() if bool(ASSEMBLY.match(stack[-1])) == assembly}
+            called = sum(count for stack, count in part.items() if len(stack) > 1 and stack[-2] != "[unknown]")
+            total = sum(part.values())
+            cells.append(f"{total} | {called} ({100 * called / max(total, 1):.1f}%)")
+        print(f"| {name} | {' | '.join(cells)} |", flush=True)
         lines = [f"{';'.join(stack)} {count}\n" for stack, count in sorted(counts.items())]
         (folder / f"{name}.folded").write_text("".join(lines))
         (folder / f"{name}.txt").write_text(backtraces(encode))
