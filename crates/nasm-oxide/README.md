@@ -90,6 +90,8 @@ assert_eq!(host.files[&b"a.bin"[..]][..], [0xb8, 1, 0, 0, 0, 0xc3]);
 
 ### Unwind tables
 
+![The stack in gdb inside an assembly function of rav1e, without and with unwind tables](https://raw.githubusercontent.com/BrineStorm/nasm-oxide/main/docs/images/unwind.svg)
+
 The assembler follows the stack pointer and the saved registers through every function, so the source needs no macros for it. A function starts at a global label, at the target of a `call` or at the start of a section. It follows the calling convention of 64-bit Windows in a `win64` object and that of System V in an `elf64` object, where it may also use 128 bytes below the stack. A global label that code of a function runs into with something on the stack belongs to that function. The code stays the same.
 
 Only sections with code get tables. In an `elf64` object a section with a name of its own needs the attribute `exec` for that, unless the name starts with `.text.`. Code at the start of `.init` and `.fini` without a global label is a piece of a function from another file and has no tables.

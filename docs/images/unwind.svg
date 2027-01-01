@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="489" viewBox="0 0 860 489" role="img" aria-labelledby="title">
+<title id="title">The stack that gdb shows inside an assembly function of rav1e, without and with unwind tables</title>
+<style>.t{font:600 15px system-ui,"Segoe UI",sans-serif}.m{font:14px ui-monospace,Consolas,"DejaVu Sans Mono",monospace}</style>
+<rect x="1" y="1" width="858" height="184" rx="8" fill="#0d1117" stroke="#30363d"/>
+<text x="24" y="28" class="t" fill="#f0883e">Without unwind tables</text>
+<text x="24" y="57" class="m" xml:space="preserve"><tspan fill="#8b949e">#0  </tspan><tspan fill="#d2a8ff">rav1e_cdef_filter_8x8_avx2</tspan><tspan fill="#c9d1d9"> ()</tspan></text>
+<text x="24" y="78" class="m" xml:space="preserve"><tspan fill="#8b949e">#1  </tspan><tspan fill="#f85149">??</tspan><tspan fill="#c9d1d9"> ()</tspan></text>
+<text x="24" y="99" class="m" xml:space="preserve"><tspan fill="#8b949e">#2  </tspan><tspan fill="#f85149">??</tspan><tspan fill="#c9d1d9"> ()</tspan></text>
+<text x="24" y="120" class="m" xml:space="preserve"><tspan fill="#8b949e">#3  </tspan><tspan fill="#f85149">??</tspan><tspan fill="#c9d1d9"> ()</tspan></text>
+<text x="24" y="141" class="m" xml:space="preserve"><tspan fill="#8b949e">#4  </tspan><tspan fill="#f85149">??</tspan><tspan fill="#c9d1d9"> ()</tspan></text>
+<text x="24" y="162" class="m" xml:space="preserve"><tspan fill="#8b949e">#5  </tspan><tspan fill="#f85149">??</tspan><tspan fill="#c9d1d9"> ()</tspan></text>
+<rect x="1" y="199" width="858" height="289" rx="8" fill="#0d1117" stroke="#30363d"/>
+<text x="24" y="226" class="t" fill="#3fb950">With --unwind</text>
+<text x="24" y="255" class="m" xml:space="preserve"><tspan fill="#8b949e">#0  </tspan><tspan fill="#d2a8ff">rav1e_cdef_filter_8x8_avx2</tspan><tspan fill="#c9d1d9"> ()</tspan></text>
+<text x="24" y="276" class="m" xml:space="preserve"><tspan fill="#8b949e">#1  </tspan><tspan fill="#79c0ff">cdef_filter_block</tspan><tspan fill="#c9d1d9"> ()</tspan><tspan fill="#8b949e"> at src/asm/x86/cdef.rs:101</tspan></text>
+<text x="24" y="297" class="m" xml:space="preserve"><tspan fill="#8b949e">#2  </tspan><tspan fill="#79c0ff">cdef_filter_superblock</tspan><tspan fill="#c9d1d9"> ()</tspan><tspan fill="#8b949e"> at src/cdef.rs:541</tspan></text>
+<text x="24" y="318" class="m" xml:space="preserve"><tspan fill="#8b949e">#3  </tspan><tspan fill="#79c0ff">rdo_loop_decision</tspan><tspan fill="#c9d1d9"> ()</tspan><tspan fill="#8b949e"> at src/rdo.rs:2398</tspan></text>
+<text x="24" y="339" class="m" xml:space="preserve"><tspan fill="#8b949e">#4  </tspan><tspan fill="#79c0ff">check_lf_queue</tspan><tspan fill="#c9d1d9"> ()</tspan><tspan fill="#8b949e"> at src/encoder.rs:3428</tspan></text>
+<text x="24" y="360" class="m" xml:space="preserve"><tspan fill="#8b949e">#5  </tspan><tspan fill="#79c0ff">encode_tile</tspan><tspan fill="#c9d1d9"> ()</tspan><tspan fill="#8b949e"> at src/encoder.rs:3650</tspan></text>
+<text x="24" y="381" class="m" xml:space="preserve"><tspan fill="#8b949e">#6  </tspan><tspan fill="#79c0ff">{closure#0}</tspan><tspan fill="#c9d1d9"> ()</tspan><tspan fill="#8b949e"> at src/encoder.rs:3255</tspan></text>
+<text x="24" y="402" class="m" fill="#8b949e">…</text>
+<text x="24" y="423" class="m" xml:space="preserve"><tspan fill="#8b949e">#24 </tspan><tspan fill="#79c0ff">main</tspan><tspan fill="#c9d1d9"> ()</tspan><tspan fill="#8b949e"> at src/bin/rav1e.rs:292</tspan></text>
+<text x="24" y="444" class="m" fill="#8b949e">…</text>
+<text x="24" y="465" class="m" xml:space="preserve"><tspan fill="#8b949e">#40 </tspan><tspan fill="#79c0ff">_start</tspan><tspan fill="#c9d1d9"> ()</tspan></text>
+</svg>

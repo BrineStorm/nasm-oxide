@@ -69,6 +69,10 @@ Every output format of NASM is supported, with its debug information.
 - Messages as JSON and a limit on the number of errors.
 - A call from a source in memory to the bytes and the messages, and builds for WebAssembly.
 
+This is the stack in `gdb` inside an assembly function of `rav1e`. Generic arguments and some of the frames are left out.
+
+![The stack in gdb inside an assembly function of rav1e, without and with unwind tables](docs/images/unwind.svg)
+
 [IMPROVEMENTS.md](docs/IMPROVEMENTS.md) has the full list. Without the new options the output matches NASM 3.02. [STATUS.md](docs/STATUS.md) lists the known differences.
 
 ## How the port is checked
