@@ -344,7 +344,7 @@ jobs:
       - name: Profile
         run: |
           sudo apt-get update -q
-          sudo apt-get install -qy linux-tools-common "linux-tools-$(uname -r)"
+          sudo apt-get install -qy linux-tools-common "linux-tools-$(uname -r)" gdb
           sudo sysctl kernel.perf_event_paranoid=-1 kernel.kptr_restrict=0
           perf --version
           python3 -I maint/profile_rav1e.py target/profile target/without/release/rav1e target/with/release/rav1e > target/profile.md
@@ -352,7 +352,9 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: profile
-          path: target/profile/*.folded
+          path: |
+            target/profile/*.folded
+            target/profile/*.txt
 
   # The lines of the README that install the programs of the last release. It starts by hand.
   install:
@@ -429,7 +431,9 @@ jobs:
           OPENSSL_SRC_PERL: C:\Strawberry\perl\bin\perl.exe
         run: |
           cargo run --release --locked --manifest-path tests/projects/Cargo.toml --no-default-features --features openssl
-          find target/projects/release/build -name '*aesni-x86_64*.obj' | grep .
+          # The build removes its objects. The library has their names.
+          find target/projects/release/build -name libcrypto.lib | grep .
+          find target/projects/release/build -name libcrypto.lib -exec grep -ac 'aesni-x86_64[a-z_-]*\.obj' {} +
 
   boringssl:
     runs-on: windows-latest
@@ -449,7 +453,7 @@ jobs:
         shell: cmd
         run: |
           for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
-          cmake -GNinja -S target\boringssl -B target\boringssl\build -DCMAKE_BUILD_TYPE=Release || exit /b 1
+          cmake -GNinja -S target\boringssl -B target\boringssl\build -DCMAKE_BUILD_TYPE=Release -DCMAKE_ASM_NASM_COMPILER=nasm || exit /b 1
           ninja -C target\boringssl\build crypto_test || exit /b 1
           cd target\boringssl
           build\crypto_test.exe --gtest_brief=1 || exit /b 1

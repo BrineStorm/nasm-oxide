@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Profiles rav1e with perf on Linux and shows whether the samples in assembly have their callers.
+"""Profiles rav1e with perf on Linux and shows whether the samples in assembly have a caller.
 
     python3 -I maint/profile_rav1e.py FOLDER PROGRAM...
 
 Each program encodes the same video. For each one FOLDER gets a file NAME.folded with a line for every
 different stack, in the format of flamegraph.pl. NAME is the target folder of the program.
+The file NAME.txt has the whole stack that gdb shows in the middle of a few functions in assembly.
 """
 
 import collections
@@ -13,9 +14,9 @@ import re
 import subprocess
 import sys
 
-WIDTH, HEIGHT, FRAMES = 640, 360, 24
-# The functions that start a thread. A whole stack ends at one of them.
-STARTS = {"_start", "__libc_start_main", "__libc_start_call_main", "start_thread", "clone3", "__clone3"}
+WIDTH, HEIGHT, FRAMES = 640, 360, 60
+# gdb stops in these functions, this many instructions after their start.
+STOPS = [("rav1e_cdef_filter_8x8_avx2", 60), ("rav1e_satd_8x8_avx2", 20), ("rav1e_ipred_z2_8bpc_avx2", 60)]
 ASSEMBLY = re.compile(r"rav1e_\w+_(mmx|mmxext|sse2|ssse3|sse4|sse41|avx|avx2|avx512icl|avx512|x86_64)(\.\w+)?$")
 
 
@@ -54,26 +55,40 @@ def stacks(data):
     return counts
 
 
+def backtraces(encode):
+    """Returns what gdb prints for the stack inside each of the functions of STOPS."""
+    texts = []
+    for function, steps in STOPS:
+        commands = ["set pagination off", "set breakpoint pending on", "set print frame-arguments none",
+                    "set print address off", f"break *{function}", "run", "delete", f"stepi {steps}", "backtrace"]
+        gdb = ["gdb", "-q", "-nx", "-batch", *(part for line in commands for part in ("-ex", line)), "--args", *encode]
+        text = subprocess.run(gdb, capture_output=True, text=True, errors="replace", timeout=300).stdout
+        frames = [line for line in text.splitlines() if re.match(r"#\d+ |Backtrace stopped", line)]
+        texts.append(f"{function}, {steps} instructions after its start\n" + "\n".join(frames) + "\n")
+    return "\n".join(texts)
+
+
 def main():
     folder = pathlib.Path(sys.argv[1])
     folder.mkdir(parents=True, exist_ok=True)
     video = folder / "video.y4m"
     write_video(video)
-    print("| Program | Samples | In assembly | Of these with all callers |")
+    print("| Program | Samples | In assembly | Of these with a caller |")
     print("|---|---:|---:|---:|")
     for program in map(pathlib.Path, sys.argv[2:]):
         name = program.parent.parent.name
         data = folder / f"{name}.data"
-        record = ["perf", "record", "-q", "-e", "cpu-clock", "-F", "299", "--call-graph", "dwarf,32768"]
+        record = ["perf", "record", "-q", "-e", "cpu-clock", "-F", "199", "-m", "64M", "--call-graph", "dwarf,65528"]
         encode = [str(program), str(video), "--speed", "6", "--threads", "1", "-y", "-o", "/dev/null"]
         subprocess.run([*record, "-o", str(data), "--", *encode], check=True, stdout=subprocess.DEVNULL)
         counts = stacks(data)
         inside = {stack: count for stack, count in counts.items() if ASSEMBLY.match(stack[-1])}
-        whole = sum(count for stack, count in inside.items() if STARTS & set(stack))
+        called = sum(count for stack, count in inside.items() if len(stack) > 1 and stack[-2] != "[unknown]")
         total = sum(inside.values())
-        print(f"| {name} | {sum(counts.values())} | {total} | {whole} ({100 * whole / max(total, 1):.1f}%) |", flush=True)
+        print(f"| {name} | {sum(counts.values())} | {total} | {called} ({100 * called / max(total, 1):.1f}%) |", flush=True)
         lines = [f"{';'.join(stack)} {count}\n" for stack, count in sorted(counts.items())]
         (folder / f"{name}.folded").write_text("".join(lines))
+        (folder / f"{name}.txt").write_text(backtraces(encode))
 
 
 if __name__ == "__main__":
