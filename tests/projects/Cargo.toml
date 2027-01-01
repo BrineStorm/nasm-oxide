@@ -1,0 +1,23 @@
+# Projects that assemble their code with NASM, built with the port and called here.
+[package]
+name = "projects"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[features]
+default = ["media"]
+# These call `nasm-rs`. `mozjpeg-sys` also asks the program `nasm` from `PATH` for its version.
+media = ["dep:mozjpeg", "dep:openh264"]
+# On Windows the sources of OpenSSL are assembled with the program `nasm` from `PATH`.
+openssl = ["dep:openssl"]
+
+[dependencies]
+mozjpeg = { version = "0.10", optional = true }
+openh264 = { version = "0.9", optional = true }
+openssl = { version = "0.10", features = ["vendored"], optional = true }
+
+[patch.crates-io]
+nasm-rs = { path = "../patch" }
