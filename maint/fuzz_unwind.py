@@ -99,6 +99,8 @@ class Function:
         self.leaf = False
         # Whether vectors may be wrong in the callers, as the documentation says.
         self.inexact = False
+        # The same for a function where a label follows a call that never returns.
+        self.runs_on = False
         self.budget = rng.choice([3, 6, 12, 25]) if not inner else 3
         self.make()
 
@@ -520,6 +522,7 @@ class Function:
                 self.place(label)
                 self.out.extend(inner.out)
                 self.inexact |= inner.inexact
+                self.runs_on |= inner.runs_on
 
             self.late.append(helper)
         if padding:
@@ -731,6 +734,7 @@ class Function:
         if self.leaf:
             ends = ends[:3]
         end = "call [callback]" if not self.leaf and self.chance(5) else self.rng.choice(ends)
+        self.runs_on |= end == "call [callback]"
         self.late.append(lambda: (self.place(label), self.add(end)))
 
     def do_loop(self, level):
@@ -779,7 +783,7 @@ def make(seed, index):
     rng = random.Random(f"{seed}/{index}")
     function = Function(rng, f"f{index}", [0, 0])
     text = "\n".join(["", "align 16", f"global f{index}", f"f{index}:"] + function.out)
-    return text + "\n", function.inexact
+    return text + "\n", function
 
 
 def source(seed, indexes):
@@ -883,7 +887,7 @@ def main():
             index = crashing(seed, indexes, options.rounds, options.out, options.nasm)
             problems = {index: [("Crash", output[-300:])]}
         for index, found in sorted(problems.items(), key=lambda item: str(item[0])):
-            source_text, inexact = make(seed, index) if index not in (None, -1) else ("", False)
+            source_text, function = make(seed, index) if index not in (None, -1) else ("", None)
             kinds = {kind for kind, _ in found}
             if "NoTable" in kinds:
                 # A jump to code without tables looks like the end of the function.
@@ -894,8 +898,9 @@ def main():
                 shared = LINUX and "tail" in warned and "first at 0xffff" in first
                 if warned is not None and index not in warned and not shared:
                     kinds.add("NoTable")
-            if inexact:
+            if function and (function.inexact or function.runs_on):
                 kinds -= {"Vector"}
+            if function and function.inexact:
                 # A `ret` needs no table, and the caller of a local function has the wrong register.
                 if not any(kind == "NoTable" and "register" in text for kind, text in found):
                     kinds -= {"NoTable"}
