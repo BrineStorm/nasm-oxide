@@ -8,5 +8,11 @@ publish = false
 
 [workspace]
 
+[features]
+default = ["nasm"]
+nasm = ["image/nasm"]
+# Measures the time for a picture from a file.
+measure = ["image/png"]
+
 [dependencies]
-image = { version = "0.25", default-features = false, features = ["avif", "nasm", "rayon"] }
+image = { version = "0.25", default-features = false, features = ["avif", "rayon"] }

@@ -278,6 +278,65 @@ jobs:
           nasm -v
           cargo run --locked --release --manifest-path tests/image/Cargo.toml
 
+  # How much faster rav1e encodes with assembly. It starts by hand.
+  avif-speed:
+    if: github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      RUSTUP_TOOLCHAIN: stable
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: rustup toolchain install stable --profile minimal
+      - run: cargo build --release --locked -p nasm-oxide
+      - name: Build the crate image without and with assembly
+        run: |
+          export PATH="$PWD/target/release:$PATH"
+          cd tests/image
+          cargo build --release --locked --no-default-features --features measure --target-dir ../../target/without
+          cargo build --release --locked --features measure --target-dir ../../target/with
+      - name: Measure
+        run: |
+          curl -sSfL --retry 3 -o target/picture.png https://r0k.us/graphics/kodak/kodak/kodim23.png
+          echo "e3111a2fd4da24af15d6459ef9eacfe54106b38e27b4a21821b75c3f5d2d5baf  target/picture.png" | sha256sum -c
+          exe=; if [ "$RUNNER_OS" = Windows ]; then exe=.exe; fi
+          cd target
+          grep -m1 "model name" /proc/cpuinfo
+          nproc
+          python -I ../maint/measure_avif.py with/release/avif$exe without/release/avif$exe picture.png | tee speed.md
+          cat speed.md >> "$GITHUB_STEP_SUMMARY"
+
+  # The lines of the README that install the programs of the last release. It starts by hand.
+  install:
+    if: github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: taiki-e/install-action@81b89d44df846439960c6ad4e5581e1a72ab5ba7 # v2.91.16
+        with:
+          tool: nasm-oxide,cargo-binstall
+      - run: |
+          command -v nasm
+          nasm -v | grep -F nasm-oxide
+          ndisasm -v | grep -F nasm-oxide
+      - name: The programs come from the archive of the release
+        run: cargo binstall --no-confirm --force --strategies crate-meta-data --install-path programs nasm-oxide
+      - run: programs/nasm -v | grep -F nasm-oxide
+
   aws-lc:
     strategy:
       fail-fast: false
