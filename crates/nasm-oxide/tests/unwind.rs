@@ -3938,6 +3938,19 @@ fn linux_call_that_never_returns_after_the_second_save() {
     assert!(rows.contains(&row.to_string()), "{rows:?}");
 }
 
+/// The register comes back from its first place, so the second one may get something else.
+#[test]
+fn linux_call_that_never_returns_after_the_first_copy_is_back() {
+    let source = "f:\nsub rsp, 40\nmov [rsp], r15\nmov r15, rdi\ncall other\nmov r15, [rsp]\n\
+        mov [rsp+8], r15\nmov r15, rsi\nlea rdi, [rsp+16]\ncall other\nmov r15, [rsp]\n\
+        xor eax, eax\nmov qword [rsp+8+rax*8], 1\ncall other\nud2\n";
+    let (rows, messages) = linux(source);
+    assert!(messages.contains("its stack is not clear"), "{messages}");
+    for row in ["25, rsp+48, r15 at -40", "53, end"] {
+        assert!(rows.contains(&row.to_string()), "{rows:?}");
+    }
+}
+
 /// The register comes back through a vector register, which nobody follows.
 #[test]
 fn linux_call_that_never_returns_beside_a_vector_register() {

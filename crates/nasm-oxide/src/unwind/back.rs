@@ -70,6 +70,8 @@ struct Effect {
     copies: [Option<(Home, Option<Home>)>; 2],
     /// The registers with something else.
     registers: u16,
+    /// The registers that come back from a place where the function saved them.
+    back: u16,
     /// The memory with something else, and its size if it is known.
     written: Option<(Address, Option<i64>)>,
     /// The memory below this address may have something else.
@@ -98,6 +100,13 @@ impl Effect {
         let pushed = |size: i64| top.map(|top| top.plus(size.wrapping_neg()));
         let full = |size: i8| i64::from(size) == SIZE;
         let mut effect = Effect::default();
+        let back = |to: u8, base, offset: i64| {
+            let is_back = states.iter().any(|state| {
+                let from = state.address_to_keep(base, kept);
+                from.is_some_and(|from| state.has_saved(to, from.plus(offset), true))
+            });
+            if is_back { bit(to) } else { 0 }
+        };
         let copy = |to: u8, from: Option<Address>| {
             let to = Home::Register(to);
             [Some((to, from.map(Home::Memory))), None]
@@ -109,7 +118,10 @@ impl Effect {
                 effect.copies[0] = to.filter(|_| full(size)).map(|to| (Home::Memory(to), from));
                 effect.written = to.map(|to| (to, Some(i64::from(size))));
             }
-            Op::Pop(Some(to), size) => effect.copies = copy(to, top.filter(|_| full(size))),
+            Op::Pop(Some(to), size) => {
+                effect.copies = copy(to, top.filter(|_| full(size)));
+                effect.back = back(to, RSP, 0);
+            }
             Op::PopTo(Some(place), size) => {
                 let size = i64::from(size);
                 let moved = if place.base == RSP { size } else { 0 };
@@ -130,7 +142,10 @@ impl Effect {
                 effect.registers = bit(to);
                 effect.aligned = Some(step.end);
             }
-            Op::Load(to, place) => effect.copies = copy(to, at(place.base, place.offset)),
+            Op::Load(to, place) => {
+                effect.copies = copy(to, at(place.base, place.offset));
+                effect.back = back(to, place.base, place.offset);
+            }
             Op::Store(from, place) => {
                 let to = at(place.base, place.offset);
                 let from = Some(Home::Register(from));
@@ -153,7 +168,10 @@ impl Effect {
                 effect.written = to.map(|to| (to, Some(SIZE)));
                 effect.registers = bit(RBP);
             }
-            Op::Leave => effect.copies = copy(RBP, at(RBP, 0)),
+            Op::Leave => {
+                effect.copies = copy(RBP, at(RBP, 0));
+                effect.back = back(RBP, RBP, 0);
+            }
             Op::Call(target) => {
                 let changes = states.iter().map(|state| flow.call(target, state));
                 effect.registers = changes.fold(flow.abi.volatile(), |all, one| all | one);
@@ -220,11 +238,14 @@ impl Effect {
 
     /// The places with the same values after the instruction, and those that it copies them to.
     fn pass(&self, seen: &Facts) -> Facts {
-        let stays = |(_, home): &&(u8, Home)| self.origin(*home) == Some(*home);
+        // The places of a register that is back may get something else from now on.
+        let stays = |(register, home): &&(u8, Home)| {
+            self.back & bit(*register) == 0 && self.origin(*home) == Some(*home)
+        };
         let mut after: Facts = seen.iter().filter(stays).copied().collect();
         for (to, from) in self.copies.iter().flatten().filter(|_| !self.all) {
             for (register, _) in seen.iter().filter(|(_, home)| Some(*home) == *from) {
-                // The register is back, so its places may get something else from now on.
+                // So may those of one that comes back from another register.
                 if *to == Home::Register(*register) {
                     after.retain(|(number, _)| number != register);
                 }
