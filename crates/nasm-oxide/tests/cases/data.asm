@@ -236,3 +236,19 @@ b: db 0
 a equ b + 1
 b equ a + 1
 db a
+;;;; -f bin
+a equ 0x10:5
+times a - a + 3 db 1
+times 2 * (a - a + 3) db 2
+times -(a - a + 3) db 3
+times (a - a + 3) + 2 db 4
+times 1 ? a - a + 3 : 5 db 5
+times 0 ? a - a + 3 : 5 db 6
+;;;; -f bin
+a equ 0x10:5
+db a - a + 3 dup (1)
+;;;; -f obj
+[segment a absolute=0x40]
+[sectalign seg $]
+[sectalign 0 * seg $]
+[sectalign seg $ + 16]

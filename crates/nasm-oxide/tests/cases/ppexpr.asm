@@ -4346,3 +4346,7 @@ a:
 %rep later
 nop
 %endrep
+;;;; -f bin
+a equ 0x10:5
+%substr b "xyz" a - a + 3
+db b

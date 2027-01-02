@@ -10,8 +10,8 @@ use crate::eval::{
 };
 use crate::exprlib::{
     EC_RELOC, EC_SELFREL, EC_SIMPLE, EC_UNKNOWN, EXPR_RDSAE, EXPR_REG_END, EXPR_SEGBASE,
-    EXPR_SIMPLE, EXPR_UNKNOWN, EXPR_WRT, Expr, ExprTerm, NO_SEG, expr_class, is_simple, reloc_seg,
-    reloc_value, reloc_wrt,
+    EXPR_SIMPLE, EXPR_UNKNOWN, EXPR_WRT, Expr, ExprTerm, NO_SEG, expr_class, is_simple, nonzero,
+    reloc_seg, reloc_value, reloc_wrt,
 };
 use crate::floats::float_deffmt;
 use crate::generated::opcodes::{I_CALL, I_EQU, I_INCBIN, I_JMP, I_RESB};
@@ -128,7 +128,7 @@ pub(crate) fn set_imm_flags(op: &mut Operand, opt: u32) {
 
 /// Turns an expression into the number of a data item, or returns `false`.
 fn expr_to_number(expr: &[ExprTerm], num: &mut ExtNum, segment: i32) -> bool {
-    for term in expr.iter().filter(|term| term.value != 0) {
+    for term in nonzero(expr) {
         if term.kind <= EXPR_REG_END {
             return false;
         } else if term.kind == EXPR_UNKNOWN {
@@ -269,7 +269,7 @@ impl Core<'_> {
     fn parse_mref(&mut self, op: &mut Operand, expr: &[ExprTerm]) -> Parsed<()> {
         let (mut base, mut index, mut scale) = (op.basereg, op.indexreg, op.scale);
         let mut offset = op.offset;
-        for term in expr.iter().filter(|term| term.value != 0) {
+        for term in nonzero(expr) {
             let problem = if term.kind <= EXPR_REG_END {
                 let is_gpr = is_register_class(REG_GPR, term.kind);
                 if is_gpr && term.value == 1 && base == -1 {

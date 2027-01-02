@@ -6520,3 +6520,11 @@ case.asm:2: error: symbol references not supported in preprocess-only mode
 case.asm:2: error: non-constant value given to `%rep'
 case.asm:4: error: `%endrep': no matching `%rep'
 exit code 1
+;;;; -f bin
+exit code 0
+     1                                  a equ 0x10:5
+     2                                  %substr b "xyz" a - a + 3
+     3 00000000 78                      db b
+     4                                  
+1 bytes
+78

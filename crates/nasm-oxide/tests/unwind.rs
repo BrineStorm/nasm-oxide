@@ -2196,12 +2196,16 @@ fn changed(instruction: &str) -> Vec<&'static str> {
 /// Instructions that change registers without naming them, or that name more than one.
 #[test]
 fn registers_with_new_values() {
-    let exact: [(&str, &[&str]); 40] = [
+    let exact: [(&str, &[&str]); 44] = [
         ("cpuid", &["rax", "rcx", "rdx", "rbx"]),
         ("rdtscp", &["rax", "rcx", "rdx"]),
         ("imul rsi", &["rax", "rdx"]),
         ("imul rsi, rbx", &["rsi"]),
         ("imul rsi, rbx, 3", &["rsi"]),
+        ("mul rsi", &["rax", "rdx"]),
+        ("mul rsi, rbx", &["rsi"]),
+        ("mul rsi, rbx, 3", &["rsi"]),
+        ("{nf} mul rbx, r12, rsi", &["rbx", "r12"]),
         ("cmpxchg rsi, rbx", &["rax", "rsi"]),
         ("cmpxchg [spot], rbx", &["rax"]),
         ("cbw", &["rax"]),
@@ -3692,5 +3696,36 @@ fn linux_reads_through_an_unknown_address() {
         );
         let (rows, messages) = linux(&source);
         assert_eq!(messages, "", "{read}, {rows:?}");
+    }
+}
+
+/// With two or three operands `mul` writes to the first one.
+#[test]
+fn product_in_a_register() {
+    for product in [
+        "mul r8, rcx",
+        "imul r8, rcx",
+        "mul r8, rcx, 5",
+        "imul r8, rcx, 5",
+    ] {
+        let source = format!(
+            "f:\nsub rsp, 24\nmov r8, rbx\n{product}\nmov [rsp+8], r8\nmov [rsp+16], rbx\n\
+                mov rbx, rdi\ncall other\nmov rbx, [rsp+16]\nadd rsp, 24\nret\n"
+        );
+        let lines = [
+            "0, rsp+8",
+            "4, rsp+32",
+            "21, rsp+32, rbx at -16",
+            "34, rsp+32",
+            "38, rsp+8",
+            "39, end",
+        ];
+        check_linux(&source, &lines);
+        let lines = [
+            "0..4, first",
+            "4..21, add 24, after 0",
+            "21..38, add 16, pop rbx, after 0",
+        ];
+        check(&source, &lines);
     }
 }

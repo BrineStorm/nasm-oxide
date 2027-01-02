@@ -9,6 +9,8 @@ pub(crate) const SEG_ABS: i32 = 0x4000_0000;
 
 // Types of terms. Smaller types are registers.
 
+/// The place where a sum without terms ends. Only its value means something.
+pub(crate) const EXPR_END: i32 = 0;
 pub(crate) const EXPR_REG_END: i32 = REG_ENUM_LIMIT - 1;
 /// A reference to something that is not defined yet.
 pub(crate) const EXPR_UNKNOWN: i32 = EXPR_REG_END + 1;
@@ -26,7 +28,7 @@ pub(crate) struct ExprTerm {
     pub(crate) value: i64,
 }
 
-/// The terms in the order of their types.
+/// The terms in the order of their types. A sum without terms may have one [`EXPR_END`].
 pub(crate) type Expr = Vec<ExprTerm>;
 
 pub(crate) fn term(kind: i32, value: i64) -> ExprTerm {
@@ -41,8 +43,9 @@ pub(crate) fn unknown_expr() -> Expr {
     vec![term(EXPR_UNKNOWN, 1)]
 }
 
-fn nonzero(expr: &[ExprTerm]) -> impl Iterator<Item = &ExprTerm> {
-    expr.iter().filter(|term| term.value != 0)
+pub(crate) fn nonzero(expr: &[ExprTerm]) -> impl Iterator<Item = &ExprTerm> {
+    expr.iter()
+        .filter(|term| term.value != 0 && term.kind != EXPR_END)
 }
 
 /// Whether this is a number. A segment with a fixed address may follow it.

@@ -238,8 +238,12 @@ impl Eval<'_, '_> {
         self.count(left.len().saturating_add(right.len()))?;
         let preserve = is_really_simple(left) || is_really_simple(right);
         let near = |term: &ExprTerm| term.kind < EXPR_SEGABS;
+        let there = |term: &ExprTerm| term.kind != EXPR_END;
         let mut out = Vec::with_capacity(left.len().saturating_add(right.len()));
-        let (mut left, mut right) = (left.iter().copied(), right.iter().copied());
+        let (mut left, mut right) = (
+            left.iter().copied().filter(there),
+            right.iter().copied().filter(there),
+        );
         let (mut p, mut q) = (left.next(), right.next());
         while let (Some(a), Some(b)) = (p.filter(near), q.filter(near)) {
             if a.kind > b.kind {
@@ -278,8 +282,16 @@ impl Eval<'_, '_> {
         affect_hints: bool,
     ) -> Result<Expr, Halt> {
         self.count(expr.len())?;
-        let near = expr.iter().take_while(|term| term.kind < EXPR_SEGABS);
-        expr.truncate(near.count());
+        let near = |term: &&ExprTerm| term.kind != EXPR_END && term.kind < EXPR_SEGABS;
+        let near = expr.iter().take_while(near).count();
+        // The first value stays for those who read it without its type.
+        expr.truncate(near.max(1));
+        if near == 0 {
+            if let Some(first) = expr.first_mut() {
+                first.kind = EXPR_END;
+            }
+            return Ok(expr);
+        }
         for term in &mut expr {
             term.value = term.value.wrapping_mul(scalar);
             if affect_hints {

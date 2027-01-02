@@ -325,7 +325,7 @@ pub(super) fn trace(op: Option<Op>, insn: &Insn) -> Option<Op> {
             Some(b"movs" | b"stos" | b"insb" | b"insw" | b"insd") => bit(RDI),
             _ => 0,
         },
-        _ if only_reads(name) || name == b"imul" => 0,
+        _ if only_reads(name) || matches!(name, b"mul" | b"imul") => 0,
         _ if name.starts_with(b"push") || name.starts_with(b"enter") => bit(RSP),
         _ => address(&first),
     };
@@ -390,7 +390,6 @@ fn only_reads(name: &[u8]) -> bool {
         b"cmp"
             | b"bt"
             | b"nop"
-            | b"mul"
             | b"div"
             | b"idiv"
             | b"out"
@@ -471,9 +470,9 @@ fn is_vector_move(name: &[u8]) -> bool {
 fn hidden(name: &[u8], operands: usize) -> u16 {
     match name {
         b"cpuid" => set(&[RAX, RBX, RCX, RDX]),
-        b"mul" | b"div" | b"idiv" | b"rdtsc" | b"rdtscp" | b"rdmsr" | b"rdpmc" | b"rdpkru"
-        | b"xgetbv" | b"cwd" | b"cdq" | b"cqo" => set(&[RAX, RCX, RDX]),
-        b"imul" if operands == 1 => set(&[RAX, RDX]),
+        b"div" | b"idiv" | b"rdtsc" | b"rdtscp" | b"rdmsr" | b"rdpmc" | b"rdpkru" | b"xgetbv"
+        | b"cwd" | b"cdq" | b"cqo" => set(&[RAX, RCX, RDX]),
+        b"mul" | b"imul" if operands == 1 => set(&[RAX, RDX]),
         b"cmpxchg" | b"cbw" | b"cwde" | b"cdqe" | b"lahf" | b"xlat" | b"xlatb" => set(&[RAX]),
         b"pcmpestri" | b"pcmpistri" | b"vpcmpestri" | b"vpcmpistri" => set(&[RCX]),
         b"cmpxchg8b" | b"cmpxchg16b" => set(&[RAX, RDX]),
@@ -672,14 +671,16 @@ pub(super) fn decode(insn: &Insn, temp: &Template, segment: i32, end: i64) -> Op
         let all = if name == b"vzeroall" { u16::MAX } else { 0 };
         return change(hidden, all);
     }
-    if only_reads(name) || name == b"imul" && count == 1 {
+    if only_reads(name) || matches!(name, b"mul" | b"imul") && count == 1 {
         return change(hidden, 0);
     }
     let (mut general, mut vector) = written(&first);
     general |= hidden;
     // These have a second result.
     let conditional = name.starts_with(b"cmp") && name.ends_with(b"xadd");
-    if conditional || matches!(name, b"xchg" | b"xadd" | b"mulx") {
+    // With three registers `mul` can be another name of `mulx`.
+    let wide = name == b"mul" && count == 3 && immediate(&insn.operand(2)).is_none();
+    if conditional || wide || matches!(name, b"xchg" | b"xadd" | b"mulx") {
         general |= written(&second).0;
     }
     if name.starts_with(b"vgather") || name.starts_with(b"vpgather") {
