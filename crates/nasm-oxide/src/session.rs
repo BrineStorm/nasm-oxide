@@ -148,6 +148,8 @@ pub(crate) struct Core<'h> {
     pub(crate) depend_seen: HashSet<Vec<u8>>,
     /// The name and the contents of the last file of `INCBIN`.
     pub(crate) incbin: Option<(Vec<u8>, Arc<[u8]>)>,
+    /// The output format while the preprocessor reads a line of a pass.
+    pub(crate) lent: Option<Box<dyn Backend>>,
 }
 
 /// Year, month and day, then hour, minute and second.
@@ -269,6 +271,7 @@ fn session(
         depend_list: None,
         depend_seen: HashSet::new(),
         incbin: None,
+        lent: None,
     };
     let code = match cx.main(args.get(1..).unwrap_or_default()) {
         Ok(()) => u8::from(cx.terminate_after_phase()),
@@ -433,7 +436,7 @@ impl Core<'_> {
             self.debug.format = dfmt.shortname;
             backend.debug_init(self, dfmt)?;
         }
-        self.assemble_file(backend.as_mut(), &inname)?;
+        let mut backend = self.assemble_file(backend, &inname)?;
         if !self.terminate_after_phase() {
             backend.cleanup(self)?;
             if let Err(error) = self.write_output() {
@@ -619,7 +622,19 @@ impl Core<'_> {
         }
     }
 
-    fn assemble_file(&mut self, be: &mut dyn Backend, inname: &[u8]) -> Result<(), Halt> {
+    /// The next line of a pass. Its expressions may ask the output format about segments.
+    fn next_line(&mut self, be: &mut Option<Box<dyn Backend>>) -> Result<Option<Vec<u8>>, Halt> {
+        self.lent = be.take();
+        let line = self.pp_getline();
+        *be = self.lent.take();
+        line
+    }
+
+    fn assemble_file(
+        &mut self,
+        mut be: Box<dyn Backend>,
+        inname: &[u8],
+    ) -> Result<Box<dyn Backend>, Halt> {
         self.limits = self.cmdline_limits;
         match self.cmd.bits {
             32 if !self.cmd_cpu.cpu_level_ok(IF_386) => {
@@ -676,16 +691,25 @@ impl Core<'_> {
             let mode = if last { PpMode::Final } else { PpMode::Normal };
             self.pp_reset(inname, mode)?;
             let mut lines = 0i64;
-            while let Some(line) = self.pp_getline()? {
+            loop {
+                let mut lent = Some(be);
+                let line = self.next_line(&mut lent)?;
+                let Some(back) = lent else {
+                    return Err(self.panic("output format without a backend"));
+                };
+                be = back;
+                let Some(line) = line else {
+                    break;
+                };
                 lines = lines.wrapping_add(1);
                 let limit = self.limit(LIMIT_LINES);
                 if lines > limit {
                     let msg = bfmt!("overall line count exceeds the maximum ", limit, "\n");
                     return Err(self.fatal(msg));
                 }
-                if !self.process_directives(be, &line)? {
-                    let insn = self.parse_line(be, &line, self.globl.bits)?;
-                    self.process_insn(be, insn)?;
+                if !self.process_directives(be.as_mut(), &line)? {
+                    let insn = self.parse_line(be.as_mut(), &line, self.globl.bits)?;
+                    self.process_insn(be.as_mut(), insn)?;
                 }
             }
             self.pp_cleanup_pass()?;
@@ -728,7 +752,7 @@ impl Core<'_> {
         }
         self.print_final_report(self.terminate_after_phase())?;
         self.list_cleanup();
-        Ok(())
+        Ok(be)
     }
 
     /// Writes the rules for `make`.

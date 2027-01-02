@@ -4252,7 +4252,6 @@ exit code 0
      6 00000000 0500                    at .a, dw 5
      7                                  iend
      8 00000002 02                      l: db s_size
-     9                                  
 270 bytes
 800a0008636173652e61736d63881900000015546865204e6574776964652041
 7373656d626c65727b880300c0a1149609000004746578740161369807002800
@@ -4263,3 +4262,128 @@ c0e31d0000002300010089880b00c0e31e0000002300050084881100c0e80008
 636173652e61736d00000000ac940b00000206000000080002004f882100c0e6
 0f2e2e40352e737472756373746172740a0000020000016c080000020200bfa0
 0700020000050002508a02000074
+;;;; -f obj
+exit code 0
+     1                                  segment fixed absolute=0x40
+     2 00000000 ??????????              w: resb 5
+     3                                  segment _TEXT
+     4                                  %assign i (seg w)
+     5 00000000 0000                    dw i
+     6                                  %substr s 'abcdef' 2, seg w
+     7 00000002 62                      db s
+     8                                  %if seg w
+     9                                  db 1
+    10                                  %else
+    11 00000003 02                      db 2
+    12                                  %endif
+    13 00000004 03                      times seg w db 3
+    14 00000005 04                      db seg w dup (4)
+    15                                  [sectalign seg w]
+    16                                  %rep seg w
+    17                                  db 5
+    18                                  %endrep
+    19 00000006 0000                    dw seg w
+    20 00000008 0000                    dw seg w + 3
+    21 0000000A [0000]                  dw w
+125 bytes
+800a0008636173652e61736d63881e0000001a546865204e6574776964652041
+7373656d626c657220332e30328e960e0000056669786564055f544558549e98
+0a000840000005000201010d980700280c000301012888040040a20191a01000
+020000000062020304000000000000e39c0500c40a54013c8a02000074
+;;;; -f obj
+exit code 0
+     1                                  segment one
+     2 00000000 01                      a: db 1
+     3                                  segment two
+     4 00000000 02                      b: db 2
+     5                                  group dgroup one two
+     6                                  segment three
+     7                                  %if (seg a) == (seg b)
+     8 00000000 73616D65                db 'same'
+     9                                  %else
+    10                                  db 'different'
+    11                                  %endif
+    12 00000004 01                      db (seg a) == (seg b)
+    13                                  %if (seg a) == dgroup
+    14 00000005 73616D65                db 'same'
+    15                                  %else
+    16                                  db 'different'
+    17                                  %endif
+155 bytes
+800a0008636173652e61736d63881e0000001a546865204e6574776964652041
+7373656d626c657220332e30328e96170000036f6e650374776f057468726565
+066467726f7570fd980700280100020101349807002801000301013398070028
+09000401012a9a060005ff01ff025a88040040a20191a005000100000159a005
+000200000257a00d0003000073616d650173616d65038a02000074
+;;;; -f obj
+exit code 0
+     1                                  segment one
+     2 00000000 01                      a: db 1
+     3                                  segment two
+     4 00000000 02                      b: db 2
+     5                                  segment three
+     6                                  extern far1:wrt one
+     7                                  %if (seg far1) == (seg a)
+     8 00000000 73616D65                db 'same'
+     9                                  %else
+    10                                  db 'different'
+    11                                  %endif
+    12 00000004 01                      db (seg far1) == (seg a)
+145 bytes
+800a0008636173652e61736d63881e0000001a546865204e6574776964652041
+7373656d626c657220332e30328e96100000036f6e650374776f057468726565
+9b98070028010002010134980700280100030101339807002805000401012e8c
+0700046661723100ff88040040a20191a005000100000159a005000200000257
+a0090003000073616d6501ad8a02000074
+;;;; -f ieee
+exit code 0
+     1                                  segment one
+     2 00000000 01                      a: db 1
+     3                                  segment two
+     4 00000000 02                      b: db 2
+     5                                  segment fixed absolute=0x40
+     6 00000000 ??????????              w: resb 5
+     7                                  segment three
+     8                                  ..start:
+     9                                  %assign i (seg w)
+    10 00000000 0000                    dw i
+    11                                  %if (seg a) == (seg b)
+    12                                  db 'same'
+    13                                  %else
+    14 00000002 646966666572656E74      db 'different'
+    15                                  %endif
+    16                                  
+MBFNASM,08case.asm.
+CO0,1AThe Netwide Assembler 3.02.
+AD8,4,L.
+DT
+CO101,07ENDHEAD.
+CS
+ST1,C,03one.
+SA1,1.
+ASS1,1.
+ST2,C,03two.
+SA2,1.
+ASS2,1.
+ST3,A,05fixed.
+ASL3,400.
+ST4,C,05three.
+SA4,1.
+ASS4,B.
+ASG,R4,0,+.
+CS53.
+CS16.
+CO100,06ENDSYM.
+SB1.
+LD01.
+CS5C.
+SB2.
+LD02.
+CS2B.
+SB3.
+LD0000000000.
+CS2A.
+SB4.
+LD0000646966666572656E74.
+CS61.
+ME.

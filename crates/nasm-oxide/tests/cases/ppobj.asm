@@ -1571,3 +1571,72 @@ istruc s
 at .a, dw 5
 iend
 l: db s_size
+;;;; -f obj
+segment fixed absolute=0x40
+w: resb 5
+segment _TEXT
+%assign i (seg w)
+dw i
+%substr s 'abcdef' 2, seg w
+db s
+%if seg w
+db 1
+%else
+db 2
+%endif
+times seg w db 3
+db seg w dup (4)
+[sectalign seg w]
+%rep seg w
+db 5
+%endrep
+dw seg w
+dw seg w + 3
+dw w
+;;;; -f obj
+segment one
+a: db 1
+segment two
+b: db 2
+group dgroup one two
+segment three
+%if (seg a) == (seg b)
+db 'same'
+%else
+db 'different'
+%endif
+db (seg a) == (seg b)
+%if (seg a) == dgroup
+db 'same'
+%else
+db 'different'
+%endif
+;;;; -f obj
+segment one
+a: db 1
+segment two
+b: db 2
+segment three
+extern far1:wrt one
+%if (seg far1) == (seg a)
+db 'same'
+%else
+db 'different'
+%endif
+db (seg far1) == (seg a)
+;;;; -f ieee
+segment one
+a: db 1
+segment two
+b: db 2
+segment fixed absolute=0x40
+w: resb 5
+segment three
+..start:
+%assign i (seg w)
+dw i
+%if (seg a) == (seg b)
+db 'same'
+%else
+db 'different'
+%endif

@@ -6,6 +6,7 @@
 - `nasm.exe` and `ndisasm.exe` of the releases show their version and description in Windows
 - Tables for `elf64` and `win64` stay right when a function saves a register at two places
 - `Assembler` returns an error when `-M -MF` or `-M -Z` names the output
+- `%if` and `%assign` take `seg` of a symbol in the formats `obj` and `ieee`
 - `bin` output with a huge section needs less memory
 
 ## 0.1.2

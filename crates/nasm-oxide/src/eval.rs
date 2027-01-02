@@ -59,7 +59,7 @@ macro_rules! value {
 
 struct Eval<'a, 'h> {
     cx: &'a mut Core<'h>,
-    /// The preprocessor has none.
+    /// Without an assembly there is none.
     be: Option<&'a mut dyn Backend>,
     tv: &'a mut TokenVal,
     opflags: &'a mut u32,
@@ -84,9 +84,15 @@ impl Core<'_> {
         self.evaluate_with(Some(be), tv, opflags, critical, hint)
     }
 
-    /// Evaluates an expression where every symbol must be known, without an output format.
+    /// Evaluates an expression of the preprocessor, where every symbol must be known.
     pub(crate) fn evaluate_plain(&mut self, tv: &mut TokenVal) -> Value {
-        self.evaluate_with(None, tv, &mut 0, true, None)
+        let mut be = self.lent.take();
+        let value = match &mut be {
+            Some(be) => self.evaluate_with(Some(be.as_mut()), tv, &mut 0, true, None),
+            None => self.evaluate_with(None, tv, &mut 0, true, None),
+        };
+        self.lent = be;
+        value
     }
 
     fn evaluate_with<'a>(
