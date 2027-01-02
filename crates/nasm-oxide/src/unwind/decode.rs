@@ -329,10 +329,12 @@ pub(super) fn trace(op: Option<Op>, insn: &Insn) -> Option<Op> {
         _ if name.starts_with(b"push") || name.starts_with(b"enter") => bit(RSP),
         _ => address(&first),
     };
-    let shares = (1..insn.operands).any(|number| {
-        let op = insn.operand(number);
-        bit(RSP) & written(&op).0 != 0 || name == b"lea" && address(&op) & bit(RSP) != 0
-    });
+    // A comparison keeps nothing of its operands.
+    let shares = !only_reads(name)
+        && (1..insn.operands).any(|number| {
+            let op = insn.operand(number);
+            bit(RSP) & written(&op).0 != 0 || name == b"lea" && address(&op) & bit(RSP) != 0
+        });
     let any = general | vector | target != 0 || shares;
     any.then_some(Op::Change {
         general,
@@ -395,7 +397,33 @@ fn only_reads(name: &[u8]) -> bool {
             | b"ldmxcsr"
             | b"vldmxcsr"
             | b"fbld"
+            | b"fild"
+            | b"fiadd"
+            | b"fimul"
+            | b"fisub"
+            | b"fisubr"
+            | b"fidiv"
+            | b"fidivr"
+            | b"ficom"
+            | b"ficomp"
+            | b"fadd"
+            | b"fmul"
+            | b"fsub"
+            | b"fsubr"
+            | b"fdiv"
+            | b"fdivr"
+            | b"fcom"
+            | b"fcomp"
             | b"frstor"
+            | b"ldtilecfg"
+            | b"lgdt"
+            | b"lidt"
+            | b"lldt"
+            | b"ltr"
+            | b"lmsw"
+            | b"verr"
+            | b"verw"
+            | b"ptwrite"
             | b"invlpg"
             | b"cldemote"
             | b"clwb"
@@ -406,7 +434,13 @@ fn only_reads(name: &[u8]) -> bool {
     ) || has(b"test")
         || has(b"comi")
         || name.starts_with(b"prefetch")
+        || name.starts_with(b"vgatherpf")
+        || name.starts_with(b"vscatterpf")
         || name.starts_with(b"fld")
+        || name.starts_with(b"fxrstor")
+        || name.starts_with(b"xrstor")
+        || name.starts_with(b"aesencwide")
+        || name.starts_with(b"aesdecwide")
         || name.starts_with(b"clflush")
 }
 

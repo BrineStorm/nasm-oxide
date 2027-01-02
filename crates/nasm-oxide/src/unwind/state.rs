@@ -59,13 +59,16 @@ enum Value {
     /// The value that this register had at the start of the function.
     Kept(u8),
     Address(Address),
+    /// The address that this register had before a call that may change it. The register may still
+    /// have it. Never there on Windows.
+    Was(Address),
     /// The address of a place in the code.
     Label(Labels),
 }
 
 impl Value {
-    /// Joins the addresses of labels, and returns whether the value is another one. Returns
-    /// nothing for other values.
+    /// Joins the addresses of labels, and an address with the same one from before a call. Returns
+    /// whether the value is another one, or nothing for other values.
     ///
     /// Nobody saves a register that a call may change, so its first value only matters as the
     /// address of a label from the caller.
@@ -78,6 +81,11 @@ impl Value {
                 *self = all.map_or(Value::Unknown, Value::Label);
                 return Some(all != Some(one));
             }
+            (Value::Address(one), Value::Was(two)) if one == two => {
+                *self = other;
+                return Some(true);
+            }
+            (Value::Was(one), Value::Address(two)) if one == two => {}
             (Value::Label(_), other) if free(other) => {}
             (old, Value::Label(_)) if free(old) => {
                 *self = other;
@@ -86,6 +94,15 @@ impl Value {
             _ => return None,
         }
         Some(false)
+    }
+
+    /// Moves an address.
+    fn plus(self, offset: i64) -> Value {
+        match self {
+            Value::Address(address) => Value::Address(address.plus(offset)),
+            Value::Was(address) => Value::Was(address.plus(offset)),
+            _ => Value::Unknown,
+        }
     }
 }
 
@@ -225,6 +242,9 @@ pub(super) struct State {
     /// The general registers that were on the stack on some of the ways to get here only, or that
     /// came from a place on the stack where nobody knows the value.
     forgotten: u16,
+    /// Those of them that had such a place, or one that no table can name. A variable of the
+    /// function in a register does not count.
+    stray: u16,
     /// The general registers that got the value of the caller back after their last way to the
     /// stack, so the memory there may have something else by now. The bit of `rsp` stands for the
     /// old top of the stack in any register. Always 0 on Windows.
@@ -322,6 +342,7 @@ impl State {
             guess: None,
             int3: false,
             forgotten: 0,
+            stray: 0,
             restored: 0,
             maybe: 0,
             shared: false,
@@ -340,6 +361,7 @@ impl State {
             guess: None,
             int3: false,
             forgotten: 0,
+            stray: 0,
             restored: 0,
             maybe: 0,
             shared: abi == Abi::SystemV,
@@ -483,7 +505,7 @@ impl State {
         values.any(|(number, value)| {
             registers & bit(number) != 0
                 && match value {
-                    Value::Address(_) => true,
+                    Value::Address(_) | Value::Was(_) => true,
                     Value::Unknown => self.shared || number == RSP,
                     // The pointers of the caller and of the code go to other places.
                     Value::Kept(_) | Value::Label(_) => false,
@@ -505,7 +527,7 @@ impl State {
     /// The registers of the caller whose values may be in other registers, or at places that no
     /// table can name.
     fn elsewhere(&self) -> u16 {
-        let mut all = self.forgotten;
+        let mut all = self.stray;
         for (number, value) in (0..).zip(&self.registers) {
             if let Value::Kept(kept) = value {
                 if *kept != number {
@@ -554,6 +576,11 @@ impl State {
 
     fn set(&mut self, register: u8, value: Value) {
         let top = self.address(RSP);
+        // The top of the stack is either known or not.
+        let value = match value {
+            Value::Was(_) if register == RSP => Value::Unknown,
+            value => value,
+        };
         if let Some(old) = self.registers.get_mut(usize::from(register)) {
             *old = value;
         }
@@ -640,8 +667,14 @@ impl State {
 
     /// Forgets the slots, as the top of the stack comes from somewhere and may be above them.
     fn lose_top(&mut self) {
-        self.forgotten |= self.on_stack() as u16;
+        self.note_stray(self.on_stack() as u16);
         self.slots.clear();
+    }
+
+    /// Notes that these registers have a copy that nobody can follow.
+    fn note_stray(&mut self, registers: u16) {
+        self.forgotten |= registers;
+        self.stray |= registers;
     }
 
     pub(super) fn uses_stack(&self) -> bool {
@@ -691,7 +724,7 @@ impl State {
     pub(super) fn merge(&mut self, other: &State, groups: &mut Groups) -> bool {
         let mut changed = false;
         // The register may have another place on the stack now and lose it later.
-        let forgotten = self.saves_without(other) | other.saves_without(self);
+        let some = self.saves_without(other) | other.saves_without(self);
         let mut maybe = other.maybe;
         if self.abi == Abi::SystemV {
             maybe |= self.changed() ^ other.changed();
@@ -711,7 +744,8 @@ impl State {
         for (mask, other) in [
             (&mut self.doubt, other.doubt),
             (&mut self.passed, other.passed),
-            (&mut self.forgotten, other.forgotten),
+            (&mut self.forgotten, other.forgotten | some),
+            (&mut self.stray, other.stray | some),
             (&mut self.restored, other.restored),
             (&mut self.maybe, maybe),
         ] {
@@ -740,8 +774,6 @@ impl State {
             true
         });
         changed |= marked || count != self.slots.len();
-        changed |= forgotten & !self.forgotten != 0;
-        self.forgotten |= forgotten;
         changed
     }
 
@@ -757,7 +789,7 @@ impl State {
         let Some(address) = address else {
             // This may be the only copy of the register, in a place that no table can name.
             if let Some(Saved::General(register)) = value {
-                self.forgotten |= bit(register);
+                self.note_stray(bit(register));
             }
             return;
         };
@@ -818,7 +850,7 @@ impl State {
             };
             self.slots.insert(place.unwrap_or(self.slots.len()), slot);
         } else if let Saved::General(register) = slot.value {
-            self.forgotten |= bit(register);
+            self.note_stray(bit(register));
         }
     }
 
@@ -854,16 +886,31 @@ impl State {
         }
     }
 
+    /// Whether this is a place of the function, and not one for its arguments.
+    fn is_own(&self, address: Address) -> bool {
+        address.base != Base::Entry || address.offset < self.abi.arguments()
+    }
+
+    /// Whether a register may get the value of the caller from an address that a call may have
+    /// changed.
+    fn may_load(&self, register: u8, address: Value) -> bool {
+        let Value::Was(address) = address else {
+            return false;
+        };
+        let own = Saved::General(register);
+        let mut slots = self.slots.iter();
+        let saved = slots.any(|slot| slot.address == address && slot.value == own);
+        saved || self.is_own(address) && self.stray & bit(register) != 0
+    }
+
     /// Sets a register to a value from the memory. If nobody knows what is at a place of the
     /// function, the value may be the one of the caller on some of the ways to get here.
     fn restore(&mut self, register: u8, address: Option<Address>, value: Value) {
-        let own = address.is_some_and(|address| {
-            address.base != Base::Entry || address.offset < self.abi.arguments()
-        });
+        let own = address.is_some_and(|address| self.is_own(address));
         let mut maybe = 0;
         if own && value == Value::Unknown {
             if self.abi == Abi::SystemV {
-                maybe = self.forgotten & bit(register);
+                maybe = self.stray & bit(register);
             }
             self.forgotten |= bit(register) & self.abi.kept();
         }
@@ -873,7 +920,7 @@ impl State {
             // The value of a hidden slot may be the one of its register.
             if let (true, Value::Unknown, Saved::General(owner)) = (slot.hidden, value, slot.value)
             {
-                self.forgotten |= bit(owner);
+                self.note_stray(bit(owner));
                 maybe |= bit(owner) & bit(register);
             }
         }
@@ -899,9 +946,7 @@ impl State {
     }
 
     fn add(&mut self, register: u8, value: i64) {
-        let address = self.address(register);
-        let value = address.map_or(Value::Unknown, |old| Value::Address(old.plus(value)));
-        self.set(register, value);
+        self.set(register, self.get(register).plus(value));
     }
 
     fn push(&mut self, value: Option<Saved>, size: i64) {
@@ -936,7 +981,7 @@ impl State {
             _ => 0,
         };
         self.passed |= self.doubt & copied;
-        self.forgotten |= self.maybe & copied;
+        self.note_stray(self.maybe & copied);
         let top = match op {
             Op::Push(from, _) => from == Some(RSP),
             Op::Store(from, _) => from == RSP,
@@ -994,8 +1039,10 @@ impl State {
                 let known = self.address(register).is_some();
                 // In a loop these are the values of the round before.
                 for value in &mut self.registers {
-                    if matches!(value, Value::Address(address) if address.base == base) {
-                        *value = Value::Unknown;
+                    if let Value::Address(address) | Value::Was(address) = value {
+                        if address.base == base {
+                            *value = Value::Unknown;
+                        }
                     }
                 }
                 self.slots.retain(|slot| slot.address.base != base);
@@ -1008,13 +1055,17 @@ impl State {
                 self.set(register, value);
             }
             Op::Address(to, place) => {
-                let value = at(self, place).map_or(Value::Unknown, Value::Address);
-                self.set(to, value);
+                self.set(to, self.get(place.base).plus(place.offset));
             }
             Op::Label(to, target) => self.set(to, Value::Label(Labels::One(target))),
             Op::Load(to, place) => {
                 let address = at(self, place);
+                let back = self.may_load(to, self.get(place.base).plus(place.offset));
                 self.restore(to, address, self.load(Some(to), address));
+                if back {
+                    self.maybe |= bit(to);
+                    self.restored |= bit(to);
+                }
             }
             Op::Store(from, place) => {
                 self.store(at(self, place), 8, self.saved(from));
@@ -1107,10 +1158,18 @@ impl State {
         }
         doubt &= registers & self.abi.kept();
         self.spoil(self.called());
-        // A call may also leave them as they are.
+        let old = self.registers;
         self.lose(registers & !doubt);
+        // A call may also leave them as they are.
         self.doubt |= doubt;
         if self.abi == Abi::SystemV {
+            for (number, (value, old)) in (0..).zip(self.registers.iter_mut().zip(old)) {
+                if let (Value::Unknown, Value::Address(was) | Value::Was(was)) = (*value, old) {
+                    if number != RSP {
+                        *value = Value::Was(was);
+                    }
+                }
+            }
             for slot in &mut self.slots {
                 if let Saved::General(register) = slot.value {
                     slot.called |= doubt & bit(register) != 0;
@@ -1149,12 +1208,12 @@ impl State {
 
     /// Whether a new value in one of these registers makes the table wrong.
     pub(super) fn needs(&self, registers: u16) -> bool {
-        // The table says nothing about a hidden slot, and nothing about a restored register or one
-        // in the red zone until it has another value.
+        // The table says nothing about a hidden slot, and nothing about a restored register, one in
+        // the red zone or one with an old slot until it has another value.
         let old = |slot: &Slot| match slot.value {
             Saved::General(number) => {
-                let old = slot.hidden || self.is_free(slot) || self.is_restored(number);
-                bit(number) & registers != 0 && old
+                let old = slot.hidden || slot.is_left() || self.is_free(slot);
+                bit(number) & registers != 0 && (old || self.is_restored(number))
             }
             _ => false,
         };
@@ -1218,7 +1277,7 @@ impl State {
             let Saved::General(register) = slot.value else {
                 continue;
             };
-            let old = self.is_free(slot) || self.is_restored(register);
+            let old = slot.is_left() || self.is_free(slot) || self.is_restored(register);
             if done & bit(register) != 0 || old && self.is_in_place(register) {
                 continue;
             }
@@ -1301,7 +1360,8 @@ impl State {
             Vec::new()
         };
         let mut pushed = Vec::new();
-        // The first copy of a register is the one from the prologue. Another one is as good.
+        // The first copy of a register is the one from the prologue. Another one may have something
+        // else by now, so there is no table without the first one.
         let mut done = Vec::new();
         for slot in &self.slots {
             if done.contains(&slot.value) {
@@ -1324,20 +1384,11 @@ impl State {
                     if above && offset % 8 == 0 {
                         pushed.push((offset, register));
                     } else {
-                        let Some(distance) = distance else {
-                            continue;
-                        };
-                        info.save(UWOP_SAVE_NONVOL, 8, register, distance);
+                        info.save(UWOP_SAVE_NONVOL, 8, register, distance?);
                     }
                 }
             }
             done.push(slot.value);
-        }
-        // Every saved register needs a copy within reach.
-        let general = |slot: &&Slot| matches!(slot.value, Saved::General(_));
-        let mut general = self.slots.iter().filter(general);
-        if !general.all(|slot| done.contains(&slot.value)) {
-            return None;
         }
         info.codes.extend(first);
         pushed.sort_unstable();

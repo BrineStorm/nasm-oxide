@@ -27,6 +27,11 @@ FORMAT = "elf64" if LINUX else "win64"
 SHADOW = 0 if LINUX else 32
 # The bytes below the top of the stack that a function may use.
 RED_ZONE = 128 if LINUX else 0
+# The highest share of functions with a warning, in percent. Random functions have about 26 on Linux
+# and 24 on Windows, and a change that takes away many correct tables goes above the limit.
+MOST_WARNED = 30
+# With fewer functions the share depends too much on chance.
+ENOUGH = 2000
 NAMES = {
     "rax": ("eax", "ax", "al"),
     "rbx": ("ebx", "bx", "bl"),
@@ -554,6 +559,8 @@ class Function:
             kinds += ["early"]
             if self.free:
                 kinds += ["second"]
+        if not self.leaf and self.clobbers and self.free:
+            kinds += ["own"]
         getattr(self, "do_" + self.rng.choice(kinds))(level)
 
     def do_filler(self, _level):
@@ -657,6 +664,19 @@ class Function:
             self.overwrite(first)
             self.call()
             self.add(f"mov {first}, {register}")
+
+    def do_own(self, _level):
+        """Variables of the function go to a register of the caller that is already on the stack. The
+        functions that it calls may know the address of the variables."""
+        register = self.rng.choice(self.clobbers)
+        for _ in range(self.rng.randrange(2, 4)):
+            start, length = self.rng.choice(self.free)
+            place = self.at(start + self.rng.randrange(0, length, 8))
+            self.add(f"mov {place}, {self.rng.choice(VOLATILE)}")
+            self.add(f"mov {register}, {place}")
+            if self.chance(50):
+                self.add(f"lea {self.rng.choice(VOLATILE)}, {place}")
+            self.call()
 
     def overwrite(self, place):
         """Writes to a place at an address that the tables do not know."""
@@ -933,12 +953,13 @@ def main():
         options.nasm = options.nasm.resolve()
     options.out.mkdir(parents=True, exist_ok=True)
     end = time.monotonic() + options.minutes * 60
-    seed, findings, programs, checks, bare = options.seed, 0, 0, 0, 0
+    seed, findings, programs, checks, bare, holes = options.seed, 0, 0, 0, 0, 0
     while programs == 0 or time.monotonic() < end and findings < 20:
         indexes = [options.only] if options.only is not None else list(range(options.functions))
         _, problems, output = run(seed, indexes, options.rounds, options.out, options.nasm)
         warned = warnings(options.nasm, options.out) if options.nasm else None
         programs += 1
+        holes += len(warned - {"tail"}) if warned else 0
         report = re.search(r"^Report .*checks: (\d+)", output, re.M)
         if report:
             checks += int(report[1])
@@ -974,8 +995,15 @@ def main():
             print(f"seed {seed}, function {index}: {text}", flush=True)
         seed += 1
     print(f"{programs} programs, {checks} checks, {bare} functions without some tables")
+    functions = programs * (options.functions if options.only is None else 1)
+    share = 100 * holes / functions
+    if options.nasm:
+        print(f"{share:.1f} % of the functions have a warning")
+    many = functions >= ENOUGH and share > MOST_WARNED
+    if many:
+        print(f"That is more than the limit of {MOST_WARNED} %")
     print(f"{findings} findings, the first seed was {options.seed}")
-    sys.exit(1 if findings else 0)
+    sys.exit(1 if findings or many else 0)
 
 
 if __name__ == "__main__":
