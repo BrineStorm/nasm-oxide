@@ -641,7 +641,7 @@ fn linux_registers_at_other_places() {
 #[test]
 fn linux_red_zone_before_a_call() {
     let source = "f:\nmov [rsp-16], rbx\nxor ebx, ebx\nnop\ncall other\nret\n";
-    let lines = ["0, rsp+8", "14, end"];
+    let lines = ["0, rsp+8", "7, rsp+8, rbx at -24", "8, rsp+8", "14, end"];
     check_linux(source, &lines);
 }
 
@@ -779,8 +779,9 @@ fn linux_copy_of_a_register_in_doubt() {
         call other\nadd rsp, 24\nret\nsection .bss\nkeep: resq 1\n";
     let (rows, messages) = linux(source);
     assert_eq!(messages, "");
-    // The function gives back what is in the register, so nobody needs the copy.
-    assert!(rows.contains(&"37, rsp+32".to_string()), "{rows:?}");
+    for row in ["37, rsp+32, r13 at -24", "41, rsp+32"] {
+        assert!(rows.contains(&row.to_string()), "{row}, {rows:?}");
+    }
 }
 
 /// The function gave up the copy on one of the two ways to the same place only.
@@ -2496,7 +2497,7 @@ fn values_from_the_caller() {
         ("win64", 40, &[][..]),
         ("win64", 36, &["f"]),
         ("elf64", 8, &[]),
-        ("elf64", 4, &[]),
+        ("elf64", 4, &["f"]),
     ] {
         let source = format!(
             "global f\nextern other\nf:\nmov rbx, [rsp+{offset}]\nsub rsp, 40\ncall other\n\
@@ -3296,13 +3297,9 @@ fn linux_saved_again_after_a_call_that_may_change_the_register() {
     let source = "f:\nsub rsp, 40\nmov [rsp+32], rbx\nmov rbx, rdi\ncall other\nmov rbx, [rsp+32]\n\
         call helper\nmov [rsp+8], rbx\nmov rbx, rsi\nxor eax, eax\n\
         mov qword [rsp+rax*8+32], 0\ncall other\nmov rbx, [rsp+8]\nadd rsp, 40\nret\n\
-        helper:\nxor ebx, ebx\nret\n";
+        helper:\ntest esi, esi\njz .end\nxor ebx, ebx\n.end:\nret\n";
     let (rows, messages) = linux(source);
-    assert_eq!(messages, "");
-    assert!(
-        rows.contains(&"32, rsp+48, rbx at -40".to_string()),
-        "{rows:?}"
-    );
+    assert!(messages.contains("a part of `f'"), "{messages} {rows:?}");
 }
 
 /// Neither instruction changes the register, so its place is still in use.
@@ -3354,9 +3351,7 @@ fn linux_place_given_up_after_the_register_is_back_from_another_one() {
         "59, rsp+32, rbx at -16",
         "64, rsp+32",
         "68, rsp+8",
-        "69, rsp+32",
-        "73, rsp+8",
-        "74, end",
+        "69, end",
     ];
     assert_eq!(rows, lines);
 }
@@ -3455,9 +3450,7 @@ fn linux_register_back_through_another_one_on_one_way() {
         "54, rsp+32, rbx at -16",
         "59, rsp+32",
         "63, rsp+8",
-        "64, rsp+32",
-        "68, rsp+8",
-        "69, end",
+        "64, end",
     ];
     assert_eq!(rows, lines);
 }
@@ -3482,9 +3475,6 @@ fn linux_place_given_up_around_a_local_call() {
         "26, rsp+48, rbx at -16",
         "36, rsp+48",
         "46, end",
-        "51, rsp+48",
-        "60, rsp+8",
-        "61, end",
     ];
     assert_eq!(rows, lines);
     // Here `helper` comes first.
@@ -3686,7 +3676,7 @@ fn linux_register_back_through_a_frame_after_a_call() {
         jz .b\nmov rbp, [rsp-16]\n.b:\nret\n";
     let index = "xor eax, eax\nmov [rbp-8+rax*8], rdx\nnop\ncall other\nleave\nret\n";
     let pointer = "lea rdi, [rsp+40]\ncall other\nnop\ncall other\nleave\nret\n";
-    for (write, end) in [(index, "28, end"), (pointer, "26, end")] {
+    for (write, end) in [(index, "35, end"), (pointer, "38, end")] {
         let (rows, messages) = linux(&format!("{start}{write}{part}"));
         assert!(messages.contains("a part of `f'"), "{messages}");
         assert!(rows.contains(&end.to_string()), "{end}, {rows:?}");
@@ -3848,4 +3838,99 @@ fn linux_place_of_a_register_until_the_end() {
         "59, end",
     ];
     check_linux(source, &[&start[..], &lines[..]].concat());
+}
+
+/// Checks some of the rows for Linux.
+#[track_caller]
+fn has_rows(source: &str, lines: &[&str]) {
+    let (rows, _) = linux(source);
+    for line in lines {
+        assert!(rows.contains(&line.to_string()), "{line}, {rows:?}");
+    }
+}
+
+/// The code after the call is another way through the function, where the registers never changed.
+#[test]
+fn linux_call_that_never_returns_before_other_code() {
+    let body = "call other\ntest eax, eax\njz .fail\n";
+    let early = ".early:\nxor eax, eax\n";
+    let frame = format!(
+        "f:\ntest rdi, rdi\njz .early\npush rbp\nmov rbp, rsp\n{body}pop rbp\nret\n\
+            .fail:\ncall other\n{early}ret\n"
+    );
+    has_rows(
+        &frame,
+        &[
+            "6, rsp+16, rbp at -16",
+            "19, rsp+8",
+            "20, rsp+16, rbp at -16",
+        ],
+    );
+    let saved = format!(
+        "f:\nsub rsp, 24\ntest rdi, rdi\njz .early\nmov [rsp+16], rbx\nmov rbx, rdi\n{body}\
+            mov rbx, [rsp+16]\nadd rsp, 24\nret\n.fail:\nmov rdi, rbx\ncall other\n\
+            {early}add rsp, 24\nret\n"
+    );
+    has_rows(&saved, &["36, rsp+32, rbx at -16"]);
+    let pushed = format!(
+        "f:\ntest rdi, rdi\njz .early\npush rbx\nmov rbx, rdi\n{body}pop rbx\nret\n\
+            .fail:\nmov edi, ebx\nmov eax, 60\nsyscall\n{early}ret\n"
+    );
+    has_rows(&pushed, &["20, rsp+16, rbx at -16"]);
+    // One of the ways to the call never changed the register.
+    let both = format!(
+        "f:\nsub rsp, 24\ntest rdi, rdi\njz .early\nmov [rsp+16], rbx\ntest rsi, rsi\njz .fail\n\
+            mov rbx, rdi\n{body}mov rbx, [rsp+16]\nadd rsp, 24\nret\n\
+            .fail:\nmov edi, 1\ncall other\n{early}add rsp, 24\nret\n"
+    );
+    has_rows(&both, &["41, rsp+32, rbx at -16"]);
+}
+
+/// Only the data has the address of the function after the call.
+#[test]
+fn linux_call_that_never_returns_before_another_function() {
+    let source = "f:\npush r12\nmov r12, rdi\ncall other\ntest eax, eax\njz .fail\npop r12\nret\n\
+        .fail:\nmov rdi, r12\ncall other\nnext:\nxor eax, eax\nret\nsection .data\ndq next\n";
+    has_rows(source, &["17, rsp+16, r12 at -16"]);
+}
+
+/// The registers are those of the other stack before the function goes to it.
+#[test]
+fn linux_switch_of_the_stack() {
+    let source = "f:\npush rbx\npush rbp\npush r12\nmov [rdi], rsp\nmov rax, [rsi]\n\
+        mov r12, [rax]\nmov rbp, [rax+8]\nmov rbx, [rax+16]\nlea rsp, [rax+24]\nret\n";
+    let (rows, _) = linux(source);
+    let row = "21, rsp+32, rbx at -16, rbp at -24, r12 at -32";
+    assert!(rows.contains(&row.to_string()), "{rows:?}");
+    let next = rows.iter().position(|one| one == row).map(|at| at + 1);
+    let next = next.and_then(|at| rows.get(at)).expect("a row after it");
+    assert_eq!(next, "25, end", "{rows:?}");
+    // The registers are in a record, and the assembler does not know its place.
+    let source = "f:\nmov [rdi], rbx\nmov [rdi+8], rsp\nmov rbx, [rsi]\nmov rsp, [rsi+8]\nret\n";
+    let (rows, messages) = linux(source);
+    assert!(messages.contains("a part of `f'"), "{messages}");
+    assert!(rows.contains(&"10, end".to_string()), "{rows:?}");
+}
+
+/// A function of the same file gives the register of the frame back in a way that the assembler
+/// does not follow.
+#[test]
+fn linux_frame_after_a_switch_of_the_stack() {
+    let switch = "switch:\npush rbp\npush rbx\npush r13\nmov [rdi], rsp\nmov rsp, [rsi]\n\
+        pop r13\npop rbx\npop rbp\nret\n";
+    let back = format!(
+        "f:\npush rbp\nmov rbp, rsp\nsub rsp, 32\nmov [rbp-8], edx\ntest edx, edx\njz .one\n\
+            mov [rbp-16], r13\nmov r13, rdi\ntest esi, esi\njz .two\ncall switch\n\
+            .two:\nmov rdi, r13\ncall other\n.one:\ncmp dword [rbp-8], 0\nje .end\n\
+            mov r13, [rbp-16]\n.end:\nleave\nret\n{switch}"
+    );
+    has_rows(&back, &["19, rsp+48, rbp at -16, r13 at -32"]);
+    // The second time the function saves the register through `rbp` after the call.
+    let again = format!(
+        "f:\npush rbp\nmov rbp, rsp\nsub rsp, 32\nmov [rbp-16], rbx\nmov rbx, rdi\ncall other\n\
+            mov rbx, [rbp-16]\nmov ecx, 2\nmov qword [rbp-32+rcx*8], 0\ncall other\n\
+            call switch\nmov [rbp-16], rbx\nmov rbx, rax\ncall other\nmov rbx, [rsp+16]\n\
+            leave\nret\n{switch}"
+    );
+    has_rows(&again, &["24, rsp+48, rbp at -16", "43, end"]);
 }

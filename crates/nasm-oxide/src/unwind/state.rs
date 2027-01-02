@@ -675,6 +675,14 @@ impl State {
         }
     }
 
+    /// The same for a register that a function called here had to give back, whether it did or not.
+    pub(super) fn address_to_keep(&self, register: u8, kept: u16) -> Option<Address> {
+        match self.get(register) {
+            Value::Was(address) if kept & bit(register) != 0 => Some(address),
+            _ => self.address(register),
+        }
+    }
+
     /// Forgets the slots below the top of the stack, as an interrupt may overwrite them. Some bytes
     /// next to the top may be safe.
     fn drop_free(&mut self, safe: i64) {

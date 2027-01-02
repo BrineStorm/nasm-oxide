@@ -64,6 +64,18 @@ __asm__(".text\n"
         ".cfi_endproc\n"
         ".size enter, .-enter\n");
 
+/* Functions call it where they never go on. The handler goes back to the caller of the function. */
+extern const char bail[];
+__asm__(".text\n"
+        ".globl bail\n"
+        ".type bail, @function\n"
+        "bail:\n"
+        ".cfi_startproc\n"
+        "int3\n"
+        "nop\n"
+        ".cfi_endproc\n"
+        ".size bail, .-bail\n");
+
 /* The registers to keep, with their numbers in the tables and in the context of a signal. */
 static const struct {
     int table, signal;
@@ -146,6 +158,19 @@ static void handler(int number, siginfo_t *info, void *data) {
     (void)number, (void)info;
     greg_t *registers = ((ucontext_t *)data)->uc_mcontext.gregs;
     uint64_t rip = registers[REG_RIP], rsp = registers[REG_RSP];
+    uint64_t place = rip - (uintptr_t)bail;
+    /* The second one is after the `int3`, which runs when there are no more checks. */
+    if (place <= 1) {
+        if (!place)
+            check(rip);
+        for (int index = 0; index < COUNT; index++)
+            registers[KEPT[index].signal] = caller_kept[index];
+        registers[REG_RIP] = caller_rip;
+        registers[REG_RSP] = caller_rsp;
+        registers[REG_EFL] &= ~TRAP_FLAG;
+        active = 0;
+        return;
+    }
     if (!active) {
         active = 1;
         steps = 0;

@@ -864,7 +864,7 @@ class Function:
 class Neat:
     """A function in the style of code written by hand, for Linux. It saves the registers that it
     changes, gives them back in front of every `ret` and reads one only after it gave it a value. So
-    every part of it needs a table."""
+    every part of it needs a table. With a call that never returns, a part may go without."""
 
     ROOM = 15
 
@@ -874,6 +874,8 @@ class Neat:
         self.out = []
         self.late = []
         self.inexact = self.runs_on = False
+        # The calls that never return.
+        self.fails = 0
         self.frame = rng.random() < 0.6
         kept = [register for register in KEPT if register != "rbp" or not self.frame]
         self.saves = rng.sample(kept, rng.choice([1, 1, 2, 2, 3, 4, 5]))
@@ -895,8 +897,14 @@ class Neat:
         if self.body(0, rng.randrange(2, 10)) or self.left:
             self.out.append(self.exit + ":")
             self.leave()
+        self.rng.shuffle(self.late)
         for lines in self.late:
             self.out.extend(lines)
+        if self.late and self.late[-1][-1] == self.BAIL:
+            self.add("ud2")
+
+    # The judge goes back to the caller of the function from there.
+    BAIL = "    call bail"
 
     add = Function.add
     chance = Function.chance
@@ -920,6 +928,11 @@ class Neat:
                 self.add(f"push {register}")
         self.add(f"sub rsp, {self.size}")
         if not self.pushes:
+            if self.chance(30):
+                early = self.label()
+                self.jump(early)
+                free = [f"    add rsp, {self.size}"] + ["    pop rbp"] * self.frame
+                self.late.append([f"{early}:", *free, "    ret"])
             for number, register in enumerate(self.saves):
                 self.add(f"mov {self.at(10 + number)}, {register}")
 
@@ -944,6 +957,8 @@ class Neat:
         """Returns whether the code goes on after it."""
         kinds = ["set", "set", "use", "spill", "reload", "call", "call", "local", "index", "push"]
         kinds += ["again", "copy"]
+        if self.fails < 2:
+            kinds += ["fail"]
         if level < 3:
             kinds += ["branch", "branch", "loop"]
         if level and not self.extra:
@@ -997,6 +1012,23 @@ class Neat:
         else:
             self.own.update(changed)
         self.late.append([f"{label}:", *lines, "    ret"])
+
+    def do_fail(self, _level):
+        """A way that ends in a call that never returns."""
+        self.fails += 1
+        label = self.label()
+        self.jump(label)
+        lines = []
+        if self.own and self.chance(50):
+            lines.append(f"    mov rdi, {self.rng.choice(sorted(self.own))}")
+        if self.chance(30):
+            lines.append(f"    mov {self.rng.choice(self.saves)}, rax")
+        if self.chance(30):
+            lines.append("    call [callback]")
+        lines.append(self.BAIL)
+        if self.chance(50):
+            lines.append("    ud2")
+        self.late.append([f"{label}:", *lines])
 
     def do_index(self, _level):
         """Writes to the buffer at an address that the tables do not know."""
@@ -1083,6 +1115,7 @@ def make(seed, index):
 def source(seed, indexes):
     coin = random.Random(seed).getrandbits(64) | 1
     text = [HEAD.format(coin=coin, second="rsi" if LINUX else "rdx")]
+    text += ["extern bail\n"] if LINUX else []
     text += [make(seed, index)[0] for index in indexes]
     section = ".data.rel.ro progbits alloc noexec write" if LINUX else ".rdata rdata"
     text += [f"\nsection {section} align=16\nglobal functions\nfunctions:\n    dq set_callback\n"]
@@ -1182,7 +1215,8 @@ def main():
             index = crashing(seed, indexes, options.rounds, options.out, options.nasm)
             problems = {index: [("Crash", output[-300:])]}
         for index in filter(is_neat, sorted(warned - {"tail"}) if warned else []):
-            problems.setdefault(index, []).append(("Warning", "a part has no tables"))
+            if not make(seed, index)[1].fails:
+                problems.setdefault(index, []).append(("Warning", "a part has no tables"))
         for index, found in sorted(problems.items(), key=lambda item: str(item[0])):
             source_text, function = make(seed, index) if index not in (None, -1) else ("", None)
             kinds = {kind for kind, _ in found}

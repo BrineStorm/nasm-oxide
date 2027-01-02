@@ -12,6 +12,7 @@ use super::{Flow, Step, Table, describe};
 use crate::error::Halt;
 use crate::session::Core;
 use std::collections::BTreeSet;
+use std::rc::Rc;
 
 /// The registers that a function has to keep in an `elf64` object.
 const KEPT: [u8; 6] = [3, RBP, 12, 13, 14, 15];
@@ -82,7 +83,10 @@ impl Effect {
             same.then_some(found)
         };
         let top = common(&|state| state.address(RSP));
-        let at = |base, offset: i64| common(&|state| Some(state.address(base)?.plus(offset)));
+        let kept = flow.abi.kept();
+        let at = |base, offset: i64| {
+            common(&|state| Some(state.address_to_keep(base, kept)?.plus(offset)))
+        };
         let pushed = |size: i64| top.map(|top| top.plus(size.wrapping_neg()));
         let full = |size: i8| i64::from(size) == SIZE;
         let mut effect = Effect::default();
@@ -237,10 +241,51 @@ struct Block {
 /// What to know about the places at one step.
 pub(super) struct Known {
     start: i64,
-    facts: Facts,
+    facts: Rc<Facts>,
     /// The places among them that got the value of the caller on every way from the start of the
     /// function.
-    seen: Facts,
+    seen: Rc<Facts>,
+}
+
+/// The facts of a block before every mark and at its end. Most of them are the same as their
+/// neighbors, so they share the memory.
+#[derive(Default)]
+struct Trace {
+    facts: Vec<Rc<Facts>>,
+    seen: Vec<Rc<Facts>>,
+    /// The memory for both.
+    size: u64,
+}
+
+/// Adds facts to a list.
+fn share(
+    cx: &mut Core,
+    list: &mut Vec<Rc<Facts>>,
+    facts: &Facts,
+    size: &mut u64,
+) -> Result<(), Halt> {
+    let same = list.last().filter(|last| ***last == *facts).cloned();
+    let more = if same.is_some() {
+        16
+    } else {
+        facts.len().saturating_mul(32).saturating_add(64)
+    };
+    cx.meter.add(more as u64);
+    *size = size.saturating_add(more as u64);
+    list.push(same.unwrap_or_else(|| Rc::new(facts.clone())));
+    cx.check_budget()
+}
+
+/// The next block of this round, or the first one of the next round.
+fn next_of(
+    work: &mut BTreeSet<usize>,
+    later: &mut BTreeSet<usize>,
+    pop: fn(&mut BTreeSet<usize>) -> Option<usize>,
+) -> Option<usize> {
+    if work.is_empty() {
+        std::mem::swap(work, later);
+    }
+    pop(work)
 }
 
 /// The places for the steps of a block, in order. The last one is for the end of the block.
@@ -307,13 +352,19 @@ impl Back {
         }
     }
 
-    /// The facts before every mark of a block, and those at its end.
-    fn block(&self, cx: &mut Core, index: usize) -> Result<Vec<Facts>, Halt> {
+    /// Follows the facts from the end of a block to its start. `show` gets those at the end and
+    /// before every mark.
+    fn climb(
+        &self,
+        cx: &mut Core,
+        index: usize,
+        mut show: impl FnMut(&mut Core, &Facts) -> Result<(), Halt>,
+    ) -> Result<Facts, Halt> {
         let Some(block) = self.blocks.get(index) else {
-            return Ok(Vec::new());
+            return Ok(Facts::new());
         };
         let mut facts = block.next.map_or_else(Facts::new, |exit| self.arrive(exit));
-        let mut all = vec![facts.clone()];
+        show(cx, &facts)?;
         for mark in block.marks.iter().rev() {
             if mark.ends {
                 facts.clear();
@@ -324,26 +375,29 @@ impl Back {
             cx.meter.step(facts.len().saturating_add(8));
             sort(&mut facts);
             facts = mark.effect.undo(&facts);
-            all.push(facts.clone());
+            show(cx, &facts)?;
         }
         cx.check_budget()?;
-        all.reverse();
-        Ok(all)
+        Ok(facts)
     }
 
     /// Follows the facts upwards until nothing changes.
     fn go_up(&mut self, cx: &mut Core) -> Result<(), Halt> {
         let mut work: BTreeSet<usize> = (0..self.blocks.len()).collect();
-        while let Some(index) = work.pop_last() {
-            let facts = self.block(cx, index)?.into_iter().next();
-            let facts = facts.unwrap_or_default();
+        // The blocks after this one wait for the next round, as more of them may change before it.
+        let mut later = BTreeSet::new();
+        while let Some(index) = next_of(&mut work, &mut later, BTreeSet::pop_last) {
+            let facts = self.climb(cx, index, |_, _| Ok(()))?;
             let Some(known) = self.facts.get_mut(index).filter(|known| **known != facts) else {
                 continue;
             };
             cx.meter.keep(facts.len().saturating_mul(32));
             *known = facts;
             if let Some(block) = self.blocks.get(index) {
-                work.extend(&block.from);
+                for from in &block.from {
+                    let round = if *from < index { &mut work } else { &mut later };
+                    round.insert(*from);
+                }
             }
         }
         Ok(())
@@ -351,7 +405,7 @@ impl Back {
 
     /// Follows the values of the caller from the starts of the functions.
     fn go_down(&mut self, cx: &mut Core, flow: &Flow) -> Result<(), Halt> {
-        let mut work = BTreeSet::new();
+        let (mut work, mut later) = (BTreeSet::new(), BTreeSet::new());
         for (index, point) in flow.points.iter().enumerate().filter(|(_, one)| one.entry) {
             if let Some(seen) = self
                 .seen
@@ -362,16 +416,16 @@ impl Back {
                 work.insert(index);
             }
         }
-        while let Some(index) = work.pop_first() {
-            let all = self.follow(cx, index)?;
+        while let Some(index) = next_of(&mut work, &mut later, BTreeSet::pop_first) {
+            let trace = self.follow(cx, index)?;
             let Some(block) = self.blocks.get(index) else {
                 continue;
             };
             let mut ways = Vec::new();
-            for (mark, seen) in block.marks.iter().zip(&all) {
+            for (mark, seen) in block.marks.iter().zip(&trace.seen) {
                 ways.extend(mark.exits.iter().map(|exit| (*exit, seen)));
             }
-            ways.extend(block.next.into_iter().zip(all.last()));
+            ways.extend(block.next.into_iter().zip(trace.seen.last()));
             for (exit, seen) in ways {
                 let Exit::Point(to) = exit else {
                     continue;
@@ -383,44 +437,50 @@ impl Back {
                 if known.is_some() && flow.points.get(to).is_some_and(|point| point.entry) {
                     continue;
                 }
-                let mut new = seen.clone();
+                let mut new = Facts::clone(seen);
                 new.retain(|fact| facts.contains(fact));
                 if let Some(known) = known {
                     new.retain(|fact| known.contains(fact));
                 }
                 if known.as_ref() != Some(&new) {
                     *known = Some(new);
-                    work.insert(to);
+                    let round = if to > index { &mut work } else { &mut later };
+                    round.insert(to);
                 }
             }
+            cx.meter.release(trace.size);
         }
         Ok(())
     }
 
     /// The places with the value of the caller before every mark of a block, and those at its end.
-    fn follow(&self, cx: &mut Core, index: usize) -> Result<Vec<Facts>, Halt> {
-        let facts = self.block(cx, index)?;
-        let seen = self.seen.get(index).cloned().flatten();
-        let (Some(mut seen), Some(block)) = (seen, self.blocks.get(index)) else {
-            return Ok(vec![Facts::new(); facts.len()]);
-        };
-        let mut all = vec![seen.clone()];
-        for (mark, after) in block.marks.iter().zip(facts.iter().skip(1)) {
+    fn follow(&self, cx: &mut Core, index: usize) -> Result<Trace, Halt> {
+        let mut trace = Trace::default();
+        let Trace { facts, seen, size } = &mut trace;
+        self.climb(cx, index, |cx, one| share(cx, facts, one, size))?;
+        facts.reverse();
+        let first = self.seen.get(index).cloned().flatten();
+        let reached = first.is_some();
+        share(cx, seen, &first.unwrap_or_default(), size)?;
+        let marks = self.blocks.get(index).map(|block| block.marks.as_slice());
+        for (mark, after) in marks.unwrap_or_default().iter().zip(facts.iter().skip(1)) {
             let came = |(register, home): &&(u8, Home)| {
                 let origin = mark.effect.origin(*home);
-                origin.is_some_and(|origin| seen.contains(&(*register, origin)))
+                let before = seen.last().filter(|_| reached);
+                let before = before.zip(origin);
+                before.is_some_and(|(seen, origin)| seen.contains(&(*register, origin)))
             };
-            seen = after.iter().filter(came).copied().collect();
+            let new: Facts = after.iter().filter(came).copied().collect();
             cx.meter.step(after.len().saturating_mul(4));
-            all.push(seen.clone());
+            share(cx, seen, &new, size)?;
         }
-        Ok(all)
+        Ok(trace)
     }
 
     /// The places for every step of a block.
     pub(super) fn places(&self, cx: &mut Core, index: usize) -> Result<Places, Halt> {
-        let facts = self.block(cx, index)?;
-        let seen = self.follow(cx, index)?;
+        let Trace { facts, seen, size } = self.follow(cx, index)?;
+        cx.meter.release(size);
         let marks = self.blocks.get(index).map(|block| block.marks.as_slice());
         let starts = marks.unwrap_or_default().iter().map(|mark| mark.start);
         let starts = starts.chain([i64::MAX]);
@@ -541,7 +601,11 @@ pub(super) fn table(states: &[State], known: Option<&Known>) -> Option<Table> {
         let own = known.facts.iter().filter(|(number, _)| *number == register);
         let homes: Vec<Home> = own.map(|(_, home)| *home).collect();
         let kept = states.iter().all(|state| state.is_untouched(register));
-        if homes.contains(&Home::Register(register)) && (kept || homes.len() == 1) {
+        let here = Home::Register(register);
+        // The code may also come from a `call` that never returns, and then the way from there to
+        // the end of the function says nothing about it.
+        let back = homes.len() == 1 && known.seen.contains(&(register, here));
+        if homes.contains(&here) && (kept || back) {
             continue;
         }
         let places = homes.iter().filter_map(|home| match home {
