@@ -663,6 +663,14 @@ impl State {
         slots.any(|slot| slot.address == address && slot.value == value)
     }
 
+    /// Whether the value of a register is at this distance from the start of the frame for sure.
+    pub(super) fn is_sure(&self, register: u8, distance: i64) -> bool {
+        let value = Saved::General(register);
+        let mut slots = self.slots.iter().filter(|slot| !slot.hidden);
+        self.passed & bit(register) == 0
+            && slots.any(|slot| slot.value == value && slot.address.in_frame() == Some(distance))
+    }
+
     /// Whether the value of a register left its slots, so they may have something else.
     fn is_restored(&self, register: u8) -> bool {
         self.restored & !(self.doubt | self.passed) & bit(register) != 0

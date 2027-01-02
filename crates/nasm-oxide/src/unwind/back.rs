@@ -18,6 +18,9 @@ use std::rc::Rc;
 const KEPT: [u8; 6] = [3, RBP, 12, 13, 14, 15];
 /// The most places to remember for a register.
 const MOST_HOMES: usize = 8;
+/// A number for no register. This fact says that the code can reach an end of the function without a
+/// `call` right before a label, as such a call may never return.
+const END: u8 = 16;
 /// The size of a register in the memory.
 const SIZE: i64 = 8;
 
@@ -38,6 +41,11 @@ type Facts = Vec<(u8, Home)>;
 fn returned() -> Facts {
     let own = |register| (register, Home::Register(register));
     KEPT.into_iter().map(own).collect()
+}
+
+/// Whether the facts say nothing about any register, as in code without a way to the caller.
+fn says_nothing(facts: &Facts) -> bool {
+    facts.iter().all(|(number, _)| *number == END)
 }
 
 /// Puts facts in order, without more places for a register than there may be.
@@ -217,9 +225,14 @@ impl Effect {
         for (to, from) in self.copies.iter().flatten().filter(|_| !self.all) {
             for (register, _) in seen.iter().filter(|(_, home)| Some(*home) == *from) {
                 let own = after.iter().filter(|(number, _)| number == register);
-                if own.count() < MOST_HOMES {
-                    after.push((*register, *to));
+                if own.count() >= MOST_HOMES {
+                    continue;
                 }
+                // The register is back, so its places may get something else from now on.
+                if *to == Home::Register(*register) {
+                    after.retain(|(number, _)| number != register);
+                }
+                after.push((*register, *to));
             }
         }
         after.sort_unstable();
@@ -251,6 +264,8 @@ struct Block {
     marks: Vec<Mark>,
     /// Where the code goes on after the last instruction.
     next: Option<Exit>,
+    /// Whether the last instruction is a `call`.
+    call: bool,
     /// The blocks that come here.
     from: BTreeSet<usize>,
 }
@@ -365,7 +380,11 @@ impl Back {
     fn arrive(&self, exit: Exit) -> Facts {
         match exit {
             Exit::Point(index) => self.facts.get(index).cloned().unwrap_or_default(),
-            Exit::Caller => returned(),
+            Exit::Caller => {
+                let mut facts = returned();
+                facts.push((END, Home::Many));
+                facts
+            }
         }
     }
 
@@ -381,6 +400,9 @@ impl Back {
             return Ok(Facts::new());
         };
         let mut facts = block.next.map_or_else(Facts::new, |exit| self.arrive(exit));
+        if block.call {
+            facts.retain(|(number, _)| *number != END);
+        }
         show(cx, &facts)?;
         for mark in block.marks.iter().rev() {
             if mark.ends {
@@ -456,7 +478,7 @@ impl Back {
                     continue;
                 }
                 let mut new = Facts::clone(seen);
-                if !facts.is_empty() {
+                if !says_nothing(facts) {
                     new.retain(|fact| facts.contains(fact));
                 } else if let Some(mark) = mark {
                     new = mark.effect.pass(seen);
@@ -494,7 +516,7 @@ impl Back {
             };
             let mut new: Facts = after.iter().filter(came).copied().collect();
             // Nothing from the end of the function says which places matter here.
-            if let Some(seen) = seen.last().filter(|_| after.is_empty() && !mark.ends) {
+            if let Some(seen) = seen.last().filter(|_| says_nothing(after) && !mark.ends) {
                 new = mark.effect.pass(seen);
                 cx.meter.step(seen.len().saturating_mul(4));
             }
@@ -553,6 +575,7 @@ fn find_block(cx: &mut Core, flow: &Flow, index: usize) -> Result<Block, Halt> {
     let call = matches!(steps.last(), Some(step) if matches!(step.op, Op::Call(_)));
     if states.iter().any(|state| flow.runs_on(index, state, call)) {
         block.next = Some(goes_to(flow, next, &states));
+        block.call = call;
     }
     Ok(block)
 }
@@ -610,7 +633,7 @@ fn find_exits(
 /// The table for a step with these states.
 pub(super) fn table(states: &[State], known: Option<&Known>) -> Option<Table> {
     let old = describe(states);
-    let some = |known: &&Known| !known.facts.is_empty() || !known.seen.is_empty();
+    let some = |known: &&Known| !says_nothing(&known.facts) || !known.seen.is_empty();
     let Some(known) = known.filter(some) else {
         return old;
     };
@@ -625,13 +648,14 @@ pub(super) fn table(states: &[State], known: Option<&Known>) -> Option<Table> {
         _ => None,
     };
     let mut saved = Vec::new();
-    if known.facts.is_empty() {
+    if says_nothing(&known.facts) {
         for register in KEPT {
             let rule = rule_of(states, &known.seen, old.as_ref(), register)?;
             saved.extend(rule.map(|rule| (register, rule)));
         }
         return Some(Table::Row(Row { frame, saved }));
     }
+    let ends = known.facts.iter().any(|(number, _)| *number == END);
     for register in KEPT {
         let own = known.facts.iter().filter(|(number, _)| *number == register);
         let homes: Vec<Home> = own.map(|(_, home)| *home).collect();
@@ -648,8 +672,9 @@ pub(super) fn table(states: &[State], known: Option<&Known>) -> Option<Table> {
             _ => None,
         });
         let places: Vec<(i64, Address)> = places.collect();
-        // One of several places may have something else already on a way to this step.
-        let only = homes.len() == 1;
+        // One of several places may have something else already on a way to this step. So may the only
+        // one, if the register is back and the way to the end is from a `call` that never returns.
+        let only = homes.len() == 1 && (ends || !kept);
         let has = |address| {
             let mut all = states.iter();
             let got = only || known.seen.contains(&(register, Home::Memory(address)));
@@ -712,6 +737,11 @@ fn rule_of(
     let places: Vec<i64> = places.collect();
     match old.map(|row| row.rule(register)) {
         Some(None) if here => return Some(None),
+        Some(Some(Rule::Frame(distance)))
+            if states.iter().all(|state| state.is_sure(register, distance)) =>
+        {
+            return Some(Some(Rule::Frame(distance)));
+        }
         Some(Some(Rule::Frame(distance))) if places.contains(&distance) => {
             return Some(Some(Rule::Frame(distance)));
         }

@@ -3878,17 +3878,51 @@ fn linux_call_that_never_returns_before_other_code() {
     has_rows(&both, &["41, rsp+32, rbx at -16"]);
 }
 
-/// A function called here changes the register, and a copy of it is at the top of the stack.
+/// A function called here changes the register, and a loop then copies it to the top of the stack.
 #[test]
 fn linux_call_that_never_returns_after_a_copy() {
-    let source = "f:\nsub rsp, 120\nmov [rsp+80], r12\nmov r12, [rsp+80]\nmov [rsp], r12\npush r12\n\
-        sub rsp, 8\nadd rsp, 8\npop r12\ncall .local\njc .fail\nmov r12, [rsp+80]\nadd rsp, 120\n\
-        ret\n.fail:\ncall other\nud2\n.local:\nmov r12, 1\nret\n";
+    let source = "f:\nsub rsp, 120\nmov [rsp+80], r12\nmov r12, [rsp+80]\n.again:\nmov [rsp], r12\n\
+        push r12\nsub rsp, 8\nadd rsp, 8\npop r12\ncall .local\ndec dword [rdi]\njnz .again\n\
+        jc .fail\nmov r12, [rsp+80]\nadd rsp, 120\nret\n.fail:\ncall other\nud2\n\
+        .local:\nmov r12, 1\nret\n";
     let (rows, _) = linux(source);
     let saved = |row: &&String| row.contains("r12 at");
     assert!(rows.iter().any(|row| saved(&row)), "{rows:?}");
     let wrong = |row: &&String| saved(row) && !row.contains("r12 at -48");
     assert_eq!(rows.iter().find(wrong), None, "{rows:?}");
+}
+
+/// The register is back before the call, and its old place is a part of a buffer.
+#[test]
+fn linux_call_that_never_returns_after_the_register_is_back() {
+    let source = "f:\npush rbx\nsub rsp, 32\nmov rbx, rdi\ncall other\ntest eax, eax\njz .fail\n\
+        add rsp, 32\npop rbx\nsub rsp, 40\nlea rdi, [rsp]\ncall other\ntest eax, eax\njz .die\n\
+        add rsp, 40\nret\n.die:\ncall other\n.fail:\nadd rsp, 32\npop rbx\nret\n";
+    let (rows, messages) = linux(source);
+    assert_eq!(messages, "");
+    assert!(rows.contains(&"44, rsp+48".to_string()), "{rows:?}");
+
+    // Nobody knows the value after the call of `.local`.
+    let source = "f:\npush rbx\npop rbx\nsub rsp, 24\nmov rdi, rsp\ncall other\ncall .local\nint3\n\
+        .local:\nmov ebx, 3\nret\n";
+    let (rows, messages) = linux(source);
+    assert!(
+        messages.contains("no unwind information for a part of `f'"),
+        "{messages}"
+    );
+    let wrong = |row: &&String| row.contains("rsp+32, rbx");
+    assert_eq!(rows.iter().find(wrong), None, "{rows:?}");
+}
+
+/// The register comes back through a vector register, which nobody follows.
+#[test]
+fn linux_call_that_never_returns_beside_a_vector_register() {
+    let source = "f:\npush rbx\nsub rsp, 32\nmov rbx, rdi\ncall other\ntest eax, eax\njz .fail\n\
+        movq xmm0, [rsp+32]\nmovq rbx, xmm0\nadd rsp, 40\nret\n.fail:\nmov edi, 1\ncall other\n";
+    let (rows, _) = linux(source);
+    let last = rows.iter().rev().nth(1);
+    let whole = |row: &String| row.ends_with("rsp+48, rbx at -16");
+    assert!(last.is_some_and(whole), "{rows:?}");
 }
 
 /// The second copy is from after a function called here changed the register, so the first one counts.
