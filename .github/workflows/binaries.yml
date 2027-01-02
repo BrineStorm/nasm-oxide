@@ -20,50 +20,42 @@ env:
   CARGO_PROFILE_RELEASE_STRIP: symbols
 
 jobs:
-  archive:
+  # The same sources in three builds for Windows, to compare the files.
+  variant:
     strategy:
       fail-fast: false
       matrix:
         include:
-          # The programs for Linux are static and run with any C library.
-          - target: x86_64-unknown-linux-musl
-            os: ubuntu-latest
-          - target: aarch64-unknown-linux-musl
-            os: ubuntu-24.04-arm
-          # This one needs no runtime of Visual C++.
-          - target: x86_64-pc-windows-msvc
-            os: windows-latest
-            # Without the time of the build, two builds of a commit give the same programs.
+          - name: plain
+            flags: -C target-feature=+crt-static
+            details: false
+          - name: brepro
             flags: -C target-feature=+crt-static -C link-arg=/Brepro
-          - target: aarch64-apple-darwin
-            os: macos-latest
-          - target: x86_64-apple-darwin
-            os: macos-latest
-    name: ${{ matrix.target }}
-    runs-on: ${{ matrix.os }}
+            details: false
+          - name: details
+            flags: -C target-feature=+crt-static
+            details: true
+    name: ${{ matrix.name }}
+    runs-on: windows-latest
     timeout-minutes: 30
     env:
-      TARGET: ${{ matrix.target }}
-      TAG: ${{ inputs.tag || (github.event_name == 'push' && github.ref_name) || '' }}
+      TARGET: x86_64-pc-windows-msvc
       RUSTFLAGS: ${{ matrix.flags }}
-    defaults:
-      run:
-        shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
           persist-credentials: false
-      - name: The tag matches the version
-        if: env.TAG != ''
-        run: grep -qxF "version = \"${TAG#v}\"" Cargo.toml
-      - run: |
+      - shell: bash
+        run: |
           rustup toolchain install stable --profile minimal --target "$TARGET"
           rustup default stable
-      - run: cargo build --release --locked -p nasm-oxide --bins --target "$TARGET"
-        if: "!contains(matrix.target, 'windows')"
+          rustc -V
+      - name: Build
+        if: "!matrix.details"
+        shell: bash
+        run: cargo build --release --locked -p nasm-oxide --bins --target "$TARGET"
       - name: Build with the details that Windows shows for a program
-        if: contains(matrix.target, 'windows')
+        if: matrix.details
         shell: pwsh
         run: |
           $version = (Select-String -Path Cargo.toml -Pattern '^version = "(.*)"$')[0].Matches[0].Groups[1].Value
@@ -79,128 +71,16 @@ jobs:
             if ($LASTEXITCODE) { exit 1 }
           }
       - name: Pack
+        shell: bash
         run: |
-          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)
-          name="nasm-oxide-$version-$TARGET"
+          name="nasm-oxide-0.1.2-${{ matrix.name }}"
           mkdir -p "archives/$name"
-          exe=; case "$TARGET" in *windows*) exe=.exe ;; esac
-          for program in nasm ndisasm; do
-            cp "target/$TARGET/release/$program$exe" "archives/$name/"
-          done
-          cp LICENSE AUTHORS README.md CHANGELOG.md "archives/$name/"
-          cd archives
-          case "$TARGET" in
-            *windows*) file="$name.zip"; 7z a "$file" "$name" > /dev/null ;;
-            *) file="$name.tar.gz"; tar -czf "$file" "$name" ;;
-          esac
-          if command -v sha256sum > /dev/null; then sum="sha256sum"; else sum="shasum -a 256"; fi
-          $sum "$file" | sed 's/ \*/  /' > "$file.sha256"
-          cat "$file.sha256"
-      - name: Check the archive
-        run: |
-          mkdir check && cd check
-          case "$TARGET" in
-            *windows*) 7z x ../archives/*.zip > /dev/null ;;
-            *) tar -xzf ../archives/*.tar.gz ;;
-          esac
-          cd nasm-oxide-*
-          ls -l
-          ./nasm -v | grep -F 'NASM version 3.02'
-          printf 'bits 64\nmov eax, 42\nvpaddd ymm1, ymm2, [rdi+32]\nret\n' > a.asm
-          ./nasm -f bin a.asm -o a.bin
-          test "$(od -An -v -tx1 a.bin | tr -d ' \n')" = b82a000000c5edfe4f20c3
-          ./ndisasm -b 64 a.bin | tr -d '\r' | grep -F 'mov eax,0x2a'
-          for format in elf64 win64 macho64; do
-            ./nasm -f "$format" a.asm -o "a.$format"
-            test -s "a.$format"
-          done
-      - name: Windows shows the version of the programs
-        if: contains(matrix.target, 'windows')
-        shell: pwsh
-        run: |
-          $version = (Select-String -Path Cargo.toml -Pattern '^version = "(.*)"$')[0].Matches[0].Groups[1].Value
-          foreach ($program in 'nasm', 'ndisasm') {
-            $file = Get-Item "check\nasm-oxide-*\$program.exe"
-            $file.VersionInfo | Format-List FileDescription, FileVersion, ProductVersion, OriginalFilename, LegalCopyright
-            if ($file.VersionInfo.ProductVersion -ne $version) { exit 1 }
-            if ($file.VersionInfo.OriginalFilename -ne "$program.exe") { exit 1 }
-            if (-not (Select-String -Path $file -Pattern 'requestedExecutionLevel level="asInvoker"' -Quiet)) { exit 1 }
-            Get-FileHash $file | Format-List Hash
-          }
-      - name: The programs for Linux are static
-        if: contains(matrix.target, 'linux')
-        run: |
-          file check/nasm-oxide-*/nasm check/nasm-oxide-*/ndisasm
-          ! readelf -l check/nasm-oxide-*/nasm | grep INTERP
+          cp "target/$TARGET/release/nasm.exe" "target/$TARGET/release/ndisasm.exe" "archives/$name/"
+          "archives/$name/nasm.exe" -v
+          sha256sum "archives/$name"/*.exe
+          cd archives && 7z a "$name.zip" "$name" > /dev/null
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ${{ matrix.target }}
-          path: |
-            archives/*.tar.gz
-            archives/*.zip
-            archives/*.sha256
+          name: ${{ matrix.name }}
+          path: archives/*.zip
           if-no-files-found: error
-
-  # Scans the archives with Microsoft Defender and its cloud. A finding does not stop the release.
-  defender:
-    needs: archive
-    runs-on: windows-latest
-    timeout-minutes: 20
-    continue-on-error: true
-    steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          path: archives
-          merge-multiple: true
-      - name: Scan
-        shell: pwsh
-        run: |
-          $scanner = Get-Item "$env:ProgramData\Microsoft\Windows Defender\Platform\*\MpCmdRun.exe" |
-            Sort-Object LastWriteTime | Select-Object -Last 1
-          if (-not $scanner) { $scanner = Get-Item "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" }
-          Set-MpPreference -MAPSReporting Advanced
-          & $scanner -SignatureUpdate
-          & $scanner -ValidateMapsConnection
-          Get-MpComputerStatus | Format-List AMServiceEnabled, AntivirusSignatureVersion, AntivirusSignatureLastUpdated
-          # A harmless test file that every antivirus reports shows that the scan looks inside archives.
-          New-Item -ItemType Directory control | Out-Null
-          $test = 'X5O!P%@AP[4\PZX54(P^)7CC)7}$EIC' + 'AR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*'
-          [IO.File]::WriteAllText("$PWD\control\test.com", $test)
-          tar -czf control.tar.gz control
-          $output = & $scanner -Scan -ScanType 3 -File "$PWD\control.tar.gz" -DisableRemediation | Out-String
-          Write-Output $output
-          if ($output -notmatch 'EICAR') { Write-Output "::error::Defender does not see the test file"; exit 1 }
-          $files = @(Get-ChildItem archives\* -Exclude *.sha256)
-          if ($files.Count -ne 5) { Write-Output "::error::There are $($files.Count) archives"; exit 1 }
-          $marked = 0
-          foreach ($file in $files) {
-            & $scanner -Scan -ScanType 3 -File $file.FullName -DisableRemediation
-            Write-Output "$($file.Name) ended with $LASTEXITCODE"
-            if ($LASTEXITCODE) { $marked++; Write-Output "::warning::Defender has a finding or an error for $($file.Name)" }
-          }
-          exit [int]($marked -gt 0)
-
-  # Records in a signed form that this workflow built the archives.
-  attest:
-    needs: archive
-    if: inputs.tag || github.event_name == 'push'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      id-token: write
-      attestations: write
-    steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          path: archives
-          merge-multiple: true
-      - name: The archives match their sums
-        run: |
-          cd archives
-          test "$(ls *.tar.gz *.zip | wc -l)" = 5
-          sha256sum -c *.sha256
-      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
-        with:
-          subject-path: |
-            archives/*.tar.gz
-            archives/*.zip
