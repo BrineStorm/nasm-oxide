@@ -550,6 +550,10 @@ class Function:
         plain = not (self.align or self.frame or self.dynamic or self.leaf)
         if plain and not self.extra and 0 < self.local <= RED_ZONE:
             kinds += ["bounce"]
+        if not self.leaf and any(kind == "slot" for kind, _, _ in self.layout):
+            kinds += ["early"]
+            if self.free:
+                kinds += ["second"]
         getattr(self, "do_" + self.rng.choice(kinds))(level)
 
     def do_filler(self, _level):
@@ -601,6 +605,64 @@ class Function:
         self.add(f"xor {part(index, 4)}, {part(index, 4)}")
         for offset in range(0, size, 8):
             self.add(f"mov qword [rsp+{index}*8+{offset}], 0x5A5A5A5A")
+
+    def slot(self):
+        """A register of the caller and its place in the local part of the stack."""
+        slots = [item[1:] for item in self.layout if item[0] == "slot"]
+        return self.rng.choice(slots)
+
+    def do_early(self, level):
+        """Only one way gives a register its value back, and the function goes on. The end of the
+        function still reads the place."""
+        register, offset = self.slot()
+        end = self.label()
+        self.add(f"mov {register}, 0x5A5A5A5A")
+        self.toss()
+        self.add(f"{self.rng.choice(['jc', 'jnc'])} {end}")
+        if self.chance(50):
+            self.body(level + 1)
+        self.add(f"mov {register}, {self.at(offset)}")
+        if self.chance(50):
+            self.call()
+        self.place(end)
+        self.call()
+
+    def do_second(self, _level):
+        """A register goes to a second place, and comes back from one of them. Then the other one
+        gets something else."""
+        register, offset = self.slot()
+        start, length = self.rng.choice(self.free)
+        first, second = self.at(offset), self.at(start + self.rng.randrange(0, length, 8))
+        self.add(f"mov {register}, {first}")
+        # The second place may also get the result of a local function.
+        result = self.chance(40)
+        if result:
+            label = self.label()
+            self.add(f"call {label}")
+            lines = [f"{label}:", f"    mov {register}, 0x5A5A5A5A", "    ret"]
+            self.late.append(lambda: self.out.extend(lines))
+        self.add(f"mov {second}, {register}")
+        self.add(f"mov {register}, 0x12345678")
+        self.call()
+        # The tables of Windows do not expect a write to the first place.
+        if result or not LINUX or self.chance(50):
+            if result:
+                self.add(f"mov {register}, {second}")
+                self.call()
+            self.add(f"mov {register}, {first}")
+            self.overwrite(second)
+            self.call()
+        else:
+            self.add(f"mov {register}, {second}")
+            self.overwrite(first)
+            self.call()
+            self.add(f"mov {first}, {register}")
+
+    def overwrite(self, place):
+        """Writes to a place at an address that the tables do not know."""
+        index = self.rng.choice([r for r in VOLATILE if r != self.old_top])
+        self.add(f"xor {part(index, 4)}, {part(index, 4)}")
+        self.add(f"mov qword {place[:-1]}+{index}*8], 0x5A5A5A5A")
 
     def do_branch(self, level):
         other, end = self.label(), self.label()

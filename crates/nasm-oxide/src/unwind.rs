@@ -32,7 +32,7 @@ use crate::x86::opflags::IMMEDIATE;
 use crate::x86::tables::Template;
 use bytes::Bytes;
 pub(crate) use decode::Abi;
-use decode::{Op, RSP, Target, bit, decode};
+use decode::{Op, RSP, Target, bit, decode, trace};
 use frames::{Frames, Row};
 use state::{Groups, Info, Labels, State};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
@@ -1504,7 +1504,7 @@ fn find_ranges(
             call |= matches!(step.op, Op::Call(_));
             let data = matches!(step.op, Op::Data);
             let moves = |state: &State| match step.op {
-                Op::Call(target) => state.needs(flow.call(target, state)) || state.has_free(),
+                Op::Call(target) => state.needs_call(flow.call(target, state)),
                 _ => step.op.moves(state),
             };
             // Whoever looks from inside of the call finds the registers as they are after it.
@@ -1664,7 +1664,11 @@ impl Backend for Unwind {
         if stop || name == b"nop" {
             code.add_space(cx, start, end, stop);
         }
-        if let Some(op) = decode(insn, temp, segment, end) {
+        let mut op = decode(insn, temp, segment, end);
+        if self.abi == Abi::SystemV {
+            op = trace(op, insn);
+        }
+        if let Some(op) = op {
             code.add_step(cx, start, end, op);
         }
     }

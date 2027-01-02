@@ -106,8 +106,8 @@ pub(super) enum Op {
     /// A register of 64 bits, or something else with this size.
     Push(Option<u8>, i8),
     Pop(Option<u8>, i8),
-    /// The value goes into the memory, at an address after the change of `rsp`.
-    PopTo(Place, i8),
+    /// The value goes into the memory, at an address after the change of `rsp` if it is known.
+    PopTo(Option<Place>, i8),
     Move {
         to: u8,
         from: u8,
@@ -132,6 +132,11 @@ pub(super) enum Op {
     Change {
         general: u16,
         vector: u16,
+        /// The registers in the address of something that goes into the memory, if it is not a
+        /// [`Place`]. Always 0 on Windows, where nobody needs to know.
+        address: u16,
+        /// Whether `rsp` is a part of the new values. Always false on Windows.
+        shares: bool,
     },
     Enter(i64),
     Leave,
@@ -205,7 +210,8 @@ impl Op {
 
     /// Whether the table for the state may be another one after the instruction.
     pub(super) fn moves(self, state: &State) -> bool {
-        self.changes().is_none_or(|general| state.needs(general))
+        let hides = matches!(self, Op::Change { address, .. } if state.may_hide(address));
+        hides || self.changes().is_none_or(|general| state.needs(general))
     }
 }
 
@@ -279,7 +285,61 @@ fn immediate(op: &Operand) -> Option<i64> {
 fn change(general: u16, vector: u16) -> Option<Op> {
     // The caller does not expect the first six registers of vectors to stay the same.
     let vector = vector & !0x3F;
-    (general | vector != 0).then_some(Op::Change { general, vector })
+    (general | vector != 0).then_some(Op::Change {
+        general,
+        vector,
+        address: 0,
+        shares: false,
+    })
+}
+
+/// The general registers in the address of an operand. A place with a name is not on the stack.
+fn address(op: &Operand) -> u16 {
+    if !is_memory(op) || op.segment != NO_SEG {
+        return 0;
+    }
+    let parts = [op.basereg, op.indexreg].into_iter();
+    let parts = parts.filter(|part| register_flags(*part) & REG_CLASS_GPR != 0);
+    let numbers = parts.filter_map(register_value);
+    numbers.fold(0, |all, number| all | bit(number))
+}
+
+/// Adds the writes to an address that is not a [`Place`], and the ways of `rsp` to other places.
+pub(super) fn trace(op: Option<Op>, insn: &Insn) -> Option<Op> {
+    let (general, vector) = match op {
+        Some(Op::Change {
+            general, vector, ..
+        }) => (general, vector),
+        None => (0, 0),
+        _ => return op,
+    };
+    let name = insn.opcode.name();
+    let (first, second) = (insn.operand(0), insn.operand(1));
+    let target = match name {
+        b"maskmovq" | b"maskmovdqu" | b"vmaskmovdqu" => bit(RDI),
+        b"movdir64b" => written(&first).0,
+        // The kernel gets its arguments in these registers.
+        b"syscall" => set(&[RDI, RSI, RDX, 8, 9, 10]),
+        b"xchg" => address(&first) | address(&second),
+        _ if insn.operands == 0 => match name.get(..4) {
+            Some(b"movs" | b"stos" | b"insb" | b"insw" | b"insd") => bit(RDI),
+            _ => 0,
+        },
+        _ if only_reads(name) || name == b"imul" => 0,
+        _ if name.starts_with(b"push") || name.starts_with(b"enter") => bit(RSP),
+        _ => address(&first),
+    };
+    let shares = (1..insn.operands).any(|number| {
+        let op = insn.operand(number);
+        bit(RSP) & written(&op).0 != 0 || name == b"lea" && address(&op) & bit(RSP) != 0
+    });
+    let any = general | vector | target != 0 || shares;
+    any.then_some(Op::Change {
+        general,
+        vector,
+        address: target,
+        shares,
+    })
 }
 
 /// The bits of the registers that an operand names.
@@ -432,8 +492,8 @@ pub(super) fn decode(insn: &Insn, temp: &Template, segment: i32, end: i64) -> Op
         b"push" | b"pushp" if count < 2 => return Some(Op::Push(whole(&first), short(&first))),
         b"pop" | b"popp" if count < 2 => {
             let size = short(&first);
-            if let Some(place) = place(&first) {
-                return Some(Op::PopTo(place, size));
+            if is_memory(&first) {
+                return Some(Op::PopTo(place(&first), size));
             }
             // A short `pop` leaves the rest of the register, and its value is not known either.
             let register = general(&first).map(|(number, _)| number);

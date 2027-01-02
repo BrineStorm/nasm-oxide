@@ -654,13 +654,13 @@ fn linux_places_after_the_registers_are_back() {
         "23, end",
     ];
     check_linux(source, &lines);
-    // Here the register never had another value.
+    // Here the register never had another value, and nothing writes to its place.
     let source = "f:\npush rbx\nadd rsp, 8\nsub rsp, 24\ncall other\nadd rsp, 24\nret\n";
     let lines = [
         "0, rsp+8",
         "1, rsp+16, rbx at -16",
         "5, rsp+8",
-        "9, rsp+32",
+        "9, rsp+32, rbx at -16",
         "18, rsp+8",
         "19, end",
     ];
@@ -765,7 +765,7 @@ fn linux_copy_after_the_register_is_back() {
 }
 
 /// The function gives up the copy of a register that a call may have changed, as far as the
-/// analysis knows.
+/// analysis knows. `other` may write to it.
 #[test]
 fn linux_copy_of_a_register_in_doubt() {
     let source = "h:\nmov [rel keep], r13\nxor r13d, r13d\nmov r13, [rel keep]\nret\n\
@@ -773,7 +773,7 @@ fn linux_copy_of_a_register_in_doubt() {
         call other\nadd rsp, 24\nret\nsection .bss\nkeep: resq 1\n";
     let (rows, messages) = linux(source);
     assert_eq!(messages, "");
-    for row in ["33, rsp+16, r13 at -24", "37, rsp+32"] {
+    for row in ["37, rsp+32, r13 at -24", "41, rsp+32"] {
         assert!(rows.contains(&row.to_string()), "{row}, {rows:?}");
     }
 }
@@ -838,8 +838,7 @@ fn linux_only_copy_in_the_red_zone_before_the_change() {
         "0, rsp+8",
         "9, rsp+32, rbx at -16",
         "18, rsp+8",
-        "22, rsp+32",
-        "24, rsp+32, rbx at -16",
+        "22, rsp+32, rbx at -16",
         "33, rsp+8, rbx at -16",
         "38, rsp+8",
         "39, end",
@@ -849,7 +848,7 @@ fn linux_only_copy_in_the_red_zone_before_the_change() {
         mov rsp, rbp\nsub rsp, 48\nmov rbx, rdi\ncall other\nmov rbx, [rbp-8]\nleave\nret\n";
     let (rows, messages) = linux(source);
     assert_eq!(messages, "");
-    let row = "27, rsp+64, rbx at -24, rbp at -16".to_string();
+    let row = "24, rsp+64, rbx at -24, rbp at -16".to_string();
     assert!(rows.contains(&row), "{rows:?}");
 }
 
@@ -863,25 +862,43 @@ fn linux_copy_given_up_before_one_way_saves_the_register() {
         mov r12, [rsp]\n.end:\nadd rsp, 24\nret\n";
     let (rows, messages) = linux(source);
     assert!(messages.contains("a part of `f'"), "{messages}");
-    assert!(
-        !rows.iter().any(|row| row.starts_with("28, rsp")),
-        "{rows:?}"
-    );
+    // The first copy is there until the write.
+    for row in ["28, rsp+40, r12 at -40", "38, end"] {
+        assert!(rows.contains(&row.to_string()), "{row}, {rows:?}");
+    }
 }
 
 /// The first function may change the register, so the old value may be in either place.
 #[test]
 fn linux_only_copy_of_a_register_in_doubt() {
-    // Another load from the same place does not make it any clearer.
-    for load in ["", "mov r13, [rsp-8]\n"] {
-        let source = format!(
+    let source = |load: &str, write: &str| {
+        format!(
             "h:\nxor r13d, r13d\nret\nf:\nmov [rsp-8], r13\nsub rsp, 24\ncall h\nadd rsp, 24\n\
-                {load}sub rsp, 24\ncall h\nadd rsp, 24\nmov r13, [rsp-8]\nret\n"
-        );
-        let (rows, messages) = linux(&source);
-        assert!(messages.contains("a part of `f'"), "{messages}");
-        let row = "13, rsp+32, r13 at -16".to_string();
-        assert!(rows.contains(&row), "{rows:?}");
+                {load}sub rsp, 24\n{write}call h\nadd rsp, 24\nmov r13, [rsp-8]\nret\n"
+        )
+    };
+    let load = "mov r13, [rsp-8]\n";
+    let start = ["0, rsp+8", "4, end", "4, rsp+8", "13, rsp+32, r13 at -16"];
+    // Nothing writes to the copy.
+    let ends = [
+        (
+            "",
+            "22, rsp+8, r13 at -16|26, rsp+32, r13 at -16|35, rsp+8, r13 at -16|40, rsp+8|41, end",
+        ),
+        (
+            load,
+            "22, rsp+8, r13 at -16|27, rsp+8|31, rsp+32, r13 at -16|40, rsp+8, r13 at -16|45, rsp+8|46, end",
+        ),
+    ];
+    for (load, end) in ends {
+        let lines: Vec<&str> = start.into_iter().chain(end.split('|')).collect();
+        check_linux(&source(load, ""), &lines);
+    }
+    // Another load from the same place does not make it any clearer.
+    for load in ["", load] {
+        let (rows, messages) = linux(&source(load, "mov qword [rsp+rax*8+16], 0\n"));
+        assert!(messages.contains("a part of `f'"), "{messages} {rows:?}");
+        assert!(rows.contains(&start[3].to_string()), "{rows:?}");
     }
 }
 
@@ -937,12 +954,16 @@ fn linux_place_used_again_on_the_way_that_keeps_the_register() {
 fn linux_only_copy_used_again_on_the_way_that_changes_the_register() {
     let source = "f:\nmov [rsp-8], rbx\nsub rsp, 24\ntest ecx, ecx\njz .skip\nadd rsp, 24\n\
         sub rsp, 24\nxor ebx, ebx\n.skip:\ncall other\nadd rsp, 24\nmov rbx, [rsp-8]\nret\n";
-    let (rows, messages) = linux(source);
-    assert_eq!(messages, "");
-    assert!(
-        rows.contains(&"23, rsp+32, rbx at -16".to_string()),
-        "{rows:?}"
-    );
+    let lines = [
+        "0, rsp+8",
+        "9, rsp+32, rbx at -16",
+        "17, rsp+8",
+        "21, rsp+32, rbx at -16",
+        "32, rsp+8, rbx at -16",
+        "37, rsp+8",
+        "38, end",
+    ];
+    check_linux(source, &lines);
 }
 
 /// The register was back before the function saved it at another place, so the first place may have
@@ -960,7 +981,7 @@ fn linux_second_place_after_the_first_one_is_out_of_date() {
         "{rows:?}"
     );
 
-    // Here the register keeps its value.
+    // Here the register keeps its value, and the first place has it until the write.
     let source = "f:\nsub rsp, 24\nmov [rsp+16], rbx\nmov rbx, rdi\ncall other\n\
         mov rbx, [rsp+16]\npush rbx\ncall other\nadd rsp, 8\nxor eax, eax\n\
         mov qword [rsp+rax*8+16], 0\ncall other\nadd rsp, 24\nret\n";
@@ -970,7 +991,8 @@ fn linux_second_place_after_the_first_one_is_out_of_date() {
         "9, rsp+32, rbx at -16",
         "22, rsp+32",
         "23, rsp+40, rbx at -40",
-        "32, rsp+32",
+        "32, rsp+32, rbx at -16",
+        "43, rsp+32",
         "52, rsp+8",
         "53, end",
     ];
@@ -3166,24 +3188,22 @@ fn part_with_the_stack_of_the_caller() {
     assert_eq!(tables(&object), ["0..16, first"]);
 }
 
-/// A second place in a loop leaves the first one in doubt, so the table ends with a warning.
+/// A second place in a loop leaves the first one as it is.
 #[test]
 fn linux_saved_again_in_a_loop() {
     let source = "f:\nsub rsp, 40\nmov [rsp+32], rbx\n.loop:\npush rbx\ncpuid\npop rbx\ndec esi\n\
         jnz .loop\nmov rbx, rdi\ncall other\nmov rbx, [rsp+32]\nadd rsp, 40\nret\n";
-    let (rows, messages) = linux(source);
-    assert!(messages.contains("a part of `f'"), "{messages} {rows:?}");
     let lines = [
         "0, rsp+8",
         "4, rsp+48",
         "10, rsp+56, rbx at -56",
         "13, rsp+48",
-        "20, end",
+        "20, rsp+48, rbx at -16",
         "30, rsp+48",
         "34, rsp+8",
         "35, end",
     ];
-    assert_eq!(rows, lines);
+    check_linux(source, &lines);
 }
 
 /// The register is back on one way only, and its place may have another value there.
@@ -3210,14 +3230,20 @@ fn linux_register_back_on_one_way_only() {
     assert!(rows.contains(&"35, end".to_string()), "{rows:?}");
 }
 
-/// The table comes back where both ways read the place.
+/// Nothing writes to the place before both ways read it.
 #[test]
 fn linux_register_back_on_one_way_before_the_end() {
     let source = "f:\nsub rsp, 24\nmov [rsp+16], rbx\nmov rbx, rdi\ntest ecx, ecx\njz .c\n\
         mov rbx, [rsp+16]\n.c:\ncall other\nmov rbx, [rsp+16]\nadd rsp, 24\nret\n";
-    let (rows, messages) = linux(source);
-    assert!(messages.contains("a part of `f'"), "{messages} {rows:?}");
-    assert!(rows.contains(&"31, rsp+32".to_string()), "{rows:?}");
+    let lines = [
+        "0, rsp+8",
+        "4, rsp+32",
+        "9, rsp+32, rbx at -16",
+        "31, rsp+32",
+        "35, rsp+8",
+        "36, end",
+    ];
+    check_linux(source, &lines);
 }
 
 /// The first place has something else after the register went to the second one.
@@ -3260,13 +3286,12 @@ fn linux_register_moved_to_itself() {
             "f:\npush rbx\ntest ecx, ecx\njz .c\n{same}\njmp .d\n.c:\nmov rbx, rdi\n.d:\n\
             call other\npop rbx\nret\n"
         );
-        let (rows, messages) = linux(&source);
-        assert_eq!(messages, "", "{same} {rows:?}");
+        let lines = ["0, rsp+8", "1, rsp+16, rbx at -16", "19, rsp+8", "20, end"];
+        check_linux(&source, &lines);
     }
 }
 
-/// The function does not give up the place of `rbx` when it gets the value from another register
-/// or reads a second copy of it.
+/// The register is back from somewhere else, and the function still reads its place at the end.
 #[test]
 fn linux_register_back_without_its_place() {
     for back in ["xchg rbx, rdx\nxchg rbx, rdx", "push rbx\npop rbx"] {
@@ -3276,5 +3301,211 @@ fn linux_register_back_without_its_place() {
         );
         let (rows, messages) = linux(&source);
         assert_eq!(messages, "", "{back} {rows:?}");
+    }
+}
+
+/// One way gives up the place while the register is back from another one. The other way still
+/// needs it.
+#[test]
+fn linux_place_given_up_after_the_register_is_back_from_another_one() {
+    let source = "f:\nmov [rsp-8], rbx\nsub rsp, 24\nmov [rsp], ecx\ntest ecx, ecx\njz .change\n\
+        mov r11, rbx\nmov rbx, rdi\nmov rbx, r11\nxor eax, eax\n\
+        mov qword [rsp+rax*8+16], 0x5A5A5A5A\njmp .both\n.change:\nadd rsp, 24\nsub rsp, 24\n\
+        xor ebx, ebx\n.both:\ncall other\ncmp dword [rsp], 0\njnz .end\nmov rbx, [rsp+16]\n\
+        add rsp, 24\nret\n.end:\nadd rsp, 24\nret\n";
+    let (rows, messages) = linux(source);
+    assert!(messages.contains("a part of `f'"), "{messages} {rows:?}");
+    let lines = [
+        "0, rsp+8",
+        "9, rsp+32, rbx at -16",
+        "25, rsp+32",
+        "38, rsp+32, rbx at -16",
+        "42, rsp+8",
+        "46, rsp+32, rbx at -16",
+        "48, end",
+        "64, rsp+32",
+        "68, rsp+8",
+        "69, end",
+    ];
+    assert_eq!(rows, lines);
+}
+
+/// The function reads the first place and uses the second one for something else.
+#[test]
+fn linux_second_place_given_up_after_a_load_from_the_first_one() {
+    let source = "f:\nsub rsp, 40\nmov [rsp+32], rbx\nmov rbx, rdi\ncall other\nmov rbx, [rsp+32]\n\
+        mov [rsp+8], rbx\nmov rbx, rsi\ncall other\nmov rbx, [rsp+32]\nxor eax, eax\n\
+        mov qword [rsp+rax*8+8], 0\ncall other\nadd rsp, 40\nret\n";
+    let lines = [
+        "0, rsp+8",
+        "4, rsp+48",
+        "9, rsp+48, rbx at -16",
+        "22, rsp+48",
+        "27, rsp+48, rbx at -40",
+        "40, rsp+48",
+        "60, rsp+8",
+        "61, end",
+    ];
+    check_linux(source, &lines);
+}
+
+/// The same with the address of the stack in `rbp`. The call may write to the first place, so the
+/// value from it is not clear, and after the write the one in the second place is not either.
+#[test]
+fn linux_second_place_given_up_in_a_function_with_a_frame() {
+    let source = "f:\npush rbp\nmov rbp, rsp\nsub rsp, 48\nmov [rbp-8], rbx\nmov rbx, rdi\n\
+        call other\nmov rbx, [rbp-8]\nmov [rbp-24], rbx\nmov rbx, rsi\ncall other\n\
+        mov rbx, [rbp-8]\nxor eax, eax\nmov qword [rbp+rax*8-24], 0\ncall other\nleave\nret\n";
+    let (rows, messages) = linux(source);
+    assert!(messages.contains("a part of `f'"), "{messages} {rows:?}");
+    let lines = [
+        "0, rsp+8",
+        "1, rsp+16, rbp at -16",
+        "8, rsp+64, rbp at -16",
+        "12, rsp+64, rbx at -24, rbp at -16",
+        "24, rsp+64, rbp at -16",
+        "28, rsp+64, rbx at -40, rbp at -16",
+        "51, end",
+    ];
+    assert_eq!(rows, lines);
+}
+
+/// Both ways read the place at the end, so it is still right where they meet.
+#[test]
+fn linux_register_back_early_and_again_at_the_end() {
+    let source = "f:\npush rbx\nsub rsp, 16\nmov rbx, rdi\ntest edi, edi\njz .error\ncall other\n\
+        mov rbx, [rsp+16]\njmp .end\n.error:\ncall other\n.end:\ncall other\nadd rsp, 16\n\
+        pop rbx\nret\n";
+    let lines = [
+        "0, rsp+8",
+        "1, rsp+16, rbx at -16",
+        "5, rsp+32, rbx at -16",
+        "22, rsp+32",
+        "24, rsp+32, rbx at -16",
+        "38, rsp+16, rbx at -16",
+        "39, rsp+8",
+        "40, end",
+    ];
+    check_linux(source, &lines);
+}
+
+/// The register has the result of `helper` during the last call.
+#[test]
+fn linux_result_of_a_local_function_in_a_saved_register() {
+    let source = "helper:\nmov rbx, rdi\nret\nf:\nsub rsp, 40\nmov [rsp+32], rbx\nmov rbx, rdi\n\
+        call other\nmov rbx, [rsp+32]\ncall helper\nmov [rsp+8], rbx\nmov rbx, rsi\ncall other\n\
+        mov rbx, [rsp+8]\ncall other\nmov rbx, [rsp+32]\nadd rsp, 40\nret\n";
+    let lines = [
+        "0, rsp+8",
+        "4, end",
+        "4, rsp+8",
+        "8, rsp+48",
+        "13, rsp+48, rbx at -16",
+        "63, rsp+8",
+        "64, end",
+    ];
+    check_linux(source, &lines);
+}
+
+/// The value comes back from its place through another register on one way only.
+#[test]
+fn linux_register_back_through_another_one_on_one_way() {
+    let source = "f:\nsub rsp, 24\nmov [rsp+16], rbx\nmov [rsp], ecx\ntest ecx, ecx\njz .change\n\
+        mov rbx, rdi\nmov rax, [rsp+16]\nmov rbx, rax\nxor eax, eax\n\
+        mov qword [rsp+rax*8+16], 0x5A5A5A5A\njmp .both\n.change:\nmov rbx, rdi\n.both:\n\
+        call other\ncmp dword [rsp], 0\njnz .end\nmov rbx, [rsp+16]\nadd rsp, 24\nret\n.end:\n\
+        add rsp, 24\nret\n";
+    let (rows, messages) = linux(source);
+    assert!(messages.contains("a part of `f'"), "{messages} {rows:?}");
+    let lines = [
+        "0, rsp+8",
+        "4, rsp+32",
+        "9, rsp+32, rbx at -16",
+        "27, rsp+32",
+        "40, rsp+32, rbx at -16",
+        "43, end",
+        "59, rsp+32",
+        "63, rsp+8",
+        "64, end",
+    ];
+    assert_eq!(rows, lines);
+}
+
+/// The function gives up the place, and `helper` keeps the register in another one.
+#[test]
+fn linux_place_given_up_around_a_local_call() {
+    let helper = "helper:\nmovq xmm1, rbx\nmov rbx, rdi\nmovq rbx, xmm1\nret\n";
+    // `other` may write to the place before `helper` may change the register.
+    let source = format!(
+        "{helper}f:\nsub rsp, 40\nmov [rsp+32], rbx\nmov rbx, rdi\ncall other\n\
+            mov rbx, [rsp+32]\nlea rdi, [rsp+32]\ncall other\ncall helper\ncall other\n\
+            add rsp, 40\nret\n"
+    );
+    let (rows, messages) = linux(&source);
+    assert!(messages.contains("a part of `f'"), "{messages} {rows:?}");
+    let lines = [
+        "0, rsp+8",
+        "14, end",
+        "14, rsp+8",
+        "18, rsp+48",
+        "23, rsp+48, rbx at -16",
+        "36, rsp+48",
+        "46, end",
+    ];
+    assert_eq!(rows, lines);
+    // Here `helper` comes first.
+    let source = format!(
+        "{helper}f:\nsub rsp, 24\ncall helper\nmov [rsp+16], rbx\nmov rbx, rdi\ncall other\n\
+            mov rbx, [rsp+16]\nxor eax, eax\nmov qword [rsp+rax*8+16], 0\ncall other\n\
+            add rsp, 24\nret\n"
+    );
+    let lines = [
+        "0, rsp+8",
+        "14, end",
+        "14, rsp+8",
+        "18, rsp+32",
+        "28, rsp+32, rbx at -16",
+        "52, rsp+32",
+        "61, rsp+8",
+        "62, end",
+    ];
+    check_linux(&source, &lines);
+}
+
+/// These instructions write to memory too, and their address may be the one of the place.
+#[test]
+fn linux_place_given_up_by_other_writes() {
+    let writes = [
+        "rep stosb",
+        "movsq",
+        "mov [rdi], rax",
+        "mov [rdi+rax*8], al",
+        "movups [rdi+rax], xmm0",
+        "add [rdi], eax",
+        "xchg eax, [rdi]",
+        "maskmovdqu xmm0, xmm1",
+        "pop qword [rdi]\nsub rsp, 8",
+        "syscall",
+        "call other",
+    ];
+    let source = |write: &str| {
+        format!(
+            "f:\nsub rsp, 24\nmov [rsp+16], rbx\nmov rbx, rsi\nmov rbx, [rsp+16]\n\
+                lea rdi, [rsp+rcx*8+16]\n{write}\nmov r8, rbx\ncpuid\nmov rbx, r8\nadd rsp, 24\nret\n"
+        )
+    };
+    for write in writes {
+        let (rows, messages) = linux(&source(write));
+        assert!(messages.contains("a part of `f'"), "{write} {rows:?}");
+    }
+    // These only read, or write somewhere else.
+    for write in [
+        "cmp [rdi], eax",
+        "mov eax, [rdi]",
+        "mov [rel f], eax",
+        "lodsb",
+    ] {
+        let (rows, messages) = linux(&source(write));
+        assert_eq!(messages, "", "{write} {rows:?}");
     }
 }
