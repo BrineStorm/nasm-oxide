@@ -27,9 +27,9 @@ FORMAT = "elf64" if LINUX else "win64"
 SHADOW = 0 if LINUX else 32
 # The bytes below the top of the stack that a function may use.
 RED_ZONE = 128 if LINUX else 0
-# The highest share of functions with a warning, in percent. Random functions have about 26 on Linux
+# The highest share of functions with a warning, in percent. Random functions have about 14 on Linux
 # and 24 on Windows, and a change that takes away many correct tables goes above the limit.
-MOST_WARNED = 30
+MOST_WARNED = 18 if LINUX else 30
 # With fewer functions the share depends too much on chance.
 ENOUGH = 2000
 NAMES = {
@@ -861,9 +861,221 @@ class Function:
         self.place(end)
 
 
+class Neat:
+    """A function in the style of code written by hand, for Linux. It saves the registers that it
+    changes, gives them back in front of every `ret` and reads one only after it gave it a value. So
+    every part of it needs a table."""
+
+    ROOM = 15
+
+    def __init__(self, rng, labels):
+        self.rng = rng
+        self.labels = labels
+        self.out = []
+        self.late = []
+        self.inexact = self.runs_on = False
+        self.frame = rng.random() < 0.6
+        kept = [register for register in KEPT if register != "rbp" or not self.frame]
+        self.saves = rng.sample(kept, rng.choice([1, 1, 2, 2, 3, 4, 5]))
+        self.pushes = rng.random() < 0.6
+        # Values of the function, a buffer, and the saved registers if nothing pushes them.
+        self.pushed = len(self.saves) if self.pushes else 0
+        self.size = 8 * self.ROOM
+        if (8 * (self.pushed + self.frame) + self.size) % 16 != 8:
+            self.size += 8
+        self.extra = 0
+        self.exit, self.left = self.label(), False
+        # The registers and places with values of the function.
+        self.own, self.places = set(), set()
+        if self.chance(30):
+            early = self.label()
+            self.jump(early)
+            self.late.append([f"{early}:", "    ret"])
+        self.start()
+        if self.body(0, rng.randrange(2, 10)) or self.left:
+            self.out.append(self.exit + ":")
+            self.leave()
+        for lines in self.late:
+            self.out.extend(lines)
+
+    add = Function.add
+    chance = Function.chance
+    label = Function.label
+
+    def jump(self, label):
+        self.add("rol qword [coin], 1")
+        self.add(f"{self.rng.choice(['jc', 'jnc'])} {label}")
+
+    def at(self, number):
+        if self.frame:
+            return f"[rbp{8 * (number - self.pushed) - self.size:+}]"
+        return f"[rsp+{8 * number + self.extra}]"
+
+    def start(self):
+        if self.frame:
+            self.add("push rbp")
+            self.add("mov rbp, rsp")
+        if self.pushes:
+            for register in self.saves:
+                self.add(f"push {register}")
+        self.add(f"sub rsp, {self.size}")
+        if not self.pushes:
+            for number, register in enumerate(self.saves):
+                self.add(f"mov {self.at(10 + number)}, {register}")
+
+    def leave(self):
+        if not self.pushes:
+            order = list(enumerate(self.saves))
+            self.rng.shuffle(order)
+            for number, register in order:
+                self.add(f"mov {register}, {self.at(10 + number)}")
+        if self.frame and not self.pushes and self.chance(70):
+            self.add("leave")
+        else:
+            self.add(f"add rsp, {self.size}")
+            if self.pushes:
+                for register in reversed(self.saves):
+                    self.add(f"pop {register}")
+            if self.frame:
+                self.add("pop rbp")
+        self.add("jmp tail" if self.chance(15) else "ret")
+
+    def body(self, level, count):
+        """Returns whether the code goes on after it."""
+        kinds = ["set", "set", "use", "spill", "reload", "call", "call", "local", "index", "push"]
+        kinds += ["again", "copy"]
+        if level < 3:
+            kinds += ["branch", "branch", "loop"]
+        if level and not self.extra:
+            kinds += ["out"]
+        for _ in range(count):
+            kind = self.rng.choice(kinds)
+            if kind == "out":
+                if self.chance(50):
+                    self.leave()
+                else:
+                    self.add(f"jmp {self.exit}")
+                    self.left = True
+                return False
+            if getattr(self, "do_" + kind)(level) is False:
+                return False
+        return True
+
+    def do_set(self, _level):
+        register = self.rng.choice(self.saves)
+        self.add(f"mov {register}, {self.rng.choice(['rax', 'rdi', '0x5A5A5A5A', '[scratch]'])}")
+        self.own.add(register)
+
+    def do_use(self, _level):
+        if self.own:
+            self.add(f"add rax, {self.rng.choice(sorted(self.own))}")
+
+    def do_spill(self, _level):
+        if self.own:
+            number = self.rng.randrange(6)
+            self.add(f"mov {self.at(number)}, {self.rng.choice(sorted(self.own))}")
+            self.places.add(number)
+
+    def do_reload(self, _level):
+        if self.places:
+            register = self.rng.choice(self.saves)
+            self.add(f"mov {register}, {self.at(self.rng.choice(sorted(self.places)))}")
+            self.own.add(register)
+
+    def do_call(self, _level):
+        self.add("call [callback]")
+
+    def do_local(self, _level):
+        """A function of the same file changes registers that this one saved."""
+        label = self.label()
+        changed = self.rng.sample(self.saves, self.rng.randrange(1, len(self.saves) + 1))
+        self.add(f"call {label}")
+        lines = [f"    mov {register}, 0x5A5A5A5A" for register in changed]
+        if self.chance(40):
+            skip = self.label()
+            lines = ["    rol qword [coin], 1", f"    jc {skip}", *lines, f"{skip}:"]
+        else:
+            self.own.update(changed)
+        self.late.append([f"{label}:", *lines, "    ret"])
+
+    def do_index(self, _level):
+        """Writes to the buffer at an address that the tables do not know."""
+        self.add("and eax, 3")
+        self.add(f"mov qword {self.at(6)[:-1]}+rax*8], 0x5A5A5A5A")
+
+    def do_push(self, _level):
+        """A value of the function is on the stack around other code."""
+        if self.extra:
+            return
+        register = self.rng.choice(self.saves)
+        self.add(f"push {register}")
+        self.add("sub rsp, 8")
+        self.extra = 16
+        before = register in self.own
+        for _ in range(self.rng.randrange(1, 4)):
+            getattr(self, "do_" + self.rng.choice(["set", "use", "call", "index"]))(0)
+        self.extra = 0
+        self.add("add rsp, 8")
+        self.add(f"pop {register}")
+        if not before:
+            self.own.discard(register)
+
+    def do_again(self, _level):
+        """A register is back for a while."""
+        if not self.pushes:
+            number = self.rng.randrange(len(self.saves))
+            self.add(f"mov {self.saves[number]}, {self.at(10 + number)}")
+            self.own.discard(self.saves[number])
+
+    def do_copy(self, _level):
+        """A second place for a register, maybe with the value of the caller."""
+        self.add(f"mov {self.at(self.rng.randrange(6))}, {self.rng.choice(self.saves)}")
+
+    def do_branch(self, level):
+        other, end = self.label(), self.label()
+        own, places = set(self.own), set(self.places)
+        self.jump(other)
+        ways = []
+        if self.body(level + 1, self.rng.randrange(1, 4)):
+            ways.append((self.own, self.places))
+            self.add(f"jmp {end}")
+        self.own, self.places = own, places
+        self.out.append(other + ":")
+        if self.chance(50) or self.body(level + 1, self.rng.randrange(1, 4)):
+            ways.append((self.own, self.places))
+        if not ways:
+            return False
+        self.own = set.intersection(*(way[0] for way in ways))
+        self.places = set.intersection(*(way[1] for way in ways))
+        self.out.append(end + ":")
+        return True
+
+    def do_loop(self, level):
+        if self.labels[1] >= 63:
+            return
+        self.labels[1] += 1
+        counter = f"dword [counters+{self.labels[1] * 4}]"
+        again = self.label()
+        own, places = set(self.own), set(self.places)
+        self.add(f"mov {counter}, {self.rng.randrange(1, 4)}")
+        self.out.append(again + ":")
+        if not self.body(level + 1, self.rng.randrange(1, 5)):
+            return False
+        self.add(f"dec {counter}")
+        self.add(f"jnz {again}")
+        self.own &= own
+        self.places &= places
+        return True
+
+
+def is_neat(index):
+    """Whether a function has to have tables for all of its parts."""
+    return LINUX and index % 4 == 3
+
+
 def make(seed, index):
     rng = random.Random(f"{seed}/{index}")
-    function = Function(rng, f"f{index}", [0, 0])
+    function = Neat(rng, [0, 0]) if is_neat(index) else Function(rng, f"f{index}", [0, 0])
     text = "\n".join(["", "align 16", f"global f{index}", f"f{index}:"] + function.out)
     return text + "\n", function
 
@@ -969,6 +1181,8 @@ def main():
         else:
             index = crashing(seed, indexes, options.rounds, options.out, options.nasm)
             problems = {index: [("Crash", output[-300:])]}
+        for index in filter(is_neat, sorted(warned - {"tail"}) if warned else []):
+            problems.setdefault(index, []).append(("Warning", "a part has no tables"))
         for index, found in sorted(problems.items(), key=lambda item: str(item[0])):
             source_text, function = make(seed, index) if index not in (None, -1) else ("", None)
             kinds = {kind for kind, _ in found}

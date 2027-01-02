@@ -24,7 +24,7 @@ const UWOP_SAVE_NONVOL: u8 = 4;
 const UWOP_SAVE_XMM128: u8 = 8;
 
 /// What an address is relative to.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 enum Base {
     /// The place of the return address.
     Entry,
@@ -32,14 +32,14 @@ enum Base {
     Aligned(i64),
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-struct Address {
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub(super) struct Address {
     base: Base,
     offset: i64,
 }
 
 impl Address {
-    fn plus(self, offset: i64) -> Address {
+    pub(super) fn plus(self, offset: i64) -> Address {
         Address {
             base: self.base,
             offset: self.offset.wrapping_add(offset),
@@ -47,9 +47,19 @@ impl Address {
     }
 
     /// The distance from another address, if it is known.
-    fn from(self, other: Address) -> Option<i64> {
+    pub(super) fn from(self, other: Address) -> Option<i64> {
         let same = self.base == other.base;
         same.then(|| self.offset.wrapping_sub(other.offset))
+    }
+
+    /// Whether it is relative to the result of the instruction that ends here.
+    pub(super) fn is_aligned(self, end: i64) -> bool {
+        self.base == Base::Aligned(end)
+    }
+
+    /// The distance from the address of the frame, which is 8 more than that of the return address.
+    pub(super) fn in_frame(self) -> Option<i64> {
+        (self.base == Base::Entry).then(|| self.offset.wrapping_sub(8))
     }
 }
 
@@ -640,12 +650,25 @@ impl State {
         self.get(register) == Value::Kept(register) && self.doubt & bit(register) == 0
     }
 
+    /// Whether a register has the value of the caller for sure.
+    pub(super) fn is_untouched(&self, register: u8) -> bool {
+        self.is_in_place(register) && self.maybe & bit(register) == 0
+    }
+
+    /// Whether the function saved a register at this address. With `hidden`, the place may have
+    /// something else by now.
+    pub(super) fn has_saved(&self, register: u8, address: Address, hidden: bool) -> bool {
+        let value = Saved::General(register);
+        let mut slots = self.slots.iter().filter(|slot| hidden || !slot.hidden);
+        slots.any(|slot| slot.address == address && slot.value == value)
+    }
+
     /// Whether the value of a register left its slots, so they may have something else.
     fn is_restored(&self, register: u8) -> bool {
         self.restored & !(self.doubt | self.passed) & bit(register) != 0
     }
 
-    fn address(&self, register: u8) -> Option<Address> {
+    pub(super) fn address(&self, register: u8) -> Option<Address> {
         match self.get(register) {
             Value::Address(address) => Some(address),
             _ => None,
@@ -1234,8 +1257,8 @@ impl State {
         slot.is_below(self.address(RSP))
     }
 
-    /// The row of `.eh_frame` for this state.
-    fn row(&self) -> Option<Row> {
+    /// Where the frame is, if the table can tell it.
+    pub(super) fn frame(&self) -> Option<Frame> {
         // The address of the frame is 8 more than that of the return address.
         let above = |offset: i64| u32::try_from(8_i64.checked_sub(offset)?).ok();
         let in_register = |register: u8| {
@@ -1252,7 +1275,7 @@ impl State {
             _ => None,
         };
         let top = self.address(RSP).filter(|top| top.base == Base::Entry);
-        let frame = match top {
+        match top {
             // The return address is gone.
             Some(top) if top.offset > 0 => None,
             Some(_) => in_register(RSP),
@@ -1269,7 +1292,12 @@ impl State {
                     kept.or(memory).or(other)
                 }
             }
-        }?;
+        }
+    }
+
+    /// The row of `.eh_frame` for this state.
+    fn row(&self) -> Option<Row> {
+        let frame = self.frame()?;
         let mut saved: Vec<(u8, Rule)> = Vec::new();
         let mut missing = 0;
         let mut done = 0;
@@ -1282,7 +1310,7 @@ impl State {
                 continue;
             }
             let rule = match slot.address.base {
-                Base::Entry => Some(Rule::Frame(slot.address.offset.wrapping_sub(8))),
+                Base::Entry => slot.address.in_frame().map(Rule::Frame),
                 Base::Aligned(_) => [RSP].iter().chain(&FRAMES).find_map(|register| {
                     let distance = slot.address.from(self.address(*register)?)?;
                     Some(Rule::Register(*register, distance))

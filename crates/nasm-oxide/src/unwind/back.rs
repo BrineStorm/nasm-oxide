@@ -1,0 +1,584 @@
+//! Where the value of the caller has to be for each register, followed from the ends of a function
+//! upwards.
+//!
+//! A function gives back the registers that it has to keep. So the way back from a `ret` through
+//! every `pop`, load and copy leads to the place of the value at every step, whatever the function
+//! writes elsewhere.
+
+use super::decode::{Abi, Op, RBP, RSP, bit};
+use super::frames::{Row, Rule};
+use super::state::{Address, State};
+use super::{Flow, Step, Table, describe};
+use crate::error::Halt;
+use crate::session::Core;
+use std::collections::BTreeSet;
+
+/// The registers that a function has to keep in an `elf64` object.
+const KEPT: [u8; 6] = [3, RBP, 12, 13, 14, 15];
+/// The most places to remember for a register.
+const MOST_HOMES: usize = 8;
+/// The size of a register in the memory.
+const SIZE: i64 = 8;
+
+/// A place for the value that the caller had in a register.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum Home {
+    /// More places than anybody needs to know.
+    Many,
+    Register(u8),
+    Memory(Address),
+}
+
+/// The registers of the caller and their places, in order. There are several places for a register
+/// that the ends of the function take from different ones, and none if nobody knows it.
+type Facts = Vec<(u8, Home)>;
+
+/// Where every register is for the caller.
+fn returned() -> Facts {
+    let own = |register| (register, Home::Register(register));
+    KEPT.into_iter().map(own).collect()
+}
+
+/// Puts facts in order, without more places for a register than there may be.
+fn sort(facts: &mut Facts) {
+    facts.sort_unstable();
+    facts.dedup();
+    for register in KEPT {
+        let own = facts.iter().filter(|(number, _)| *number == register);
+        if own.clone().count() > MOST_HOMES || own.clone().any(|(_, home)| *home == Home::Many) {
+            facts.retain(|(number, _)| *number != register);
+            facts.push((register, Home::Many));
+            facts.sort_unstable();
+        }
+    }
+}
+
+/// What an instruction does to the places. Only the addresses that all states agree on are here. A
+/// write to another one goes elsewhere, as the function still needs the value.
+#[derive(Default)]
+struct Effect {
+    /// The places that get the value of another one, or something else.
+    copies: [Option<(Home, Option<Home>)>; 2],
+    /// The registers with something else.
+    registers: u16,
+    /// The memory with something else, and its size if it is known.
+    written: Option<(Address, Option<i64>)>,
+    /// The memory below this address may have something else.
+    below: Option<Address>,
+    /// Addresses relative to the result of the instruction that ends here mean something else
+    /// before it.
+    aligned: Option<i64>,
+    /// Nobody knows anything from before.
+    all: bool,
+}
+
+impl Effect {
+    /// The same instruction in all of these states, which are those before it.
+    fn new(flow: &Flow, states: &[State], step: &Step) -> Effect {
+        let common = |find: &dyn Fn(&State) -> Option<Address>| {
+            let (first, others) = states.split_first()?;
+            let found = find(first)?;
+            let same = others.iter().all(|state| find(state) == Some(found));
+            same.then_some(found)
+        };
+        let top = common(&|state| state.address(RSP));
+        let at = |base, offset: i64| common(&|state| Some(state.address(base)?.plus(offset)));
+        let pushed = |size: i64| top.map(|top| top.plus(size.wrapping_neg()));
+        let full = |size: i8| i64::from(size) == SIZE;
+        let mut effect = Effect::default();
+        let copy = |to: u8, from: Option<Address>| {
+            let to = Home::Register(to);
+            [Some((to, from.map(Home::Memory))), None]
+        };
+        match step.op {
+            Op::Push(from, size) => {
+                let from = from.filter(|_| full(size)).map(Home::Register);
+                let to = pushed(i64::from(size));
+                effect.copies[0] = to.filter(|_| full(size)).map(|to| (Home::Memory(to), from));
+                effect.written = to.map(|to| (to, Some(i64::from(size))));
+            }
+            Op::Pop(Some(to), size) => effect.copies = copy(to, top.filter(|_| full(size))),
+            Op::PopTo(Some(place), size) => {
+                let size = i64::from(size);
+                let moved = if place.base == RSP { size } else { 0 };
+                let to = at(place.base, place.offset.wrapping_add(moved));
+                let from = top.filter(|_| size == SIZE).map(Home::Memory);
+                effect.copies[0] = to.map(|to| (Home::Memory(to), from));
+                effect.written = to.map(|to| (to, Some(size)));
+            }
+            Op::Move { to, from } => {
+                effect.copies[0] = Some((Home::Register(to), Some(Home::Register(from))));
+            }
+            Op::Swap(one, two) => {
+                let (one, two) = (Home::Register(one), Home::Register(two));
+                effect.copies = [Some((one, Some(two))), Some((two, Some(one)))];
+            }
+            Op::Add(to, _) | Op::Address(to, _) | Op::Label(to, _) => effect.registers = bit(to),
+            Op::Align(to) => {
+                effect.registers = bit(to);
+                effect.aligned = Some(step.end);
+            }
+            Op::Load(to, place) => effect.copies = copy(to, at(place.base, place.offset)),
+            Op::Store(from, place) => {
+                let to = at(place.base, place.offset);
+                let from = Some(Home::Register(from));
+                effect.copies[0] = to.map(|to| (Home::Memory(to), from));
+                effect.written = to.map(|to| (to, Some(SIZE)));
+            }
+            Op::StoreVector(_, place, size) => {
+                let to = at(place.base, place.offset);
+                effect.written = to.map(|to| (to, Some(i64::from(size))));
+            }
+            Op::Write(place, size, general) => {
+                let to = at(place.base, place.offset);
+                effect.written = to.map(|to| (to, size.map(i64::from)));
+                effect.registers = general;
+            }
+            Op::Change { general, .. } | Op::Jump { general, .. } => effect.registers = general,
+            Op::Enter(_) => {
+                let (to, from) = (pushed(SIZE), Some(Home::Register(RBP)));
+                effect.copies[0] = to.map(|to| (Home::Memory(to), from));
+                effect.written = to.map(|to| (to, Some(SIZE)));
+                effect.registers = bit(RBP);
+            }
+            Op::Leave => effect.copies = copy(RBP, at(RBP, 0)),
+            Op::Call(target) => {
+                let changes = states.iter().map(|state| flow.call(target, state));
+                effect.registers = changes.fold(flow.abi.volatile(), |all, one| all | one);
+                effect.below = top;
+            }
+            Op::Data => effect.all = true,
+            Op::Pop(None, _)
+            | Op::PopTo(None, _)
+            | Op::LoadVector(..)
+            | Op::Outside { .. }
+            | Op::Indirect(_)
+            | Op::End
+            | Op::Stop
+            | Op::Return
+            | Op::Release => {}
+        }
+        effect
+    }
+
+    /// Whether everything stays where it was.
+    fn is_empty(&self) -> bool {
+        self.copies == [None, None]
+            && self.registers == 0
+            && self.written.is_none()
+            && self.below.is_none()
+            && self.aligned.is_none()
+            && !self.all
+    }
+
+    /// Where the value was before the instruction that is at this place after it.
+    fn origin(&self, home: Home) -> Option<Home> {
+        if self.all {
+            return None;
+        }
+        if let Some((_, from)) = self.copies.iter().flatten().find(|(to, _)| *to == home) {
+            return *from;
+        }
+        let lost = match home {
+            Home::Many => false,
+            Home::Register(register) => self.registers & bit(register) != 0,
+            Home::Memory(address) => {
+                let distance = |other: Address| address.from(other);
+                let written = self
+                    .written
+                    .and_then(|(to, size)| Some((distance(to)?, size)));
+                let written = written.is_some_and(|(distance, size)| {
+                    distance > -SIZE && size.is_none_or(|size| distance < size)
+                });
+                let below = self.below.and_then(distance);
+                let aligned = self.aligned.is_some_and(|end| address.is_aligned(end));
+                written || aligned || below.is_some_and(|distance| distance < 0)
+            }
+        };
+        (!lost).then_some(home)
+    }
+
+    /// The facts before the instruction from those after it.
+    fn undo(&self, facts: &Facts) -> Facts {
+        let before = |(register, home): &(u8, Home)| Some((*register, self.origin(*home)?));
+        let mut facts = facts.iter().filter_map(before).collect();
+        sort(&mut facts);
+        facts
+    }
+}
+
+/// Where the code goes on other than at the next instruction.
+#[derive(Clone, Copy)]
+enum Exit {
+    Point(usize),
+    /// Back to the caller, or to another function that does so.
+    Caller,
+}
+
+/// An instruction that matters for the places.
+struct Mark {
+    start: i64,
+    effect: Effect,
+    exits: Vec<Exit>,
+    /// Whether the next instruction never follows.
+    ends: bool,
+}
+
+/// The code from one point to the next.
+#[derive(Default)]
+struct Block {
+    marks: Vec<Mark>,
+    /// Where the code goes on after the last instruction.
+    next: Option<Exit>,
+    /// The blocks that come here.
+    from: BTreeSet<usize>,
+}
+
+/// What to know about the places at one step.
+pub(super) struct Known {
+    start: i64,
+    facts: Facts,
+    /// The places among them that got the value of the caller on every way from the start of the
+    /// function.
+    seen: Facts,
+}
+
+/// The places for the steps of a block, in order. The last one is for the end of the block.
+pub(super) struct Places {
+    steps: Vec<Known>,
+}
+
+impl Places {
+    /// The places before the step at this offset.
+    pub(super) fn at(&self, start: i64) -> Option<&Known> {
+        let number = self.steps.partition_point(|known| known.start < start);
+        self.steps.get(number)
+    }
+}
+
+pub(super) struct Back {
+    blocks: Vec<Block>,
+    /// The facts at the start of every block. They are empty without a way to the caller.
+    facts: Vec<Facts>,
+    /// The places that got the value of the caller on every way from the start of the function.
+    seen: Vec<Option<Facts>>,
+}
+
+impl Back {
+    pub(super) fn new(cx: &mut Core, flow: &Flow) -> Result<Option<Back>, Halt> {
+        if flow.abi != Abi::SystemV {
+            return Ok(None);
+        }
+        let count = flow.points.len();
+        let mut blocks = Vec::with_capacity(count);
+        for index in 0..count {
+            blocks.push(find_block(cx, flow, index)?);
+        }
+        for index in 0..count {
+            let block = blocks.get(index);
+            let exits = block.map(|block| {
+                let exits = block.marks.iter().flat_map(|mark| &mark.exits);
+                exits.chain(&block.next).copied().collect::<Vec<Exit>>()
+            });
+            for exit in exits.unwrap_or_default() {
+                if let Exit::Point(to) = exit {
+                    if let Some(block) = blocks.get_mut(to) {
+                        block.from.insert(index);
+                        cx.meter.step(8);
+                        cx.meter.keep(16);
+                    }
+                }
+            }
+        }
+        let mut back = Back {
+            blocks,
+            facts: vec![Facts::new(); count],
+            seen: vec![None; count],
+        };
+        back.go_up(cx)?;
+        back.go_down(cx, flow)?;
+        Ok(Some(back))
+    }
+
+    fn arrive(&self, exit: Exit) -> Facts {
+        match exit {
+            Exit::Point(index) => self.facts.get(index).cloned().unwrap_or_default(),
+            Exit::Caller => returned(),
+        }
+    }
+
+    /// The facts before every mark of a block, and those at its end.
+    fn block(&self, cx: &mut Core, index: usize) -> Result<Vec<Facts>, Halt> {
+        let Some(block) = self.blocks.get(index) else {
+            return Ok(Vec::new());
+        };
+        let mut facts = block.next.map_or_else(Facts::new, |exit| self.arrive(exit));
+        let mut all = vec![facts.clone()];
+        for mark in block.marks.iter().rev() {
+            if mark.ends {
+                facts.clear();
+            }
+            for exit in &mark.exits {
+                facts.extend(self.arrive(*exit));
+            }
+            cx.meter.step(facts.len().saturating_add(8));
+            sort(&mut facts);
+            facts = mark.effect.undo(&facts);
+            all.push(facts.clone());
+        }
+        cx.check_budget()?;
+        all.reverse();
+        Ok(all)
+    }
+
+    /// Follows the facts upwards until nothing changes.
+    fn go_up(&mut self, cx: &mut Core) -> Result<(), Halt> {
+        let mut work: BTreeSet<usize> = (0..self.blocks.len()).collect();
+        while let Some(index) = work.pop_last() {
+            let facts = self.block(cx, index)?.into_iter().next();
+            let facts = facts.unwrap_or_default();
+            let Some(known) = self.facts.get_mut(index).filter(|known| **known != facts) else {
+                continue;
+            };
+            cx.meter.keep(facts.len().saturating_mul(32));
+            *known = facts;
+            if let Some(block) = self.blocks.get(index) {
+                work.extend(&block.from);
+            }
+        }
+        Ok(())
+    }
+
+    /// Follows the values of the caller from the starts of the functions.
+    fn go_down(&mut self, cx: &mut Core, flow: &Flow) -> Result<(), Halt> {
+        let mut work = BTreeSet::new();
+        for (index, point) in flow.points.iter().enumerate().filter(|(_, one)| one.entry) {
+            if let Some(seen) = self
+                .seen
+                .get_mut(index)
+                .filter(|_| !point.states.is_empty())
+            {
+                *seen = Some(returned());
+                work.insert(index);
+            }
+        }
+        while let Some(index) = work.pop_first() {
+            let all = self.follow(cx, index)?;
+            let Some(block) = self.blocks.get(index) else {
+                continue;
+            };
+            let mut ways = Vec::new();
+            for (mark, seen) in block.marks.iter().zip(&all) {
+                ways.extend(mark.exits.iter().map(|exit| (*exit, seen)));
+            }
+            ways.extend(block.next.into_iter().zip(all.last()));
+            for (exit, seen) in ways {
+                let Exit::Point(to) = exit else {
+                    continue;
+                };
+                let (Some(facts), Some(known)) = (self.facts.get(to), self.seen.get_mut(to)) else {
+                    continue;
+                };
+                // The caller comes to the start of a function as well.
+                if known.is_some() && flow.points.get(to).is_some_and(|point| point.entry) {
+                    continue;
+                }
+                let mut new = seen.clone();
+                new.retain(|fact| facts.contains(fact));
+                if let Some(known) = known {
+                    new.retain(|fact| known.contains(fact));
+                }
+                if known.as_ref() != Some(&new) {
+                    *known = Some(new);
+                    work.insert(to);
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// The places with the value of the caller before every mark of a block, and those at its end.
+    fn follow(&self, cx: &mut Core, index: usize) -> Result<Vec<Facts>, Halt> {
+        let facts = self.block(cx, index)?;
+        let seen = self.seen.get(index).cloned().flatten();
+        let (Some(mut seen), Some(block)) = (seen, self.blocks.get(index)) else {
+            return Ok(vec![Facts::new(); facts.len()]);
+        };
+        let mut all = vec![seen.clone()];
+        for (mark, after) in block.marks.iter().zip(facts.iter().skip(1)) {
+            let came = |(register, home): &&(u8, Home)| {
+                let origin = mark.effect.origin(*home);
+                origin.is_some_and(|origin| seen.contains(&(*register, origin)))
+            };
+            seen = after.iter().filter(came).copied().collect();
+            cx.meter.step(after.len().saturating_mul(4));
+            all.push(seen.clone());
+        }
+        Ok(all)
+    }
+
+    /// The places for every step of a block.
+    pub(super) fn places(&self, cx: &mut Core, index: usize) -> Result<Places, Halt> {
+        let facts = self.block(cx, index)?;
+        let seen = self.follow(cx, index)?;
+        let marks = self.blocks.get(index).map(|block| block.marks.as_slice());
+        let starts = marks.unwrap_or_default().iter().map(|mark| mark.start);
+        let starts = starts.chain([i64::MAX]);
+        let known = starts.zip(facts.into_iter().zip(seen));
+        let known = known.map(|(start, (facts, seen))| Known { start, facts, seen });
+        Ok(Places {
+            steps: known.collect(),
+        })
+    }
+}
+
+/// The instructions that matter between a point and the next one.
+fn find_block(cx: &mut Core, flow: &Flow, index: usize) -> Result<Block, Halt> {
+    let mut block = Block::default();
+    let Some(point) = flow.points.get(index).filter(|one| !one.states.is_empty()) else {
+        return Ok(block);
+    };
+    let mut states = point.states.clone();
+    let steps = flow.code.block(point.offset, flow.next(index));
+    let count = steps.len().saturating_mul(4).saturating_add(8);
+    cx.meter.step(count.saturating_mul(states.len()));
+    cx.check_budget()?;
+    for step in steps {
+        let effect = Effect::new(flow, &states, step);
+        let exits = find_exits(cx, flow, &states, step)?;
+        let ends = step.op.ends();
+        if ends || !exits.is_empty() || !effect.is_empty() {
+            let size = std::mem::size_of::<Mark>();
+            cx.meter
+                .keep(size.saturating_add(exits.len().saturating_mul(16)));
+            block.marks.push(Mark {
+                start: step.start,
+                effect,
+                exits,
+                ends,
+            });
+        }
+        for state in &mut states {
+            flow.apply(state, step);
+        }
+    }
+    let next = index.saturating_add(1);
+    let call = matches!(steps.last(), Some(step) if matches!(step.op, Op::Call(_)));
+    if states.iter().any(|state| flow.runs_on(index, state, call)) {
+        block.next = Some(goes_to(flow, next, &states));
+    }
+    Ok(block)
+}
+
+/// A jump to the start of a function with nothing on the stack leaves the function.
+fn goes_to(flow: &Flow, index: usize, states: &[State]) -> Exit {
+    let entry = flow.points.get(index).is_none_or(|point| point.entry);
+    if entry && !states.iter().any(State::may_use_stack) {
+        Exit::Caller
+    } else {
+        Exit::Point(index)
+    }
+}
+
+/// Where an instruction goes other than to the next one. Nothing is there for a place that nobody
+/// knows if something is on the stack.
+fn find_exits(
+    cx: &mut Core,
+    flow: &Flow,
+    states: &[State],
+    step: &Step,
+) -> Result<Vec<Exit>, Halt> {
+    let free = !states.iter().any(State::may_use_stack);
+    let caller = |is: bool| if is { vec![Exit::Caller] } else { Vec::new() };
+    Ok(match step.op {
+        Op::Jump { target, .. } => match flow.find(target) {
+            Some(index) => vec![goes_to(flow, index, states)],
+            None => caller(free),
+        },
+        Op::Outside { .. } => caller(free),
+        Op::Indirect(_) => {
+            let mut found = BTreeSet::new();
+            for labels in flow.taken(step.start).flatten() {
+                let members = flow.members(cx, labels)?.into_iter();
+                found.extend(members.filter_map(|place| flow.find(place)));
+            }
+            let guessed = flow
+                .guessed
+                .range((step.start, 0)..=(step.start, usize::MAX));
+            found.extend(guessed.map(|(_, index)| *index));
+            cx.meter.step(found.len().saturating_mul(4));
+            if found.is_empty() {
+                caller(free)
+            } else {
+                let exits = found.into_iter().map(|index| goes_to(flow, index, states));
+                exits.collect()
+            }
+        }
+        // The stack of some other way through the function may not fit.
+        Op::Return | Op::Release => caller(!states.iter().all(State::uses_stack)),
+        _ => Vec::new(),
+    })
+}
+
+/// The table for a step with these states.
+pub(super) fn table(states: &[State], known: Option<&Known>) -> Option<Table> {
+    let old = describe(states);
+    let Some(known) = known.filter(|known| !known.facts.is_empty()) else {
+        return old;
+    };
+    let (first, others) = states.split_first()?;
+    let frame = first.frame();
+    let Some(frame) = frame.filter(|one| others.iter().all(|it| it.frame().as_ref() == Some(one)))
+    else {
+        return old;
+    };
+    let old = match old {
+        Some(Table::Row(row)) => Some(row),
+        _ => None,
+    };
+    let mut saved = Vec::new();
+    for register in KEPT {
+        let own = known.facts.iter().filter(|(number, _)| *number == register);
+        let homes: Vec<Home> = own.map(|(_, home)| *home).collect();
+        let kept = states.iter().all(|state| state.is_untouched(register));
+        if homes.contains(&Home::Register(register)) && (kept || homes.len() == 1) {
+            continue;
+        }
+        let places = homes.iter().filter_map(|home| match home {
+            Home::Memory(address) => Some((address.in_frame()?, *address)),
+            _ => None,
+        });
+        let places: Vec<(i64, Address)> = places.collect();
+        // One of several places may have something else already on a way to this step.
+        let only = homes.len() == 1;
+        let has = |address| {
+            let mut all = states.iter();
+            all.all(|state| state.has_saved(register, address, only))
+        };
+        // A place in the memory is surer than a register that a function called here may change. The
+        // highest one is usually from the start of the function.
+        let sure = places.iter().filter(|(_, address)| has(*address)).max();
+        let rule = match (sure, places.as_slice()) {
+            (Some((distance, _)), _) => Some(Rule::Frame(*distance)),
+            _ if kept => None,
+            (None, [(distance, address)]) if homes.len() == 1 => {
+                if !known.seen.contains(&(register, Home::Memory(*address))) {
+                    return None;
+                }
+                Some(Rule::Frame(*distance))
+            }
+            (None, []) if !homes.contains(&Home::Many) => old.as_ref()?.rule(register),
+            _ => Some(old.as_ref()?.rule(register)?),
+        };
+        saved.extend(rule.map(|rule| (register, rule)));
+    }
+    Some(Table::Row(Row { frame, saved }))
+}
+
+/// Whether the table may be another one after a step because of these places.
+pub(super) fn differs(one: Option<&Known>, two: Option<&Known>) -> bool {
+    match (one, two) {
+        (Some(one), Some(two)) => (&one.facts, &one.seen) != (&two.facts, &two.seen),
+        (one, two) => one.is_some() != two.is_some(),
+    }
+}

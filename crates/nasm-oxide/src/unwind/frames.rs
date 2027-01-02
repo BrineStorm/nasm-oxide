@@ -88,7 +88,7 @@ impl Row {
         }
     }
 
-    fn rule(&self, register: u8) -> Option<Rule> {
+    pub(super) fn rule(&self, register: u8) -> Option<Rule> {
         let found = self.saved.iter().find(|(number, _)| *number == register);
         found.map(|(_, rule)| *rule)
     }

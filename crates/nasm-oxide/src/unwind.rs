@@ -10,6 +10,7 @@
 //! All of them are chained to the first entry, so that Windows does not take a `jmp` between two
 //! ranges for the end of the function. In `.eh_frame` every range is a row of its function.
 
+mod back;
 mod bytes;
 mod decode;
 mod frames;
@@ -30,6 +31,7 @@ use crate::sign::Sign;
 use crate::srcfile::FileName;
 use crate::x86::opflags::IMMEDIATE;
 use crate::x86::tables::Template;
+use back::{Back, differs, table};
 use bytes::Bytes;
 pub(crate) use decode::Abi;
 use decode::{Op, RSP, Target, bit, decode, trace};
@@ -1002,6 +1004,16 @@ impl Flow<'_> {
         !apart && !steps.last().is_some_and(|step| step.op.ends())
     }
 
+    /// Whether the code after a point goes on to the next one in the same function with this state,
+    /// which is the one after the last instruction. That one may be a `call`.
+    fn runs_on(&self, index: usize, state: &State, call: bool) -> bool {
+        let next = index.saturating_add(1);
+        let stops = self.stops(index, state.int3);
+        let ends = self.code.may_end(self.next(index));
+        let apart = stops || ends && (call || state.guess.is_some());
+        self.goes_on(index, apart) && (!stops || self.resumed.contains(&next))
+    }
+
     /// Notes the registers that are different where a function ends or where another one starts.
     /// With an unknown stack this may be such a place.
     fn give_back(&mut self, index: usize, next: Option<usize>, state: &State) {
@@ -1379,6 +1391,7 @@ fn analyse(
         let next = flow.points.get(points.end);
         next.map_or_else(|| code.end(), |point| point.offset)
     };
+    let back = Back::new(cx, &flow)?;
     let mut functions: Vec<Function> = Vec::new();
     let mut jumps = Vec::new();
     for number in 0..entries.len() {
@@ -1388,7 +1401,7 @@ fn analyse(
             continue;
         };
         let start = first.offset;
-        let (ranges, clear) = find_ranges(cx, &flow, points)?;
+        let (ranges, clear) = find_ranges(cx, &flow, back.as_ref(), points)?;
         if !clear {
             let found = labels.partition_point(|label| label.offset < start);
             let label = labels.get(found).filter(|label| label.offset == start);
@@ -1476,6 +1489,7 @@ fn join_chains(functions: &mut [Function], jumps: &[(usize, i64)]) {
 fn find_ranges(
     cx: &mut Core,
     flow: &Flow,
+    back: Option<&Back>,
     points: std::ops::Range<usize>,
 ) -> Result<(Vec<Range>, bool), Halt> {
     let mut ranges: Vec<Range> = Vec::new();
@@ -1493,6 +1507,8 @@ fn find_ranges(
         let count = steps.len().saturating_mul(4).saturating_add(8);
         cx.meter.step(count.saturating_mul(states.len()));
         cx.check_budget()?;
+        let places = back.map(|back| back.places(cx, index)).transpose()?;
+        let known = |start| places.as_ref().and_then(|places| places.at(start));
         let mut place = point.offset;
         let mut call = false;
         let mut add = |start, end, info, call| match info {
@@ -1508,20 +1524,26 @@ fn find_ranges(
                 _ => step.op.moves(state),
             };
             // Whoever looks from inside of the call finds the registers as they are after it.
-            let call_moves = flow.abi == Abi::SystemV
-                && matches!(step.op, Op::Call(_))
-                && states.iter().any(moves);
-            if call_moves {
-                add(place, step.start, describe(&states), false);
+            let here = known(step.start);
+            if flow.abi == Abi::SystemV && matches!(step.op, Op::Call(_)) {
+                add(place, step.start, table(&states, here), false);
                 for state in &mut states {
                     flow.apply(state, step);
                 }
-                add(step.start, step.end, describe(&states), true);
+                add(step.start, step.end, table(&states, here), true);
                 (place, call) = (step.end, false);
                 continue;
             }
-            if data || step.op.ends() || states.iter().any(moves) {
-                add(place, step.end, describe(&states).filter(|_| !data), call);
+            // The next step has the places after this one.
+            let moved = flow.abi == Abi::SystemV
+                && (step.op.writes() & flow.abi.kept() != 0 || differs(here, known(step.end)));
+            if data || step.op.ends() || moved || states.iter().any(moves) {
+                add(
+                    place,
+                    step.end,
+                    table(&states, here).filter(|_| !data),
+                    call,
+                );
                 (place, call) = (step.end, false);
             }
             for state in &mut states {
@@ -1529,7 +1551,7 @@ fn find_ranges(
             }
         }
         if !steps.last().is_some_and(|step| step.op.ends()) && place < end {
-            add(place, end, describe(&states), call);
+            add(place, end, table(&states, known(end)), call);
         }
     }
     if flow.abi == Abi::SystemV {
