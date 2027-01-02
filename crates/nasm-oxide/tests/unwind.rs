@@ -472,18 +472,10 @@ fn check_linux(source: &str, lines: &[&str]) {
 fn linux_label_between_an_int3_and_space() {
     let source = "f:\nmov [rsp-8], rbx\ntest ecx, ecx\njz .two\njs .bad\nxor ebx, ebx\njmp .one\n\
         .bad:\nint3\n.one:\nnop\n.two:\nmov rbx, [rsp-8]\nret\n";
-    let mut lines = vec![
-        "0, rsp+8",
-        "5, rsp+8, rbx at -16",
-        "15, rsp+8",
-        "16, rsp+8, rbx at -16",
-        "22, rsp+8",
-        "23, end",
-    ];
+    let lines = ["0, rsp+8", "5, rsp+8, rbx at -16", "22, rsp+8", "23, end"];
     check_linux(source, &lines);
 
     // With another `int3` it does not go on.
-    lines.splice(2..2, ["9, rsp+8", "13, rsp+8, rbx at -16"]);
     check_linux(&source.replace("nop", "int3"), &lines);
 }
 
@@ -3884,6 +3876,33 @@ fn linux_call_that_never_returns_before_other_code() {
             .fail:\nmov edi, 1\ncall other\n{early}add rsp, 24\nret\n"
     );
     has_rows(&both, &["41, rsp+32, rbx at -16"]);
+}
+
+/// A function called here changes the register, and a copy of it is at the top of the stack.
+#[test]
+fn linux_call_that_never_returns_after_a_copy() {
+    let source = "f:\nsub rsp, 120\nmov [rsp+80], r12\nmov r12, [rsp+80]\nmov [rsp], r12\npush r12\n\
+        sub rsp, 8\nadd rsp, 8\npop r12\ncall .local\njc .fail\nmov r12, [rsp+80]\nadd rsp, 120\n\
+        ret\n.fail:\ncall other\nud2\n.local:\nmov r12, 1\nret\n";
+    let (rows, _) = linux(source);
+    let saved = |row: &&String| row.contains("r12 at");
+    assert!(rows.iter().any(|row| saved(&row)), "{rows:?}");
+    let wrong = |row: &&String| saved(row) && !row.contains("r12 at -48");
+    assert_eq!(rows.iter().find(wrong), None, "{rows:?}");
+}
+
+/// The second copy is from after a function called here changed the register, so the first one counts.
+#[test]
+fn linux_call_that_never_returns_after_two_copies() {
+    let source = "f:\npush rbp\nmov rbp, rsp\npush r12\nsub rsp, 200\nmov [rbp-152], r13\n\
+        call .local\nmov [rbp-176], r13\njnc .on\njmp .next\n.on:\nmov r13, [rbp-176]\n\
+        mov r12, [rbp-176]\n.next:\njc .fail\nmov r13, [rbp-152]\nadd rsp, 200\npop r12\n\
+        pop rbp\nret\n.local:\nmov r13, 1\nmov r12, 1\nret\n.fail:\ncall other\nud2\n";
+    let (rows, messages) = linux(source);
+    assert_eq!(messages, "");
+    let last = rows.iter().rev().nth(1);
+    let whole = |row: &String| row.ends_with("rbp at -16, r12 at -24, r13 at -168");
+    assert!(last.is_some_and(whole), "{rows:?}");
 }
 
 /// Only the data has the address of the function after the call.

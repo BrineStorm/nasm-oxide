@@ -209,6 +209,23 @@ impl Effect {
         sort(&mut facts);
         facts
     }
+
+    /// The places with the same values after the instruction, and those that it copies them to.
+    fn pass(&self, seen: &Facts) -> Facts {
+        let stays = |(_, home): &&(u8, Home)| self.origin(*home) == Some(*home);
+        let mut after: Facts = seen.iter().filter(stays).copied().collect();
+        for (to, from) in self.copies.iter().flatten().filter(|_| !self.all) {
+            for (register, _) in seen.iter().filter(|(_, home)| Some(*home) == *from) {
+                let own = after.iter().filter(|(number, _)| number == register);
+                if own.count() < MOST_HOMES {
+                    after.push((*register, *to));
+                }
+            }
+        }
+        after.sort_unstable();
+        after.dedup();
+        after
+    }
 }
 
 /// Where the code goes on other than at the next instruction.
@@ -243,7 +260,7 @@ pub(super) struct Known {
     start: i64,
     facts: Rc<Facts>,
     /// The places among them that got the value of the caller on every way from the start of the
-    /// function.
+    /// function. Without a way to the caller there are no facts, and these are all such places.
     seen: Rc<Facts>,
 }
 
@@ -423,10 +440,11 @@ impl Back {
             };
             let mut ways = Vec::new();
             for (mark, seen) in block.marks.iter().zip(&trace.seen) {
-                ways.extend(mark.exits.iter().map(|exit| (*exit, seen)));
+                ways.extend(mark.exits.iter().map(|exit| (*exit, seen, Some(mark))));
             }
-            ways.extend(block.next.into_iter().zip(trace.seen.last()));
-            for (exit, seen) in ways {
+            let last = block.next.into_iter().zip(trace.seen.last());
+            ways.extend(last.map(|(exit, seen)| (exit, seen, None)));
+            for (exit, seen, mark) in ways {
                 let Exit::Point(to) = exit else {
                     continue;
                 };
@@ -438,7 +456,11 @@ impl Back {
                     continue;
                 }
                 let mut new = Facts::clone(seen);
-                new.retain(|fact| facts.contains(fact));
+                if !facts.is_empty() {
+                    new.retain(|fact| facts.contains(fact));
+                } else if let Some(mark) = mark {
+                    new = mark.effect.pass(seen);
+                }
                 if let Some(known) = known {
                     new.retain(|fact| known.contains(fact));
                 }
@@ -470,7 +492,12 @@ impl Back {
                 let before = before.zip(origin);
                 before.is_some_and(|(seen, origin)| seen.contains(&(*register, origin)))
             };
-            let new: Facts = after.iter().filter(came).copied().collect();
+            let mut new: Facts = after.iter().filter(came).copied().collect();
+            // Nothing from the end of the function says which places matter here.
+            if let Some(seen) = seen.last().filter(|_| after.is_empty() && !mark.ends) {
+                new = mark.effect.pass(seen);
+                cx.meter.step(seen.len().saturating_mul(4));
+            }
             cx.meter.step(after.len().saturating_mul(4));
             share(cx, seen, &new, size)?;
         }
@@ -583,7 +610,8 @@ fn find_exits(
 /// The table for a step with these states.
 pub(super) fn table(states: &[State], known: Option<&Known>) -> Option<Table> {
     let old = describe(states);
-    let Some(known) = known.filter(|known| !known.facts.is_empty()) else {
+    let some = |known: &&Known| !known.facts.is_empty() || !known.seen.is_empty();
+    let Some(known) = known.filter(some) else {
         return old;
     };
     let (first, others) = states.split_first()?;
@@ -597,6 +625,13 @@ pub(super) fn table(states: &[State], known: Option<&Known>) -> Option<Table> {
         _ => None,
     };
     let mut saved = Vec::new();
+    if known.facts.is_empty() {
+        for register in KEPT {
+            let rule = rule_of(states, &known.seen, old.as_ref(), register)?;
+            saved.extend(rule.map(|rule| (register, rule)));
+        }
+        return Some(Table::Row(Row { frame, saved }));
+    }
     for register in KEPT {
         let own = known.facts.iter().filter(|(number, _)| *number == register);
         let homes: Vec<Home> = own.map(|(_, home)| *home).collect();
@@ -617,7 +652,8 @@ pub(super) fn table(states: &[State], known: Option<&Known>) -> Option<Table> {
         let only = homes.len() == 1;
         let has = |address| {
             let mut all = states.iter();
-            all.all(|state| state.has_saved(register, address, only))
+            let got = only || known.seen.contains(&(register, Home::Memory(address)));
+            got && all.all(|state| state.has_saved(register, address, only))
         };
         // A place in the memory is surer than a register that a function called here may change. The
         // highest one is usually from the start of the function.
@@ -632,11 +668,69 @@ pub(super) fn table(states: &[State], known: Option<&Known>) -> Option<Table> {
                 Some(Rule::Frame(*distance))
             }
             (None, []) if !homes.contains(&Home::Many) => old.as_ref()?.rule(register),
-            _ => Some(old.as_ref()?.rule(register)?),
+            (None, _) => {
+                let rule = old.as_ref()?.rule(register)?;
+                // A copy of something else, when the value of the caller is known to be elsewhere.
+                let is_copy = |(distance, address): &(i64, Address)| {
+                    rule == Rule::Frame(*distance)
+                        && !known.seen.contains(&(register, Home::Memory(*address)))
+                };
+                if places.iter().any(is_copy) {
+                    return None;
+                }
+                Some(rule)
+            }
         };
         saved.extend(rule.map(|rule| (register, rule)));
     }
     Some(Table::Row(Row { frame, saved }))
+}
+
+/// The rule for a register in code without a way to the caller, from the places that have its value.
+/// Nothing if nobody knows one.
+fn rule_of(
+    states: &[State],
+    seen: &Facts,
+    old: Option<&Row>,
+    register: u8,
+) -> Option<Option<Rule>> {
+    let own = seen.iter().filter(|(number, _)| *number == register);
+    let homes: Vec<Home> = own.map(|(_, home)| *home).collect();
+    let here = homes.contains(&Home::Register(register));
+    // The memory below the top of the stack may have something else at any time.
+    let is_safe = |address: Address| {
+        let mut all = states.iter();
+        all.all(|state| {
+            let top = state.address(RSP).and_then(|top| address.from(top));
+            top.is_some_and(|distance| distance >= 0) || state.has_saved(register, address, true)
+        })
+    };
+    let places = homes.iter().filter_map(|home| match home {
+        Home::Memory(address) if is_safe(*address) => address.in_frame(),
+        _ => None,
+    });
+    let places: Vec<i64> = places.collect();
+    match old.map(|row| row.rule(register)) {
+        Some(None) if here => return Some(None),
+        Some(Some(Rule::Frame(distance))) if places.contains(&distance) => {
+            return Some(Some(Rule::Frame(distance)));
+        }
+        // The value may be gone, as this code never gives it back.
+        Some(None) if homes.is_empty() => return Some(None),
+        // A place relative to an aligned address.
+        Some(Some(rule @ Rule::Register(..))) if homes.len() > usize::from(here) => {
+            return Some(Some(rule));
+        }
+        _ => {}
+    }
+    match places.into_iter().max() {
+        Some(distance) => Some(Some(Rule::Frame(distance))),
+        // A function called here may change the register.
+        None => {
+            let kept = states.iter().all(|state| state.is_untouched(register));
+            kept.then_some(None)
+        }
+    }
 }
 
 /// Whether the table may be another one after a step because of these places.
