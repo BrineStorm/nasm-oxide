@@ -103,7 +103,7 @@ impl Effect {
         let back = |to: u8, base, offset: i64| {
             let is_back = states.iter().any(|state| {
                 let from = state.address_to_keep(base, kept);
-                from.is_some_and(|from| state.has_saved(to, from.plus(offset), true))
+                from.is_some_and(|from| state.gives_back(to, from.plus(offset)))
             });
             if is_back { bit(to) } else { 0 }
         };
@@ -768,8 +768,10 @@ fn rule_of(
         _ => None,
     });
     let places: Vec<i64> = places.collect();
+    let kept = states.iter().all(|state| state.is_untouched(register));
     match old.map(|row| row.rule(register)) {
-        Some(None) if here => return Some(None),
+        // The register still has the value, or has it again.
+        Some(None) if here || kept => return Some(None),
         Some(Some(Rule::Frame(distance)))
             if states.iter().all(|state| state.is_sure(register, distance)) =>
         {
@@ -789,10 +791,7 @@ fn rule_of(
     match places.into_iter().max() {
         Some(distance) => Some(Some(Rule::Frame(distance))),
         // A function called here may change the register.
-        None => {
-            let kept = states.iter().all(|state| state.is_untouched(register));
-            kept.then_some(None)
-        }
+        None => kept.then_some(None),
     }
 }
 

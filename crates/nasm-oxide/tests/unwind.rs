@@ -472,10 +472,13 @@ fn check_linux(source: &str, lines: &[&str]) {
 fn linux_label_between_an_int3_and_space() {
     let source = "f:\nmov [rsp-8], rbx\ntest ecx, ecx\njz .two\njs .bad\nxor ebx, ebx\njmp .one\n\
         .bad:\nint3\n.one:\nnop\n.two:\nmov rbx, [rsp-8]\nret\n";
-    let lines = ["0, rsp+8", "5, rsp+8, rbx at -16", "22, rsp+8", "23, end"];
-    check_linux(source, &lines);
+    let start = ["0, rsp+8", "5, rsp+8, rbx at -16"];
+    let end = ["15, rsp+8", "16, rsp+8, rbx at -16", "22, rsp+8", "23, end"];
+    check_linux(source, &[&start[..], &end[..]].concat());
 
     // With another `int3` it does not go on.
+    let middle = ["9, rsp+8", "13, rsp+8, rbx at -16"];
+    let lines = [&start[..], &middle[..], &end[..]].concat();
     check_linux(&source.replace("nop", "int3"), &lines);
 }
 
@@ -3947,6 +3950,30 @@ fn linux_call_that_never_returns_after_the_first_copy_is_back() {
     let (rows, messages) = linux(source);
     assert!(messages.contains("its stack is not clear"), "{messages}");
     for row in ["25, rsp+48, r15 at -40", "53, end"] {
+        assert!(rows.contains(&row.to_string()), "{rows:?}");
+    }
+}
+
+/// The register is back on both ways, and one of them uses its place for something else.
+#[test]
+fn linux_call_that_never_returns_after_a_branch() {
+    let source = "f:\nsub rsp, 40\nmov [rsp+8], r15\nmov r15, rsi\ncall other\nmov r15, [rsp+8]\n\
+        test eax, eax\njnz .cold\nmov r15, rcx\ncall other\nmov r15, [rsp+8]\nadd rsp, 40\nret\n\
+        .cold:\nlea rdi, [rsp]\ncall other\ncall other\n";
+    let (rows, messages) = linux(source);
+    assert_eq!(messages, "");
+    assert!(rows.contains(&"44, rsp+48".to_string()), "{rows:?}");
+}
+
+/// The register has the result of a function called here. Its copy around the next call gives back
+/// that one, so the place of the first value stays.
+#[test]
+fn linux_loop_with_a_copy_of_a_result() {
+    let source = "f:\npush rbx\nsub rsp, 16\n.again:\ncall .next\npush rbx\nsub rsp, 8\ncall other\n\
+        add rsp, 8\npop rbx\nmov rdi, rbx\ncall other\njmp .again\n.next:\nmov rbx, rax\nret\n";
+    let (rows, messages) = linux(source);
+    assert_eq!(messages, "");
+    for row in ["5, rsp+32, rbx at -16", "25, rsp+32, rbx at -16"] {
         assert!(rows.contains(&row.to_string()), "{rows:?}");
     }
 }

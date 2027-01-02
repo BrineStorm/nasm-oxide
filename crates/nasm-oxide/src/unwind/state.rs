@@ -663,6 +663,15 @@ impl State {
         slots.any(|slot| slot.address == address && slot.value == value)
     }
 
+    /// Whether a register gets the value of the caller back from this address. A copy from after a
+    /// call that changed the register does not count.
+    pub(super) fn gives_back(&self, register: u8, address: Address) -> bool {
+        let value = Saved::General(register);
+        let mut slots = self.slots.iter();
+        let number = slots.position(|slot| slot.address == address && slot.value == value);
+        number.is_some_and(|number| !self.may_be_from_a_call(register, number))
+    }
+
     /// Whether the value of a register is at this distance from the start of the frame for sure.
     pub(super) fn is_sure(&self, register: u8, distance: i64) -> bool {
         let value = Saved::General(register);
@@ -983,14 +992,18 @@ impl State {
         }
     }
 
-    /// Goes over a new value of a register. It may be from a call, and the one of the caller in one
-    /// of the first slots, which are older than the value.
+    /// Whether a copy of a register may be from a call, and the value of the caller in one of the
+    /// first slots, which are older than the copy.
+    fn may_be_from_a_call(&self, register: u8, older: usize) -> bool {
+        let own = |slot: &Slot| slot.called && slot.value == Saved::General(register);
+        self.passed & bit(register) != 0 && self.slots.iter().take(older).any(own)
+    }
+
+    /// Goes over a new value of a register, which may be from a call.
     fn doubt_again(&mut self, register: u8, older: usize) {
-        if self.passed & bit(register) != 0 && self.get(register) == Value::Kept(register) {
-            let own = |slot: &Slot| slot.called && slot.value == Saved::General(register);
-            if self.slots.iter().take(older).any(own) {
-                self.doubt |= bit(register);
-            }
+        let is_kept = self.get(register) == Value::Kept(register);
+        if is_kept && self.may_be_from_a_call(register, older) {
+            self.doubt |= bit(register);
         }
     }
 
