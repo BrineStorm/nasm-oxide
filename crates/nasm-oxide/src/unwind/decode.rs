@@ -2,7 +2,7 @@
 
 use super::state::State;
 use crate::exprlib::NO_SEG;
-use crate::generated::iflags::{IF_SB, IF_SD, IF_SO, IF_SQ, IF_ST, IF_SW, IF_SY, IF_SZ};
+use crate::generated::iflags::{IF_NF_R, IF_SB, IF_SD, IF_SO, IF_SQ, IF_ST, IF_SW, IF_SY, IF_SZ};
 use crate::insn::{Insn, Operand};
 use crate::token::{P_O16, PPS_OSIZE};
 use crate::x86::opflags::{
@@ -678,9 +678,9 @@ pub(super) fn decode(insn: &Insn, temp: &Template, segment: i32, end: i64) -> Op
     general |= hidden;
     // These have a second result.
     let conditional = name.starts_with(b"cmp") && name.ends_with(b"xadd");
-    // With three registers `mul` can be another name of `mulx`.
-    let wide = name == b"mul" && count == 3 && immediate(&insn.operand(2)).is_none();
-    if conditional || wide || matches!(name, b"xchg" | b"xadd" | b"mulx") {
+    // Only this form of `mul` has the flag. It is another name of `mulx`.
+    let wide = count == 3 && (name == b"mulx" || name == b"mul" && temp.flags.has(IF_NF_R));
+    if conditional || wide || matches!(name, b"xchg" | b"xadd") {
         general |= written(&second).0;
     }
     if name.starts_with(b"vgather") || name.starts_with(b"vpgather") {

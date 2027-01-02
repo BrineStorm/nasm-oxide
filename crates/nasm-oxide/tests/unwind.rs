@@ -2196,7 +2196,7 @@ fn changed(instruction: &str) -> Vec<&'static str> {
 /// Instructions that change registers without naming them, or that name more than one.
 #[test]
 fn registers_with_new_values() {
-    let exact: [(&str, &[&str]); 44] = [
+    let exact: [(&str, &[&str]); 49] = [
         ("cpuid", &["rax", "rcx", "rdx", "rbx"]),
         ("rdtscp", &["rax", "rcx", "rdx"]),
         ("imul rsi", &["rax", "rdx"]),
@@ -2205,7 +2205,11 @@ fn registers_with_new_values() {
         ("mul rsi", &["rax", "rdx"]),
         ("mul rsi, rbx", &["rsi"]),
         ("mul rsi, rbx, 3", &["rsi"]),
+        ("mul rsi, rbx, rdi", &["rsi"]),
+        ("mul rsi, rbx, spot", &["rsi"]),
         ("{nf} mul rbx, r12, rsi", &["rbx", "r12"]),
+        ("{nf} mul si, bx, di", &["rsi"]),
+        ("{nf} mul r31, rbx, rdi", &[]),
         ("cmpxchg rsi, rbx", &["rax", "rsi"]),
         ("cmpxchg [spot], rbx", &["rax"]),
         ("cbw", &["rax"]),
@@ -2224,6 +2228,7 @@ fn registers_with_new_values() {
         ("xadd rbx, r12", &["rbx", "r12"]),
         ("xadd [spot], r12", &["r12"]),
         ("mulx rbx, r12, rsi", &["rbx", "r12"]),
+        ("mulx rsi, rbx", &["rsi"]),
         ("cmpbexadd [spot], rbx, rsi", &["rbx"]),
         ("mov ah, 1", &["rax"]),
         ("mov bh, 1", &["rbx"]),
