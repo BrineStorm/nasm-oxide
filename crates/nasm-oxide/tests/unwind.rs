@@ -3914,6 +3914,30 @@ fn linux_call_that_never_returns_after_the_register_is_back() {
     assert_eq!(rows.iter().find(wrong), None, "{rows:?}");
 }
 
+/// The function saves the register again at another place, and the first one is in a buffer.
+#[test]
+fn linux_call_that_never_returns_after_the_second_save() {
+    let source = "f:\npush rbx\nsub rsp, 32\nmov rbx, rdi\ncall other\ntest eax, eax\njz .fail\n\
+        add rsp, 32\npop rbx\nsub rsp, 40\nmov [rsp], rbx\nmov rbx, rsi\nlea rdi, [rsp+8]\n\
+        call other\ntest eax, eax\njz .die\nmov rbx, [rsp]\nadd rsp, 40\nret\n.die:\n\
+        call other\n.fail:\nadd rsp, 32\npop rbx\nret\n";
+    let (rows, messages) = linux(source);
+    assert_eq!(messages, "");
+    let row = "56, rsp+48, rbx at -48";
+    assert!(rows.contains(&row.to_string()), "{rows:?}");
+
+    // The same with a frame register, where the top of the stack never goes above the first place.
+    let source = "f:\npush rbp\nmov rbp, rsp\nsub rsp, 48\nmov [rbp-8], rbx\nmov rbx, rdi\n\
+        call other\ntest eax, eax\njz .fail\nmov rbx, [rbp-8]\nmov [rbp-16], rbx\n\
+        mov rbx, rsi\nmov qword [rbp-40+rcx*8], 0\ncall other\ntest eax, eax\njz .die\n\
+        mov rbx, [rbp-16]\nleave\nret\n.die:\ncall other\n.fail:\nmov rbx, [rbp-8]\nleave\n\
+        ret\n";
+    let (rows, messages) = linux(source);
+    assert_eq!(messages, "");
+    let row = "59, rsp+64, rbx at -32, rbp at -16";
+    assert!(rows.contains(&row.to_string()), "{rows:?}");
+}
+
 /// The register comes back through a vector register, which nobody follows.
 #[test]
 fn linux_call_that_never_returns_beside_a_vector_register() {

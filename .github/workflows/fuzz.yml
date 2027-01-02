@@ -10,12 +10,15 @@ on:
       minutes:
         description: Minutes of fuzzing, at most 330
         default: "170"
+      seeds:
+        description: Only check the tables, a minute for each of these seeds
+        default: ""
 
 permissions:
   contents: read
 
 concurrency:
-  group: fuzz-${{ github.ref }}
+  group: fuzz-${{ github.ref }}${{ inputs.seeds && '-seeds' }}
   cancel-in-progress: false
 
 env:
@@ -23,6 +26,7 @@ env:
 
 jobs:
   fuzz:
+    if: ${{ !inputs.seeds }}
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
@@ -85,6 +89,7 @@ jobs:
 
   # The first seed is random, and the log names the seed of every finding.
   unwind:
+    if: ${{ !inputs.seeds }}
     strategy:
       fail-fast: false
       max-parallel: 4
@@ -106,3 +111,32 @@ jobs:
           rustup default stable
       - run: cargo build --release --locked -p nasm-oxide
       - run: ${{ matrix.python }} -I maint/fuzz_unwind.py --nasm target/release/${{ matrix.program }} --minutes 10
+
+  # A quick look at a change, with the seeds of earlier findings.
+  seeds:
+    if: ${{ inputs.seeds }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, python: python, program: nasm.exe }
+          - { os: ubuntu-latest, python: python3, program: nasm }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+      - run: cargo build --release --locked -p nasm-oxide
+      - shell: bash
+        env:
+          SEEDS: ${{ inputs.seeds }}
+        run: |
+          failed=0
+          for seed in $SEEDS; do
+            ${{ matrix.python }} -I maint/fuzz_unwind.py --nasm target/release/${{ matrix.program }} --minutes 1 --seed "$seed" || failed=1
+          done
+          exit $failed

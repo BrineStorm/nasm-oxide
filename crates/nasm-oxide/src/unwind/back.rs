@@ -224,15 +224,14 @@ impl Effect {
         let mut after: Facts = seen.iter().filter(stays).copied().collect();
         for (to, from) in self.copies.iter().flatten().filter(|_| !self.all) {
             for (register, _) in seen.iter().filter(|(_, home)| Some(*home) == *from) {
-                let own = after.iter().filter(|(number, _)| number == register);
-                if own.count() >= MOST_HOMES {
-                    continue;
-                }
                 // The register is back, so its places may get something else from now on.
                 if *to == Home::Register(*register) {
                     after.retain(|(number, _)| number != register);
                 }
-                after.push((*register, *to));
+                let own = after.iter().filter(|(number, _)| number == register);
+                if own.count() < MOST_HOMES {
+                    after.push((*register, *to));
+                }
             }
         }
         after.sort_unstable();
@@ -675,6 +674,19 @@ pub(super) fn table(states: &[State], known: Option<&Known>) -> Option<Table> {
         // One of several places may have something else already on a way to this step. So may the only
         // one, if the register is back and the way to the end is from a `call` that never returns.
         let only = homes.len() == 1 && (ends || !kept);
+        // The function may have saved the register again and given that place to something else.
+        let again = old.as_ref().and_then(|row| row.rule(register));
+        if let (true, [(distance, address)], Some(Rule::Frame(other))) =
+            (only && !ends, places.as_slice(), again)
+        {
+            let is_sure = states.iter().all(|state| state.is_sure(register, other));
+            let mut all = states.iter();
+            let is_lost = all.any(|state| state.has_lost(register, *address));
+            if other != *distance && is_sure && is_lost {
+                saved.push((register, Rule::Frame(other)));
+                continue;
+            }
+        }
         let has = |address| {
             let mut all = states.iter();
             let got = only || known.seen.contains(&(register, Home::Memory(address)));

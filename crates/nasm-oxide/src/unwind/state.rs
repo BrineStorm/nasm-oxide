@@ -671,6 +671,16 @@ impl State {
             && slots.any(|slot| slot.value == value && slot.address.in_frame() == Some(distance))
     }
 
+    /// Whether this address may have something else by now, as the function had the register back and
+    /// saved it again somewhere else.
+    pub(super) fn has_lost(&self, register: u8, address: Address) -> bool {
+        let value = Saved::General(register);
+        let mut slots = self.slots.iter();
+        !slots.any(|slot| {
+            slot.address == address && slot.value == value && !(slot.hidden && slot.stale)
+        })
+    }
+
     /// Whether the value of a register left its slots, so they may have something else.
     fn is_restored(&self, register: u8) -> bool {
         self.restored & !(self.doubt | self.passed) & bit(register) != 0
