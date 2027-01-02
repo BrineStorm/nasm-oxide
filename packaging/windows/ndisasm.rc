@@ -1,0 +1,3 @@
+#define NAME "ndisasm"
+#define DESCRIPTION "The Netwide Disassembler, ported to Rust"
+#include "program.rc"
